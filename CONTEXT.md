@@ -4439,9 +4439,10 @@ Share > Field Service Log.
   the photo's own time, uploads and the video queue behave as always. The
   cache is emptied only once the files are in a visit or on "Descarta'ls";
   "Més tard", a closed app or an error leaves them for the next start.
-- **Known and told to him:** sharing makes Android open the app again (the
-  POST is a navigation), so the text of an entry being written and not yet
-  added is lost. Not new in kind — closing the app does the same — but this
+- **Known and told to him (and fixed the same day in `· 7`, the draft, see
+  above):** sharing makes Android open the app again (the POST is a
+  navigation), so the text of an entry being written and not yet added was
+  lost. Not new in kind — closing the app does the same — but this
   flow invites it. Found while testing that `renderAll()` empties the
   composer's box; in normal use the sync avoids redrawing while something is
   typed (`hasUnsaved`), so that is not a fault by itself. Keeping a draft of
@@ -4459,6 +4460,39 @@ The merge tests pass. NOT checked, and it is what matters: a real Android
 phone — the app appearing in the share list (after the installed app
 refreshes its manifest, as with the shortcut), a real photo from the camera,
 several at once, a video.
+
+**The entry being written is kept (version `2026-11-29 · 7`).** His "yes" to
+keeping a draft, offered because sharing into the app makes Android open it
+again and the composer's box was never stored anywhere.
+- `LS_DRAFT` (`<prefix>draft`, declared with the other keys at the top) holds,
+  per open visit, `{t, tag, sev, i, at}`: the text, the tag, the severity,
+  the "internal" mark and when. `draftWire()` runs each time the composer is
+  drawn (from `renderContent`, right after the box's own keydown listener):
+  it puts the draft back when the box is empty and listens to the text, the
+  tag, the severity (`sevSel` and the four `m2Sev` buttons) and `btnIntern`.
+  `draftSave` on every change; an empty text removes the draft;
+  `addEntry` drops it (`draftDrop`); `draftPut` clears the drafts of visits
+  that are no longer open.
+- **Not kept:** photos, videos and voice notes attached but not added (`pImgs`
+  are files in memory), parts picked from a drawing, and the edit window of
+  an existing entry.
+- **`hasUnsaved()` was left alone on purpose.** A box with text still holds
+  back the background redraw, as before. It means a draft sitting in the open
+  visit keeps that visit's timeline from redrawing by itself until the draft
+  is added or erased (any move by the user redraws). Loosening it would have
+  meant rebuilding the composer under somebody's hands.
+- With a draft, the shortcut "Foto" and a share no longer add the photo as an
+  entry of its own in that visit: the composer opens with the text and the
+  photo attached, for its author to finish — the rule `m2Foto` always had.
+- `fotoLast` counts a draft's time, so the visit somebody was writing in is
+  the one proposed.
+Checked in the preview at phone size: text, tag, a severity picked with its
+button and the internal mark are saved as typed; they come back after a
+redraw, after a reload (the severity button lit) and not in the other visit;
+adding the entry carries all four and empties the draft; erasing the text
+removes it; a closed visit's draft is cleared; with a draft waiting, a
+shared photo joins it and one entry comes out with the text and the photo.
+NOT checked: a real phone, the app closed by Android while typing.
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

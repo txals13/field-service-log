@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-78hOuW3iMhSKlDT4J1FkPeUkdJg0WswEUmnOIzsjYy0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4J0NTdmyYQPnm/z3bXLENJnugg+sjkjZfw7q3tri++A=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2848,6 +2848,7 @@ var LS_THEME   = LSP+"thm";
 var LS_ROOT    = LSP+"root";
 var LS_GEM     = LSP+"gem";
 var LS_UILANG  = LSP+"uilang";  // the language the INTERFACE is shown in
+var LS_DRAFT   = LSP+"draft";   // the entry being written in each open visit (see draftWire)
 var LS_LIC     = LSP+"lic";     // the licence token, as it was pasted in
 var LS_LIC0    = LSP+"lic0";    // the day this device first opened the app
 var DATA_FILE  = SEPARAT ? "field_service_log_data_nou.json" : "field_service_log_data.json";
@@ -7622,6 +7623,7 @@ function renderContent(){
     })();
     $$("btnAdd").addEventListener("click",addEntry);
     $$("entIn").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();addEntry()}});
+    draftWire();                    // what was being written in this visit comes back, and is kept as it is typed
     ni.addEventListener("input",function(e){autoH(e.target);sessions=sessions.map(function(s){return s.id===aid?Object.assign({},s,{notes:e.target.value}):s});scheduleSave()});
     $$("btnPhoto").addEventListener("click",function(){pickMedia("fileIn",function(e){handleFiles(e,"pend")})});
     // Capture goes straight at the hidden input: there is no folder to start in
@@ -8861,6 +8863,7 @@ function addEntry(){
     if(pts)entry.tsFromPhoto=true;
     sessions=sessions.map(function(s){return s.id===aid?Object.assign({},s,{entries:sortEntries((s.entries||[]).concat([entry]))}):s});
     entIn.value="";var ti=$$("tagIn");if(ti)ti.value="";pImgs=[];composeIntern=false;
+    draftDrop(aid);
     // The marks on the sheet belonged to the entry just added, like the ones
     // in the edit modal do (see openEdit): the next entry starts on a clean one.
     pParts=[];viewerMarks=[];shotBase=null;drawTarget="edit";
@@ -9415,7 +9418,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 6";
+var APP_VERSION="2026-11-29 · 7";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23890,7 +23893,8 @@ $$("zeroGo").addEventListener("click",zeroRun);
 function fotoWanted(){try{return /[?&]accio=foto(?:&|$)/.test(location.search||"")}catch(e){return false}}
 function fotoLast(x){
   var es=x.entries||[],l=es.length?String(es[es.length-1].ts||""):"",s=String(sStamp(x)||"");
-  return l>s?l:s;
+  var d=draftGet(x.id),a=d?String(d.at||""):"";      // an entry being written there counts too
+  return [l,s,a].sort().pop();
 }
 function fotoVisits(){
   return sessShown().filter(function(x){return x.status==="open"}).sort(function(a,b){return fotoLast(b).localeCompare(fotoLast(a))});
@@ -24085,6 +24089,53 @@ $$("shareBack").addEventListener("click",function(e){if(e.target===$$("shareBack
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
+// ── THE ENTRY BEING WRITTEN IS KEPT (2026-11-29 · 7) ─────────────────────────
+// The composer's box is rebuilt at every draw and was never stored: closing
+// the app, a reload, or sharing a photo into the app (Android opens it again)
+// lost whatever had been typed and not yet added. He said yes to keeping it.
+// What is kept, per visit, in this device's localStorage (LS_DRAFT): the
+// text, and with it the tag, the severity and the "internal" mark. Saved at
+// every keystroke; put back whenever the composer of that visit is drawn and
+// its box is empty; dropped when the entry is added or the text is erased.
+// Only for visits still open here: the rest are cleared at the next save.
+// NOT kept: photos, videos and voice notes attached but not yet added (they
+// are files in memory), parts picked from a drawing, and the edit window of
+// an existing entry.
+// hasUnsaved() is left as it was: a box with text in it still holds back the
+// background redraw, as it always did — the draft is what survives when the
+// page itself goes.
+function draftAll(){try{var d=JSON.parse(localStorage.getItem(LS_DRAFT)||"{}");return d&&typeof d==="object"&&!Array.isArray(d)?d:{}}catch(e){return {}}}
+function draftGet(sid){var d=draftAll()[sid];return d&&typeof d.t==="string"&&d.t.trim()?d:null}
+function draftPut(all){
+  var open={};
+  sessions.forEach(function(x){if(x.status==="open")open[x.id]=1});
+  Object.keys(all).forEach(function(k){if(!open[k])delete all[k]});
+  try{if(Object.keys(all).length)localStorage.setItem(LS_DRAFT,JSON.stringify(all));else localStorage.removeItem(LS_DRAFT)}catch(e){}
+}
+function draftSave(){
+  var e=$$("entIn");if(!e||!aid)return;
+  var all=draftAll(),tg=$$("tagIn"),sv=$$("sevSel");
+  if(e.value.trim())all[aid]={t:e.value.slice(0,20000),tag:tg?tg.value:"",sev:sv?sv.value:"info",i:composeIntern?1:0,at:now()};
+  else delete all[aid];
+  draftPut(all);
+}
+function draftDrop(sid){var all=draftAll();if(sid&&(sid in all)){delete all[sid];draftPut(all)}}
+function draftWire(){
+  var e=$$("entIn");if(!e)return;
+  var d=aid?draftGet(aid):null,tg=$$("tagIn"),sv=$$("sevSel");
+  if(d&&!e.value){
+    e.value=d.t;
+    if(tg&&d.tag&&!tg.value)tg.value=d.tag;
+    if(sv&&d.sev)sv.value=d.sev;
+    composeIntern=!!d.i;
+  }
+  e.addEventListener("input",draftSave);
+  if(tg){tg.addEventListener("input",draftSave);tg.addEventListener("change",draftSave)}
+  if(sv)sv.addEventListener("change",draftSave);
+  // the four severity buttons and the "internal" one set their value in a
+  // handler of their own: read it once that has run
+  ["m2Sev","btnIntern"].forEach(function(id){var b=$$(id);if(b)b.addEventListener("click",function(){setTimeout(draftSave,0)})});
+}
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 

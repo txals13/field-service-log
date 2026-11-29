@@ -64,7 +64,11 @@ def build(src=None):
     k = s.rfind("</body>")
     if k < 0:
         sys.exit("no trobo el final de la pagina")
-    s = s[:k] + '<script src="tools/proves.js"></script>\n' + s[k:]
+    # Amb l'hora al final de l'adreca: el Chrome de les proves guarda el perfil
+    # d'una vegada per l'altra i, sense aixo, pot tornar a passar les proves
+    # d'abans tot i que el fitxer hagi canviat (va passar: tres proves noves
+    # que no s'executaven i el resultat deia que tot anava be).
+    s = s[:k] + '<script src="tools/proves.js?t=%d"></script>\n' % int(time.time()) + s[k:]
     io.open(GEN, "w", encoding="utf-8", newline="").write(s)
 
 

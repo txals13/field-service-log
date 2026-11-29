@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-j8V+LNy/Mos0Fj62OVWsQhqHo+IkB+YOF1VEUIsGPfw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Cuk6mK2lu4rpQFwcXjCwj+qD/DZ/TTDpFlDmPigf9HA=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1702,6 +1702,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="btnViewAs" class="nm-row" style="display:none" title="Canvia entre propietari, administrador i tècnic per veure l'app com la veu cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="nm-tx"><b>Veure com a</b><small>Per provar què veu cada rol</small></span><span class="nm-go"><span id="nmViewVal"></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnHelp" class="nm-row" title="Com fer servir l'aplicació"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></span><span class="nm-tx"><b>Manual d'&uacute;s</b><small>Com fer servir l'aplicació</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnDiag" class="nm-row" title="L'estat de l'app en aquest aparell i els errors que hi ha hagut, per si cal demanar ajuda"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="nm-tx"><b>Diagnòstic</b><small id="nmDiagVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnZero" class="nm-row" title="Esborra totes les visites i l'historial d'aquest compte, a tots els aparells, per començar a treballar de debò"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></span><span class="nm-tx"><b>Comença de zero</b><small>Esborra les visites de prova</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         </div>
         <div class="nm-foot">
           <div id="appVer">&mdash;</div>
@@ -1817,6 +1818,21 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="modal-actions">
         <button id="usrAdd">+ Afegeix un tècnic</button>
         <button class="btn-gold" id="usrClose">Tanca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start from zero: every visit and the whole history out, on every device -->
+  <div class="modal-back" id="zeroBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,520px)">
+      <div class="modal-title">Comença de zero</div>
+      <div id="zeroNote" style="font-size:13px;line-height:1.5" data-noui></div>
+      <div class="field" id="zeroField" style="margin-top:12px"><label id="zeroLbl" for="zeroIn" data-noui></label>
+        <input type="text" id="zeroIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-noui></div>
+      <div id="zeroProg" style="font-size:12.5px;color:var(--tx3);margin-top:8px;min-height:18px" data-noui></div>
+      <div class="modal-actions">
+        <button id="zeroCancel">Cancel·la</button>
+        <button class="btn-danger" id="zeroGo" disabled>Esborra-ho tot</button>
       </div>
     </div>
   </div>
@@ -9363,7 +9379,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 3";
+var APP_VERSION="2026-11-29 · 4";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -13329,6 +13345,7 @@ function roleApply(){
   b=$$("btnGemKey");if(b)b.style.display=tec&&cfgHas("gem")?"none":"";
   b=$$("btnCfgMove");if(b)b.style.display=tec?"none":"";
   b=$$("btnUsers");if(b)b.style.display=tec?"none":"";
+  b=$$("btnZero");if(b)b.style.display=tec?"none":"";
   b=$$("btnManuals");if(b)b.style.display=(modOn("man")&&!tec)?"":"none";
   b=$$("nmUsrVal");if(b)b.textContent=usrWords();
 }
@@ -23660,6 +23677,161 @@ diagMenuPaint();
 // have sent the form and reloaded the page. One listener for the whole
 // document instead, so a form added later cannot forget it.
 document.addEventListener("submit",function(e){e.preventDefault()});
+// ── START FROM ZERO (2026-11-29 · 4) ─────────────────────────────────────────
+// The user: "the old app's data will not travel, they were made up; all the
+// data will start with the new one" — and the made-up visits were still on
+// every device and on Drive, about to sit beside the real ones in Visites, in
+// Màquines and in "Què queda obert". Throwing away the Drive folder is not
+// enough: each device keeps its own copy and puts it back.
+// So this is the deletion of ONE visit, done to all of them, plus the history:
+//   · Drive is read first, so a visit another device made and this one has not
+//     seen yet is not left behind;
+//   · every visit goes through deleteSession — the note on this device, the
+//     tombstone in the shared history file, its folder to the Drive trash —
+//     which is what makes every other device drop its copy at its next sync;
+//   · every record of the history file (the archived visits, which is what
+//     Màquines and the machine history are drawn from) becomes a tombstone,
+//     and every office note is retracted (zeroHist);
+//   · what this device kept apart for those visits goes too (the videos
+//     waiting to go up, the tickets' pictures).
+// NOT touched: the licence, the company's settings, the list of users, the
+// spare-parts manuals, the ZIPs in the archive folder, anything on Drive the
+// app did not make.
+// It needs Google and a connection (without Drive the other devices would
+// bring everything back), is not a technician's to do, and asks for a word to
+// be typed: there is no undo beyond Drive's own trash, 30 days.
+// As with any deletion here, a copy CHANGED on another device after this
+// moment comes back: that is the rule that keeps real work from being lost,
+// and it holds for a test visit too.
+var ZERO_WORD={ca:"ESBORRA",es:"BORRA",en:"DELETE"};
+var zeroBusy=false;
+function zeroWord(){return ZERO_WORD[uiLang()]||ZERO_WORD.ca}
+// Every record a deletion, every office note retracted. Changes `h` and
+// returns it; `t` is the moment, `by` who did it.
+function zeroHist(h,t,by){
+  h.visits=h.visits||{};
+  Object.keys(h.visits).forEach(function(id){var r=h.visits[id];if(r&&!r.del)h.visits[id]={id:id,del:true,at:t}});
+  var om=Object.assign({},h.office||{});
+  Object.keys(om).forEach(function(k){var o=om[k];if(o&&!o.del)om[k]={s:o.s,e:o.e,del:true,at:"",by:by||"",text:"",mod:t}});
+  h.office=om;
+  return h;
+}
+function zeroCount(){
+  var arch=0,ids={};
+  sessions.forEach(function(x){ids[x.id]=1});
+  try{Object.keys(hist.visits||{}).forEach(function(id){var r=hist.visits[id];if(r&&!r.del&&!ids[id])arch++})}catch(e){}
+  return {live:sessions.length,arch:arch};
+}
+var ZERO_NEEDS="Per començar de zero cal haver entrat amb Google i tenir connexió: les visites s'han d'esborrar també de Drive, o els altres aparells les tornarien a portar.";
+function zeroOpen(){
+  if(isTec())return;
+  if(!isLoggedIn||navigator.onLine===false){alert(uiT(ZERO_NEEDS));return}
+  var c=zeroCount();
+  if(!c.live&&!c.arch){alert(uiT("No hi ha cap visita per esborrar: aquest compte ja és net."));return}
+  uiApply($$("zeroBack"));
+  $$("zeroNote").innerHTML="<p><b>"+esc(uiT("S'esborrarà d'aquest aparell, de Drive i de tots els altres aparells del compte:"))+"</b></p>"
+    +"<ul style=\"margin:6px 0 10px 18px\">"
+    +"<li>"+esc(pl(c.live,"visita","visites")+" "+uiT("de l'app, amb les fotos, els vídeos, els informes i les despeses"))+"</li>"
+    +"<li>"+esc(pl(c.arch,"visita arxivada","visites arxivades")+" "+uiT("de l'historial de les màquines"))+"</li></ul>"
+    +"<p>"+esc(uiT("Les carpetes de les visites van a la paperera de Drive, on Google les guarda 30 dies. No hi ha cap botó per desfer-ho."))+"</p>"
+    +"<p style=\"margin-top:8px\"><b>"+esc(uiT("No es toca:"))+"</b> "+esc(uiT("la llicència, la configuració de l'empresa, la llista d'usuaris, els manuals de recanvis ni els ZIP de la carpeta d'arxiu."))+"</p>";
+  $$("zeroLbl").textContent=uiT("Per confirmar-ho, escriu {w}").replace("{w}",zeroWord());
+  $$("zeroIn").value="";$$("zeroGo").disabled=true;$$("zeroProg").textContent="";
+  $$("zeroField").style.display="";$$("zeroCancel").disabled=false;
+  $$("zeroBack").style.display="flex";
+  setTimeout(function(){focusField($$("zeroIn"))},30);
+}
+function zeroClose(){if(zeroBusy)return;$$("zeroBack").style.display="none"}
+async function zeroRun(){
+  if(zeroBusy||isTec())return;
+  if($$("zeroIn").value.trim().toUpperCase()!==zeroWord())return;
+  var token=await ensureToken();
+  if(!token||navigator.onLine===false){alert(uiT(ZERO_NEEDS));return}
+  zeroBusy=true;
+  $$("zeroGo").disabled=true;$$("zeroCancel").disabled=true;$$("zeroField").style.display="none";
+  var prog=$$("zeroProg"),bad=[],n=0;
+  function say(t){prog.textContent=t}
+  try{
+    say(uiT("Llegint Drive…"));
+    try{await loadFromDrive()}catch(e){errLog("començar de zero: llegir Drive",e)}
+    try{clearTimeout(histTimer);await histSync()}catch(e){errLog("començar de zero: llegir l'historial",e)}
+    var list=sessions.slice();n=list.length;
+    // what this device keeps apart for these visits
+    try{
+      var ids={},q=await mqList();
+      list.forEach(function(x){ids[x.id]=1});
+      for(var i=0;i<q.length;i++)if(ids[q[i].sessId])await mqDrop(q[i].qid);
+    }catch(e){errLog("començar de zero: la cua de pujades",e)}
+    list.forEach(function(x){(x.expenses||[]).forEach(function(ex){exImgs(ex).forEach(function(im){
+      if(!im||!im.id)return;
+      try{exMemDrop(im.id);if(idb){idbDel(idb,"exi:"+im.id);idbDel(idb,"exp:"+im.id)}}catch(e){}
+    })})});
+    for(var k=0;k<list.length;k++){
+      say(uiT("Esborrant la visita {a} de {b}…").replace("{a}",k+1).replace("{b}",n));
+      var ok=false;
+      try{ok=await deleteSession(list[k])}catch(e){errLog("començar de zero: una visita",e)}
+      if(!ok)bad.push(list[k]);
+    }
+    say(uiT("Netejant l'historial…"));
+    zeroHist(hist,now(),meName());
+    await histSaveLocal();
+    say(uiT("Desant a Drive…"));
+    try{await saveLocal()}catch(e){}
+    try{await saveToDrive()}catch(e){errLog("començar de zero: desar a Drive",e)}
+    try{clearTimeout(histTimer);await histSync()}catch(e){errLog("començar de zero: desar l'historial",e)}
+  }finally{zeroBusy=false}
+  $$("zeroBack").style.display="none";
+  aid=null;
+  try{nvGo("home")}catch(e){}
+  try{renderAll()}catch(e){}
+  alert(uiT("Fet: aquest compte comença de zero.")+" "+uiT("Visites esborrades:")+" "+n+".\n\n"
+    +uiT("Obre l'app amb connexió a cada un dels altres aparells: en sincronitzar, també les trauran.")
+    +(bad.length?"\n\n"+uiT("D'aquestes visites no s'ha pogut enviar la carpeta a la paperera de Drive; esborra-la a mà a Drive, dins d'Outputs:")
+      +"\n"+bad.map(function(x){return "· "+(x.folderName||sessFolderName(x))}).join("\n"):""));
+}
+$$("btnZero").addEventListener("click",zeroOpen);
+$$("zeroCancel").addEventListener("click",zeroClose);
+$$("zeroBack").addEventListener("click",function(e){if(e.target===$$("zeroBack"))zeroClose()});
+$$("zeroIn").addEventListener("input",function(){$$("zeroGo").disabled=zeroBusy||$$("zeroIn").value.trim().toUpperCase()!==zeroWord()});
+$$("zeroGo").addEventListener("click",zeroRun);
+(function(){
+  var es={"Comença de zero":"Empieza de cero","Esborra les visites de prova":"Borra las visitas de prueba",
+    "Esborra totes les visites i l'historial d'aquest compte, a tots els aparells, per començar a treballar de debò":"Borra todas las visitas y el historial de esta cuenta, en todos los aparatos, para empezar a trabajar de verdad",
+    "Esborra-ho tot":"Bórralo todo",
+    "Per començar de zero cal haver entrat amb Google i tenir connexió: les visites s'han d'esborrar també de Drive, o els altres aparells les tornarien a portar.":"Para empezar de cero hay que haber entrado con Google y tener conexión: las visitas se tienen que borrar también de Drive, o los otros aparatos las volverían a traer.",
+    "No hi ha cap visita per esborrar: aquest compte ja és net.":"No hay ninguna visita que borrar: esta cuenta ya está limpia.",
+    "S'esborrarà d'aquest aparell, de Drive i de tots els altres aparells del compte:":"Se borrará de este aparato, de Drive y de todos los demás aparatos de la cuenta:",
+    "de l'app, amb les fotos, els vídeos, els informes i les despeses":"de la app, con las fotos, los vídeos, los informes y los gastos",
+    "de l'historial de les màquines":"del historial de las máquinas",
+    "Les carpetes de les visites van a la paperera de Drive, on Google les guarda 30 dies. No hi ha cap botó per desfer-ho.":"Las carpetas de las visitas van a la papelera de Drive, donde Google las guarda 30 días. No hay ningún botón para deshacerlo.",
+    "No es toca:":"No se toca:",
+    "la llicència, la configuració de l'empresa, la llista d'usuaris, els manuals de recanvis ni els ZIP de la carpeta d'arxiu.":"la licencia, la configuración de la empresa, la lista de usuarios, los manuales de recambios ni los ZIP de la carpeta de archivo.",
+    "Per confirmar-ho, escriu {w}":"Para confirmarlo, escribe {w}",
+    "Llegint Drive…":"Leyendo Drive…","Esborrant la visita {a} de {b}…":"Borrando la visita {a} de {b}…",
+    "Netejant l'historial…":"Limpiando el historial…","Desant a Drive…":"Guardando en Drive…",
+    "Fet: aquest compte comença de zero.":"Hecho: esta cuenta empieza de cero.","Visites esborrades:":"Visitas borradas:",
+    "Obre l'app amb connexió a cada un dels altres aparells: en sincronitzar, també les trauran.":"Abre la app con conexión en cada uno de los demás aparatos: al sincronizar, también las quitarán.",
+    "D'aquestes visites no s'ha pogut enviar la carpeta a la paperera de Drive; esborra-la a mà a Drive, dins d'Outputs:":"De estas visitas no se ha podido enviar la carpeta a la papelera de Drive; bórrala a mano en Drive, dentro de Outputs:"};
+  var en={"Comença de zero":"Start from zero","Esborra les visites de prova":"Deletes the test visits",
+    "Esborra totes les visites i l'historial d'aquest compte, a tots els aparells, per començar a treballar de debò":"Deletes every visit and the history of this account, on every device, to start working for real",
+    "Esborra-ho tot":"Delete everything",
+    "Per començar de zero cal haver entrat amb Google i tenir connexió: les visites s'han d'esborrar també de Drive, o els altres aparells les tornarien a portar.":"Starting from zero needs you signed in with Google and connected: the visits have to be deleted from Drive too, or the other devices would bring them back.",
+    "No hi ha cap visita per esborrar: aquest compte ja és net.":"There is no visit to delete: this account is already clean.",
+    "S'esborrarà d'aquest aparell, de Drive i de tots els altres aparells del compte:":"This will be deleted from this device, from Drive and from every other device on the account:",
+    "de l'app, amb les fotos, els vídeos, els informes i les despeses":"in the app, with their photos, videos, reports and expenses",
+    "de l'historial de les màquines":"in the machines' history",
+    "Les carpetes de les visites van a la paperera de Drive, on Google les guarda 30 dies. No hi ha cap botó per desfer-ho.":"The visits' folders go to the Drive trash, where Google keeps them for 30 days. There is no button to undo it.",
+    "No es toca:":"Not touched:",
+    "la llicència, la configuració de l'empresa, la llista d'usuaris, els manuals de recanvis ni els ZIP de la carpeta d'arxiu.":"the licence, the company's settings, the list of users, the spare-parts manuals or the ZIPs in the archive folder.",
+    "Per confirmar-ho, escriu {w}":"To confirm, type {w}",
+    "Llegint Drive…":"Reading Drive…","Esborrant la visita {a} de {b}…":"Deleting visit {a} of {b}…",
+    "Netejant l'historial…":"Clearing the history…","Desant a Drive…":"Saving to Drive…",
+    "Fet: aquest compte comença de zero.":"Done: this account starts from zero.","Visites esborrades:":"Visits deleted:",
+    "Obre l'app amb connexió a cada un dels altres aparells: en sincronitzar, també les trauran.":"Open the app, connected, on each of the other devices: when they sync, they will drop them too.",
+    "D'aquestes visites no s'ha pogut enviar la carpeta a la paperera de Drive; esborra-la a mà a Drive, dins d'Outputs:":"The folders of these visits could not be sent to the Drive trash; delete them by hand on Drive, inside Outputs:"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 

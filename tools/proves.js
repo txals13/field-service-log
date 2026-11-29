@@ -40,7 +40,7 @@
 
   // ── the app's functions, and its clock ──
   var F={};
-  ["mergeSessionLists","visitMerge","exMergeVisit","goneBlocks","histMerge","usrMerge","markSeen","stampChanged","sStamp"]
+  ["mergeSessionLists","visitMerge","exMergeVisit","goneBlocks","histMerge","usrMerge","markSeen","stampChanged","sStamp","zeroHist"]
     .forEach(function(n){F[n]=app(n)});
   var T0=Date.UTC(2026,0,10,8,0,0),minute=0;
   function at(m){return new Date(T0+m*60000).toISOString()}
@@ -267,6 +267,30 @@
       igual(F.histMerge(m,a),m,"repetir amb A");
       igual(F.histMerge(b,m),m,"repetir amb B");
       igual(Object.keys(m.seen).sort(),["F1","F2"],"les carpetes vistes");
+    });
+
+    // ─────────────────────────────────────────────────────────────────────
+    grup("Començar de zero");
+    function offNote(m,extra){return Object.assign({s:"v1",e:"e1",at:at(m),by:"Oficina",text:"nota",mod:at(m)},extra||{})}
+    prova("totes les fitxes de l'historial passen a ser esborrats, i les notes d'oficina es retiren",function(){
+      var h=F.zeroHist(H({v1:rec("v1",10),v2:rec("v2",20,{arch:{at:at(20)}}),v3:{id:"v3",del:true,at:at(5)}},{office:{"v1|e1":offNote(15)}}),at(100),"Qui ho fa");
+      igual(Object.keys(h.visits).sort().map(function(k){return k+":"+(h.visits[k].del===true)}),["v1:true","v2:true","v3:true"],"les fitxes");
+      igual([h.visits.v1.at,h.visits.v3.at],[at(100),at(5)],"l'hora: la d'ara, i la que ja era un esborrat no es toca");
+      igual([h.office["v1|e1"].del,h.office["v1|e1"].text,h.office["v1|e1"].mod],[true,"",at(100)],"la nota");
+    });
+    prova("un altre aparell amb l'historial d'abans no torna res en fusionar",function(){
+      var old=H({v1:rec("v1",10),v2:rec("v2",20)},{office:{"v1|e1":offNote(15)}});
+      var zero=F.zeroHist(clone(old),at(100),"Qui ho fa");
+      var m=F.histMerge(old,zero);
+      cert(m.visits.v1.del===true&&m.visits.v2.del===true,"les fitxes velles no han de guanyar");
+      cert(m.office["v1|e1"].del===true,"la nota vella no ha de guanyar");
+      igual(F.histMerge(zero,old),m,"en l'altre ordre, el mateix");
+    });
+    prova("una visita escrita després de començar de zero es conserva",function(){
+      var zero=F.zeroHist(H({v1:rec("v1",10)}),at(100),"Qui ho fa");
+      var m=F.histMerge(zero,H({v1:rec("v1",150,{n:"de debò"}),v5:rec("v5",120)}));
+      cert(!m.visits.v1.del&&m.visits.v1.n==="de debò","la fitxa posterior ha de guanyar");
+      cert(!!m.visits.v5&&!m.visits.v5.del,"una visita nova no s'ha de perdre");
     });
 
     // ─────────────────────────────────────────────────────────────────────

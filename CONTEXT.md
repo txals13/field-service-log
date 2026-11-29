@@ -4340,6 +4340,46 @@ their own hashes. NOT checked: a real Google sign-in under the strict
 policy (the popup flow), a phone, an installed app — he has to repeat the
 five-minute Google test on each device.
 
+**Start from zero (version `2026-11-29 · 4`).** He: "the old app's data will
+not travel, they were made up; all the data will start with the new one" —
+and then "yes, prepare it" to a way of clearing the test visits everywhere.
+**There is no real data to migrate or to stay compatible with**; what was in
+the app and on Drive until this is run are test visits.
+- Menu › **Comença de zero** (`#btnZero`, `#zeroBack`; hidden from a
+  technician, refused by `zeroOpen`/`zeroRun` for one). Needs Google and a
+  connection. The window counts what goes and asks for a word typed in
+  (`ZERO_WORD`: ESBORRA / BORRA / DELETE).
+- `zeroRun`: reads Drive first (`loadFromDrive`, `histSync`) so a visit
+  another device made is not left behind; every visit through
+  `deleteSession` (the device's note, the tombstone in the shared history,
+  the folder to the Drive trash — the same path as deleting one by hand, so
+  every other device drops its copy at its next sync); then `zeroHist(hist,
+  now, who)` turns EVERY record of the history file into a tombstone and
+  retracts every office note; then saves the data file and the history. It
+  also drops what the device kept apart for those visits (the upload queue,
+  the tickets' pictures).
+- Not touched: licence, company settings, users' list, manuals, the archive
+  folder's ZIPs, anything on Drive the app did not make (his `Proves`
+  folder).
+- The usual rule still holds and is said in the manual: a copy CHANGED on
+  another device after that moment comes back.
+- Tests: three in `tools/proves.js` for `zeroHist` (37 in all). **While
+  adding them a fault of the test tool showed:** its Chrome keeps a profile
+  between runs and served the OLD `proves.js`, so the three new tests did not
+  run and the result still said all passed. The script tag now carries the
+  time. A count that does not move after adding tests is the sign.
+- The checker's baseline is now "unique keys missing 112" (six more log
+  labels).
+Checked in the preview with a fake Drive and two devices on one account:
+device A with two visits, a Drive folder and an archived record with an
+office note; device B adds a third visit; on A the window counts 3 + 1, the
+button stays off until the word is right, and after the run A has no visit,
+Drive's data file is `[]`, every history record is a tombstone, the note is
+retracted and the folder is in the trash; B, opened afterwards, has no visit
+left, writes nothing back, and its machines list is empty. A technician does
+not see the row; signed out it explains why not; with nothing left it says
+so. NOT checked: real Drive, real devices, a visit with photos and tickets.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

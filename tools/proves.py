@@ -22,6 +22,9 @@ el mateix codi que es publica, sense treure'n cap funcio a part.
 Quan passar-les: abans de publicar qualsevol canvi que toqui la sincronitzacio,
 el desat, l'historial o les despeses. Cal: el Chrome o l'Edge. No cal el
 servidor de les captures.
+
+Abans de les proves comprova que les empremtes de la politica de contingut
+d'index.html son les del seu codi (tools/csp.py), i si no ho son s'atura.
 """
 import functools, http.server, io, json, os, socket, sys, threading, time
 
@@ -33,6 +36,7 @@ PORT = 8421                      # sempre el mateix: un sol origen al perfil del
 
 sys.path.insert(0, HERE)
 from captures import Chrome, CHROME   # el mateix Chrome sense finestra de les captures
+import csp                            # les empremtes de la politica de contingut
 
 HOOK = "window.__fsl=function(c){return eval(c)};   // les proves: una porta cap a dins de l'app"
 
@@ -51,12 +55,11 @@ def build(src=None):
     i = max(k for k, l in enumerate(lines) if l.rstrip() == "})();")
     lines.insert(i, HOOK)
     s = "\n".join(lines)
-    # La porta es un eval, i la politica de contingut de la pagina no en deixa
-    # passar cap. Nomes en aquesta copia, que no es publica, se li permet.
-    pol = "script-src 'self' 'unsafe-inline'"
-    if s.count(pol) != 1:
-        sys.exit("no trobo la politica de contingut de la pagina: mira build() de tools/proves.py")
-    s = s.replace(pol, pol + " 'unsafe-eval'")
+    # La politica de contingut de la pagina nomes deixa executar els blocs de
+    # codi dels quals porta l'empremta, i no deixa passar cap eval. Aquesta
+    # copia, que no es publica, ha canviat el codi i la seva porta es un eval:
+    # rep les seves empremtes i, nomes ella, el permis de l'eval.
+    s = csp.fix(s, extra=["'unsafe-eval'"])
     # L'ultim </body>: els informes en HTML que fa l'app en porten un a dins.
     k = s.rfind("</body>")
     if k < 0:
@@ -130,6 +133,11 @@ def run(src=None):
 
 
 def main():
+    # Abans de res: amb les empremtes velles l'app publicada no arrencaria, i
+    # aixo no ho veu cap prova, perque la copia de prova rep les seves.
+    if not csp.check():
+        sys.exit("LES EMPREMTES de la politica de contingut no quadren amb el codi d'index.html:\n"
+                 "amb aquest fitxer l'app no arrencaria. Passa:  python tools/csp.py")
     res = run()
     bad = [r for r in res if not r.get("ok")]
     group = None

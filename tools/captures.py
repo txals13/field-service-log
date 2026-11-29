@@ -186,7 +186,11 @@ def build():
     lines = s.split("\n")
     i = max(k for k, l in enumerate(lines) if l.rstrip() == "})();")
     lines.insert(i, DRIVER)
-    io.open(GEN, "w", encoding="utf-8", newline="").write("\n".join(lines))
+    # El guio canvia el codi de l'app, i la politica de contingut de la pagina
+    # nomes deixa executar els blocs dels quals porta l'empremta: la copia
+    # necessita les seves (vegeu tools/csp.py).
+    import csp
+    io.open(GEN, "w", encoding="utf-8", newline="").write(csp.fix("\n".join(lines)))
 
 
 # ───────────────────── el minim del DevTools Protocol ─────────────────────

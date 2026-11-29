@@ -4286,6 +4286,48 @@ unreadable (message, log, the next tap opens the plain input); a file that
 never answers (message after 20 s). The merge tests pass. The checker's
 baseline is now "unique keys missing 106" (three more log labels).
 
+**THE CONTENT POLICY IS STRICT (version `2026-11-29 · 3`) — AND `index.html`
+NOW HAS A STEP BEFORE EVERY COMMIT.** He asked twice whether it was time,
+after the first policy had run with a real Google session on the computer
+and the Surface. `'unsafe-inline'` is gone from `script-src`: the only code
+written in the page that runs is the two `<script>` blocks (the error
+recorder and the app), each listed by its SHA-256.
+- **`python tools/csp.py` AFTER ANY CHANGE TO `index.html`, as the last
+  thing, before handing it over.** It recomputes the two hashes and rewrites
+  the `script-src` part of the meta tag (`--check` only compares, exit 1 if
+  stale). The hash covers every character of a block — a version bump, a
+  comment — so "I only changed a string" still needs it. **With a stale hash
+  the browser does not run the app at all, on any device**, until a corrected
+  file is published: the red bar "the app could not start" shows (the
+  recorder block puts it up, as long as its own hash holds) and nothing else.
+- The nets: `tools/proves.py` checks the hashes first and refuses to run the
+  tests on a stale file; the red bar and the "arrencada" record. There is NO
+  git hook: nothing stops a commit of a stale file by itself (offered).
+- The hash is taken over the block's text with CRLF turned into LF, which is
+  what the browser's parser does, so it does not depend on how git leaves
+  the file on disk.
+- **The tools' temporary copies change the code, so they compute their own
+  hashes with `csp.fix()`**: `tools/proves.py` (plus `'unsafe-eval'` for its
+  eval door), `tools/captures.py`. A hand-made test copy must do the same.
+- **Found by turning it on, and fixed:** the two forms (the Gemini key, the
+  licence) carried `onsubmit="return false"`, the only handlers written as
+  attributes in the whole page. Under the strict policy they would not have
+  run, and Enter in either box would have sent the form and reloaded the
+  page. Replaced by one `submit` listener on the document that prevents
+  every form from submitting. (I had told him the app had no inline
+  handlers; my search had missed these two. Told him.)
+Checked in the preview with the real strict policy: start, the six
+libraries, a PDF with Polish text built and read back, a Word file, Google's
+sign-in script and a token client, the Drive picker and its frame — no
+refusal. Code written into the page as HTML does not run by any of four
+routes (an `onerror`, an `onclick`, a `javascript:` link, a `<script>`
+element), and each attempt is logged. Enter in the two forms keeps the
+page. A copy whose app block was changed after the hashes were made shows
+the red bar and logs it. The captures tool and the merge tests run with
+their own hashes. NOT checked: a real Google sign-in under the strict
+policy (the popup flow), a phone, an installed app — he has to repeat the
+five-minute Google test on each device.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

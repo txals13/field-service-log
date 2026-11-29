@@ -19,17 +19,23 @@
        fetched through the Drive API and shown as blobs; none is an address).
      · Frames: the report preview (srcdoc, which inherits this policy) and
        Google's own (sign-in, the Drive picker).
-     WHAT IT DOES NOT DO, so nobody counts on it: 'unsafe-inline' is still
-     there for scripts — the app's own code is two inline blocks — so text
-     that slipped past the escaping as an event handler would still run, and
-     could still leave by sending the page somewhere (a navigation is not
-     something a policy stops). Closing that needs the hash of each inline
-     block in place of 'unsafe-inline', recomputed at every change: possible
-     (the app has no inline handlers and no eval), proposed, not decided.
-     A meta policy cannot say frame-ancestors either.
+     STRICT SINCE 2026-11-29 · 3: NO 'unsafe-inline' FOR SCRIPTS. The only
+     code written in the page that may run is the two blocks below (the error
+     recorder and the app), each named in script-src by its SHA-256. Text that
+     slips past the escaping as an event handler, or as a script, does not
+     run. It could be done without touching the app: it has no inline
+     handlers, no javascript: links and no eval.
+     >>> AFTER ANY CHANGE TO THIS FILE, RUN  python tools/csp.py  <<<
+     It recomputes the two hashes. With a stale hash the browser does not run
+     the app at all: the red bar "the app could not start" (put up by the
+     first block, if ITS hash still holds) and nothing else, on every device,
+     until the corrected file is published. tools/proves.py refuses to run
+     the tests on a file whose hashes are stale.
+     Styles keep 'unsafe-inline' (the app writes style attributes everywhere).
+     A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-j8V+LNy/Mos0Fj62OVWsQhqHo+IkB+YOF1VEUIsGPfw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2326,7 +2332,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
            any form are one "form" to Chrome, so this password field turned
            the Tag box — a text field above it in the page — into a "username",
            and the phone offered saved passwords there, on top of the tag list. -->
-      <form id="gemForm" autocomplete="off" onsubmit="return false">
+      <form id="gemForm" autocomplete="off">
         <div class="field"><label>Clau de l'API</label><input type="password" id="gemIn" placeholder="AQ.&hellip;" autocomplete="new-password" spellcheck="false"></div>
       </form>
       <div class="ts-note">El corrector i la traducci&oacute; dels informes van amb Gemini. La clau no viatja amb l'aplicaci&oacute;: es desa nom&eacute;s en aquest navegador, i no va ni a Drive ni als ZIP ni a les c&ograve;pies de seguretat &mdash; per aix&ograve; cal escriure-la un cop a cada dispositiu.</div>
@@ -2342,7 +2348,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     <div class="modal" style="max-width:min(96vw,520px)">
       <div class="modal-title">&#128274; Llic&egrave;ncia</div>
       <div id="licNote" class="ts-note" style="margin-bottom:10px">&mdash;</div>
-      <form id="licForm" autocomplete="off" onsubmit="return false">
+      <form id="licForm" autocomplete="off">
         <div class="field"><label>La llic&egrave;ncia, tal com l'has rebuda</label><input type="text" id="licIn" placeholder="FSL1.&hellip;" autocomplete="off" spellcheck="false" style="font-family:monospace"></div>
       </form>
       <div class="ts-note">Es desa nom&eacute;s en aquest aparell i no viatja enlloc: ni a Drive, ni als ZIP, ni a les c&ograve;pies de seguretat &mdash; per aix&ograve; cal escriure-la un cop a cada aparell. No li cal cobertura: es comprova aqu&iacute; mateix, i per tant funciona en una planta sense senyal. El nom del titular surt al peu de cada informe.</div>
@@ -9357,7 +9363,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 2";
+var APP_VERSION="2026-11-29 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23647,6 +23653,13 @@ diagMenuPaint();
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
+// NO FORM IN THIS APP EVER SUBMITS (2026-11-29 · 3). The two forms there are
+// (the Gemini key and the licence; they are forms so the browser treats their
+// boxes as a group) carried `onsubmit="return false"`, and the strict content
+// policy refuses a handler written as an attribute: Enter in either box would
+// have sent the form and reloaded the page. One listener for the whole
+// document instead, so a form added later cannot forget it.
+document.addEventListener("submit",function(e){e.preventDefault()});
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 

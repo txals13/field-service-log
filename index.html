@@ -2950,6 +2950,7 @@ function filtPanelHTML(){
 }
 var pExif=0, pExifEdit=0, pExifFix=0;
 var corrPrev={};   // "✓ Corregeix": the text as it was, so one more tap undoes it
+var corrSync={};   // ... and, per box, the function that redraws its button (see wireCorrect)
 // The resolution being edited: its media, and whether the entry has one at all.
 var fImgs=[], fixOn=false;
 // THE RESOLUTION'S OWN TIME (nou · 2026-11-16 · 1). "Poder afegir hores a la
@@ -8842,6 +8843,7 @@ function openEdit(entryId){
   fTsTouched=false;fTsSug="";$$("fTs").value="";$$("fTsNote").textContent="";
   $$("fSev").value=(fx&&fx.severity)||"ok";
   $$("fText").value=(fx&&fx.text)||"";
+  corrDrop("eText");corrDrop("fText");   // another entry's text: its correction's undo is not this one's
   fillCloses(active,entry);
   rEThumbs();rFThumbs();rEParts();clearPartForm();renderFixUI();
   var sessR=sessions.find(function(s){return s.id===aid});
@@ -8957,7 +8959,7 @@ $$("fTs").addEventListener("input",function(){fTsTouched=true;fixTsShow()});
 $$("fTsNow").addEventListener("click",function(){$$("fTs").value=tsToInput(now());fTsTouched=true;fixTsShow()});
 $$("fixDel").addEventListener("click",function(){
   if(($$("fText").value.trim()||fImgs.length)&&!confirm(uiT("Vols treure la resolució d'aquesta entrada? El problema i la seva descripció es queden com estan.")))return;
-  fixOn=false;fImgs=[];$$("fText").value="";fTsTouched=false;fTsSug="";$$("fTs").value="";renderFixUI();
+  fixOn=false;fImgs=[];$$("fText").value="";corrDrop("fText");fTsTouched=false;fTsSug="";$$("fTs").value="";renderFixUI();
 });
 $$("fAddPhoto").addEventListener("click",function(){pickMedia("fFileIn",function(e){handleFiles(e,"fix")})});
 wireCapture("fCam","fCamIn","fix");
@@ -9323,7 +9325,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-27 · 1";
+var APP_VERSION="2026-11-29 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -13401,16 +13403,38 @@ function openLic(msg){
   $$("licBack").style.display="flex";
   setTimeout(function(){focusField($$("licIn"))},30);
 }
+// THE UNDO BELONGS TO ONE TEXT, NOT TO THE BOX (2026-11-29). The edit window,
+// the "how it ended" box and the timesheet's remarks are wired once and then
+// filled again and again by code, which raises no "input" event: the undo of
+// a correction made in one entry was still there when the window opened on
+// ANOTHER entry — the button said "Desfés" (the user: "it shows as if I had
+// corrected, which I did before in another entry"), and pressing it would
+// have put the first entry's old text into the second. Two guards:
+//   · whoever fills a box by code says so (corrDrop), and the undo goes;
+//   · and wherever the undo is looked at, it only counts while the box still
+//     holds exactly the corrected text (`live`), so a filler that forgets
+//     cannot bring the fault back.
+// (corrSync is declared beside corrPrev, at the top: wireCorrect runs before
+// this line is reached.)
+function corrDrop(fieldId){
+  delete corrPrev[fieldId];delete corrPrev[fieldId+"|out"];
+  if(corrSync[fieldId])corrSync[fieldId]();
+}
 function wireCorrect(btnId,fieldId,compact){
   var b=$$(btnId),f=$$(fieldId);
   if(!b||!f)return;
   // Re-rendered pane = a new, empty field: an undo left from the session before
   // would paste its text into this one.
   delete corrPrev[fieldId];delete corrPrev[fieldId+"|out"];
-  function rest(){b.disabled=false;b.innerHTML=corrPrev[fieldId]!=null?(compact?"&#8630;":"&#8630; Desfés"):(compact?"&#10003;":"&#10003; Corregeix")}
-  f.addEventListener("input",function(){if(corrPrev[fieldId]!=null&&f.value!==corrPrev[fieldId+"|out"]){delete corrPrev[fieldId];delete corrPrev[fieldId+"|out"];rest()}});
+  function live(){
+    if(corrPrev[fieldId]!=null&&f.value!==corrPrev[fieldId+"|out"]){delete corrPrev[fieldId];delete corrPrev[fieldId+"|out"]}
+    return corrPrev[fieldId]!=null;
+  }
+  function rest(){b.disabled=false;b.innerHTML=live()?(compact?"&#8630;":"&#8630; Desfés"):(compact?"&#10003;":"&#10003; Corregeix")}
+  corrSync[fieldId]=rest;
+  f.addEventListener("input",rest);
   b.addEventListener("click",async function(){
-    if(corrPrev[fieldId]!=null){                       // undo
+    if(live()){                                        // undo
       f.value=corrPrev[fieldId];
       delete corrPrev[fieldId];delete corrPrev[fieldId+"|out"];
       f.dispatchEvent(new Event("input",{bubbles:true}));
@@ -17030,7 +17054,7 @@ function openTimesheet(){
   // whatever was chosen last.
   tsCols=tsColsOf(T)||tsColDef();
   if(tsCols.indexOf("date")<0)tsCols.unshift("date");
-  $$("tsRem").value=T.remarks||"";
+  $$("tsRem").value=T.remarks||"";corrDrop("tsRem");
   $$("tsTechName").value=T.techName||active.tech||"";
   $$("tsCliName").value=T.cliName||contactLine(active)||"";
   $$("tsBack").style.display="flex";

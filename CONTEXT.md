@@ -4199,6 +4199,36 @@ of those breaks on a device, `classic/` has no policy and the same data.
 Still proposed and not done from that review: the hashes (above), a version
 number in the data files, a recovery drill.
 
+**The corrector's undo no longer follows the box into another entry (version
+`2026-11-29 · 1`).** Found by him while testing the content policy, with a
+screenshot: editing an entry he had not corrected, the button under the
+description said "↶ Desfés" — "it shows as if I had corrected, which I did
+before in another entry". Not the policy's doing and not new: `wireCorrect`
+keeps the text from before a correction in `corrPrev[fieldId]`, and three
+boxes are wired once and then refilled by code (the edit window's `eText`,
+its "how it ended" `fText`, the timesheet's `tsRem`), which raises no
+`input` event. So the undo of entry A was still armed when the window opened
+on entry B, and pressing it would have put A's old text into B.
+- `corrDrop(fieldId)` drops the undo and redraws the button; called by
+  `openEdit` (both boxes), by the "remove the resolution" button and where
+  the timesheet fills its remarks.
+- Inside `wireCorrect`, `live()`: the undo only counts while the box still
+  holds exactly the corrected text. A filler that forgets `corrDrop` cannot
+  bring the fault back.
+- **`corrSync` is declared at the top beside `corrPrev`, not beside
+  `wireCorrect`**: `wireCorrect` is CALLED at the top level thousands of
+  lines before the line it is written on. My first version declared it
+  below and the app did not start — caught at once in the preview, by the
+  red bar and the error log added three days earlier. Lesson: a `var` a
+  top-level call needs must sit above that call, wherever its function is.
+- `classic/` has the same fault and was not touched.
+Checked in the preview with the corrector stubbed: correct entry A, open
+entry B — the button says "Corregeix" and B's text is its own; correct and
+undo B; a text put in the box by code without notice is not overwritten by
+a stale undo; typing after a correction drops the undo as before; the other
+two boxes are cleared on opening. The merge tests pass. NOT checked: with
+Gemini itself.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

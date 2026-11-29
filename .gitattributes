@@ -1,3 +1,6 @@
 # Les llibreries de lib/ es publiquen byte per byte tal com es van baixar:
 # git no n'ha de convertir els salts de linia (vegeu lib/README.md).
 lib/** -text
+
+# L'avis de git es un guio de shell: amb salts de linia de Windows no s'executa.
+tools/pre-commit.sh text eol=lf

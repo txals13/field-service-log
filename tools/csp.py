@@ -5,6 +5,8 @@
     python tools/csp.py --check    # nomes ho comprova: surt amb 1 si no quadren
 
 S'HA DE PASSAR DESPRES DE QUALSEVOL CANVI A index.html, abans del commit.
+(tools/pre-commit.sh, si esta instal·lat com a avis de git, atura el commit
+d'un index.html que no quadri: fa servir --check-stdin.)
 
 Per que: la politica de contingut de la pagina (l'etiqueta meta del principi
 d'index.html) ja no deixa executar "qualsevol codi escrit dins de la pagina".
@@ -79,6 +81,15 @@ def check(path=SRC):
 
 
 def main():
+    if "--check-stdin" in sys.argv[1:]:
+        # Per a l'avis de git (tools/pre-commit.sh): el fitxer tal com entrara
+        # al commit arriba per l'entrada, no es llegeix el del disc.
+        html = sys.stdin.buffer.read().decode("utf-8")
+        try:
+            ok = len(hashes(html)) == 2 and fix(html) == html
+        except ValueError:
+            ok = False
+        sys.exit(0 if ok else 1)
     html = io.open(SRC, encoding="utf-8", newline="").read()
     n = len(hashes(html))
     if n != 2:

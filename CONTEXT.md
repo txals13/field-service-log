@@ -4301,8 +4301,20 @@ recorder and the app), each listed by its SHA-256.
   file is published: the red bar "the app could not start" shows (the
   recorder block puts it up, as long as its own hash holds) and nothing else.
 - The nets: `tools/proves.py` checks the hashes first and refuses to run the
-  tests on a stale file; the red bar and the "arrencada" record. There is NO
-  git hook: nothing stops a commit of a stale file by itself (offered).
+  tests on a stale file; the red bar and the "arrencada" record; and, since
+  the same day at his "yes", **a git pre-commit hook on HIS computer**:
+  `tools/pre-commit.sh`, copied to `.git/hooks/pre-commit`. When a commit
+  includes `index.html` it pipes the file AS STAGED (`git show :index.html`)
+  into `python tools/csp.py --check-stdin` and stops the commit, with what
+  to do, if the hashes are not those of its code (or if no Python is found).
+  A commit without `index.html` is not looked at. Hooks are not part of a
+  repository: on another computer or a fresh clone it has to be copied
+  again (`cp tools/pre-commit.sh .git/hooks/pre-commit`), and an edit made
+  on github.com does not pass through it. `.gitattributes` keeps the script's
+  line endings as LF, or sh would not run it. Checked with a throwaway index
+  (nothing committed): a commit without `index.html` passes, one with fresh
+  hashes passes, one with stale hashes and one whose script blocks are not
+  the two are stopped.
 - The hash is taken over the block's text with CRLF turned into LF, which is
   what the browser's parser does, so it does not depend on how git leaves
   the file on disk.

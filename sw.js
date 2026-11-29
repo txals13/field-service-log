@@ -66,7 +66,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS_CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS_CACHE && k !== SHARE_CACHE).map(k => caches.delete(k))))
       .then(netejaVelles)
       .then(() => self.clients.claim())
   );
@@ -196,8 +196,34 @@ self.addEventListener("message", e => {
   else if(e.data === "libs?") e.waitUntil(contesta());
 });
 
+/* COMPARTIR CAP A L'APP (2026-11-29). El manifest diu a Android que l'app rep
+   fotos i videos (share_target): des de la camera o la galeria del telefon,
+   "Comparteix" > Field Service Log. Android obre l'app amb un POST a
+   ./compartir que porta els fitxers, i un servidor de pagines com GitHub no en
+   sap fer res: l'aten aquest worker. Desa cada fitxer en una memoria a part
+   (SHARE_CACHE, amb el nom i la data a les capcaleres) i contesta amb un salt
+   a l'app, que en arrencar els troba i pregunta a quina visita van. Funciona
+   igual sense cobertura. Els fitxers s'hi queden fins que l'app els desa o
+   l'usuari els descarta: si l'app es tanca a mig cami, no es perden. */
+const SHARE_CACHE = "fsl-share-1";
+const SHARE_PATH = new URL("./compartir", self.location.href).pathname;
+async function rebCompartit(req){
+  try{
+    const fd = await req.formData();
+    const files = fd.getAll("fitxers").filter(f => f && typeof f === "object" && "size" in f && f.size);
+    const cache = await caches.open(SHARE_CACHE);
+    const t = Date.now();
+    await Promise.all(files.map((f, i) => cache.put(
+      new URL("./__compartit/" + t + "-" + ("00" + i).slice(-3), self.location.href).href,
+      new Response(f, {headers: {"Content-Type": f.type || "application/octet-stream",
+        "X-Nom": encodeURIComponent(f.name || ""), "X-Data": String(f.lastModified || t)}}))));
+  }catch(err){}
+  return Response.redirect(new URL("./?accio=compartit", self.location.href).href, 303);
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
+  if(req.method === "POST" && new URL(req.url).pathname === SHARE_PATH){ e.respondWith(rebCompartit(req)); return; }
   if(req.method !== "GET") return;
   /* Les llibreries dels CDN: de la memòria pròpia, perquè l'informe surti
      sense cobertura. */

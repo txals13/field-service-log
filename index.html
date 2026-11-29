@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-l9dDSWVgFCDbKhVqEji2ip5tZzpavaZeXWiVOVz0jNk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-78hOuW3iMhSKlDT4J1FkPeUkdJg0WswEUmnOIzsjYy0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -905,6 +905,9 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .diag-none{font-size:12.5px;color:var(--tx3);padding:8px 0}
 .foto-note{font-size:14px;line-height:1.45;margin-bottom:6px}
 .foto-go{display:block;width:100%;min-height:104px;font-size:21px;font-weight:700;border-radius:18px;margin:14px 0 2px}
+.share-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.share-thumbs img,.share-thumbs span{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tx3);text-align:center}
+.share-go{display:block;width:100%;min-height:56px;font-size:16px;font-weight:700;border-radius:14px;margin:10px 0 0}
 .mh-off .tx{flex:1;min-width:0;font-size:13.5px}
 .mh-off .tx span{display:block;font-size:12px;color:var(--tx3)}
 .nv-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;font-size:15px}
@@ -1820,6 +1823,23 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="modal-actions">
         <button id="usrAdd">+ Afegeix un tècnic</button>
         <button class="btn-gold" id="usrClose">Tanca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photos and videos shared into the app from the phone (the manifest's share_target) -->
+  <div class="modal-back" id="shareBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,460px)">
+      <div class="modal-title">Fitxers compartits</div>
+      <div id="shareNote" class="foto-note" data-noui></div>
+      <div id="shareThumbs" class="share-thumbs" data-noui></div>
+      <div class="field" id="sharePickBox" style="display:none"><label for="sharePick">Visita</label><select id="sharePick" data-noui></select></div>
+      <button type="button" class="btn-gold share-go" id="shareOne" data-noui></button>
+      <button type="button" class="share-go" id="shareEach" style="display:none">Una entrada per fitxer</button>
+      <div class="modal-actions">
+        <button id="shareNew" style="display:none">Nova visita</button>
+        <button class="btn-danger" id="shareDrop">Descarta'ls</button>
+        <button id="shareClose">Més tard</button>
       </div>
     </div>
   </div>
@@ -9185,7 +9205,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose"};
+  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -9395,7 +9415,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 5";
+var APP_VERSION="2026-11-29 · 6";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23927,6 +23947,144 @@ $$("fotoBack").addEventListener("click",function(e){if(e.target===$$("fotoBack")
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
+// ── FILES SHARED INTO THE APP (2026-11-29 · 6) ───────────────────────────────
+// The other answer to "open the app on the camera by pressing twice": the
+// power button's double press already opens the PHONE's camera; from there
+// (or from the gallery) "Share" > Field Service Log. The manifest declares
+// the app as a target for pictures and videos; Android opens it with a POST
+// that only the service worker can take (sw.js, rebCompartit), which leaves
+// the files in a cache of their own and jumps to the app.
+// Here: at every start the app looks in that cache. If there is something, a
+// sheet says how many, shows them, and asks which open visit they go to (the
+// one worked on last first, as the shortcut "Foto" does) and how: one entry
+// with all of them, or one entry each. They are added by the composer's own
+// path (handleFiles + addEntry), so names, times from the photo, uploads and
+// the queue behave as with any photo; a half-written entry in that visit
+// takes them instead, and stays for its author to add.
+// The files leave the cache only once they are in a visit, or on "Descarta":
+// "Més tard", a closed app or a failure leaves them waiting for the next
+// start.
+var SHARE_CACHE="fsl-share-1",shareFiles=[],shareKeys=[],shareUrls=[],shareBusy=false;
+async function shareRead(){
+  shareFiles=[];shareKeys=[];
+  try{
+    if(!window.caches)return 0;
+    var c=await caches.open(SHARE_CACHE),ks=(await c.keys()).slice();
+    ks.sort(function(a,b){return a.url<b.url?-1:a.url>b.url?1:0});
+    for(var i=0;i<ks.length;i++){
+      var r=await c.match(ks[i]);if(!r)continue;
+      var b=await r.blob(),type=r.headers.get("Content-Type")||b.type||"",nm="";
+      try{nm=decodeURIComponent(r.headers.get("X-Nom")||"")}catch(e){}
+      if(!nm)nm="compartit_"+(i+1)+(/^video\//.test(type)?".mp4":".jpg");
+      shareFiles.push(new File([b],nm,{type:type,lastModified:+r.headers.get("X-Data")||Date.now()}));
+      shareKeys.push(ks[i]);
+    }
+  }catch(e){errLog("llegir els fitxers compartits",e)}
+  return shareFiles.length;
+}
+async function shareForget(){
+  try{var c=await caches.open(SHARE_CACHE);await Promise.all(shareKeys.map(function(k){return c["delete"](k)}))}catch(e){}
+  shareFiles=[];shareKeys=[];
+}
+function shareShow(){
+  var l=fotoVisits(),sel=$$("sharePick"),n=shareFiles.length;
+  uiApply($$("shareBack"));
+  shareUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});shareUrls=[];
+  $$("shareThumbs").innerHTML=shareFiles.slice(0,8).map(function(f){
+    if(/^image\//.test(f.type||"")){var u=URL.createObjectURL(f);shareUrls.push(u);return "<img src=\""+u+"\" alt=\"\">"}
+    return "<span>"+esc(uiT("vídeo"))+"</span>";
+  }).join("")+(n>8?"<span>+"+(n-8)+"</span>":"");
+  var has=l.length>0;
+  if(has){
+    sel.innerHTML=l.map(function(x){return "<option value=\""+esc(x.id)+"\">"+esc(fotoLabel(x))+"</option>"}).join("");
+    sel.value=l[0].id;
+    $$("shareNote").textContent=pl(n,"fitxer rebut","fitxers rebuts")+". "
+      +(l.length===1?uiT("Es desaran en aquesta visita:")+" "+fotoLabel(l[0]):uiT("Tria a quina visita es desen."));
+  }else{
+    sel.innerHTML="";
+    $$("shareNote").textContent=pl(n,"fitxer rebut","fitxers rebuts")+". "+uiT("No hi ha cap visita oberta en aquest aparell: crea'n una, i es quedaran esperant fins que tornis a obrir l'app.");
+  }
+  $$("sharePickBox").style.display=l.length>1?"":"none";
+  $$("shareOne").style.display=has?"":"none";
+  $$("shareOne").textContent=uiT(n>1?"Una entrada amb tots":"Afegeix-lo a la visita");
+  $$("shareEach").style.display=has&&n>1?"":"none";
+  $$("shareNew").style.display=has?"none":"";
+  $$("shareBack").style.display="flex";
+}
+function shareClose(){
+  $$("shareBack").style.display="none";
+  shareUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});shareUrls=[];
+}
+function shareWait(ok,ms){
+  return new Promise(function(res){var n=0;(function go(){if(ok()||n>=ms){res();return}n+=100;setTimeout(go,100)})()});
+}
+async function shareAdd(each){
+  if(shareBusy||!shareFiles.length)return;
+  var id=$$("sharePick").value;
+  if(!sessions.some(function(x){return x.id===id&&x.status==="open"}))return;
+  shareBusy=true;
+  var files=shareFiles.slice();
+  shareClose();
+  try{
+    nvOpen(id,"log");                 // the composer lives in the timeline
+    var t=$$("entIn");
+    if(!t)throw new Error("composer missing");
+    if(t.value.trim()||pImgs.length){
+      // a half-written entry: the files join it, and it is its author's to add
+      handleFiles({target:{files:files,value:""}},"pend");
+      m2Show("compose");
+    }else{
+      var groups=(each&&files.length>1)?files.map(function(f){return [f]}):[files];
+      for(var i=0;i<groups.length;i++){
+        handleFiles({target:{files:groups[i],value:""}},"pend");
+        await shareWait(function(){return pExif<=0},8000);   // the photo's own time is read first
+        addEntry();
+        await shareWait(function(){return !pImgs.length},6000);
+      }
+    }
+    await shareForget();
+  }catch(e){
+    errLog("desar els fitxers compartits",e);
+    alert(uiT("No s'han pogut desar els fitxers compartits. No s'han perdut: tornaran a sortir quan obris l'app."));
+  }finally{shareBusy=false}
+}
+async function shareBoot(){
+  try{
+    if(/[?&]accio=compartit(?:&|$)/.test(location.search||"")){
+      var u=new URL(location.href);u.searchParams["delete"]("accio");
+      history.replaceState(history.state,"",u.pathname+u.search+u.hash);
+    }
+  }catch(e){}
+  if(await shareRead())shareShow();
+}
+$$("shareOne").addEventListener("click",function(){shareAdd(false)});
+$$("shareEach").addEventListener("click",function(){shareAdd(true)});
+$$("shareClose").addEventListener("click",shareClose);
+$$("shareNew").addEventListener("click",function(){shareClose();openNewModal()});
+$$("shareDrop").addEventListener("click",async function(){
+  if(shareBusy)return;
+  if(!confirm(uiT("Vols descartar els fitxers compartits? No s'afegiran a cap visita.")))return;
+  await shareForget();shareClose();
+});
+$$("shareBack").addEventListener("click",function(e){if(e.target===$$("shareBack"))shareClose()});
+(function(){
+  var es={"Fitxers compartits":"Archivos compartidos","Una entrada per fitxer":"Una entrada por archivo","Descarta'ls":"Descártalos","Més tard":"Más tarde",
+    "Una entrada amb tots":"Una entrada con todos","Afegeix-lo a la visita":"Añádelo a la visita","vídeo":"vídeo",
+    "fitxer rebut":"archivo recibido","fitxers rebuts":"archivos recibidos",
+    "Es desaran en aquesta visita:":"Se guardarán en esta visita:","Tria a quina visita es desen.":"Elige en qué visita se guardan.",
+    "No hi ha cap visita oberta en aquest aparell: crea'n una, i es quedaran esperant fins que tornis a obrir l'app.":"No hay ninguna visita abierta en este aparato: crea una, y se quedarán esperando hasta que vuelvas a abrir la app.",
+    "No s'han pogut desar els fitxers compartits. No s'han perdut: tornaran a sortir quan obris l'app.":"No se han podido guardar los archivos compartidos. No se han perdido: volverán a salir cuando abras la app.",
+    "Vols descartar els fitxers compartits? No s'afegiran a cap visita.":"¿Quieres descartar los archivos compartidos? No se añadirán a ninguna visita."};
+  var en={"Fitxers compartits":"Shared files","Una entrada per fitxer":"One entry per file","Descarta'ls":"Discard them","Més tard":"Later",
+    "Una entrada amb tots":"One entry with all of them","Afegeix-lo a la visita":"Add it to the visit","vídeo":"video",
+    "fitxer rebut":"file received","fitxers rebuts":"files received",
+    "Es desaran en aquesta visita:":"They will be saved in this visit:","Tria a quina visita es desen.":"Pick the visit they are saved in.",
+    "No hi ha cap visita oberta en aquest aparell: crea'n una, i es quedaran esperant fins que tornis a obrir l'app.":"There is no open visit on this device: create one, and they will wait until you open the app again.",
+    "No s'han pogut desar els fitxers compartits. No s'han perdut: tornaran a sortir quan obris l'app.":"The shared files could not be saved. They are not lost: they will show again when you open the app.",
+    "Vols descartar els fitxers compartits? No s'afegiran a cap visita.":"Discard the shared files? They will not be added to any visit."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 
@@ -23976,6 +24134,7 @@ $$("content").innerHTML="<div class=\"empty\"><span class=\"spinner\"></span><di
   }
   updateAuthUI();
   fotoBoot();                       // opened from the shortcut "Foto": straight to its one button
+  shareBoot();                      // files shared into the app from the phone, waiting to be placed
 })();
 
 // The last line of the app's script: the recorder above it reads this once the

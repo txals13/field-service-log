@@ -4418,6 +4418,48 @@ whole point: an installed app on a real Android phone — whether the shortcut
 appears (Chrome refreshes an installed app's manifest in its own time, up to
 a day or a reinstall), and the camera opening from it.
 
+**Sharing photos into the app on Android (version `2026-11-29 · 6`).** The "B"
+of the suggestions he had asked for ("També la B"): the power button's double
+press already opens the phone's camera; from there, or from the gallery,
+Share > Field Service Log.
+- `manifest.webmanifest`: `share_target` — POST, multipart, to `./compartir`,
+  one field `fitxers` accepting `image/*` and `video/*`.
+- `sw.js`: a static host cannot take a POST, so the worker does
+  (`rebCompartit`, matched by `SHARE_PATH` before the "GET only" line). It
+  stores each file in its own cache, **`fsl-share-1` (`SHARE_CACHE`, kept by
+  the activate handler's list of caches not to delete)**, under
+  `./__compartit/<time>-<n>`, with the name and the date in `X-Nom` /
+  `X-Data`, and answers with a 303 to `./?accio=compartit`.
+- The app: `shareBoot()` at the end of every start reads that cache
+  (`shareRead`) whatever the address says; if there is something, `#shareBack`
+  shows how many, their pictures, the open visits (`fotoVisits`, the one
+  worked on last first) and the choice: one entry with all (`shareAdd(false)`)
+  or one each (`shareAdd(true)`). Adding goes through the composer's own
+  path — `handleFiles(…,"pend")`, wait for `pExif`, `addEntry()` — so names,
+  the photo's own time, uploads and the video queue behave as always. The
+  cache is emptied only once the files are in a visit or on "Descarta'ls";
+  "Més tard", a closed app or an error leaves them for the next start.
+- **Known and told to him:** sharing makes Android open the app again (the
+  POST is a navigation), so the text of an entry being written and not yet
+  added is lost. Not new in kind — closing the app does the same — but this
+  flow invites it. Found while testing that `renderAll()` empties the
+  composer's box; in normal use the sync avoids redrawing while something is
+  typed (`hasUnsaved`), so that is not a fault by itself. Keeping a draft of
+  the composer's text was offered, not built. (The branch of `shareAdd` for
+  "a composer that already holds something" can only see attached files, not
+  text, and at a start there are none: it is a guard, not a feature.)
+Checked in the preview at phone size: a POST with three pictures to
+`/compartir` is taken by the worker, stored with their names (one with
+spaces and accents) and answered with the jump; the sheet shows 3, their
+pictures and the two open visits; "one each" gives three entries with the
+photo's time, "one with all" one entry with two pictures in the other visit;
+a single file gets the one button; "Més tard" keeps them, "Descarta'ls"
+empties the cache; with no open visit they wait; "back" closes the sheet.
+The merge tests pass. NOT checked, and it is what matters: a real Android
+phone — the app appearing in the share list (after the installed app
+refreshes its manifest, as with the shortcut), a real photo from the camera,
+several at once, a video.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -1,9 +1,10 @@
 /* Service worker del Field Service Log.
    Fins al 2026-11-23 era el de la còpia nova (carpeta nou/); des del dia del
-   canvi és el de l'app, a l'arrel. L'app vella té el seu a classic/, igual que
-   aquest tret de la tipografia: si un dia es canvien els noms de les memòries
-   cau d'aquí, s'han de canviar també allà, perquè van per domini i no per
-   carpeta, i cada worker esborra, en activar-se, les que no porten el seu nom.
+   canvi és el de l'app, a l'arrel. L'app vella (classic/) es va retirar el
+   2026-11-29: aquella carpeta i nou/ ja només redirigeixen cap aqui, amb un
+   worker cadascuna que no fa res mes que treure's. Aquest es, doncs, l'unic
+   worker de l'app; les memories cau van per domini i no per carpeta, i en
+   activar-se esborra les que no porten el seu nom.
    Ha de ser un fitxer servit per http(s): registrar-lo des d'una URL blob: el
    navegador ho rebutja («The URL protocol of the script is not supported»).
 
@@ -66,9 +67,26 @@ self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
       .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS_CACHE).map(k => caches.delete(k))))
+      .then(netejaVelles)
       .then(() => self.clients.claim())
   );
 });
+
+/* A classic/ i a nou/ hi havia hagut una altra copia de l'app, cadascuna amb el
+   seu worker, i totes desaven a la mateixa memoria ("fsl-v2"). Un cop aquells
+   workers es treuen, aquelles carpetes passen a ser d'aquest —el seu abast es
+   tot el que penja de l'arrel—, i sense cobertura `respon` hauria servit l'app
+   vella que hi quedava desada. Aqui s'esborra, a cada aparell, el primer cop
+   que aquest worker s'activa. El que s'hi torni a desar es la pagina que
+   redirigeix. */
+async function netejaVelles(){
+  try{
+    const cache = await caches.open(CACHE);
+    const velles = ["./classic/", "./nou/"].map(p => new URL(p, self.location.href).href);
+    const keys = await cache.keys();
+    await Promise.all(keys.filter(r => velles.some(v => r.url.indexOf(v) === 0)).map(r => cache.delete(r)));
+  }catch(err){}
+}
 
 async function respon(req){
   const cache = await caches.open(CACHE);

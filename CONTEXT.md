@@ -4229,6 +4229,31 @@ a stale undo; typing after a correction drops the undo as before; the other
 two boxes are cleared on opening. The merge tests pass. NOT checked: with
 Gemini itself.
 
+**The old app is gone: `classic/` only redirects (2026-11-29; `index.html`
+not touched, no new version).** He: "we have left the classic app behind, we
+concentrate on this one only", and then "yes, take it out". Everything in
+this file that calls `classic/` an emergency exit, or says its worker must
+follow the root's cache names, is history from here on. **There is ONE app
+and ONE service worker.**
+- `classic/` keeps two small files, exactly as `nou/` does, and the manifest
+  and icons are deleted: `classic/index.html` unregisters that folder's
+  worker and goes to `../` (keeping `?perfil=`), and `classic/sw.js` is a
+  worker that only removes itself. **They cannot simply be deleted yet:** a
+  device that had the old app open or installed still holds its worker, a
+  browser that finds no `sw.js` there keeps the old one, and offline that
+  worker would go on serving the old app from its cache — on the same data.
+  Once no device can still have it (a few months), both folders can go.
+- **The root `sw.js` now drops what `classic/` and `nou/` left in the shared
+  cache** (`netejaVelles`, on activate). Found while testing: when those
+  workers go, their folders fall under the root worker's scope, and with no
+  network `respon` would have answered with the old app's stored page.
+Checked in the preview, starting from the old app really registered and
+cached there: opening `classic/?perfil=x` lands on the app with the profile
+kept and no worker left at `/classic/`; after the root worker updates, the
+shared cache holds nothing of either folder and the libraries' cache is
+untouched; a later visit to `classic/` stores only the 1.7 kB redirect. NOT
+checked: an installed copy of the old app on a real device.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

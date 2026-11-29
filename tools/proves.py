@@ -51,6 +51,12 @@ def build(src=None):
     i = max(k for k, l in enumerate(lines) if l.rstrip() == "})();")
     lines.insert(i, HOOK)
     s = "\n".join(lines)
+    # La porta es un eval, i la politica de contingut de la pagina no en deixa
+    # passar cap. Nomes en aquesta copia, que no es publica, se li permet.
+    pol = "script-src 'self' 'unsafe-inline'"
+    if s.count(pol) != 1:
+        sys.exit("no trobo la politica de contingut de la pagina: mira build() de tools/proves.py")
+    s = s.replace(pol, pol + " 'unsafe-eval'")
     # L'ultim </body>: els informes en HTML que fa l'app en porten un a dins.
     k = s.rfind("</body>")
     if k < 0:

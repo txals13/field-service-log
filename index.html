@@ -2,6 +2,34 @@
 <html lang="ca">
 <head>
 <meta charset="UTF-8">
+<!-- CONTENT SECURITY POLICY (2026-11-27 · 1). What this page may load and
+     where it may send anything, said to the browser, which enforces it: a
+     second wall behind the hand-escaping of every text the app writes as HTML.
+     It has to be this meta tag, and the first thing in the head: GitHub Pages
+     sets no headers of ours.
+     · Code: the app itself and its lib/, and Google's two scripts (sign-in and
+       the Drive picker). No CDN: the loaders' fallbacks to unpkg and jsdelivr
+       were taken out the same day, since a policy that lets those two in lets
+       in any package anybody publishes.
+     · Connections: Drive, Gemini and Google's sign-in, by name. Nothing else:
+       a script that got in cannot fetch, post or beacon what it read to a
+       server of its own. THE WORKER: when WK_URL is set, its origin has to be
+       added to connect-src here, or every call to it is refused.
+     · Pictures and media: the app's own, data: and blob: (the photos are
+       fetched through the Drive API and shown as blobs; none is an address).
+     · Frames: the report preview (srcdoc, which inherits this policy) and
+       Google's own (sign-in, the Drive picker).
+     WHAT IT DOES NOT DO, so nobody counts on it: 'unsafe-inline' is still
+     there for scripts — the app's own code is two inline blocks — so text
+     that slipped past the escaping as an event handler would still run, and
+     could still leave by sending the page somewhere (a navigation is not
+     something a policy stops). Closing that needs the hash of each inline
+     block in place of 'unsafe-inline', recomputed at every change: possible
+     (the app has no inline handlers and no eval), proposed, not decided.
+     A meta policy cannot say frame-ancestors either.
+     What the policy refuses is written down in the error log (Menu >
+     Diagnòstic), so a host that was forgotten here shows up by name. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2611,6 +2639,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     var r=ev?ev.reason:null;
     log("promesa",r==null?"(sense motiu)":r);
   });
+  // What the content policy (the meta tag in the head) refused: which rule and
+  // what it was. One line per kind, so a host forgotten there has a name.
+  document.addEventListener("securitypolicyviolation",function(ev){
+    var what=String(ev.blockedURI||"").split("?")[0]||"(inline)";
+    log("pol\u00edtica de contingut",(ev.effectiveDirective||ev.violatedDirective||"")+" \u00b7 "+what,
+        ev.sourceFile?String(ev.sourceFile).split("/").pop().split("?")[0]+":"+(ev.lineNumber||0):"");
+  });
   window.addEventListener("load",function(){
     if(api.booted)return;
     log("arrencada","l'app no ha acabat d'arrencar");
@@ -4967,7 +5002,7 @@ function loadPdfjs(){
       sc.onerror=function(){tryLoad(urls.slice(1))};
       document.head.appendChild(sc);
     }
-    tryLoad(["lib/pdfjs-3.11.174/pdf.min.js","https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"]);
+    tryLoad(["lib/pdfjs-3.11.174/pdf.min.js"]);
   });
   return pdfjsReadyP;
 }
@@ -9288,7 +9323,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-26 · 6";
+var APP_VERSION="2026-11-27 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -14832,7 +14867,7 @@ function setWriteLang(id,lang){
 //      a technician the corrector in the middle of a visit.
 // With WK_URL empty only the second exists, which is exactly how this worked
 // before the Worker — so nothing changes until the address is filled in.
-var WK_URL="";             // "https://fsl.<subdomini>.workers.dev", no trailing slash
+var WK_URL="";             // "https://fsl.<subdomini>.workers.dev", no trailing slash — AND add that origin to connect-src in the head's Content-Security-Policy, or the browser refuses every call
 var WK_TRIAL=false;        // true would let trial devices spend our Gemini budget too
 function wkCan(){
   if(!WK_URL)return false;
@@ -17391,9 +17426,9 @@ function loadPdfLibs(){
       sc.onerror=function(){load(urls.slice(1),cb)};
       document.head.appendChild(sc);
     }
-    load(["lib/jspdf-2.5.1/jspdf.umd.min.js","https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js","https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"],function(ok){
+    load(["lib/jspdf-2.5.1/jspdf.umd.min.js"],function(ok){
       if(!ok){res(null);return}
-      load(["lib/jspdf-autotable-3.8.2/jspdf.plugin.autotable.min.js","https://unpkg.com/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js","https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"],function(ok2){
+      load(["lib/jspdf-autotable-3.8.2/jspdf.plugin.autotable.min.js"],function(ok2){
         res(ok2&&window.jspdf?window.jspdf:null);
       });
     });
@@ -17413,14 +17448,16 @@ function loadPdfLibs(){
 // of what arrived: whatever one of those servers answered ran inside the app,
 // with the Google session, the licence and the Gemini key in reach. They are
 // now copies in the repository (lib/README.md: where each came from, its
-// version and its SHA-256), served from the same origin as the app. Every
-// loader still lists the CDN address after the local one — a fallback for a
-// lib/ that did not arrive, not the normal path — and the service worker
-// keeps lib/ for good, as it kept the CDN copies.
+// version and its SHA-256), served from the same origin as the app, and the
+// service worker keeps them for good, as it kept the CDN copies. For one day
+// (· 6) every loader still listed the CDN address after the local one, as a
+// fallback; the content policy (2026-11-27 · 1, the meta tag in the head)
+// took those out: lib/ is published with the app, in one piece, and a policy
+// that lets unpkg and jsdelivr in lets in any package anybody publishes.
 // The fonts are version 0.2.3 of their packages ON PURPOSE: the old addresses
 // carried no version and that is what jsdelivr answered with. Same bytes, so
 // the PDFs come out as they did. Do not "update" them without looking at a PDF.
-var AR_FONT_URL=["lib/amiri-0.2.3/Amiri_400Regular.ttf","https://cdn.jsdelivr.net/npm/@expo-google-fonts/amiri@0.2.3/Amiri_400Regular.ttf"];
+var AR_FONT_URL=["lib/amiri-0.2.3/Amiri_400Regular.ttf"];
 var AR_RE=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 var arFontB64=null,arFontP=null;
 function hasArabic(t){return AR_RE.test(t==null?"":String(t))}
@@ -17438,8 +17475,8 @@ function hasArabic(t){return AR_RE.test(t==null?"":String(t))}
 // row of mojibake nobody notices until a client has it. The name is a key in
 // this document's font table and nothing else; jsPDF has no opinion about it.
 // Arabic still gets Amiri by name, since it is the one that shapes the letters.
-var UNI_FONT_URL={normal:["lib/noto-sans-0.2.3/NotoSans_400Regular.ttf","https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.2.3/NotoSans_400Regular.ttf"],
-                  bold:["lib/noto-sans-0.2.3/NotoSans_700Bold.ttf","https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.2.3/NotoSans_700Bold.ttf"]};
+var UNI_FONT_URL={normal:["lib/noto-sans-0.2.3/NotoSans_400Regular.ttf"],
+                  bold:["lib/noto-sans-0.2.3/NotoSans_700Bold.ttf"]};
 // WinAnsi's own additions above U+00FF — these are fine as they are.
 var WINANSI_HI="€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
 function needsUni(t){
@@ -18393,7 +18430,7 @@ function loadXlsxLib(){
       sc.onerror=function(){tryLoad(urls.slice(1))};
       document.head.appendChild(sc);
     }
-    tryLoad(["lib/xlsx-0.18.5/xlsx.full.min.js","https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js","https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"]);
+    tryLoad(["lib/xlsx-0.18.5/xlsx.full.min.js"]);
   });
 }
 // Every part picked across the session's entries, keeping which entry needed it.
@@ -18538,7 +18575,7 @@ function loadDocxLib(){
       sc.onerror=function(){tryLoad(urls.slice(1))};
       document.head.appendChild(sc);
     }
-    tryLoad(["lib/docx-8.5.0/index.umd.js","https://unpkg.com/docx@8.5.0/build/index.umd.js","https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"]);
+    tryLoad(["lib/docx-8.5.0/index.umd.js"]);
   });
 }
 var DOCX_MIME="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -18991,7 +19028,7 @@ function loadJSZip(){
       sc.onerror=function(){tryLoad(urls.slice(1))};
       document.head.appendChild(sc);
     }
-    tryLoad(["lib/jszip-3.10.1/jszip.min.js","https://unpkg.com/jszip@3.10.1/dist/jszip.min.js","https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"]);
+    tryLoad(["lib/jszip-3.10.1/jszip.min.js"]);
   });
 }
 async function driveListChildren(token,folderId){

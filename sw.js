@@ -18,8 +18,10 @@ const SHELL = ["./", "./index.html", "./manual.html"];
    servidor de tercers no pot canviar el codi que corre dins de l'app. LIBS son
    ara aquestes adreces locals, i es guarden igual que abans, per sempre: el
    numero de versio va al nom de la carpeta, o sigui que una versio nova es una
-   adreca nova. Les adreces dels CDN segueixen als carregadors d'index.html com
-   a reserva, i si mai s'arriben a fer servir tambe es guarden (CDN, mes avall).
+   adreca nova. Des del 2026-11-27 els carregadors d'index.html ja no tenen cap
+   adreca de CDN de reserva (la politica de contingut de la pagina no les
+   deixaria passar); el tros de CDN de mes avall es queda per a la tipografia
+   de les pantalles, que encara ve de Google Fonts.
    El que segueix explica el perque de la memoria a part, i val igual:
    Les llibreries que fan els informes (PDF, Word, Excel, ZIP), el visor de
    dibuixos i les fonts del PDF es baixen d'un CDN quan cal. Abans aquest worker

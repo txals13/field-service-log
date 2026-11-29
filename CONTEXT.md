@@ -4146,6 +4146,59 @@ Still proposed and not done from that review: a CSP (now possible for
 scripts: only the app's origin and Google's), a version number in the data
 files, a recovery drill.
 
+**A Content-Security-Policy (version `2026-11-27 · 1`).** Fifth item of the
+security-and-reliability review, done on his "yes". It is a `<meta
+http-equiv>` right after the charset (GitHub Pages sets no headers of ours),
+and the long comment above it in `index.html` is the reference; in short:
+- `default-src 'self'`; **scripts**: the app, `lib/`, and Google's two
+  (`accounts.google.com`, `apis.google.com`); **connections**: `'self'`,
+  `data:`, `blob:`, `www.googleapis.com`, `generativelanguage.googleapis.com`,
+  `accounts.google.com`, `oauth2.googleapis.com`, `www.gstatic.com` (the
+  connectivity probe), `*.googleusercontent.com`; **pictures and media**:
+  `'self' data: blob:` (no photo is ever shown from an address); **frames**:
+  `'self' blob: data:` and Google's (`accounts`, `docs`, `drive`); styles and
+  fonts: inline plus Google Fonts; `worker-src 'self' blob:`; `object-src
+  'none'`; `base-uri 'self'`; `form-action 'self'`.
+- **The CDN fallbacks added the day before were removed** from every loader:
+  the policy would refuse them, and letting unpkg/jsdelivr in lets in any
+  package anybody publishes. `lib/` is the only source. (He had been told
+  "the CDNs stay as a fallback"; told him this changed, and why.)
+- **What the policy refuses is logged** by the recorder
+  (`securitypolicyviolation` → error log, place "política de contingut",
+  directive and address without its query string). That is how a forgotten
+  host will show up on a real device.
+- **`'unsafe-inline'` is still there for scripts**, because the app's own
+  code is two inline blocks. So this does NOT stop text that slipped past
+  the escaping as an event handler from running, nor from leaving by
+  navigating the page away; it stops loading outside code and sending data
+  to any host but Google's. Measured: the app has no inline handlers, no
+  eval, and exactly two inline scripts, so replacing `'unsafe-inline'` by
+  the two blocks' hashes is possible — at the price of recomputing them at
+  every change (a stale hash is an app that does not start). **Put to him as
+  the next decision; not done.**
+- **When `WK_URL` is set, its origin must be added to `connect-src`.**
+- **The tools' temporary copies add `'unsafe-eval'`** to the policy, because
+  their door into the app is an `eval` (`tools/proves.py` does it in
+  `build()` and stops if it cannot find the policy; a hand-made test copy
+  must do the same, or expose named functions instead of an eval door).
+  `tools/captures.py` needs nothing: its script is inline, no eval.
+Checked in the preview, with the page's real policy and a listener on every
+refusal: a clean start, the Inter font, the six libraries and three fonts, a
+PDF with Polish/Cyrillic/Arabic built and read back by pdf.js through its
+worker, a Word file, an Excel workbook, a ZIP — no refusal at all; Google's
+sign-in script loads and builds a token client; the Drive picker's script
+and module load and its frame (`docs.google.com`) opens; calls to Drive and
+to Gemini with made-up credentials are answered by Google (401, 400), not
+refused; the report preview frame renders with its picture. Refused and
+logged, as they must be: a fetch and a beacon to another host, a script from
+unpkg, a picture and a frame from another host. An event handler written
+into the page as HTML still runs, as said above. NOT checked, and it is what
+matters most: a real Google sign-in (the token popup), a real sync, a real
+pick from Drive, Gemini with a real key, a phone, an installed app. If any
+of those breaks on a device, `classic/` has no policy and the same data.
+Still proposed and not done from that review: the hashes (above), a version
+number in the data files, a recovery drill.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -4380,6 +4380,44 @@ left, writes nothing back, and its machines list is empty. A technician does
 not see the row; signed out it explains why not; with nothing left it says
 so. NOT checked: real Drive, real devices, a visit with photos and tickets.
 
+**The shortcut "Foto" on Android (version `2026-11-29 · 5`).** He asked for a
+way to open the app on the camera, "press twice or something like that", and
+to be given suggestions first. Told him what a web app cannot do (take the
+power button's double press; open the phone's camera without a tap in the
+page) and three ways: A, a shortcut in the manifest; B, sharing from the
+phone's camera into the app (Web Share Target); C, Samsung's side-key double
+press set to open the app (no code). Inside A: A1 the app's own camera, no
+tap, lower quality; A2 one big button that opens the phone's camera. **He
+chose A2.** B was offered as a later step; not built, not decided.
+- `manifest.webmanifest`: `shortcuts` with one entry, "Foto", url
+  `./?accio=foto`, and its own icons (`icon-foto-96.png`, `-192.png`, a white
+  camera on the accent blue, drawn with PIL).
+- `fotoBoot()` runs at the end of the start-up: with `accio=foto` in the
+  address it takes the parameter off (so a reload or "back" does not repeat
+  it) and shows `#fotoBack`: the visit's name, a list when several are open,
+  and one button. `fotoVisits()` = the open visits this device shows, the one
+  worked on last first (`fotoLast`: its latest entry or stamp).
+- `fotoGo()` opens the visit's timeline and clicks `#m2Foto`, the camera
+  button already beside "Afegir entrada" — nothing new downstream: the photo
+  becomes an entry by the same path, or joins a half-written one. It all
+  runs inside the tap, which is what lets the camera open.
+- `fotoBack` is in `NAV_BTN`, so Android's back button closes the sheet.
+- **`sw.js`: every opening of the app is stored under ONE key** (`clau`):
+  `./`, `./index.html` and `./?anything` used to be cached separately, and an
+  address opened seldom (the shortcut's) would have kept an old copy of the
+  app and served it offline or on a slow network. `netejaVelles` drops the
+  old per-address copies.
+Checked in the preview at phone size, as an Android phone: with no visit it
+says so and offers a new one; with three open and one closed it lists the
+three, the one worked on last first; the address loses `accio` and keeps
+`perfil`; the button opens that visit's timeline and clicks the capture
+input; a picture handed back becomes a new entry with the image; picking
+another visit goes there; a reload does not show the sheet again; "back"
+closes it; the cache holds the app under `/` only. NOT checked, and it is the
+whole point: an installed app on a real Android phone — whether the shortcut
+appears (Chrome refreshes an installed app's manifest in its own time, up to
+a day or a reinstall), and the camera opening from it.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

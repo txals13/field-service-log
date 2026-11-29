@@ -85,18 +85,39 @@ async function netejaVelles(){
     const velles = ["./classic/", "./nou/"].map(p => new URL(p, self.location.href).href);
     const keys = await cache.keys();
     await Promise.all(keys.filter(r => velles.some(v => r.url.indexOf(v) === 0)).map(r => cache.delete(r)));
+    /* i les copies de l'app desades amb alguna cosa al final de l'adreca
+       (?perfil=…), d'abans que totes anessin a una sola clau (vegeu `clau`) */
+    const arrel = new URL("./", self.location.href);
+    await Promise.all(keys.filter(r => { const u = new URL(r.url);
+      return u.search && u.origin === arrel.origin && (u.pathname === arrel.pathname || u.pathname === arrel.pathname + "index.html"); })
+      .map(r => cache.delete(r)));
   }catch(err){}
+}
+
+/* L'APP ES UNA SOLA PAGINA (2026-11-29). "./", "./index.html", "./?perfil=x"
+   i "./?accio=foto" (la drecera Foto) son el mateix fitxer, pero fins ara es
+   desaven per separat, cadascun amb la seva adreca. Una adreca que s'obre poc
+   quedava amb una copia vella de l'app, i era la que sortia sense cobertura o
+   amb la xarxa lenta: la drecera hauria obert una versio antiga. Ara totes les
+   obertures de l'app es desen i es busquen amb una sola clau, la de l'arrel. */
+const ARREL = new URL("./", self.location.href);
+function clau(req){
+  if(req.mode !== "navigate") return req;
+  const u = new URL(req.url);
+  if(u.origin === ARREL.origin && (u.pathname === ARREL.pathname || u.pathname === ARREL.pathname + "index.html")) return ARREL.href;
+  return req;
 }
 
 async function respon(req){
   const cache = await caches.open(CACHE);
-  const copia = await cache.match(req);
+  const k = clau(req);
+  const copia = await cache.match(k);
   /* `no-store` és imprescindible: sense això el fetch passa per la memòria cau
      HTTP del navegador i, com que GitHub Pages envia max-age=600, la "xarxa"
      ens tornaria la còpia vella durant 10 minuts després de cada publicació
      —i encara la desaríem. Amb no-store, xarxa primer vol dir xarxa de debò. */
   const xarxa = fetch(req, {cache:"no-store"}).then(res => {
-    if(res && res.ok && res.type === "basic") cache.put(req, res.clone());
+    if(res && res.ok && res.type === "basic") cache.put(k, res.clone());
     return res;
   });
   xarxa.catch(() => {});          /* evitem el rebuig no gestionat de la cursa */

@@ -26,5 +26,25 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Fes una foto",
+      "short_name": "Foto",
+      "description": "Obre l'app a punt per fer una foto de la visita oberta",
+      "url": "./?accio=foto",
+      "icons": [
+        {
+          "src": "icon-foto-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "icon-foto-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

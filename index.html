@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Cuk6mK2lu4rpQFwcXjCwj+qD/DZ/TTDpFlDmPigf9HA=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-l9dDSWVgFCDbKhVqEji2ip5tZzpavaZeXWiVOVz0jNk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -903,6 +903,8 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .diag-row summary{cursor:pointer;color:var(--tx3);font-size:11.5px;margin-top:3px}
 .diag-row pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:var(--tx3);margin:4px 0 0;font-family:ui-monospace,Consolas,monospace}
 .diag-none{font-size:12.5px;color:var(--tx3);padding:8px 0}
+.foto-note{font-size:14px;line-height:1.45;margin-bottom:6px}
+.foto-go{display:block;width:100%;min-height:104px;font-size:21px;font-weight:700;border-radius:18px;margin:14px 0 2px}
 .mh-off .tx{flex:1;min-width:0;font-size:13.5px}
 .mh-off .tx span{display:block;font-size:12px;color:var(--tx3)}
 .nv-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;font-size:15px}
@@ -1818,6 +1820,20 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="modal-actions">
         <button id="usrAdd">+ Afegeix un tècnic</button>
         <button class="btn-gold" id="usrClose">Tanca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The shortcut "Foto" of the installed app: opened straight on one button -->
+  <div class="modal-back" id="fotoBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,460px)">
+      <div class="modal-title">Fes una foto</div>
+      <div id="fotoNote" class="foto-note" data-noui></div>
+      <div class="field" id="fotoPickBox" style="display:none"><label for="fotoPick">Visita</label><select id="fotoPick" data-noui></select></div>
+      <button type="button" class="btn-gold foto-go" id="fotoGo">&#128247; Fes la foto</button>
+      <div class="modal-actions">
+        <button id="fotoNew" style="display:none">Nova visita</button>
+        <button id="fotoClose">Tanca</button>
       </div>
     </div>
   </div>
@@ -9169,7 +9185,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel"};
+  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -9379,7 +9395,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 4";
+var APP_VERSION="2026-11-29 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23832,6 +23848,85 @@ $$("zeroGo").addEventListener("click",zeroRun);
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
+// ── THE SHORTCUT "FOTO" (2026-11-29 · 5) ─────────────────────────────────────
+// The user asked for a way to open the app on the camera on Android, "press
+// twice or something like that". A web app cannot take the power button's
+// double press, and the browser will not open the phone's camera without a
+// tap inside the page. What there is: a shortcut in the manifest (a long press
+// on the app's icon shows "Foto", and it can be dragged to the home screen as
+// an icon of its own) that opens the app on `./?accio=foto`, and here ONE big
+// button. He chose this over the app's own camera (which would have needed no
+// tap at all) for the phone camera's quality: two taps, the shortcut and the
+// button.
+// The button does nothing new: it opens the visit's timeline and presses the
+// camera button that already sits beside "Afegir entrada" (m2Foto), so the
+// photo becomes an entry by the very same path — or joins the entry somebody
+// left half-written there.
+// Which visit: the open one this device worked on last (its latest entry or
+// change), named on the sheet, with a list to pick another when there are
+// several. None open: it says so and offers a new visit.
+// `accio` is taken off the address at once, so a reload or the back button
+// does not bring the sheet again.
+function fotoWanted(){try{return /[?&]accio=foto(?:&|$)/.test(location.search||"")}catch(e){return false}}
+function fotoLast(x){
+  var es=x.entries||[],l=es.length?String(es[es.length-1].ts||""):"",s=String(sStamp(x)||"");
+  return l>s?l:s;
+}
+function fotoVisits(){
+  return sessShown().filter(function(x){return x.status==="open"}).sort(function(a,b){return fotoLast(b).localeCompare(fotoLast(a))});
+}
+function fotoLabel(x){return [x.client,x.machine,x.project].filter(function(v){return String(v||"").trim()}).join(" \u00b7 ")||"\u2014"}
+function fotoShow(){
+  var l=fotoVisits(),sel=$$("fotoPick");
+  uiApply($$("fotoBack"));
+  if(!l.length){
+    $$("fotoNote").textContent=uiT("No hi ha cap visita oberta en aquest aparell. Crea'n una i torna a fer servir la drecera.");
+    sel.innerHTML="";
+    $$("fotoPickBox").style.display="none";$$("fotoGo").style.display="none";$$("fotoNew").style.display="";
+  }else{
+    sel.innerHTML=l.map(function(x){return "<option value=\""+esc(x.id)+"\">"+esc(fotoLabel(x))+"</option>"}).join("");
+    sel.value=l[0].id;
+    $$("fotoNote").textContent=l.length===1
+      ?uiT("La foto es desarà com una entrada nova d'aquesta visita:")+" "+fotoLabel(l[0])
+      :uiT("La foto es desarà com una entrada nova de la visita triada.");
+    $$("fotoPickBox").style.display=l.length>1?"":"none";
+    $$("fotoGo").style.display="";$$("fotoNew").style.display="none";
+  }
+  $$("fotoBack").style.display="flex";
+}
+function fotoClose(){$$("fotoBack").style.display="none"}
+function fotoGo(){
+  var id=$$("fotoPick").value;
+  if(!sessions.some(function(x){return x.id===id}))return;
+  fotoClose();
+  nvOpen(id,"log");                 // the timeline: that is where the camera button lives
+  var b=$$("m2Foto");
+  if(b)b.click();                   // still inside this tap, which is what lets the camera open
+}
+function fotoBoot(){
+  if(!fotoWanted())return;
+  try{
+    var u=new URL(location.href);u.searchParams["delete"]("accio");
+    history.replaceState(history.state,"",u.pathname+u.search+u.hash);
+  }catch(e){}
+  fotoShow();
+}
+$$("fotoGo").addEventListener("click",fotoGo);
+$$("fotoClose").addEventListener("click",fotoClose);
+$$("fotoNew").addEventListener("click",function(){fotoClose();openNewModal()});
+$$("fotoBack").addEventListener("click",function(e){if(e.target===$$("fotoBack"))fotoClose()});
+(function(){
+  var es={"\ud83d\udcf7 Fes la foto":"\ud83d\udcf7 Haz la foto",
+    "No hi ha cap visita oberta en aquest aparell. Crea'n una i torna a fer servir la drecera.":"No hay ninguna visita abierta en este aparato. Crea una y vuelve a usar el acceso directo.",
+    "La foto es desarà com una entrada nova d'aquesta visita:":"La foto se guardará como una entrada nueva de esta visita:",
+    "La foto es desarà com una entrada nova de la visita triada.":"La foto se guardará como una entrada nueva de la visita elegida."};
+  var en={"\ud83d\udcf7 Fes la foto":"\ud83d\udcf7 Take the photo",
+    "No hi ha cap visita oberta en aquest aparell. Crea'n una i torna a fer servir la drecera.":"There is no open visit on this device. Create one and use the shortcut again.",
+    "La foto es desarà com una entrada nova d'aquesta visita:":"The photo will be saved as a new entry of this visit:",
+    "La foto es desarà com una entrada nova de la visita triada.":"The photo will be saved as a new entry of the visit you pick."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 
@@ -23880,6 +23975,7 @@ $$("content").innerHTML="<div class=\"empty\"><span class=\"spinner\"></span><di
     renderAll();
   }
   updateAuthUI();
+  fotoBoot();                       // opened from the shortcut "Foto": straight to its one button
 })();
 
 // The last line of the app's script: the recorder above it reads this once the

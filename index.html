@@ -7961,7 +7961,17 @@ async function fsaPick(s,audio){
   var hs;
   try{hs=await window.showOpenFilePicker(opt)}
   catch(e){if(e&&(e.name==="AbortError"||e.name==="NotAllowedError"))return null;throw e}
-  return await Promise.all(hs.map(function(h){return h.getFile()}));
+  // Each file on its own, and none may keep the rest waiting for ever (see
+  // pickMedia): one that cannot be read is written down and left out.
+  var rs=await Promise.all(hs.map(function(h){
+    return Promise.race([h.getFile(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("el fitxer no ha respost en 20 s"))},20000)})])
+      .then(function(f){return {f:f}},function(e){return {e:e,n:h&&h.name}});
+  }));
+  var bad=rs.filter(function(r){return r.e});
+  bad.forEach(function(r){errLog("llegir un fitxer triat",r.e,r.n)});
+  if(bad.length&&bad.length===rs.length)throw bad[0].e;
+  if(bad.length)alert(uiT("Alguns dels fitxers triats no s'han pogut llegir i no s'han afegit: ")+bad.map(function(r){return r.n||"?"}).join(", "));
+  return rs.filter(function(r){return r.f}).map(function(r){return r.f});
 }
 // One door, two routes. It hands over the same change-event shape both
 // handlers already read, so nothing downstream knows which way the files came.
@@ -8181,14 +8191,36 @@ function showCaptureButtons(){
     var b=$$(id);if(b){b.innerHTML="&#128444;&#65039; De la galeria";b.title="Tria una foto o un vídeo que ja tens al telèfon"}
   });
 }
+// THE PICKED FILE THAT NEVER ARRIVED (2026-11-29 · 2). The user, on the
+// Surface, with a start folder set in Carpetes: "the dialog opens, I pick the
+// photo, and it is not added"; the camera button worked. With a start folder
+// the files come through the browser's folder-aware picker (fsaPick) instead
+// of the plain input, and whatever went wrong there was swallowed here: the
+// catch said nothing and fell through to the input's click, which the
+// browser refuses by then — the tap that allows a file dialog was spent on
+// the first one. So a failure looked like a button that does nothing.
+// I could not reproduce it (both routes add photo after photo in the preview),
+// so this does not claim to cure the cause; it makes it show and gives a way
+// through: the failure is written to the error log with its reason, the plain
+// dialog is used for the rest of the session (fsaOff), and the user is told to
+// tap again — or, if the tap is still good, the plain dialog opens at once.
+// The handler runs OUTSIDE the try: an error of its own is not the picker's.
+var fsaOff=false;
 async function pickMedia(inputId,handler,audio){
-  if(fsaOK()&&outDir){
-    try{
-      var files=await fsaPick(sessions.find(function(x){return x.id===aid}),audio);
-      if(files===null)return;
-      if(files.length)handler({target:{files:files,value:""}});
+  if(fsaOK()&&outDir&&!fsaOff){
+    var files;
+    try{files=await fsaPick(sessions.find(function(x){return x.id===aid}),audio)}
+    catch(e){
+      errLog("triar fitxers",e);
+      fsaOff=true;
+      var live=false;try{live=!!(navigator.userActivation&&navigator.userActivation.isActive)}catch(x){}
+      if(live){$$(inputId).click();return}
+      alert(uiT("No s'han pogut llegir els fitxers triats.")+" "+uiT("Torna a tocar el botó: s'obrirà el selector de sempre.")+"\n\n("+((e&&e.message)||e)+")");
       return;
-    }catch(e){}                // picker unusable → the input still works
+    }
+    if(files===null)return;
+    if(files.length)handler({target:{files:files,value:""}});
+    return;
   }
   $$(inputId).click();
 }
@@ -9325,7 +9357,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 1";
+var APP_VERSION="2026-11-29 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23605,6 +23637,16 @@ try{window.fslErr.onchange=function(){diagMenuPaint();if($$("diagBack").style.di
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
 diagMenuPaint();
+(function(){
+  var es={"No s'han pogut llegir els fitxers triats.":"No se han podido leer los archivos elegidos.",
+    "Torna a tocar el botó: s'obrirà el selector de sempre.":"Vuelve a tocar el botón: se abrirá el selector de siempre.",
+    "Alguns dels fitxers triats no s'han pogut llegir i no s'han afegit: ":"Algunos de los archivos elegidos no se han podido leer y no se han añadido: "};
+  var en={"No s'han pogut llegir els fitxers triats.":"The files you picked could not be read.",
+    "Torna a tocar el botó: s'obrirà el selector de sempre.":"Tap the button again: the usual file dialog will open.",
+    "Alguns dels fitxers triats no s'han pogut llegir i no s'han afegit: ":"Some of the files you picked could not be read and were not added: "};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── CLOSE DROPDOWNS ───────────────────────────────────────────────────────────
 document.addEventListener("click",function(){var m=$$("expMenu");if(m)m.style.display="none"});
 

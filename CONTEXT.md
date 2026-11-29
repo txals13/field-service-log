@@ -4254,6 +4254,38 @@ shared cache holds nothing of either folder and the libraries' cache is
 untouched; a later visit to `classic/` stores only the 1.7 kB redirect. NOT
 checked: an installed copy of the old app on a real device.
 
+**A gallery pick that fails is no longer silent (version `2026-11-29 · 2`) —
+THE CAUSE IS STILL OPEN.** He, on the Surface: after one photo in an entry he
+could not add another; then, precisely: it is "De la galeria" that fails,
+"Fes una foto" works; the Windows dialog opens, he picks the photo, and
+nothing is added; and that device HAS a start folder set in Carpetes. With a
+start folder the files come through `fsaPick` (`showOpenFilePicker`), not
+through the plain input.
+- **Not reproduced.** In the preview, made to look like a Surface (touch, a
+  fake camera, a fake start folder and a fake picker), the camera, the plain
+  input and the folder-aware picker each add photo after photo, in the edit
+  window and in the new-entry box. So the fault is in something the preview
+  does not have: the real picker, the real folder (his is under OneDrive /
+  Drive for desktop, where a file may be a placeholder), a real session.
+- **What was wrong whatever the cause:** `pickMedia` swallowed any failure of
+  `fsaPick` (`catch(e){}`) and fell through to the input's click, which the
+  browser refuses by then (the tap was spent on the first dialog). A failure
+  looked like a button that does nothing, and left no trace.
+- **Now:** `fsaPick` reads each picked file on its own, with a 20 s limit, and
+  logs the ones it cannot read ("llegir un fitxer triat", with the name); if
+  some fail the rest are added and the user is told which were left out; if
+  all fail, `pickMedia` logs "triar fitxers", turns the folder-aware picker
+  off for the session (`fsaOff`) and either opens the plain dialog at once
+  (tap still good) or says to tap again. The handler runs outside the try.
+- **Next step is his:** repeat it on the Surface and send Menu > Diagnòstic.
+  The line "triar fitxers" / "llegir un fitxer triat" will carry the reason.
+  If NOTHING is logged and the photo still does not appear, the failure is
+  after the handler (the picture's own pipeline), not in the picker.
+Checked in the preview: one good file; one good and one unreadable; all
+unreadable (message, log, the next tap opens the plain input); a file that
+never answers (message after 20 s). The merge tests pass. The checker's
+baseline is now "unique keys missing 106" (three more log labels).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

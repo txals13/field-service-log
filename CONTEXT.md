@@ -4653,6 +4653,47 @@ opened with a profile (es-MX) → Spanish, and the next profile too. Three
 new tests in `tools/proves.js` ("Prova de 30 dies"), 40 in all. NOT checked:
 a real phone or an installed app.
 
+**Privacy and terms, rewritten and linked from the Menu (version
+`2026-12-01 · 6`).** From the same list of commercial weak points: both
+pages were from 2026-10-03 and said things that had stopped being true —
+"photos are never sent" (ticket photos go to Gemini), libraries "from
+Google's script CDNs" (they are in `lib/`), "without charge… not a
+commercial product". He said "privacitat i condicions".
+- **Two answers of his** (asked before writing): the contact is to be a NEW
+  address, which he has not given yet — so the pages still carry the one
+  they had, and it must be changed in both files (six places) when it
+  exists; and NOBODY is named as the party behind the app yet ("l'autor") —
+  name, tax id and postal address go in the day he starts selling.
+- `privacy.html` and `terms.html` are one file each with ca/es/en inside and
+  no script: `#ca`, `#es` in the address pick the language (`:target`),
+  English with none — it is the last `<article>` on purpose, so two sibling
+  rules can hide it. Google's consent screen points at these addresses and
+  gets English.
+- What privacy now says, each line checked against the code: device storage
+  incl. the licence, the Gemini key and the error log; the Drive files incl.
+  the company settings (which can hold the Gemini key and the technicians'
+  licence); Gemini only for the corrector, report translation, day summary
+  and ticket reading, under the terms of the key's account; Google sign-in
+  and picker; Google Fonts, the `gstatic` connectivity ping and GitHub Pages
+  as requests with no content; the licence checked on the device; the
+  author's register of issued licences; the customer as the one responsible
+  for their clients' data. **When the Worker goes live this page is wrong
+  again** ("the author has no server that receives your data") — rewrite it
+  the same day, and the same for a move off GitHub Pages or of the fonts.
+- Terms: the trial and the licence as the code enforces them (30 days, new
+  visits gated, 30 days of grace, modules gone after it), the licence not
+  transferable outside the holder's organisation, the code is the author's
+  though it can be read, support by email with no promised time, liability
+  limited to twelve months' fees. NOT in them, and told to him: who the
+  seller is, governing law and courts, prices, refunds — and no lawyer has
+  read either page.
+- The app: two links at the foot of the Menu (`.nm-legal`, `lnkPriv`,
+  `lnkTerms`), their `href` given the app's language at boot; `sw.js` keeps
+  both pages (`SHELL`). The manual's menu capture is 50 px taller for them.
+Checked in the preview: each page shows one language per address and
+English otherwise, the cross links keep the language, no sideways scroll;
+the Menu's links read Privacy/Terms in English and point at `…#en`.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

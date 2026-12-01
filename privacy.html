@@ -14,28 +14,290 @@
   .sub{color:#6b7280;margin:0 0 28px}
   code{background:rgba(127,127,127,.15);padding:1px 5px;border-radius:4px;font-size:14px}
   ul{padding-left:20px}
+  li{margin:0 0 6px}
+  .lang{margin:0 0 28px;font-size:14px}
+  /* One page, three languages, no script: the language asked for in the
+     address (#ca, #es, #en) is the one shown; with none, English, which is
+     last on purpose so the two rules below can hide it. */
+  article{scroll-margin-top:80px}
+  #ca,#es{display:none}
+  #ca:target,#es:target{display:block}
+  #ca:target~#en,#es:target~#en{display:none}
 </style>
 </head>
 <body>
 
-<h1>Privacy Policy</h1>
-<p class="sub">Field Service Log · last updated 3 October 2026</p>
+<p class="lang"><a href="#ca">Català</a> · <a href="#es">Castellano</a> · <a href="#en">English</a></p>
 
-<p>Field Service Log is a single-page application used by a field service
-technician to write up service visits and produce reports. It runs entirely in
-your browser. <strong>There is no server of ours.</strong> We operate no
-database, no analytics and no tracking of any kind, and we cannot see your
-data.</p>
+<!-- ═══════════════════════════ CATALÀ ═══════════════════════════ -->
+<article id="ca" lang="ca">
+<h1>Política de privacitat</h1>
+<p class="sub">Field Service Log · actualitzada l'1 de desembre de 2026</p>
+
+<p>Field Service Log és una aplicació amb què un tècnic de servei escriu les
+seves visites i en fa els informes. Funciona dins del teu navegador.
+<strong>L'autor no té cap servidor que rebi les teves dades.</strong> No hi ha
+cap base de dades nostra, ni analítica, ni seguiment de cap mena, i no podem
+veure les teves visites, els teus informes ni les teves fotos.</p>
+
+<h2>Què guarda l'aplicació, i on</h2>
+<ul>
+  <li><strong>Al teu aparell.</strong> Les visites, les entrades, les fotos
+      que esperen per pujar, les signatures, la configuració, la llicència i,
+      si n'has escrit una, la clau de Gemini, es guarden a l'emmagatzematge
+      del navegador (IndexedDB i localStorage). Esborrar les dades del lloc
+      les treu.</li>
+  <li><strong>Un registre d'errors, també a l'aparell.</strong> Quan alguna
+      cosa falla, l'app n'apunta què ha fallat, quan i amb quina versió, fins
+      a vuitanta línies. No surt de l'aparell: només el veu algú altre si tu
+      el copies des de Menú › Diagnòstic i l'envies.</li>
+  <li><strong>Al teu Google Drive, si hi entres.</strong> Els informes, les
+      fotos, els vídeos, les notes de veu, els tiquets de les despeses, els
+      ZIP d'arxiu, els manuals de recanvis que hi pugis i els fitxers de
+      dades de l'app (les visites, l'historial de les màquines, la llista
+      d'aparells i tècnics i la configuració de l'empresa) s'escriuen a la
+      carpeta <em>Field Service Log</em> del compte amb què entres. Són
+      fitxers teus, al teu compte.</li>
+  <li><strong>La configuració de l'empresa</strong> és un d'aquests fitxers.
+      Si l'administrador hi desa la clau de Gemini o la llicència dels
+      tècnics perquè arribin a tots els aparells, hi queden escrites, al
+      Drive de l'empresa.</li>
+</ul>
+
+<h2>Què pot tocar l'aplicació al teu Drive</h2>
+<p>L'app només demana el permís <code>drive.file</code>. És el permís de
+Drive més estret que ofereix Google: dona accés <strong>només als fitxers que
+la mateixa app crea</strong>, i als que tu li passis expressament amb el
+selector de fitxers de Google. L'app no pot veure, llistar ni llegir la resta
+del teu Drive.</p>
+
+<h2>Què surt de l'aparell</h2>
+<ul>
+  <li><strong>Cap a Google Drive:</strong> els fitxers de la llista
+      anterior, quan hi has entrat.</li>
+  <li><strong>Cap a l'API de Gemini, de Google</strong>, i només quan fas
+      servir una d'aquestes funcions:
+      <ul>
+        <li>el corrector: el text de l'entrada o de les notes que
+            corregeixes;</li>
+        <li>la traducció d'un informe: el text de l'informe, quan
+            l'exportes en una llengua diferent de la que has escrit;</li>
+        <li>el resum per dies: el text de les entrades de la visita;</li>
+        <li>la lectura de tiquets, al mòdul de Despeses: la foto o el PDF
+            del tiquet.</li>
+      </ul>
+      Les altres fotos, els vídeos, les notes de veu i les signatures no
+      s'envien mai a Gemini. La clau que es fa servir és la teva o la de la
+      teva empresa, i Google tracta aquest contingut segons les condicions
+      del compte d'aquella clau (vegeu les
+      <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">condicions de l'API de Gemini</a>).</li>
+  <li><strong>Cap a Google, per entrar i per triar fitxers:</strong> la
+      pantalla d'entrada de Google i el seu selector de fitxers es carreguen
+      des de Google quan els fas servir.</li>
+  <li><strong>Peticions sense contingut teu:</strong> la lletra de les
+      pantalles es carrega de Google Fonts; l'app fa una petició buida a un
+      servidor de Google per saber si hi ha connexió; i els fitxers de l'app
+      els serveix GitHub Pages. Com qualsevol servidor web, tots tres veuen
+      l'adreça IP i el navegador de qui hi arriba, i res més.</li>
+</ul>
+<p>Les llibreries que fan els PDF, els Word i els Excel formen part de la
+mateixa aplicació i no es baixen de tercers. No surt res més de
+l'aparell.</p>
+
+<h2>La llicència</h2>
+<p>La llicència és un text signat que es guarda a l'aparell i es comprova a
+l'aparell mateix; no s'envia enlloc. Porta el nom del titular, la data de
+caducitat, el nombre de tècnics, els mòduls i el rol, i el nom del titular
+surt al peu dels documents. L'autor guarda un registre de les llicències que
+emet (titular, dates i mòduls) i la correspondència amb els clients; són les
+úniques dades de clients que té.</p>
+
+<h2>Les dades dels teus clients</h2>
+<p>Els informes porten noms, dades de contacte i signatures de persones dels
+teus clients. Què s'hi apunta ho decideixes tu, o la teva empresa, que en sou
+els responsables. L'autor de l'aplicació no hi té accés i no les tracta per
+compte teu.</p>
+
+<h2>Dades d'usuari de Google i ús limitat</h2>
+<p>L'ús que fa l'app de la informació rebuda de les API de Google compleix la
+<a href="https://developers.google.com/terms/api-services-user-data-policy"
+   target="_blank" rel="noopener">Política de dades d'usuari dels serveis d'API de Google</a>,
+inclosos els requisits d'ús limitat. Les dades d'usuari de Google només es fan
+servir per oferir les funcions descrites aquí, no es venen mai, no es
+transfereixen a ningú si no és per oferir aquestes funcions, i no es fan
+servir mai per a publicitat ni per entrenar models generalistes.</p>
+
+<h2>Conservar i esborrar les dades</h2>
+<p>Les dades les tens tu, i tu decideixes quant de temps es guarden. Si
+esborres una visita a l'app, se'n va de l'aparell; si esborres la carpeta
+<em>Field Service Log</em> de Drive, els fitxers se'n van amb ella. Retirar
+l'accés de l'app a
+<a href="https://myaccount.google.com/permissions" target="_blank"
+   rel="noopener">myaccount.google.com/permissions</a> li treu l'accés a Drive
+a l'instant.</p>
+
+<h2>Menors</h2>
+<p>És una eina d'ús professional i no s'adreça a menors.</p>
+
+<h2>Canvis</h2>
+<p>Si aquesta política canvia, canvia també la data de dalt.</p>
+
+<h2>Contacte</h2>
+<p>Preguntes sobre aquesta política: <a href="mailto:txals13@gmail.com">txals13@gmail.com</a>.
+Vegeu també les <a href="terms.html#ca">condicions d'ús</a>.</p>
+</article>
+
+<!-- ═══════════════════════════ CASTELLANO ═══════════════════════════ -->
+<article id="es" lang="es">
+<h1>Política de privacidad</h1>
+<p class="sub">Field Service Log · actualizada el 1 de diciembre de 2026</p>
+
+<p>Field Service Log es una aplicación con la que un técnico de servicio
+escribe sus visitas y hace sus informes. Funciona dentro de tu navegador.
+<strong>El autor no tiene ningún servidor que reciba tus datos.</strong> No
+hay ninguna base de datos nuestra, ni analítica, ni seguimiento de ningún
+tipo, y no podemos ver tus visitas, tus informes ni tus fotos.</p>
+
+<h2>Qué guarda la aplicación, y dónde</h2>
+<ul>
+  <li><strong>En tu aparato.</strong> Las visitas, las entradas, las fotos
+      que esperan para subir, las firmas, la configuración, la licencia y, si
+      has escrito una, la clave de Gemini, se guardan en el almacenamiento
+      del navegador (IndexedDB y localStorage). Borrar los datos del sitio
+      los quita.</li>
+  <li><strong>Un registro de errores, también en el aparato.</strong> Cuando
+      algo falla, la app apunta qué ha fallado, cuándo y con qué versión,
+      hasta ochenta líneas. No sale del aparato: solo lo ve otra persona si
+      tú lo copias desde Menú › Diagnóstico y lo envías.</li>
+  <li><strong>En tu Google Drive, si entras.</strong> Los informes, las
+      fotos, los vídeos, las notas de voz, los tiques de los gastos, los ZIP
+      de archivo, los manuales de recambios que subas y los ficheros de datos
+      de la app (las visitas, el historial de las máquinas, la lista de
+      aparatos y técnicos y la configuración de la empresa) se escriben en la
+      carpeta <em>Field Service Log</em> de la cuenta con la que entras. Son
+      ficheros tuyos, en tu cuenta.</li>
+  <li><strong>La configuración de la empresa</strong> es uno de esos
+      ficheros. Si el administrador guarda en ella la clave de Gemini o la
+      licencia de los técnicos para que lleguen a todos los aparatos, quedan
+      escritas ahí, en el Drive de la empresa.</li>
+</ul>
+
+<h2>Qué puede tocar la aplicación en tu Drive</h2>
+<p>La app solo pide el permiso <code>drive.file</code>. Es el permiso de Drive
+más estrecho que ofrece Google: da acceso <strong>solo a los ficheros que la
+propia app crea</strong>, y a los que tú le pases expresamente con el selector
+de ficheros de Google. La app no puede ver, listar ni leer el resto de tu
+Drive.</p>
+
+<h2>Qué sale del aparato</h2>
+<ul>
+  <li><strong>Hacia Google Drive:</strong> los ficheros de la lista anterior,
+      cuando has entrado.</li>
+  <li><strong>Hacia la API de Gemini, de Google</strong>, y solo cuando usas
+      una de estas funciones:
+      <ul>
+        <li>el corrector: el texto de la entrada o de las notas que
+            corriges;</li>
+        <li>la traducción de un informe: el texto del informe, cuando lo
+            exportas en un idioma distinto del que has escrito;</li>
+        <li>el resumen por días: el texto de las entradas de la visita;</li>
+        <li>la lectura de tiques, en el módulo de Gastos: la foto o el PDF
+            del tique.</li>
+      </ul>
+      Las demás fotos, los vídeos, las notas de voz y las firmas no se envían
+      nunca a Gemini. La clave que se usa es la tuya o la de tu empresa, y
+      Google trata ese contenido según las condiciones de la cuenta de esa
+      clave (véanse las
+      <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">condiciones de la API de Gemini</a>).</li>
+  <li><strong>Hacia Google, para entrar y para elegir ficheros:</strong> la
+      pantalla de entrada de Google y su selector de ficheros se cargan desde
+      Google cuando los usas.</li>
+  <li><strong>Peticiones sin contenido tuyo:</strong> la letra de las
+      pantallas se carga de Google Fonts; la app hace una petición vacía a un
+      servidor de Google para saber si hay conexión; y los ficheros de la app
+      los sirve GitHub Pages. Como cualquier servidor web, los tres ven la
+      dirección IP y el navegador de quien llega, y nada más.</li>
+</ul>
+<p>Las librerías que hacen los PDF, los Word y los Excel forman parte de la
+propia aplicación y no se descargan de terceros. No sale nada más del
+aparato.</p>
+
+<h2>La licencia</h2>
+<p>La licencia es un texto firmado que se guarda en el aparato y se comprueba
+en el propio aparato; no se envía a ningún sitio. Lleva el nombre del titular,
+la fecha de caducidad, el número de técnicos, los módulos y el rol, y el
+nombre del titular sale al pie de los documentos. El autor guarda un registro
+de las licencias que emite (titular, fechas y módulos) y la correspondencia
+con los clientes; son los únicos datos de clientes que tiene.</p>
+
+<h2>Los datos de tus clientes</h2>
+<p>Los informes llevan nombres, datos de contacto y firmas de personas de tus
+clientes. Qué se apunta en ellos lo decides tú, o tu empresa, que sois los
+responsables. El autor de la aplicación no tiene acceso a esos datos y no los
+trata por cuenta tuya.</p>
+
+<h2>Datos de usuario de Google y uso limitado</h2>
+<p>El uso que hace la app de la información recibida de las API de Google
+cumple la
+<a href="https://developers.google.com/terms/api-services-user-data-policy"
+   target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>,
+incluidos los requisitos de uso limitado. Los datos de usuario de Google solo
+se usan para ofrecer las funciones descritas aquí, no se venden nunca, no se
+transfieren a nadie salvo para ofrecer esas funciones, y no se usan nunca para
+publicidad ni para entrenar modelos generalistas.</p>
+
+<h2>Conservar y borrar los datos</h2>
+<p>Los datos los tienes tú, y tú decides cuánto tiempo se guardan. Si borras
+una visita en la app, se va del aparato; si borras la carpeta <em>Field
+Service Log</em> de Drive, los ficheros se van con ella. Retirar el acceso de
+la app en
+<a href="https://myaccount.google.com/permissions" target="_blank"
+   rel="noopener">myaccount.google.com/permissions</a> le quita el acceso a
+Drive al instante.</p>
+
+<h2>Menores</h2>
+<p>Es una herramienta de uso profesional y no se dirige a menores.</p>
+
+<h2>Cambios</h2>
+<p>Si esta política cambia, cambia también la fecha de arriba.</p>
+
+<h2>Contacto</h2>
+<p>Preguntas sobre esta política: <a href="mailto:txals13@gmail.com">txals13@gmail.com</a>.
+Véanse también las <a href="terms.html#es">condiciones de uso</a>.</p>
+</article>
+
+<!-- ═══════════════════════════ ENGLISH ═══════════════════════════ -->
+<article id="en" lang="en">
+<h1>Privacy Policy</h1>
+<p class="sub">Field Service Log · last updated 1 December 2026</p>
+
+<p>Field Service Log is an application used by a field service technician to
+write up service visits and produce reports. It runs in your browser.
+<strong>Its author has no server that receives your data.</strong> We operate
+no database, no analytics and no tracking of any kind, and we cannot see your
+visits, your reports or your photos.</p>
 
 <h2>What the app stores, and where</h2>
 <ul>
-  <li><strong>On your device.</strong> Sessions, entries, photos and settings
-      are kept in your browser's own storage (IndexedDB and localStorage).
-      Clearing the site's data removes them.</li>
+  <li><strong>On your device.</strong> Visits, entries, photos waiting to be
+      uploaded, signatures, settings, the licence and, if you entered one,
+      the Gemini key are kept in your browser's own storage (IndexedDB and
+      localStorage). Clearing the site's data removes them.</li>
+  <li><strong>An error log, also on the device.</strong> When something
+      fails, the app notes what failed, when and in which version, up to
+      eighty lines. It does not leave the device: somebody else sees it only
+      if you copy it from Menu › Diagnostics and send it.</li>
   <li><strong>In your Google Drive, if you sign in.</strong> Reports, photos,
-      videos, voice notes and a <code>session.json</code> are written to a
-      <em>Field Service Log</em> folder in the Drive of the account you sign in
-      with. They are your files, in your account.</li>
+      videos, voice notes, expense receipts, archive ZIPs, the spare-parts
+      manuals you upload and the app's data files (the visits, the machines'
+      history, the list of devices and technicians, and the company
+      settings) are written to a <em>Field Service Log</em> folder in the
+      Drive of the account you sign in with. They are your files, in your
+      account.</li>
+  <li><strong>The company settings</strong> are one of those files. If the
+      administrator saves the Gemini key or the technicians' licence there so
+      that they reach every device, they are written in it, in the company's
+      Drive.</li>
 </ul>
 
 <h2>What the app is allowed to touch in your Drive</h2>
@@ -43,35 +305,66 @@ data.</p>
 narrowest Drive permission Google offers: it grants access <strong>solely to
 the files the app itself creates</strong>, plus any file you explicitly hand to
 it through the Google file picker. The app cannot see, list or read the rest of
-your Drive, and no part of it is designed to try.</p>
+your Drive.</p>
 
 <h2>What leaves your device</h2>
 <ul>
   <li><strong>To Google Drive:</strong> the files listed above, when you are
       signed in.</li>
-  <li><strong>To the Google Gemini API:</strong> the text of entries and notes,
-      and only when you ask for it — by pressing the spell-check button, or by
-      exporting a report in a language other than the one it was written in.
-      Photos, videos and voice notes are never sent. If the report language
-      matches the language you wrote in, nothing is sent at all. The API key
-      used is your own, entered on your device and kept in your browser.</li>
-  <li><strong>To Google's fonts and script CDNs:</strong> the libraries the app
-      loads to draw PDFs and Word files, which is an ordinary web request and
-      carries none of your content.</li>
+  <li><strong>To Google's Gemini API</strong>, and only when you use one of
+      these features:
+      <ul>
+        <li>the spell-check: the text of the entry or of the notes you are
+            correcting;</li>
+        <li>the translation of a report: the report's text, when you export
+            it in a language other than the one you wrote in;</li>
+        <li>the summary by days: the text of the visit's entries;</li>
+        <li>reading receipts, in the Expenses module: the photo or the PDF of
+            the receipt.</li>
+      </ul>
+      Other photos, videos, voice notes and signatures are never sent to
+      Gemini. The key used is your own or your company's, and Google handles
+      that content under the terms of that key's account (see the
+      <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>).</li>
+  <li><strong>To Google, to sign in and to pick files:</strong> Google's
+      sign-in screen and its file picker are loaded from Google when you use
+      them.</li>
+  <li><strong>Requests that carry none of your content:</strong> the
+      typeface of the screens is loaded from Google Fonts; the app makes an
+      empty request to a Google server to find out whether there is a
+      connection; and the app's own files are served by GitHub Pages. Like
+      any web server, all three see the IP address and the browser of
+      whoever reaches them, and nothing else.</li>
 </ul>
-<p>Nothing else leaves the device. There is nowhere else for it to go.</p>
+<p>The libraries that draw the PDF, Word and Excel files are part of the app
+itself and are not downloaded from third parties. Nothing else leaves the
+device.</p>
+
+<h2>The licence</h2>
+<p>The licence is a signed text that is kept on the device and checked on the
+device itself; it is not sent anywhere. It carries the holder's name, the
+expiry date, the number of technicians, the modules and the role, and the
+holder's name is printed in the footer of the documents. The author keeps a
+register of the licences issued (holder, dates and modules) and the
+correspondence with customers; that is the only customer data he holds.</p>
+
+<h2>Your clients' data</h2>
+<p>Reports carry names, contact details and signatures of people at your
+clients. What is recorded is decided by you, or by your company, who are
+responsible for it. The author of the application has no access to that data
+and does not process it on your behalf.</p>
 
 <h2>Google user data and limited use</h2>
 <p>The app's use of information received from Google APIs adheres to the
 <a href="https://developers.google.com/terms/api-services-user-data-policy"
    target="_blank" rel="noopener">Google API Services User Data Policy</a>,
 including the Limited Use requirements. Google user data is used only to
-provide the features described above, is never sold, never transferred to
+provide the features described here, is never sold, never transferred to
 anyone except as needed to provide those features, and is never used for
 advertising or for training generalised models.</p>
 
 <h2>Keeping and deleting your data</h2>
-<p>You hold the data, so you control how long it is kept. Delete a session in
+<p>You hold the data, so you control how long it is kept. Delete a visit in
 the app and it goes from the device; delete the <em>Field Service Log</em>
 folder in Drive and the files go with it. Revoking the app's access at
 <a href="https://myaccount.google.com/permissions" target="_blank"
@@ -85,7 +378,9 @@ immediately.</p>
 <p>If this policy changes, the date at the top changes with it.</p>
 
 <h2>Contact</h2>
-<p>Questions about this policy: <a href="mailto:txals13@gmail.com">txals13@gmail.com</a>.</p>
+<p>Questions about this policy: <a href="mailto:txals13@gmail.com">txals13@gmail.com</a>.
+See also the <a href="terms.html#en">terms of use</a>.</p>
+</article>
 
 </body>
 </html>

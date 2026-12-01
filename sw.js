@@ -12,7 +12,7 @@
    Així sempre tens l'última versió quan hi ha cobertura, i l'app obre igual
    en un avió o en un client sense senyal. */
 const CACHE = "fsl-v2";
-const SHELL = ["./", "./index.html", "./manual.html"];
+const SHELL = ["./", "./index.html", "./manual.html", "./privacy.html", "./terms.html"];
 
 /* DES DEL 2026-11-26 les llibreries i les fonts del PDF son a la carpeta lib/
    del mateix repositori (vegeu lib/README.md) i ja no es baixen de cap CDN: un

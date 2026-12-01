@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-xAIq1W4atVaTrrik+YwhYYQCf/JtcPguHWqD2DyZyOc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-C/56bQ8iGLUY3UXTy5zVf/3P0zHf+00lYDolJaV5100=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -843,6 +843,8 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 #sideTools #m2In{background:var(--accs);border-color:var(--accs);color:#fff}
 @media(max-width:480px){.nm-acct .m2-side{grid-column:1/-1}.nm-acct .m2-side button{flex:1}}
 .nm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;min-height:44px}
+.nm-legal{display:flex;align-items:center;gap:10px;padding:0 4px 4px;font-size:12px;color:var(--tx3)}
+.nm-legal a{color:var(--tx3);text-decoration:underline;text-underline-offset:2px;padding:10px 0}
 #appVer{font-family:inherit!important;font-size:12px!important;text-align:left!important;color:var(--tx3);padding:0;margin:0!important;border:0}
 #sideTools #m2Out{min-height:44px;margin:0;padding:0 6px;background:none;border:0;color:var(--red);font-size:14px!important;font-weight:600;white-space:nowrap;cursor:pointer}
 
@@ -1722,6 +1724,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <button id="m2Out">Surt de Google</button>
           <button id="btnM2" style="display:none">&#129514; Disseny nou: no</button>
         </div>
+        <div class="nm-legal"><a id="lnkPriv" href="privacy.html" target="_blank" rel="noopener">Privacitat</a><span aria-hidden="true">&middot;</span><a id="lnkTerms" href="terms.html" target="_blank" rel="noopener">Condicions</a></div>
       </div>
       <div class="s-list" id="sList"></div>
     </div>
@@ -9505,7 +9508,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 5";
+var APP_VERSION="2026-12-01 · 6";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -24454,6 +24457,22 @@ function draftWire(){
   // handler of their own: read it once that has run
   ["m2Sev","btnIntern"].forEach(function(id){var b=$$(id);if(b)b.addEventListener("click",function(){setTimeout(draftSave,0)})});
 }
+// ── PRIVACY AND TERMS, FROM THE MENU (2026-12-01 · 6) ─────────────────────────
+// The two pages existed (Google's consent screen points at them) and the app
+// linked to neither. They are one file each with the three languages inside;
+// the address says which one to show (privacy.html#es), English with none.
+// Plain links, opened like the manual: in a tab of their own. The service
+// worker keeps both, so they open in a plant with no signal too.
+(function(){
+  var l=uiLang();
+  [["lnkPriv","privacy.html"],["lnkTerms","terms.html"]].forEach(function(p){var a=$$(p[0]);if(a)a.href=p[1]+"#"+l});
+})();
+(function(){
+  var es={"Privacitat":"Privacidad","Condicions":"Condiciones"};
+  var en={"Privacitat":"Privacy","Condicions":"Terms"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── A PRESS THAT BEGAN INSIDE A WINDOW DOES NOT CLOSE IT (2026-12-01 · 4) ─────
 // The user, with a screenshot of "Edita la visita": "when I mark the texts to
 // erase them, if I go outside the balloon the pop-up closes". Selecting text

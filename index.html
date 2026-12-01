@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-C/56bQ8iGLUY3UXTy5zVf/3P0zHf+00lYDolJaV5100=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-EQiMVwxHTlQiNEiTkKPnCK6CXcx3ZF9EwalCUKuewX8=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -845,6 +845,19 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .nm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;min-height:44px}
 .nm-legal{display:flex;align-items:center;gap:10px;padding:0 4px 4px;font-size:12px;color:var(--tx3)}
 .nm-legal a{color:var(--tx3);text-decoration:underline;text-underline-offset:2px;padding:10px 0}
+/* privacy and terms, read inside the app (see legalOpen) */
+.legal-view{position:fixed;inset:0;z-index:130;background:var(--bg1);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.legal-doc{max-width:760px;margin:0 auto;padding:28px 20px calc(110px + env(safe-area-inset-bottom));font-size:15px;line-height:1.65;color:var(--tx1);overflow-wrap:anywhere}
+.legal-doc h1{font-size:24px;line-height:1.25;margin:0 0 4px}
+.legal-doc h2{font-size:17px;margin:28px 0 8px}
+.legal-doc p{margin:0 0 12px}
+.legal-doc .sub{color:var(--tx3);margin:0 0 24px}
+.legal-doc ul{margin:0 0 12px;padding-left:20px}
+.legal-doc li{margin:0 0 6px}
+.legal-doc code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:13px}
+.legal-doc a{color:var(--gold)}
+.legal-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:131;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:999px;background:var(--accs);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.legal-fab:hover{background:var(--accsh)}
 #appVer{font-family:inherit!important;font-size:12px!important;text-align:left!important;color:var(--tx3);padding:0;margin:0!important;border:0}
 #sideTools #m2Out{min-height:44px;margin:0;padding:0 6px;background:none;border:0;color:var(--red);font-size:14px!important;font-weight:600;white-space:nowrap;cursor:pointer}
 
@@ -1910,6 +1923,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="fotoClose">Tanca</button>
       </div>
     </div>
+  </div>
+
+  <!-- Privacy and terms, read inside the app, with a floating button back to the Menu -->
+  <div class="legal-view" id="legalBack" style="display:none">
+    <div class="legal-doc" id="legalDoc" data-noui></div>
+    <button type="button" class="legal-fab" id="legalClose" title="Torna al menú" aria-label="Torna al menú"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Enrere</span></button>
   </div>
 
   <!-- Start from zero: every visit and the whole history out, on every device -->
@@ -9298,7 +9317,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel"};
+  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1,cfgBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -9508,7 +9527,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 6";
+var APP_VERSION="2026-12-01 · 7";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -24461,15 +24480,64 @@ function draftWire(){
 // The two pages existed (Google's consent screen points at them) and the app
 // linked to neither. They are one file each with the three languages inside;
 // the address says which one to show (privacy.html#es), English with none.
-// Plain links, opened like the manual: in a tab of their own. The service
-// worker keeps both, so they open in a plant with no signal too.
+// The service worker keeps both, so they open in a plant with no signal too.
+//
+// READ INSIDE THE APP (2026-12-01 · 7). They opened in a tab of their own,
+// like the manual — and the user, the same day: a floating button to go back
+// to the Menu. In the installed app a page of its own has no address bar and
+// no way back but the phone's button; on the Surface it has none at all. So
+// a tap now fetches the page (same site, from the worker's copy when there is
+// no signal), takes the one `<article>` in the app's language out of it and
+// shows it over the Menu, with a round button that closes it. No frame: a
+// frame would put its own steps into the history the back button counts
+// (see THE PHONE'S BACK BUTTON). The links keep their address, so opening
+// one in a new tab with the mouse still works, and so does the page itself
+// for whoever arrives from outside (Google's consent screen).
+function legalClose(){$$("legalBack").style.display="none";$$("legalDoc").textContent=""}
+async function legalOpen(url){
+  var box=$$("legalDoc"),view=$$("legalBack");
+  box.textContent=uiT("Carregant…");
+  view.style.display="block";view.scrollTop=0;
+  try{
+    var u=new URL(url,location.href),r=await fetch(u.pathname,{cache:"no-cache"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    var doc=new DOMParser().parseFromString(await r.text(),"text/html");
+    var art=doc.getElementById(uiLang())||doc.getElementById("en")||doc.querySelector("article");
+    if(!art)throw new Error("HTTP "+r.status);      // a page with nothing in it to show
+    art=document.importNode(art,true);
+    [].forEach.call(art.querySelectorAll("script,style,iframe,object,embed"),function(n){n.remove()});
+    art.removeAttribute("id");
+    if(view.style.display==="none")return;      // closed while it was loading
+    box.textContent="";box.appendChild(art);view.scrollTop=0;
+  }catch(e){
+    errLog("obrir "+String(url).split("/").pop().split("#")[0],e);
+    if(view.style.display!=="none")box.textContent=uiT("No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.");
+  }
+}
 (function(){
   var l=uiLang();
-  [["lnkPriv","privacy.html"],["lnkTerms","terms.html"]].forEach(function(p){var a=$$(p[0]);if(a)a.href=p[1]+"#"+l});
+  [["lnkPriv","privacy.html"],["lnkTerms","terms.html"]].forEach(function(p){
+    var a=$$(p[0]);if(!a)return;
+    a.href=p[1]+"#"+l;
+    a.addEventListener("click",function(e){
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;     // a new tab was asked for: as a link
+      e.preventDefault();legalOpen(a.href);
+    });
+  });
+  $$("legalClose").addEventListener("click",legalClose);
+  // one page points at the other: that opens here too, not in a tab
+  $$("legalDoc").addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a"):null;
+    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
+    var h=a.getAttribute("href")||"";
+    if(/^(privacy|terms)\.html(#|$)/.test(h)){e.preventDefault();legalOpen(h)}
+  });
 })();
 (function(){
-  var es={"Privacitat":"Privacidad","Condicions":"Condiciones"};
-  var en={"Privacitat":"Privacy","Condicions":"Terms"};
+  var es={"Privacitat":"Privacidad","Condicions":"Condiciones","Torna al menú":"Vuelve al menú",
+    "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"No se ha podido abrir la página. Comprueba la conexión y vuelve a probarlo."};
+  var en={"Privacitat":"Privacy","Condicions":"Terms","Torna al menú":"Back to the menu",
+    "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"The page could not be opened. Check the connection and try again."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

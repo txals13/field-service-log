@@ -4694,6 +4694,34 @@ Checked in the preview: each page shows one language per address and
 English otherwise, the cross links keep the language, no sideways scroll;
 the Menu's links read Privacy/Terms in English and point at `…#en`.
 
+**Privacy and terms are read inside the app, with a floating button back
+(version `2026-12-01 · 7`).** He, right after `· 6`: "Torna un botó flotant
+al menú per tornar enrera". My reading (he did not say where; it came
+straight after the two links): the pages opened in a tab of their own, and
+in the installed app such a page has no address bar and no way back but
+the phone's own button — on the Surface, none.
+- A tap on `lnkPriv`/`lnkTerms` now calls `legalOpen(url)`: it fetches the
+  page (same site; the worker's copy with no signal), takes the `<article>`
+  in the app's language (English, then the first, as fallbacks), imports it
+  without scripts/styles/frames and shows it in `#legalBack` (`.legal-view`,
+  full screen over the Menu, styled by the app's own colours so it follows
+  the theme). `#legalClose` (`.legal-fab`) is the floating button, bottom
+  left: "← Enrere", title "Torna al menú".
+- **No iframe, on purpose:** a frame's own navigations go into the history
+  that THE PHONE'S BACK BUTTON counts. `legalBack` is in `NAV_BTN`, so the
+  phone's back closes it like any window.
+- A link from one page to the other opens here too (a click handler on
+  `#legalDoc`); links to Google open in a tab as they did. Ctrl/middle click
+  on the Menu's links still opens the page itself, and the pages are
+  unchanged for whoever arrives from outside.
+- A failed fetch says so in the window and is logged ("obrir privacy.html").
+- The manual is still opened in a tab of its own (`btnHelp`): not asked.
+Checked in the preview at phone width: Privacitat opens in Catalan with
+the button; the link to the terms swaps the page and goes to its top; the
+button closes it and the Menu is still there; `history.back()` closes it
+too; a refused fetch shows the message; dark theme colours. NOT checked: the
+installed app on the phone or the Surface.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

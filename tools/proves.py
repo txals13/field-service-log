@@ -142,6 +142,11 @@ def main():
     if not csp.check():
         sys.exit("LES EMPREMTES de la politica de contingut no quadren amb el codi d'index.html:\n"
                  "amb aquest fitxer l'app no arrencaria. Passa:  python tools/csp.py")
+    # I version.json: si no diu la versio d'index.html, les apps obertes no
+    # s'assabenten que n'hi ha una de nova (o no l'han de veure encara).
+    v = csp.version(io.open(csp.SRC, encoding="utf-8").read())
+    if csp.ver_on_disk() != v:
+        sys.exit("version.json no diu la versio d'index.html (%s). Passa:  python tools/csp.py" % v)
     res = run()
     bad = [r for r in res if not r.get("ok")]
     group = None

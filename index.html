@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-XYP+vbBZkinqi9+z+QR2QfkPQFzbF/oGgL9dgz8I+eQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-+dek0h1FJJkOOtrcnxJAM1aRwWeD2TOZSjwfTo0bo1o=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1637,6 +1637,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     <span style="flex:1">&#128242; Instal·la l'app per fer-la servir sense connexió</span>
     <button class="btn-gold btn-sm" id="btnInst">Instal·la</button>
     <button class="btn-g btn-sm" id="btnInstX">&#10005;</button>
+  </div>
+  <div id="updBar" class="inst-bar" style="display:none">
+    <span style="flex:1" id="updMsg" data-noui></span>
+    <button class="btn-gold btn-sm" id="btnUpd">Actualitza</button>
+    <button class="btn-g btn-sm" id="btnUpdX" title="Més tard" aria-label="Més tard">&#10005;</button>
   </div>
   <div id="syncBar" class="sync-bar" style="display:none">
     <span class="spinner"></span><span id="syncMsg">Sincronitzant…</span>
@@ -3663,7 +3668,9 @@ async function loadSessions(){
 // the reads of Drive: most of the other empty catches are a browser saying no
 // to something optional. Being offline is not an error and is not recorded.
 function errLog(where,e,extra){try{window.fslErr.log(where,e,extra)}catch(x){}}
-function errOnline(where,e){if(navigator.onLine!==false)errLog(where,e)}
+// Not while the app is off the screen either (2026-12-01 · 9): a request cut
+// when the phone puts the app to sleep is not an error worth a line.
+function errOnline(where,e){if(navigator.onLine!==false&&document.visibilityState!=="hidden")errLog(where,e)}
 function saveLocalLS(){
   var str;try{str=JSON.stringify(sessions)}catch(e){str="[]"}
   try{
@@ -7054,10 +7061,18 @@ function syncTick(force){
   exReadPending();
   exRenamePass();
 }
+// NOT WHILE THE APP IS OFF THE SCREEN (2026-12-01 · 9). The user sent his
+// phone's Diagnòstic: five "Failed to fetch" on reading Drive, most from an
+// app left in the background — the half-minute tick kept firing there, where
+// Android cuts the network, and every miss was written down. The tick now
+// waits while the page is hidden; coming back to it syncs at once, as it
+// already did (the listeners below). An upload already under way is not
+// stopped by this: only new rounds are not begun.
+function syncTimer(){if(document.visibilityState!=="hidden")syncTick(true)}
 function sessSig(){return aid+"#"+sessions.map(function(x){return x.id+":"+sStamp(x)+":"+(x.status||"")}).join("|")}
 function scheduleSync(){
   if(syncStarted)return;syncStarted=true;
-  setInterval(function(){syncTick(true)},30000);
+  setInterval(syncTimer,30000);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncTick()});
   window.addEventListener("focus",function(){syncTick()});
   window.addEventListener("online",function(){flushPendingReports();mqFlush();exReadPending();libsAsk(true)});
@@ -9530,7 +9545,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 8";
+var APP_VERSION="2026-12-01 · 9";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -24486,6 +24501,87 @@ function draftWire(){
   // handler of their own: read it once that has run
   ["m2Sev","btnIntern"].forEach(function(id){var b=$$(id);if(b)b.addEventListener("click",function(){setTimeout(draftSave,0)})});
 }
+// ── A NEW VERSION, SAID TO AN APP LEFT OPEN (2026-12-01 · 9) ─────────────────
+// The same Diagnòstic showed a window of the app still running a build of two
+// days before, after a newer one had run on the same phone: the page only
+// takes a new version when it is opened afresh, and an installed app is
+// rarely closed. Nothing told it.
+// Beside index.html there is now `version.json` — {"v":"<APP_VERSION>"},
+// written by tools/csp.py, the step every change ends with. The open app asks
+// for it (thirty bytes, not the page's megabyte and a half): a while after
+// starting, on coming back to the screen, when the connection returns and
+// every half hour, never more than once in ten minutes and never while
+// hidden. If what is published is NEWER than what is running, a bar says so
+// with a button. "Newer", not "different": a version.json left behind by
+// mistake must not make every device ask for an update that is not there.
+// It never reloads by itself — somebody may be in the middle of an entry.
+var UPD_FILE="version.json",updSeen="",updAt=0,updLater=0,updBusy=false,updGoing=false;
+function verParts(v){var m=/^(\d{4}-\d\d-\d\d)\s*·\s*(\d+)\s*$/.exec(String(v||""));return m?[m[1],+m[2]]:null}
+function verNewer(a,b){var x=verParts(a),y=verParts(b);return !!x&&!!y&&(x[0]>y[0]||(x[0]===y[0]&&x[1]>y[1]))}
+function updPaint(){
+  var b=$$("updBar");if(!b)return;
+  var on=!!updSeen&&Date.now()>=updLater;
+  if(on)$$("updMsg").textContent=uiT("Hi ha una versió nova de l'aplicació")+" ("+updSeen+").";
+  b.style.display=on?"flex":"none";
+}
+async function updCheck(force){
+  updPaint();
+  if(updBusy||updGoing||navigator.onLine===false||document.visibilityState==="hidden")return;
+  if(force!==true&&Date.now()-updAt<600000)return;
+  updBusy=true;updAt=Date.now();
+  try{
+    var r=await fetch(UPD_FILE,{cache:"no-store"});
+    if(r.ok){var j=await r.json();if(j&&verNewer(j.v,APP_VERSION)&&(!updSeen||verNewer(j.v,updSeen))){updSeen=String(j.v);updLater=0}}
+  }catch(e){}                                   // no signal, no file: asked again later
+  updBusy=false;updPaint();
+}
+// The page as it is published, asked for through the worker so that the copy
+// the worker keeps is the new one before the reload: on a slow line the
+// worker answers a reload with its copy, and that would be the old page again.
+async function updFetchNew(){
+  for(var n=0;n<3;n++){
+    try{
+      var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},30000);
+      var r=await fetch("./",{cache:"no-store",signal:ctl.signal}),tx=await r.text();
+      clearTimeout(t);
+      var m=/var APP_VERSION="([^"]+)"/.exec(tx);
+      if(m&&verNewer(m[1],APP_VERSION))return true;
+    }catch(e){}
+    await new Promise(function(res){setTimeout(res,4000)});
+  }
+  return false;
+}
+async function updGo(){
+  if(updGoing)return;
+  if(hasUnsaved()&&!confirm(uiT("La pàgina es tornarà a carregar i tens alguna cosa a mig fer (un text, una finestra oberta o una gravació). Vols actualitzar ara?")))return;
+  updGoing=true;
+  var b=$$("btnUpd");b.disabled=true;b.textContent=uiT("Actualitzant…");
+  try{if(isDirty&&isLoggedIn)await saveToDrive()}catch(e){}
+  var ok=await updFetchNew();
+  if(!ok){
+    updGoing=false;b.disabled=false;b.textContent=uiT("Actualitza");
+    alert(uiT("No s'ha pogut baixar la versió nova. Comprova la connexió i torna-ho a provar."));
+    return;
+  }
+  try{var reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  location.reload();
+}
+$$("btnUpd").addEventListener("click",updGo);
+$$("btnUpdX").addEventListener("click",function(){updLater=Date.now()+4*3600000;updPaint()});   // asked again in four hours
+setTimeout(function(){updCheck(true)},20000);
+setInterval(updCheck,1800000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")updCheck()});
+window.addEventListener("online",function(){updCheck()});
+(function(){
+  var es={"Hi ha una versió nova de l'aplicació":"Hay una versión nueva de la aplicación","Actualitza":"Actualiza","Actualitzant…":"Actualizando…",
+    "La pàgina es tornarà a carregar i tens alguna cosa a mig fer (un text, una finestra oberta o una gravació). Vols actualitzar ara?":"La página se volverá a cargar y tienes algo a medio hacer (un texto, una ventana abierta o una grabación). ¿Quieres actualizar ahora?",
+    "No s'ha pogut baixar la versió nova. Comprova la connexió i torna-ho a provar.":"No se ha podido descargar la versión nueva. Comprueba la conexión y vuelve a probarlo."};
+  var en={"Hi ha una versió nova de l'aplicació":"There is a new version of the app","Actualitza":"Update","Actualitzant…":"Updating…",
+    "La pàgina es tornarà a carregar i tens alguna cosa a mig fer (un text, una finestra oberta o una gravació). Vols actualitzar ara?":"The page will load again and you have something half done (a text, an open window or a recording). Update now?",
+    "No s'ha pogut baixar la versió nova. Comprova la connexió i torna-ho a provar.":"The new version could not be downloaded. Check the connection and try again."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── PRIVACY AND TERMS, FROM THE MENU (2026-12-01 · 6) ─────────────────────────
 // The two pages existed (Google's consent screen points at them) and the app
 // linked to neither. They are one file each with the three languages inside;

@@ -30,12 +30,23 @@ depen de com git deixi el fitxer al disc.
 tools/proves.py ho comprova abans de passar les proves, i ell i
 tools/captures.py fan servir fix() per a les seves copies temporals, que
 canvien el codi de l'app i necessiten les seves propies empremtes.
+
+I, DES DEL 2026-12-01, version.json. Es un fitxer de trenta lletres al costat
+d'index.html, {"v":"<la versio>"}, que una app que s'ha quedat oberta demana de
+tant en tant per saber si n'hi ha una de mes nova publicada (vegeu updCheck a
+index.html). Com que aquest es el pas amb que acaba cada canvi, es aqui on
+s'escriu: copia APP_VERSION d'index.html. --check tambe el mira. Si es queda
+enrere no es trenca res, pero les apps obertes no s'assabenten de la versio
+nova: HA D'ENTRAR AL MATEIX COMMIT que index.html (tools/pre-commit.sh ho
+comprova amb --check-staged).
 """
-import base64, hashlib, io, os, re, sys
+import base64, hashlib, io, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC  = os.path.join(ROOT, "index.html")
+VERF = os.path.join(ROOT, "version.json")
+VERSION = re.compile(r'var APP_VERSION="([^"]+)"')
 
 SCRIPT = re.compile(r"<script>(.*?)</script>", re.S)      # un bloc de codi escrit a la pagina
 META   = re.compile(r'(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(">)')
@@ -74,6 +85,31 @@ def fix(html, extra=()):
     return html[:m.start(2)] + "; ".join(out) + html[m.end(2):]
 
 
+def version(html):
+    """La versio que diu la pagina (APP_VERSION), o None."""
+    m = VERSION.search(html)
+    return m.group(1) if m else None
+
+
+def ver_text(v):
+    return json.dumps({"v": v}, ensure_ascii=False) + "\n"
+
+
+def ver_of(text):
+    """La versio que diu un version.json, o None si no es pot llegir."""
+    try:
+        return json.loads(text).get("v")
+    except Exception:
+        return None
+
+
+def ver_on_disk():
+    try:
+        return ver_of(io.open(VERF, encoding="utf-8").read())
+    except Exception:
+        return None
+
+
 def check(path=SRC):
     """Cert si les empremtes d'index.html son les del seu codi."""
     html = io.open(path, encoding="utf-8", newline="").read()
@@ -90,7 +126,19 @@ def main():
         except ValueError:
             ok = False
         sys.exit(0 if ok else 1)
+    if "--check-staged" in sys.argv[1:]:
+        # Per a l'avis de git: el version.json que entrara al commit ha de dir
+        # la versio de l'index.html que hi entrara.
+        def staged(name):
+            r = subprocess.run(["git", "show", ":" + name], cwd=ROOT, capture_output=True)
+            return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
+        page, vf = staged("index.html"), staged("version.json")
+        ok = page is not None and vf is not None and version(page) is not None and ver_of(vf) == version(page)
+        sys.exit(0 if ok else 1)
     html = io.open(SRC, encoding="utf-8", newline="").read()
+    v = version(html)
+    if not v:
+        sys.exit("no trobo APP_VERSION a index.html: mira-ho abans de continuar")
     n = len(hashes(html))
     if n != 2:
         sys.exit("esperava 2 blocs <script> a index.html (el registre d'errors i l'app) i n'hi ha %d: "
@@ -100,8 +148,14 @@ def main():
         if new != html:
             sys.exit("LES EMPREMTES NO QUADREN amb el codi d'index.html: amb aquest fitxer l'app no arrencaria.\n"
                      "Passa:  python tools/csp.py")
-        print("les empremtes quadren (%d blocs)" % n)
+        if ver_on_disk() != v:
+            sys.exit("version.json NO DIU LA VERSIO d'index.html (%s): les apps obertes no sabrien que n'hi ha una de nova.\n"
+                     "Passa:  python tools/csp.py" % v)
+        print("les empremtes quadren (%d blocs) i version.json diu %s" % (n, v))
         return
+    if ver_on_disk() != v:
+        io.open(VERF, "w", encoding="utf-8", newline="\n").write(ver_text(v))
+        print("version.json: " + v)
     if new == html:
         print("les empremtes ja eren al dia (%d blocs)" % n)
         return

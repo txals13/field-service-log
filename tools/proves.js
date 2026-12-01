@@ -343,6 +343,29 @@
         clear();Object.keys(kept).forEach(function(k){localStorage.setItem(k,kept[k])});
       }
     })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // An app left open is told about a NEWER version only (2026-12-01 · 9):
+    // a version.json left behind must not make every device ask to update.
+    grup("Avís de versió nova");
+    (function(){
+      var newer=app("verNewer");
+      prova("un número més alt del mateix dia, o un dia posterior, és més nova",function(){
+        cert(newer("2026-12-01 · 9","2026-12-01 · 8"),"mateix dia, número més alt");
+        cert(newer("2026-12-01 · 10","2026-12-01 · 9"),"el 10 va després del 9, no abans");
+        cert(newer("2026-12-02 · 1","2026-12-01 · 9"),"l'endemà");
+        cert(newer("2027-01-01 · 1","2026-12-31 · 7"),"l'any següent");
+      });
+      prova("la mateixa versió o una d'anterior no avisen",function(){
+        cert(!newer("2026-12-01 · 9","2026-12-01 · 9"),"la mateixa");
+        cert(!newer("2026-12-01 · 8","2026-12-01 · 9"),"una d'anterior");
+        cert(!newer("2026-11-30 · 12","2026-12-01 · 1"),"el dia abans, encara que el número sigui més alt");
+      });
+      prova("un text que no és una versió no avisa mai",function(){
+        cert(!newer("","2026-12-01 · 9")&&!newer(null,"2026-12-01 · 9")&&!newer("nou · 2026-12-02 · 1","2026-12-01 · 9")&&!newer("2026-12-02","2026-12-01 · 9"));
+        cert(!newer("2026-12-02 · 1",""),"ni si la que corre no es pot llegir");
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

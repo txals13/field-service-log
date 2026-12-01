@@ -4753,6 +4753,53 @@ manual with the dark pictures, app light → light; Ctrl+click opens a tab;
 Privacitat still opens after it. NOT checked: the installed app on the
 phone or the Surface, nor without a connection.
 
+**A new version is said to an app left open, and no sync in the background
+(version `2026-12-01 · 9`).** He sent the Diagnòstic file of his Android
+phone (installed app, real Google session, `· 7`): five errors since
+2026-11-29, all "Failed to fetch" on reading or saving Drive, and no
+"política de contingut" line — the first evidence that the strict policy
+blocks nothing on the phone. Two things in it, both fixed at his "Sí, totes
+dues":
+- **An old build kept running.** A `2026-11-29 · 7` instance logged errors
+  on 2026-12-01 at 21:18–21:58, after a `2026-12-01 · 3` one had at 20:55
+  (the stacks' line numbers confirm two builds): a window left open never
+  takes a new version, and nothing said so.
+  - `version.json` beside `index.html`: `{"v":"<APP_VERSION>"}`. **Written by
+    `tools/csp.py`** (the step every change ends with); `--check` and
+    `tools/proves.py` refuse a file that does not say the page's version;
+    `tools/pre-commit.sh` (`--check-staged`) stops a commit of `index.html`
+    whose `version.json` is not in it or says another version — **the
+    installed copy at `.git/hooks/pre-commit` is still the old one; he
+    reinstalls it with `cp tools/pre-commit.sh .git/hooks/pre-commit`.**
+  - The app: `updCheck()` fetches it 20 s after starting, on coming back to
+    the screen, on `online` and every half hour — at most once in ten
+    minutes, never while hidden. `verNewer(a,b)` compares date then number;
+    only a NEWER published version shows `#updBar`, so a version.json left
+    behind cannot make every device ask for an update that is not there.
+    "✕" hides it for four hours.
+  - `updGo()` (the button): asks first if `hasUnsaved()`; saves to Drive if
+    something is pending; then `updFetchNew()` asks for `./` through the
+    worker until the answer carries a newer `APP_VERSION` (three tries, 4 s
+    apart) — so the worker's copy is the new page before the reload, since
+    on a slow line the worker answers a reload with its copy; then
+    `registration.update()` and `location.reload()`. If the new page cannot
+    be had it says so and stays. It never reloads by itself.
+  - The whole block sits at the END of the script (above PRIVACY AND TERMS):
+    it fills `NV_T`, which does not exist higher up.
+- **The noise.** `setInterval(syncTimer,30000)`: the tick is skipped while
+  `document.visibilityState` is "hidden" (Android cuts a background app's
+  network; coming back syncs at once, as before), and `errOnline` does not
+  log while hidden. An upload under way is not stopped. On a computer a tab
+  in the background stops syncing until it is looked at again.
+Checked in the preview with `fetch` stubbed: same/older/garbled version →
+no bar; newer → bar with the version; ✕ hides and a new check keeps it
+hidden; the button with no newer page to fetch → "Updating…", message
+after ~12 s, button back; with a newer page → reloads; hidden → no tick, no
+log line, no version check; visible → all three. Three tests for
+`verNewer`, 43 in all. NOT checked: a real publication reaching a phone
+left open — that is his to see after the NEXT version (this one has to be
+running already for the bar to appear).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

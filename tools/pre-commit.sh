@@ -28,7 +28,21 @@ if [ -z "$PY" ]; then
 fi
 
 if git show :index.html | "$PY" -X utf8 tools/csp.py --check-stdin; then
-  exit 0
+  # I version.json, que diu a les apps obertes que hi ha una versio nova: ha
+  # d'entrar al mateix commit i dir la versio d'aquest index.html.
+  if "$PY" -X utf8 tools/csp.py --check-staged; then
+    exit 0
+  fi
+  echo ""
+  echo "COMMIT ATURAT: version.json no entra en aquest commit, o no diu la versio"
+  echo "d'index.html. Sense ell, les apps que s'han quedat obertes no sabrien que"
+  echo "hi ha una versio nova."
+  echo ""
+  echo "Que cal fer:"
+  echo "    python tools/csp.py"
+  echo "    git add version.json index.html"
+  echo "i repeteix el commit."
+  exit 1
 fi
 
 echo ""

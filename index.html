@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-cblcU/FyTjiDj3+qumYKUThc8YRTk6vNkvAv9SpcDN0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-2VptnEGrgd+0tINCiIHHTn6pP9fLGlmFmjSO1He24bA=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -904,6 +904,14 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .diag-row pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:var(--tx3);margin:4px 0 0;font-family:ui-monospace,Consolas,monospace}
 .diag-none{font-size:12.5px;color:var(--tx3);padding:8px 0}
 .foto-note{font-size:14px;line-height:1.45;margin-bottom:6px}
+.cfg-note{font-size:12.5px;color:var(--tx3);line-height:1.45;margin-bottom:4px}
+.cfg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.field label.cfg-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--br);border-radius:999px;padding:5px 11px;margin:0;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx1);cursor:pointer}
+.cfg-chip input{width:auto;margin:0;flex:none}
+.cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cfg-row .cfg-val{flex:1 1 170px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.cfg-crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.cfg-msg{font-size:12.5px;color:var(--red);min-height:18px;margin-top:8px}
 .foto-go{display:block;width:100%;min-height:104px;font-size:21px;font-weight:700;border-radius:18px;margin:14px 0 2px}
 .share-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 .share-thumbs img,.share-thumbs span{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tx3);text-align:center}
@@ -1827,6 +1835,47 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     </div>
   </div>
 
+  <!-- The company's settings: everything that is handed to every device, in one window -->
+  <div class="modal-back" id="cfgBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,560px)">
+      <div class="modal-title">Configuració de l'empresa</div>
+      <div id="cfgNote" class="cfg-note" data-noui></div>
+      <div class="nv-sec">Gemini</div>
+      <form id="cfgGemForm" autocomplete="off">
+        <div class="field"><label for="cfgGem">Clau de l'API</label><input type="password" id="cfgGem" placeholder="Sense clau" autocomplete="new-password" spellcheck="false"></div>
+      </form>
+      <div class="nv-sec">Full d'hores</div>
+      <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
+      <div class="nv-sec">Despeses</div>
+      <div class="field"><label>Full buit de l'empresa (.xlsx)</label>
+        <div class="cfg-row"><span class="cfg-val" id="cfgTplName" data-noui></span>
+          <button type="button" class="btn-sm" id="cfgTplPick">Tria'l&hellip;</button>
+          <button type="button" class="btn-sm" id="cfgTplDrop">Treu-lo</button></div>
+        <input type="file" id="cfgTplIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none"></div>
+      <div class="nv-sec">Arxiu</div>
+      <div class="field"><label>Carpeta d'arxiu a Drive</label>
+        <div class="cfg-row"><span class="cfg-val" id="cfgArxName" data-noui></span>
+          <button type="button" class="btn-sm" id="cfgArxPick">Assenyala-la a Drive&hellip;</button>
+          <button type="button" class="btn-sm" id="cfgArxNew">Crea'n una</button></div></div>
+      <div class="nv-sec">Proves de producció</div>
+      <div class="field"><label>Criteris d'acceptació de partida</label>
+        <div class="cfg-crit">
+          <div><label for="cfgCOee">OEE mínim (%)</label><input type="text" id="cfgCOee" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="cfgCAv">Disponibilitat mínima (%)</label><input type="text" id="cfgCAv" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="cfgCPf">Rendiment mínim (%)</label><input type="text" id="cfgCPf" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="cfgCRj">Rebuig màxim (%)</label><input type="text" id="cfgCRj" inputmode="decimal" autocomplete="off"></div>
+        </div></div>
+      <div class="nv-sec">Llicència dels tècnics</div>
+      <div class="field"><div class="cfg-val" id="cfgLicNow" style="margin-bottom:6px" data-noui></div>
+        <textarea id="cfgLic" rows="2" spellcheck="false" autocomplete="off" placeholder="Per canviar-la, enganxa aquí la llicència nova dels tècnics"></textarea></div>
+      <div id="cfgMsg" class="cfg-msg" data-noui></div>
+      <div class="modal-actions">
+        <button id="cfgCancel">Cancel·la</button>
+        <button class="btn-gold" id="cfgSave">Desa per a tots els aparells</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Photos and videos shared into the app from the phone (the manifest's share_target) -->
   <div class="modal-back" id="shareBack" style="display:none">
     <div class="modal" style="max-width:min(96vw,460px)">
@@ -2387,7 +2436,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <form id="gemForm" autocomplete="off">
         <div class="field"><label>Clau de l'API</label><input type="password" id="gemIn" placeholder="AQ.&hellip;" autocomplete="new-password" spellcheck="false"></div>
       </form>
-      <div class="ts-note">El corrector i la traducci&oacute; dels informes van amb Gemini. La clau no viatja amb l'aplicaci&oacute;: es desa nom&eacute;s en aquest navegador, i no va ni a Drive ni als ZIP ni a les c&ograve;pies de seguretat &mdash; per aix&ograve; cal escriure-la un cop a cada dispositiu.</div>
+      <div class="ts-note">El corrector i la traducci&oacute; dels informes van amb Gemini. La clau no viatja amb l'aplicaci&oacute;: es desa nom&eacute;s en aquest navegador, i no va ni als ZIP ni a les c&ograve;pies de seguretat. Nom&eacute;s arriba als altres dispositius si l'administrador la desa a &laquo;Configuraci&oacute; de l'empresa&raquo;; si no, cal escriure-la un cop a cada un.</div>
       <div class="modal-actions">
         <button id="gemCancel">Tanca</button>
         <button class="btn-sm" id="gemClear">&#10005; Treu-la d'aqu&iacute;</button>
@@ -9210,8 +9259,8 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose"};
-var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1};
+  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel"};
+var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1,cfgBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
 function navLayers(){
@@ -9420,7 +9469,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 1";
+var APP_VERSION="2026-12-01 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -22547,13 +22596,160 @@ $$("btnCfg").addEventListener("click",async function(){
         :uiT("No s'ha pogut llegir la configuració de Drive. Torna-ho a provar amb connexió."));
       return;
     }
-    var d=await cfgBuild();
-    if(!confirm(uiT("Es desarà a Drive, per a tots els aparells de l'empresa, el que té aquest aparell:")+"\n\n"+cfgList(d)
-      +"\n\n"+uiT("Cada aparell ho rebrà quan sincronitzi. El que hi hagi desat ara se substitueix.")))return;
-    var ok=false;try{ok=await cfgPush(d)}catch(e){ok=false}
-    alert(uiT(ok?"Configuració de l'empresa desada a Drive.":"No s'ha pogut desar la configuració a Drive. Torna-ho a provar amb connexió."));
+    // what Drive holds has just been read and applied (cfgPull): the window
+    // starts from the settings as they stand
+    await cfgWinOpen();
   }finally{cfgBusy=false;try{roleApply()}catch(e){}}
 });
+// ── THE COMPANY'S SETTINGS, IN A WINDOW (2026-12-01 · 2) ─────────────────────
+// Until now the row published, after a confirm, "what this device holds": to
+// change a value the administrator had to go and change it wherever it lived
+// (the key in its own window, the columns in a timesheet, the criteria inside
+// a production test…) and come back. He asked how to change the values, and
+// said yes to a window. Here they are, all six, to look at and to change:
+//   · the Gemini key, the timesheet's starting columns and the production
+//     tests' starting criteria are typed here;
+//   · the empty expense sheet and the archive folder are picked from here;
+//   · the technicians' licence is shown, and a new one can be pasted.
+// Nothing is touched until "Desa": then this device takes every value (it IS
+// the administrator's device, and the file is built from the device as
+// before, cfgBuild) and the file goes to Drive. "Cancel·la" leaves the device
+// as it was — except a folder made with "Crea'n una", which exists on Drive
+// from that moment.
+// The columns and the criteria start from what was PUBLISHED last (cfgLocal
+// remembers them), not from the device's own: those two follow "the one used
+// last" on an administrator's device, and a sheet or a test made meanwhile
+// must not slip into the company's settings unseen.
+var cfgW=null;
+function cfgWinMsg(t){$$("cfgMsg").textContent=t||""}
+function cfgWinPaint(){
+  if(!cfgW)return;
+  $$("cfgTplName").textContent=cfgW.tpl?(cfgW.tpl.name||"xlsx"):uiT("no n'hi ha");
+  $$("cfgTplDrop").style.display=cfgW.tpl?"":"none";
+  $$("cfgArxName").textContent=cfgW.arx&&cfgW.arx.id?(cfgW.arx.name||"Arxiu"):uiT("cada aparell tria la seva");
+  var k=licPeek(cfgW.licTec);
+  $$("cfgLicNow").textContent=k?(k.n||"")+", "+uiT("fins al {x}").replace("{x}",k.x||""):uiT("no n'hi ha");
+}
+async function cfgWinOpen(){
+  var c=cfgLocal()||{},t=null;
+  try{t=await exTplGet()}catch(e){}
+  cfgW={tpl:t&&t.buf?{name:t.name||"",buf:t.buf}:null,tplCh:false,arx:arxDriveGet(),licTec:licTecGet()};
+  uiApply($$("cfgBack"));
+  $$("cfgNote").textContent=(c.at?uiT("Desada el {d}").replace("{d}",dmy(c.at))+(c.by?" \u00b7 "+c.by:"")+". ":"")
+    +uiT("El que desis aquí arriba a tots els aparells de l'empresa quan sincronitzen. En els dels tècnics no es pot canviar.");
+  $$("cfgGem").value=gemKey();
+  var cols=Array.isArray(c.tsCols)&&c.tsCols.length?c.tsCols:tsColDef(),L=TSL[uiLang()]||TSL.ca;
+  $$("cfgCols").innerHTML=TSCOL_ALL.map(function(k){
+    return "<label class=\"cfg-chip\"><input type=\"checkbox\" data-k=\""+k+"\""+(k==="date"||cols.indexOf(k)>=0?" checked":"")+(k==="date"?" disabled":"")+">"
+      +esc(tsColLab(k,L,uiLang())||k)+"</label>";
+  }).join("");
+  var pc=cfgCritOk(c.ptCrit)?c.ptCrit:ptCritDefaults();
+  $$("cfgCOee").value=pc.oee||"";$$("cfgCAv").value=pc.avail||"";$$("cfgCPf").value=pc.perf||"";$$("cfgCRj").value=pc.rej||"";
+  $$("cfgLic").value="";
+  cfgWinMsg("");cfgWinPaint();
+  $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
+  $$("cfgBack").style.display="flex";
+}
+function cfgWinClose(){$$("cfgBack").style.display="none";cfgW=null;try{$$("cfgGem").value=""}catch(e){}}
+// A percentage, or nothing: "" stays "", "85,5" becomes "85.5"; anything else is null.
+function cfgPct(v){
+  v=String(v==null?"":v).trim().replace(",",".");
+  if(v==="")return "";
+  var n=Number(v);
+  return isFinite(n)&&n>=0&&n<=100?String(n):null;
+}
+async function cfgWinSave(){
+  if(cfgBusy||!cfgW||isTec())return;
+  var crit={oee:cfgPct($$("cfgCOee").value),avail:cfgPct($$("cfgCAv").value),perf:cfgPct($$("cfgCPf").value),rej:cfgPct($$("cfgCRj").value)};
+  if([crit.oee,crit.avail,crit.perf,crit.rej].indexOf(null)>=0){cfgWinMsg(uiT("Els criteris han de ser un percentatge entre 0 i 100, o quedar en blanc."));return}
+  var lt=$$("cfgLic").value.trim();
+  cfgBusy=true;$$("cfgSave").disabled=true;$$("cfgCancel").disabled=true;
+  var ok=false;
+  try{
+    if(lt){
+      cfgWinMsg(uiT("Comprovant la llicència…"));
+      var nd=null;try{nd=await licCheck(lt)}catch(e){nd=null}
+      if(!nd){cfgWinMsg(uiT("Aquesta llicència no val: o està escrita a mitges, o no l'hem emesa nosaltres. Torna a copiar-la sencera del correu."));return}
+      if(nd.r!=="tec"){cfgWinMsg(uiT("Aquesta no és una llicència de tècnics. La de l'administrador s'enganxa a Menú › Llicència, i no es reparteix."));return}
+      cfgW.licTec=lt;
+    }
+    cfgWinMsg(uiT("Desant a Drive…"));
+    // 1. this device takes the values
+    var gk=$$("cfgGem").value.trim();
+    try{if(gk)localStorage.setItem(LS_GEM,gk);else localStorage.removeItem(LS_GEM)}catch(e){}
+    var cols=["date"];
+    Array.prototype.forEach.call($$("cfgCols").querySelectorAll("input[data-k]"),function(x){if(x.checked&&cols.indexOf(x.dataset.k)<0)cols.push(x.dataset.k)});
+    tsColWrite(TSCOL_ALL.filter(function(k){return cols.indexOf(k)>=0}));
+    try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(crit))}catch(e){}
+    if(cfgW.tplCh){
+      if(cfgW.tpl){exTplMem={name:cfgW.tpl.name,at:now(),buf:cfgW.tpl.buf};try{if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}}
+      else{exTplMem=null;try{if(idb)await idbDel(idb,"extpl")}catch(e){}}
+      try{exTplLabel()}catch(e){}
+    }
+    arxDriveSet(cfgW.arx&&cfgW.arx.id?cfgW.arx:null);
+    if(cfgW.licTec){try{localStorage.setItem(LS_LICTEC,cfgW.licTec)}catch(e){}}
+    // 2. and the file is built from the device, as it always was
+    try{ok=await cfgPush(await cfgBuild())}catch(e){ok=false;errLog("desar la configuració de l'empresa",e)}
+  }finally{
+    cfgBusy=false;
+    try{$$("cfgSave").disabled=false;$$("cfgCancel").disabled=false}catch(e){}
+    try{roleApply()}catch(e){}
+  }
+  if(ok){cfgWinClose();alert(uiT("Configuració de l'empresa desada a Drive.")+"\n\n"+uiT("Cada aparell ho rebrà quan sincronitzi."))}
+  else cfgWinMsg(uiT("No s'ha pogut desar a Drive. Els valors s'han quedat en aquest aparell: torna a prémer «Desa» quan tinguis connexió."));
+}
+$$("cfgCancel").addEventListener("click",function(){if(!cfgBusy)cfgWinClose()});
+$$("cfgBack").addEventListener("click",function(e){if(e.target===$$("cfgBack")&&!cfgBusy)cfgWinClose()});
+$$("cfgSave").addEventListener("click",cfgWinSave);
+$$("cfgTplPick").addEventListener("click",function(){$$("cfgTplIn").click()});
+$$("cfgTplIn").addEventListener("change",async function(e){
+  var f=(e.target.files||[])[0];e.target.value="";
+  if(!f||!cfgW)return;
+  var buf=null,t=null;
+  try{buf=await f.arrayBuffer();t=await exTplOpen(buf)}catch(err){t=null}
+  if(!t){cfgWinMsg(uiT("Aquest fitxer no és el full de despeses que l'app sap omplir. Tria el full buit de l'empresa, en .xlsx, tal com te'l van donar."));return}
+  cfgW.tpl={name:f.name,buf:buf};cfgW.tplCh=true;cfgWinMsg("");cfgWinPaint();
+});
+$$("cfgTplDrop").addEventListener("click",function(){if(!cfgW)return;cfgW.tpl=null;cfgW.tplCh=true;cfgWinPaint()});
+$$("cfgArxPick").addEventListener("click",async function(){
+  if(!cfgW)return;
+  var token=await ensureToken();if(!token)return;
+  var got=await pickDriveArxFolder(token);
+  if(got&&cfgW){cfgW.arx=got;cfgWinPaint()}
+});
+$$("cfgArxNew").addEventListener("click",async function(){
+  if(!cfgW)return;
+  var token=await ensureToken();if(!token)return;
+  var made=await makeDriveArxFolder(token);
+  if(!made){cfgWinMsg(uiT("No s'ha pogut crear la carpeta a Drive."));return}
+  if(cfgW){cfgW.arx=made;cfgWinMsg("");cfgWinPaint()}
+});
+(function(){
+  var es={"Sense clau":"Sin clave","Columnes de partida":"Columnas de partida",
+    "Full buit de l'empresa (.xlsx)":"Hoja vacía de la empresa (.xlsx)","Tria'l…":"Elígela…","Criteris d'acceptació de partida":"Criterios de aceptación de partida","OEE mínim (%)":"OEE mínimo (%)",
+    "Disponibilitat mínima (%)":"Disponibilidad mínima (%)","Rendiment mínim (%)":"Rendimiento mínimo (%)","Rebuig màxim (%)":"Rechazo máximo (%)",
+    "Per canviar-la, enganxa aquí la llicència nova dels tècnics":"Para cambiarla, pega aquí la licencia nueva de los técnicos",
+    "Desa per a tots els aparells":"Guarda para todos los aparatos","cada aparell tria la seva":"cada aparato elige la suya",
+    "El que desis aquí arriba a tots els aparells de l'empresa quan sincronitzen. En els dels tècnics no es pot canviar.":"Lo que guardes aquí llega a todos los aparatos de la empresa cuando sincronizan. En los de los técnicos no se puede cambiar.",
+    "Els criteris han de ser un percentatge entre 0 i 100, o quedar en blanc.":"Los criterios tienen que ser un porcentaje entre 0 y 100, o quedar en blanco.",
+    "Comprovant la llicència…":"Comprobando la licencia…",
+    "Aquesta no és una llicència de tècnics. La de l'administrador s'enganxa a Menú › Llicència, i no es reparteix.":"Esta no es una licencia de técnicos. La del administrador se pega en Menú › Licencia, y no se reparte.",
+    "Cada aparell ho rebrà quan sincronitzi.":"Cada aparato lo recibirá cuando sincronice.",
+    "No s'ha pogut desar a Drive. Els valors s'han quedat en aquest aparell: torna a prémer «Desa» quan tinguis connexió.":"No se ha podido guardar en Drive. Los valores se han quedado en este aparato: vuelve a pulsar «Guarda» cuando tengas conexión."};
+  var en={"Sense clau":"No key","Columnes de partida":"Starting columns",
+    "Full buit de l'empresa (.xlsx)":"The company's empty sheet (.xlsx)","Tria'l…":"Pick it…","Criteris d'acceptació de partida":"Starting acceptance criteria","OEE mínim (%)":"Minimum OEE (%)",
+    "Disponibilitat mínima (%)":"Minimum availability (%)","Rendiment mínim (%)":"Minimum performance (%)","Rebuig màxim (%)":"Maximum rejects (%)",
+    "Per canviar-la, enganxa aquí la llicència nova dels tècnics":"To change it, paste the technicians' new licence here",
+    "Desa per a tots els aparells":"Save for every device","cada aparell tria la seva":"each device picks its own",
+    "El que desis aquí arriba a tots els aparells de l'empresa quan sincronitzen. En els dels tècnics no es pot canviar.":"What you save here reaches every device of the company when they sync. On the technicians' devices it cannot be changed.",
+    "Els criteris han de ser un percentatge entre 0 i 100, o quedar en blanc.":"The criteria must be a percentage between 0 and 100, or be left blank.",
+    "Comprovant la llicència…":"Checking the licence…",
+    "Aquesta no és una llicència de tècnics. La de l'administrador s'enganxa a Menú › Llicència, i no es reparteix.":"This is not a technicians' licence. The administrator's is pasted in Menu › Licence, and is not handed out.",
+    "Cada aparell ho rebrà quan sincronitzi.":"Each device will get it when it syncs.",
+    "No s'ha pogut desar a Drive. Els valors s'han quedat en aquest aparell: torna a prémer «Desa» quan tinguis connexió.":"It could not be saved to Drive. The values are kept on this device: press Save again when you have a connection."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 (function(){
   var es={"Configuració de l'empresa":"Configuración de la empresa",
     "La clau de Gemini, les columnes del full d'hores, el full de despeses, la carpeta d'arxiu i els criteris de les proves de producció, desats a Drive per a tots els aparells":"La clave de Gemini, las columnas de la hoja de horas, la hoja de gastos, la carpeta de archivo y los criterios de las pruebas de producción, guardados en Drive para todos los aparatos",

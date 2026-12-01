@@ -4526,6 +4526,50 @@ view of the settings lists both; an old-style file leaves the device's
 values untouched. NOT checked: real Drive — above all a folder POINTED AT
 with Google's picker on one device being reachable from another.
 
+**The company settings have a window of their own (version `2026-12-01 ·
+2`).** He asked how to change the values; the honest answer was "change each
+where it lives on the administrator's device, then publish", and he said yes
+to a window. Until now `#btnCfg` published, after a confirm, whatever the
+device held.
+- `#cfgBack`, opened by `cfgWinOpen()` from the same row (after the same
+  `cfgPull(true)`, so it starts from what Drive holds). A technician still
+  gets the read-only list (`cfgList`) in an alert, and `cfgWinSave` refuses
+  one.
+- What it shows and takes: the Gemini key (a password box in a form of its
+  own, as the key's window does, or Chrome's password manager takes the box
+  above for a user name); the timesheet's starting columns (one chip each,
+  the date fixed); the expense sheet (`cfgTplIn`, checked with `exTplOpen`
+  like `exTplStore` does); the archive folder (`pickDriveArxFolder`,
+  `makeDriveArxFolder`); the four criteria (`cfgPct`: blank or 0–100, comma
+  accepted); the technicians' licence (shown through `licPeek`; a pasted one
+  is checked with `licCheck` and must say `r:"tec"`).
+- **Staged in `cfgW` until "Desa per a tots els aparells".** Then the device
+  takes every value and the file is built from the device exactly as before
+  (`cfgBuild` > `cfgPush`): the window changed how the values are set, not
+  what the file is. "Cancel·la" leaves the device alone — except a folder
+  made with "Crea'n una", which is on Drive from that moment. If Drive
+  refuses, the values stay on the device and the window says so.
+- **The columns and the criteria start from what was PUBLISHED last**
+  (`cfgLocal`), not from the device's own: on an administrator's device those
+  two still follow "the one used last", and a sheet or a test made meanwhile
+  must not ride into the company's settings unseen.
+- The Gemini key's own window said the key "goes neither to Drive…": false
+  since the company settings exist. Reworded.
+- `tools/captures.py` has a twelfth shot, `configuracio`, with made-up
+  values (a licence-shaped text nobody signed).
+- The checker's baseline is now "unique keys missing 119".
+Checked in the preview with a fake Drive and two devices: the window opens
+with the device's values; a criterion that is not a percentage, a text that
+is not a licence, an administrator's licence and a file that is not the
+sheet are each refused with their reason and nothing is saved; a good save
+writes the file (key, ten columns, folder, criteria with "2,5" turned into
+"2.5", the technicians' licence) and the device, keeping the device's own
+administrator licence; opened again it shows the published criteria even
+after the device's own were changed; cancel changes nothing; a technician's
+device receives everything and gets the list, not the window. NOT checked:
+a real expense sheet picked from this window (the company's file is never in
+the repository), Google's picker from it, a real licence.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

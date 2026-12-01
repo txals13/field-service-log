@@ -62,6 +62,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            780),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     1160),
 ]
 
 
@@ -160,7 +161,24 @@ window.__SHOT=(function(){
     mes:function(){base();nvOpen("demo1","fitxa");openM2More()},
     informe:function(){base();nvOpen("demo1","fitxa");var b=$$("nvRep");if(!b)throw new Error("no hi ha el boto de l'informe");b.click()},
     hores:function(){base();nvOpen("demo1","fitxa");openTimesheet()},
-    usuaris:function(){base();nvGo("menu");usrOpen()}
+    usuaris:function(){base();nvGo("menu");usrOpen()},
+    /* La finestra de la configuracio de l'empresa, amb valors d'exemple: una
+       clau inventada, una carpeta, uns criteris i una llicencia de tecnics que
+       nomes es un text amb la forma d'una llicencia (no l'ha signada ningu). */
+    cfg:function(){
+      base();
+      function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+      try{
+        localStorage.setItem(LSP+"gem","AQ.clau-d-exemple-0000");
+        localStorage.setItem(LSP+"arxdrive",JSON.stringify({id:"exemple",name:"Field Service Log \u203a Arxiu"}));
+        localStorage.setItem(LSP+"lictec","FSL1."+b64({n:"Indústries d'Exemple, S.L.",x:"2027-12-31",s:5,i:"2026-01-01",f:["exp","ts","man"],r:"tec"})+".AAAA");
+        localStorage.setItem(LSP+"cfg",JSON.stringify({at:"2026-11-30T09:15:00.000Z",by:"Marc Soler",gem:true,
+          tsCols:["wk","date","day","vi","i","f","vf","travel","work","total"],tpl:"Full de despeses.xlsx",lic:true,
+          arx:"Field Service Log \u203a Arxiu",ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"}}));
+      }catch(e){}
+      exTplMem={name:"Full de despeses.xlsx",at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
+      nvGo("menu");cfgWinOpen();
+    }
   };
 
   /* El boot de debo s'ha tret d'aquest fitxer (veure build()): llegeix les

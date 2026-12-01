@@ -4494,6 +4494,38 @@ removes it; a closed visit's draft is cleared; with a draft waiting, a
 shared photo joins it and one entry comes out with the text and the photo.
 NOT checked: a real phone, the app closed by Android while typing.
 
+**The company settings also carry the archive folder and the production
+tests' criteria (version `2026-12-01 · 1`).** He asked whether the Gemini key
+travels in "Configuració de l'empresa" (yes, in clear, in
+`field_service_log_empresa.json`) and then what else belonged there; of the
+list, he said yes to these two.
+- The file gains `arx:{id,name}` (what `arxDriveGet()` holds on the
+  administrator's device) and `ptCrit:{oee,avail,perf,rej}` (what
+  `ptCritDefaults()` gives there). `cfgBuild` adds them, `cfgApply` writes
+  them to the device (`arxDriveSet`, `<prefix>ptcrit`), `cfgRemember` keeps
+  `arx` (the name) and `ptCrit` so `cfgHas` can ask, `cfgList` says them in
+  the confirm and in what a technician is shown (`cfgCritWords`).
+- On a technician's device: a test still keeps its own criteria, but saving
+  it no longer rewrites the starting ones (`ptCollect`); and the Folders
+  window hides "Crea'n una" / "Assenyala-la a Drive…" and says the company
+  chose the folder.
+- A file from before this, with neither field, changes nothing
+  (`cfgCritOk`).
+- **Deliberately left out, and told him:** the default speed unit and the
+  expenses' currency (each device keeps "the one used last", so a company
+  value would not last), the card's last digits (one per technician), the
+  administrator's licence, personal preferences. **Offered, not decided:** the
+  company's own tags, which would be new work.
+- The row's title changed, so its two translations' KEYS changed with it.
+Checked in the preview with a fake Drive: the administrator's confirm lists
+the folder and "OEE ≥ 80 % · disponibilitat ≥ 90 % · rebuig ≤ 2 %", the file
+holds both; a technician's device receives them, a new test starts with
+them, changing them in that test leaves the starting ones alone, the folder
+answers from that device, the two buttons are gone, the technician's own
+view of the settings lists both; an old-style file leaves the device's
+values untouched. NOT checked: real Drive — above all a folder POINTED AT
+with Google's picker on one device being reachable from another.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4J0NTdmyYQPnm/z3bXLENJnugg+sjkjZfw7q3tri++A=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-cblcU/FyTjiDj3+qumYKUThc8YRTk6vNkvAv9SpcDN0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1700,7 +1700,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <div class="nv-msec">Aplicació</div>
         <div class="nm-card">
         <button id="btnLic" class="nm-row" title="La llicència d'ús de l'aplicació: es desa només en aquest aparell i es comprova sense cobertura"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><span class="nm-tx"><b>Llic&egrave;ncia</b><small>Es comprova sense cobertura</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button id="btnCfg" class="nm-row" title="La clau de Gemini, les columnes del full d'hores i el full de despeses de l'empresa, desats a Drive per a tots els aparells"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 10h2a2 2 0 012 2v9M3 21h18M8 8h4M8 12h4M8 16h4"/></svg></span><span class="nm-tx"><b>Configuració de l'empresa</b><small id="nmCfgVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnCfg" class="nm-row" title="La clau de Gemini, les columnes del full d'hores, el full de despeses, la carpeta d'arxiu i els criteris de les proves de producció, desats a Drive per a tots els aparells"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 10h2a2 2 0 012 2v9M3 21h18M8 8h4M8 12h4M8 16h4"/></svg></span><span class="nm-tx"><b>Configuració de l'empresa</b><small id="nmCfgVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnUsers" class="nm-row" title="Qui fa servir l'app a l'empresa, amb quin aparell, i quines visites té cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M18 14a7 7 0 014 6"/></svg></span><span class="nm-tx"><b>Usuaris</b><small id="nmUsrVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnCfgMove" class="nm-row" title="Passa l'empresa a un altre compte de Google: cada aparell rep l'avís, i les visites amb les fotos i els vídeos es copien al compte nou"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/></svg></span><span class="nm-tx"><b>Canvia el compte de Google</b><small>Passa l'empresa a un altre compte</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small>Corrector i traducció dels informes</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -8630,8 +8630,10 @@ function openFsa(){
   $$("fsaArxNote").innerHTML=!ok
     ?"Només a Chrome i Edge d'ordinador."
     :(arxDir?"<code>"+esc(arxDir.name)+"</code>":"Encara no n'has triat cap.");
-  var dv=arxDriveGet();
-  $$("arxDriveName").innerHTML=dv?esc(dv.name||"Arxiu"):"Encara no n'has assenyalat cap: te la demanarà el primer cop que exportis.";
+  var dv=arxDriveGet(),arxLock=isTec()&&cfgHas("arx");
+  $$("arxDriveName").innerHTML=(dv?esc(dv.name||"Arxiu"):"Encara no n'has assenyalat cap: te la demanarà el primer cop que exportis.")
+    +(arxLock?" <span style=\"color:var(--tx3)\">\u00b7 "+esc(uiT("L'ha triada l'empresa."))+"</span>":"");
+  $$("arxDriveNew").style.display=arxLock?"none":"";$$("arxDrivePick").style.display=arxLock?"none":"";
   var pref=arxModePref(),mode=arxMode();
   Array.prototype.forEach.call(document.querySelectorAll("input[name=arxMode]"),function(r){
     r.checked=r.value===pref;r.disabled=r.value==="local"&&!ok;
@@ -9418,7 +9420,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-11-29 · 7";
+var APP_VERSION="2026-12-01 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -9829,7 +9831,9 @@ function ptCollect(){
   if(sv!==tsToInput(t.start||""))p.start=sv?inputToTs(sv):"";
   if(ev!==tsToInput(t.end||"")){p.end=ev?inputToTs(ev):"";if(p.end)p.running=false}
   ptPatch(p);
-  try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(p.crit))}catch(e){}
+  // "the criteria used last" become the next test's — unless the company has
+  // set them: a technician's test keeps its own, and the starting ones stay
+  if(!(isTec()&&cfgHas("ptCrit"))){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(p.crit))}catch(e){}}
   $$("ptTitle").textContent=p.name||"Prova de producció";
   ptRenderLive();ptRenderRes();
 }
@@ -22361,7 +22365,18 @@ function nvDeskRender(a,isOpen){
 // One JSON file in the app's root folder on Drive, beside the history file.
 // The company works on ONE Google account, so every device signed in to it
 // sees the file (drive.file: the app made it, under that account).
-//   {v:1, at, by, gem, tsCols:[…], tpl:{name,b64}, licTec}
+//   {v:1, at, by, gem, tsCols:[…], tpl:{name,b64}, licTec, arx:{id,name}, ptCrit:{oee,avail,perf,rej}}
+// `arx` and `ptCrit` (2026-12-01 · 1; he asked what else belonged here and
+// said yes to these two): the Drive folder the project ZIPs are archived in,
+// which every device used to ask for on its first export — one that answered
+// differently left the archive in two places — and the acceptance criteria a
+// new production test starts with, which are the company's rule and were
+// remembered per device. The app reaches a folder on Drive by account and
+// app, not by device, so an id chosen on one device opens on the others; one
+// that does not (driveArxFolder checks) is dropped and asked for again.
+// NOT here, on purpose: the default speed unit and the expenses' currency.
+// Each device keeps "the one used last" for those, so a company value would
+// be overwritten at the first use.
 // `licTec` (· 6) is the TECHNICIANS' LICENCE itself. A licence lives on each
 // device, so a module added to a company of ten meant pasting a new text on
 // ten phones. Now the administrator pastes it once — in the licence window,
@@ -22394,7 +22409,8 @@ function cfgLocal(){try{return JSON.parse(localStorage.getItem(LS_CFG)||"null")}
 function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[k].length))}
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
-    tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||""}))}catch(e){}
+    tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -22407,15 +22423,26 @@ function cfgWords(){
   if(c&&c.at)return uiT("Desada el {d}").replace("{d}",dmy(c.at))+(c.by?" \u00b7 "+c.by:"");
   return uiT(isTec()?"L'administrador encara no n'ha desat cap":"Desa-la a Drive per a tots els aparells");
 }
-// The three things, in words. `d` is either the file's content or what
+// A set of criteria worth the name: an object with at least one number in it.
+function cfgCritOk(c){return !!c&&typeof c==="object"&&["oee","avail","perf","rej"].some(function(k){return String(c[k]==null?"":c[k]).trim()!==""})}
+function cfgCritWords(c){
+  if(!cfgCritOk(c))return "";
+  function v(k){return String(c[k]==null?"":c[k]).trim()}
+  return [v("oee")?"OEE \u2265 "+v("oee")+" %":"",v("avail")?uiT("disponibilitat")+" \u2265 "+v("avail")+" %":"",
+          v("perf")?uiT("rendiment")+" \u2265 "+v("perf")+" %":"",v("rej")?uiT("rebuig")+" \u2264 "+v("rej")+" %":""].filter(Boolean).join(" \u00b7 ");
+}
+// What is published, in words. `d` is either the file's content or what
 // cfgLocal remembers of it.
 function cfgList(d){
   d=d||{};
+  var ax=d.arx?(typeof d.arx==="string"?d.arx:(d.arx.name||"Arxiu")):"";
   var tn=d.tpl?(typeof d.tpl==="string"?d.tpl:(d.tpl.name||"xlsx")):"";
   var n=Array.isArray(d.tsCols)?d.tsCols.length:0,lk=licPeek(d.licTec);
   return "\u00b7 "+uiT("Clau de Gemini")+": "+uiT(d.gem?"sí":"no")
     +"\n\u00b7 "+uiT("Columnes del full d'hores")+": "+(n?pl(n,"columna","columnes"):uiT("les de cada aparell"))
     +"\n\u00b7 "+uiT("Full de despeses de l'empresa")+": "+(tn||uiT("no n'hi ha"))
+    +"\n\u00b7 "+uiT("Carpeta d'arxiu a Drive")+": "+(ax||uiT("la de cada aparell"))
+    +"\n\u00b7 "+uiT("Criteris de les proves de producció")+": "+(cfgCritWords(d.ptCrit)||uiT("els de cada aparell"))
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
@@ -22423,6 +22450,8 @@ async function cfgBuild(){
   var t=await exTplGet(),d={v:1,at:now(),by:meName(),gem:gemKey(),tsCols:tsColDef()};
   if(t&&t.buf)d.tpl={name:t.name||"",b64:cfgB64(t.buf)};
   var lt=licTecGet();if(lt)d.licTec=lt;
+  var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
+  var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
   d.acct=driveEmail||"";
@@ -22443,6 +22472,8 @@ async function cfgApply(d){
     // not opened to check it: the administrator's device did when it was picked
     try{exTplMem={name:d.tpl.name||"",at:d.at||now(),buf:cfgUnB64(d.tpl.b64)};if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}
   }
+  if(d.arx&&d.arx.id){try{arxDriveSet({id:d.arx.id,name:d.arx.name||"Arxiu"})}catch(e){}}
+  if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
   cfgRemember(d);
   try{moveCheck()}catch(e){}
   if(d.licTec)await cfgLic(d.licTec);
@@ -22525,11 +22556,14 @@ $$("btnCfg").addEventListener("click",async function(){
 });
 (function(){
   var es={"Configuració de l'empresa":"Configuración de la empresa",
-    "La clau de Gemini, les columnes del full d'hores i el full de despeses de l'empresa, desats a Drive per a tots els aparells":"La clave de Gemini, las columnas de la hoja de horas y la hoja de gastos de la empresa, guardadas en Drive para todos los aparatos",
+    "La clau de Gemini, les columnes del full d'hores, el full de despeses, la carpeta d'arxiu i els criteris de les proves de producció, desats a Drive per a tots els aparells":"La clave de Gemini, las columnas de la hoja de horas, la hoja de gastos, la carpeta de archivo y los criterios de las pruebas de producción, guardados en Drive para todos los aparatos",
     "Desada el {d}":"Guardada el {d}","L'administrador encara no n'ha desat cap":"El administrador aún no ha guardado ninguna",
     "Desa-la a Drive per a tots els aparells":"Guárdala en Drive para todos los aparatos",
     "Columnes del full d'hores":"Columnas de la hoja de horas","columna":"columna","columnes":"columnas","les de cada aparell":"las de cada aparato",
     "Full de despeses de l'empresa":"Hoja de gastos de la empresa","no n'hi ha":"no hay",
+    "Carpeta d'arxiu a Drive":"Carpeta de archivo en Drive","la de cada aparell":"la de cada aparato",
+    "Criteris de les proves de producció":"Criterios de las pruebas de producción","els de cada aparell":"los de cada aparato",
+    "disponibilitat":"disponibilidad","rendiment":"rendimiento","rebuig":"rechazo","L'ha triada l'empresa.":"La ha elegido la empresa.",
     "Primer inicia la sessió amb Google: la configuració de l'empresa es desa a Drive.":"Primero inicia sesión con Google: la configuración de la empresa se guarda en Drive.",
     "Configuració de l'empresa, del {d}:":"Configuración de la empresa, del {d}:",
     "L'administrador encara no ha desat cap configuració a Drive.":"El administrador aún no ha guardado ninguna configuración en Drive.",
@@ -22539,11 +22573,14 @@ $$("btnCfg").addEventListener("click",async function(){
     "Configuració de l'empresa desada a Drive.":"Configuración de la empresa guardada en Drive.",
     "No s'ha pogut desar la configuració a Drive. Torna-ho a provar amb connexió.":"No se ha podido guardar la configuración en Drive. Vuelve a probarlo con conexión."};
   var en={"Configuració de l'empresa":"Company settings",
-    "La clau de Gemini, les columnes del full d'hores i el full de despeses de l'empresa, desats a Drive per a tots els aparells":"The Gemini key, the timesheet's columns and the company's expense sheet, kept on Drive for every device",
+    "La clau de Gemini, les columnes del full d'hores, el full de despeses, la carpeta d'arxiu i els criteris de les proves de producció, desats a Drive per a tots els aparells":"The Gemini key, the timesheet's columns, the expense sheet, the archive folder and the production tests' criteria, kept on Drive for every device",
     "Desada el {d}":"Saved on {d}","L'administrador encara no n'ha desat cap":"The administrator has not saved any yet",
     "Desa-la a Drive per a tots els aparells":"Save them to Drive for every device",
     "Columnes del full d'hores":"Timesheet columns","columna":"column","columnes":"columns","les de cada aparell":"each device's own",
     "Full de despeses de l'empresa":"Company expense sheet","no n'hi ha":"none",
+    "Carpeta d'arxiu a Drive":"Archive folder on Drive","la de cada aparell":"each device's own",
+    "Criteris de les proves de producció":"Production test criteria","els de cada aparell":"each device's own",
+    "disponibilitat":"availability","rendiment":"performance","rebuig":"rejects","L'ha triada l'empresa.":"Chosen by the company.",
     "Primer inicia la sessió amb Google: la configuració de l'empresa es desa a Drive.":"Sign in with Google first: the company settings are kept on Drive.",
     "Configuració de l'empresa, del {d}:":"Company settings, from {d}:",
     "L'administrador encara no ha desat cap configuració a Drive.":"The administrator has not saved any settings to Drive yet.",

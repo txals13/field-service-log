@@ -4570,6 +4570,33 @@ device receives everything and gets the list, not the window. NOT checked:
 a real expense sheet picked from this window (the company's file is never in
 the repository), Google's picker from it, a real licence.
 
+**The company settings can turn Expenses on everywhere (version `2026-12-01 ·
+3`).** He asked whether pasting a new technicians' licence in the settings
+window (the company adds the Expenses module, say) reaches every
+technician's device by itself. Yes — with three things told to him: the
+administrator's device has its own licence, which is not handed out; a
+handed-out licence that expires EARLIER than the one a device holds is
+ignored (`cfgLic`); and Expenses also needs the device's own switch, which
+starts off (`exOn()` = the module in the licence AND `LS_EXON === "1"`). He
+asked for that switch to be in the settings.
+- The file gains `exOn:true` (or nothing: there is no "off for everybody" —
+  that is a licence without the module). The window has a tick under
+  Despeses; `cfgWinSave` sets it on the built file and turns this device on
+  too; `cfgBuild` carries it along from what was published last, so the
+  other paths that publish (the change of account) do not drop it.
+- `cfgApply`: with `exOn:true` the device's switch is set to "1". It does
+  nothing where the licence has no Expenses.
+- On a technician's device with it set, the menu's switch is not shown
+  (`exLabel`) and its handler refuses. Unticked and saved again, the switch
+  comes back and each device is as it was left (on).
+Checked in the preview with a fake Drive: the administrator ticks and saves
+— the file says `exOn:true`, that device is on; a technician whose licence
+has Expenses gets it on, with no switch in the menu and no way to turn it
+off; one whose licence lacks it stays without; the technician's view of the
+settings says "Despeses a tots els aparells: activades"; unticked and saved,
+the file has no `exOn`, the technician's switch is back and works. NOT
+checked: real devices.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

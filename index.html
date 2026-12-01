@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-2VptnEGrgd+0tINCiIHHTn6pP9fLGlmFmjSO1He24bA=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-oEPqKgPwRGWQJJjFY+stCVSR7BTmW7m5TAx349pgCA0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1847,6 +1847,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="nv-sec">Full d'hores</div>
       <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
       <div class="nv-sec">Despeses</div>
+      <div class="field"><label class="cfg-chip"><input type="checkbox" id="cfgExOn">Activa les Despeses a tots els aparells</label>
+        <div class="ts-note" style="margin-top:5px">Només fa efecte en els aparells que tenen el mòdul de Despeses a la llicència.</div></div>
       <div class="field"><label>Full buit de l'empresa (.xlsx)</label>
         <div class="cfg-row"><span class="cfg-val" id="cfgTplName" data-noui></span>
           <button type="button" class="btn-sm" id="cfgTplPick">Tria'l&hellip;</button>
@@ -9469,7 +9471,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 2";
+var APP_VERSION="2026-12-01 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -19610,9 +19612,10 @@ var EX_FIELDS=["date","time","category","merchant","legalName","taxId","address"
 function exOn(){try{return modOn("exp")&&localStorage.getItem(LS_EXON)==="1"}catch(e){return false}}
 function exLast4(){try{return localStorage.getItem(LS_EXLAST4)||""}catch(e){return ""}}
 function exCatLabel(k){var c=EX_CATS.filter(function(x){return x[0]===k})[0];return c?c[1]:""}
-function exLabel(){var b=$$("btnExOn");if(!b)return;b.style.display=modOn("exp")?"":"none";b.classList.toggle("on",exOn());b.setAttribute("aria-pressed",exOn()?"true":"false")}
+function exLabel(){var b=$$("btnExOn");if(!b)return;b.style.display=modOn("exp")&&!(isTec()&&cfgHas("exOn"))?"":"none";b.classList.toggle("on",exOn());b.setAttribute("aria-pressed",exOn()?"true":"false")}
 exLabel();
 $$("btnExOn").addEventListener("click",function(){
+  if(isTec()&&cfgHas("exOn"))return;        // the company's to set (see the settings file)
   try{localStorage.setItem(LS_EXON,exOn()?"0":"1")}catch(e){}
   exLabel();renderAll();
 });
@@ -22414,7 +22417,15 @@ function nvDeskRender(a,isOpen){
 // One JSON file in the app's root folder on Drive, beside the history file.
 // The company works on ONE Google account, so every device signed in to it
 // sees the file (drive.file: the app made it, under that account).
-//   {v:1, at, by, gem, tsCols:[…], tpl:{name,b64}, licTec, arx:{id,name}, ptCrit:{oee,avail,perf,rej}}
+//   {v:1, at, by, gem, tsCols:[…], tpl:{name,b64}, licTec, arx:{id,name}, ptCrit:{oee,avail,perf,rej}, exOn:true}
+// `exOn` (2026-12-01 · 3). The expenses module needs two things on a device:
+// the licence that carries it, and the switch "Despeses" in its own menu,
+// which starts off. So a company that bought the module and had the new
+// licence handed out by this very file still had to ask every technician to
+// flip a switch. `exOn:true` flips it on every device at the next sync; on a
+// technician's device the switch then goes from the menu, like everything the
+// company sets. It is only ever `true` or absent: absent means each device
+// decides, as before, and it does nothing where the licence has no expenses.
 // `arx` and `ptCrit` (2026-12-01 · 1; he asked what else belonged here and
 // said yes to these two): the Drive folder the project ZIPs are archived in,
 // which every device used to ask for on its first export — one that answered
@@ -22459,7 +22470,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -22490,6 +22501,7 @@ function cfgList(d){
   return "\u00b7 "+uiT("Clau de Gemini")+": "+uiT(d.gem?"sí":"no")
     +"\n\u00b7 "+uiT("Columnes del full d'hores")+": "+(n?pl(n,"columna","columnes"):uiT("les de cada aparell"))
     +"\n\u00b7 "+uiT("Full de despeses de l'empresa")+": "+(tn||uiT("no n'hi ha"))
+    +"\n\u00b7 "+uiT("Despeses a tots els aparells")+": "+uiT(d.exOn===true?"activades":"cada aparell decideix")
     +"\n\u00b7 "+uiT("Carpeta d'arxiu a Drive")+": "+(ax||uiT("la de cada aparell"))
     +"\n\u00b7 "+uiT("Criteris de les proves de producció")+": "+(cfgCritWords(d.ptCrit)||uiT("els de cada aparell"))
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
@@ -22501,6 +22513,7 @@ async function cfgBuild(){
   var lt=licTecGet();if(lt)d.licTec=lt;
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
   var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
+  if(cfgHas("exOn"))d.exOn=true;
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
   d.acct=driveEmail||"";
@@ -22523,11 +22536,13 @@ async function cfgApply(d){
   }
   if(d.arx&&d.arx.id){try{arxDriveSet({id:d.arx.id,name:d.arx.name||"Arxiu"})}catch(e){}}
   if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
+  if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
   cfgRemember(d);
   try{moveCheck()}catch(e){}
   if(d.licTec)await cfgLic(d.licTec);
   try{roleApply()}catch(e){}
   try{exTplLabel()}catch(e){}
+  try{exLabel()}catch(e){}
 }
 // The technicians' licence from the company's file. On a device that holds an
 // administrator's (or the owner's, or one from before roles) it is only kept,
@@ -22646,6 +22661,7 @@ async function cfgWinOpen(){
   var pc=cfgCritOk(c.ptCrit)?c.ptCrit:ptCritDefaults();
   $$("cfgCOee").value=pc.oee||"";$$("cfgCAv").value=pc.avail||"";$$("cfgCPf").value=pc.perf||"";$$("cfgCRj").value=pc.rej||"";
   $$("cfgLic").value="";
+  $$("cfgExOn").checked=c.exOn===true;
   cfgWinMsg("");cfgWinPaint();
   $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
   $$("cfgBack").style.display="flex";
@@ -22689,7 +22705,14 @@ async function cfgWinSave(){
     arxDriveSet(cfgW.arx&&cfgW.arx.id?cfgW.arx:null);
     if(cfgW.licTec){try{localStorage.setItem(LS_LICTEC,cfgW.licTec)}catch(e){}}
     // 2. and the file is built from the device, as it always was
-    try{ok=await cfgPush(await cfgBuild())}catch(e){ok=false;errLog("desar la configuració de l'empresa",e)}
+    var exAll=$$("cfgExOn").checked;
+    if(exAll){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}      // this device too
+    try{
+      var d=await cfgBuild();
+      if(exAll)d.exOn=true;else delete d.exOn;
+      ok=await cfgPush(d);
+    }catch(e){ok=false;errLog("desar la configuració de l'empresa",e)}
+    try{exLabel()}catch(e){}
   }finally{
     cfgBusy=false;
     try{$$("cfgSave").disabled=false;$$("cfgCancel").disabled=false}catch(e){}
@@ -22758,6 +22781,9 @@ $$("cfgArxNew").addEventListener("click",async function(){
     "Columnes del full d'hores":"Columnas de la hoja de horas","columna":"columna","columnes":"columnas","les de cada aparell":"las de cada aparato",
     "Full de despeses de l'empresa":"Hoja de gastos de la empresa","no n'hi ha":"no hay",
     "Carpeta d'arxiu a Drive":"Carpeta de archivo en Drive","la de cada aparell":"la de cada aparato",
+    "Despeses a tots els aparells":"Gastos en todos los aparatos","activades":"activados","cada aparell decideix":"cada aparato decide",
+    "Activa les Despeses a tots els aparells":"Activa los Gastos en todos los aparatos",
+    "Només fa efecte en els aparells que tenen el mòdul de Despeses a la llicència.":"Solo tiene efecto en los aparatos que tienen el módulo de Gastos en la licencia.",
     "Criteris de les proves de producció":"Criterios de las pruebas de producción","els de cada aparell":"los de cada aparato",
     "disponibilitat":"disponibilidad","rendiment":"rendimiento","rebuig":"rechazo","L'ha triada l'empresa.":"La ha elegido la empresa.",
     "Primer inicia la sessió amb Google: la configuració de l'empresa es desa a Drive.":"Primero inicia sesión con Google: la configuración de la empresa se guarda en Drive.",
@@ -22775,6 +22801,9 @@ $$("cfgArxNew").addEventListener("click",async function(){
     "Columnes del full d'hores":"Timesheet columns","columna":"column","columnes":"columns","les de cada aparell":"each device's own",
     "Full de despeses de l'empresa":"Company expense sheet","no n'hi ha":"none",
     "Carpeta d'arxiu a Drive":"Archive folder on Drive","la de cada aparell":"each device's own",
+    "Despeses a tots els aparells":"Expenses on every device","activades":"on","cada aparell decideix":"each device decides",
+    "Activa les Despeses a tots els aparells":"Turn Expenses on for every device",
+    "Només fa efecte en els aparells que tenen el mòdul de Despeses a la llicència.":"It only takes effect on devices whose licence carries the Expenses module.",
     "Criteris de les proves de producció":"Production test criteria","els de cada aparell":"each device's own",
     "disponibilitat":"availability","rendiment":"performance","rebuig":"rejects","L'ha triada l'empresa.":"Chosen by the company.",
     "Primer inicia la sessió amb Google: la configuració de l'empresa es desa a Drive.":"Sign in with Google first: the company settings are kept on Drive.",

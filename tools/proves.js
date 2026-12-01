@@ -309,6 +309,40 @@
       var b=U({d1:{name:"B",at:at(20)},d3:{name:"Tres",at:at(5)}},{},{m1:at(9)});
       igual(F.usrMerge(a,b),F.usrMerge(b,a));
     });
+
+    // ─────────────────────────────────────────────────────────────────────
+    // The trial's day is the DEVICE's, not the profile's (2026-12-01 · 5):
+    // these run under ?perfil=proves, which is exactly the case — a profile
+    // that must not get thirty days of its own.
+    grup("Prova de 30 dies");
+    (function(){
+      var B=app("LS_BASE"),K=B+"lic0",kept={};
+      function days(){return Object.keys(localStorage).filter(function(k){return k.indexOf(B)===0&&/lic0$/.test(k)})}
+      function clear(){days().forEach(function(k){localStorage.removeItem(k)})}
+      days().forEach(function(k){kept[k]=localStorage.getItem(k)});
+      try{
+        prova("un perfil nou no torna a començar la prova",function(){
+          clear();localStorage.setItem(K,"2026-01-01");
+          igual(app("licTrial0()"),"2026-01-01");
+          cert(app("licTrialLeft()")<=0,"la prova ja s'havia acabat");
+          igual(days(),[K],"el perfil no s'ha de quedar un dia propi");
+        });
+        prova("el dia més antic d'un perfil d'abans compta, i queda com el de l'aparell",function(){
+          clear();localStorage.setItem(K,"2026-11-25");localStorage.setItem(B+"p_vell_lic0","2026-10-15");
+          igual(app("licTrial0()"),"2026-10-15");
+          igual(localStorage.getItem(K),"2026-10-15","s'ha d'apuntar com el dia de l'aparell");
+        });
+        prova("un dia mal escrit no compta, i un aparell sense dia comença avui",function(){
+          clear();localStorage.setItem(B+"p_x_lic0","demà");
+          var d=app("licTrial0()");
+          cert(/^\d{4}-\d\d-\d\d$/.test(d),"ha de ser una data: "+d);
+          igual(localStorage.getItem(K),d);
+          cert(app("licTrialLeft()")>=app("LIC_TRIAL")-1,"la prova ha de començar sencera");
+        });
+      }finally{
+        clear();Object.keys(kept).forEach(function(k){localStorage.setItem(k,kept[k])});
+      }
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

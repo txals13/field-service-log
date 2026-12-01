@@ -4615,6 +4615,44 @@ outside "Nova visita" — the browser does send the click to `newBack`, and
 the window stays open; a plain click on the backdrop still closes it; so
 does a click made by code.
 
+**The trial is the device's, and a first opening speaks the browser's
+language (version `2026-12-01 · 5`).** He asked for the app's weak points
+for the commercial plan a second time (2026-12-01); of the list, he said
+yes to the two that were only code.
+- **The trial.** `LS_LIC0` carried the profile prefix, and a profile is a
+  word at the end of the address: with the trial over, `?perfil=anything`
+  gave thirty new days (seen in the preview before the change). Now the day
+  is kept under `LS_BASE+"lic0"` (`LS_BASE` = the prefix without the
+  profile — the very name the app without a profile always used, so a
+  device already counting keeps its day). `licTrial0()` takes the EARLIEST
+  of that and of any `…p_<profile>_lic0` left by the version before, and
+  writes it down as the device's. Not stopped, and it cannot be from inside
+  a page: clearing the site's data, another browser.
+  **What it changes for his own role tests:** a new `?perfil=` on a device
+  whose thirty days are over starts with the trial over, and needs a licence
+  pasted (or handed out by the company's settings) before it can start a
+  visit.
+- **The language.** `uiLang()` fell back to Catalan for everybody. A block
+  right under `LSP` (above everything that writes a key — the carry from
+  `nou/` writes `fsl_v6_fromnou` on a first opening, which would make every
+  device look used) decides once and stores it in `uilang`: a browser that
+  holds nothing of the app takes the first of `navigator.languages` that is
+  ca/es/en, English when none is; a device that already uses the app and
+  never chose stays Catalan (nothing is stored, the fallback is unchanged);
+  a new profile on a device that has the app takes what the app without a
+  profile shows there (its choice, or Catalan) — his machine's browser lists
+  English first, and his role tests would have turned English.
+  `tools/captures.py` starts Chrome with `--lang=ca`, which is what keeps
+  the manual's pictures and the tests in Catalan.
+Checked in the preview, the browser's languages set by the test copy: new
+device with en-US → English; es-ES,ca → Spanish; de,fr → English; ca,es →
+Catalan; a device with keys and no choice → Catalan, nothing stored; trial
+over + two new profiles → over in both, no day of their own; an old
+profile's earlier day wins and becomes the device's; a new device first
+opened with a profile (es-MX) → Spanish, and the next profile too. Three
+new tests in `tools/proves.js` ("Prova de 30 dies"), 40 in all. NOT checked:
+a real phone or an installed app.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

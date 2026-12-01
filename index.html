@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Ns8Y/11+tG/dnluLcDmnLukMAxxxq3pULkj+8oFn3wM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-xAIq1W4atVaTrrik+YwhYYQCf/JtcPguHWqD2DyZyOc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2831,17 +2831,51 @@ var SEPARAT  = false;
 // DRIVE IS NOT SEPARATED, on purpose: three devices of one company share the
 // account, and that is the thing being tried. So a profile signed in to a
 // real account writes real data there — try it with a test account.
-// A profile starts empty: nothing is inherited from the app at the root, and
-// its trial begins the day it is first opened. Without the parameter nothing
-// changes at all. Letters and digits only, twelve at most; anything else is
-// taken as no profile.
+// A profile starts empty: nothing is inherited from the app at the root —
+// except the day the trial began, which is the DEVICE's (see licTrial0): a
+// profile is a word at the end of the address, and it must not be a way to
+// thirty new days. Without the parameter nothing changes at all. Letters and
+// digits only, twelve at most; anything else is taken as no profile.
 var PERFIL=(function(){
   try{var m=/[?&]perfil=([A-Za-z0-9]{1,12})(?:&|$)/.exec(location.search||"");return m?m[1].toLowerCase():""}
   catch(e){return""}
 })();
-var LSP      = (SEPARAT ? "fsln_v6_" : "fsl_v6_")+(PERFIL?"p_"+PERFIL+"_":"");
+var LS_BASE  = SEPARAT ? "fsln_v6_" : "fsl_v6_";          // the device's own prefix, whatever the profile
+var LSP      = LS_BASE+(PERFIL?"p_"+PERFIL+"_":"");
 var IDB_NAME = (SEPARAT ? "fsl-nou" : "fsl")+(PERFIL?"-p-"+PERFIL:"");
 if(PERFIL){try{document.title="["+PERFIL+"] "+document.title}catch(e){}}
+// ── THE LANGUAGE OF A FIRST OPENING (2026-12-01 · 5) ──────────────────────
+// With no language chosen the app spoke Catalan to everybody, so a buyer whose
+// browser is in Spanish or English met their trial in a language they had not
+// asked for, and had to find the selector in the Menu to get out of it.
+// Now a DEVICE that opens the app for the first time takes the browser's: the
+// first of its languages that the app speaks, English when it speaks none of
+// them. The choice is written down at once, like one made with the selector,
+// so it never moves again by itself.
+// "First time" = the browser holds nothing of the app yet. A device that
+// already uses it and never touched the selector holds plenty, and stays as
+// it was: Catalan. That is why this runs here, above everything that writes
+// a key.
+// A new PROFILE on a device that already has the app is not a first opening:
+// it takes what the app without a profile shows there (its choice, or
+// Catalan), so trying roles in three tabs does not change language on the way.
+(function(){
+  try{
+    if(localStorage.getItem(LSP+"uilang"))return;
+    var dev=false;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);if(!k)continue;
+      if(k.indexOf(LSP)===0)return;                // this profile is in use already: as it was
+      if(k.indexOf(LS_BASE)===0)dev=true;
+    }
+    if(dev){localStorage.setItem(LSP+"uilang",localStorage.getItem(LS_BASE+"uilang")||"ca");return}
+    var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""],pick="";
+    for(i=0;i<ls.length&&!pick;i++){var c=String(ls[i]||"").slice(0,2).toLowerCase();if(c==="ca"||c==="es"||c==="en")pick=c}
+    pick=pick||"en";
+    localStorage.setItem(LSP+"uilang",pick);
+    if(PERFIL)localStorage.setItem(LS_BASE+"uilang",pick);   // the device's, for the profiles that come after
+  }catch(e){}
+})();
 // A device that used nou/ set things there that the old app never had or had
 // older: the licence with its role and modules, the technicians' licence, the
 // device's name, the Gemini key, the language, the theme, the expenses switch…
@@ -2859,9 +2893,9 @@ if(!SEPARAT&&!PERFIL){try{
       var v=localStorage.getItem("fsln_v6_"+k);
       if(v!==null)localStorage.setItem(LSP+k,v);
     });
-    if(localStorage.getItem(LSP+"lic0")===null){
+    if(localStorage.getItem(LS_BASE+"lic0")===null){
       var v0=localStorage.getItem("fsln_v6_lic0");
-      if(v0!==null)localStorage.setItem(LSP+"lic0",v0);
+      if(v0!==null)localStorage.setItem(LS_BASE+"lic0",v0);
     }
     localStorage.setItem("fsl_v6_fromnou",new Date().toISOString());
   }
@@ -2901,7 +2935,7 @@ var LS_GEM     = LSP+"gem";
 var LS_UILANG  = LSP+"uilang";  // the language the INTERFACE is shown in
 var LS_DRAFT   = LSP+"draft";   // the entry being written in each open visit (see draftWire)
 var LS_LIC     = LSP+"lic";     // the licence token, as it was pasted in
-var LS_LIC0    = LSP+"lic0";    // the day this device first opened the app
+var LS_LIC0    = LS_BASE+"lic0"; // the day this DEVICE first opened the app: one for all its profiles (see licTrial0)
 var DATA_FILE  = SEPARAT ? "field_service_log_data_nou.json" : "field_service_log_data.json";
 var ROOT_NAME  = SEPARAT ? "Field Service Log (nou)" : "Field Service Log";
 var OUT_NAME   = "Outputs";
@@ -9471,7 +9505,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 4";
+var APP_VERSION="2026-12-01 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -13290,11 +13324,33 @@ function licDays(d){
 }
 // The trial starts the first time this device opens the app, not the first time
 // it is asked about — otherwise the question itself would start the clock.
+// ONE CLOCK PER DEVICE (2026-12-01 · 5). The day was kept per profile, and a
+// profile is a word at the end of the address: with the trial over, opening
+// `?perfil=anything` gave thirty new days, as often as one liked and without
+// touching a line of code. Now the day is the device's, under the name the
+// app without a profile always used — so a device already counting keeps its
+// day. A profile opened before this version kept a day of its own: the
+// EARLIEST of them all counts, and is written down as the device's.
+// What this does not stop, and cannot from inside a page: clearing the site's
+// data, or another browser. Both also throw away the visits not yet on Drive.
+function licTrial0(){
+  var re=/^\d{4}-\d\d-\d\d$/,s0=null,had=null;
+  try{
+    had=localStorage.getItem(LS_LIC0);
+    if(re.test(had||""))s0=had;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf(LS_BASE+"p_")!==0||!/^[a-z0-9]{1,12}_lic0$/.test(k.slice(LS_BASE.length+2)))continue;
+      var v=localStorage.getItem(k);
+      if(re.test(v||"")&&(!s0||v<s0))s0=v;
+    }
+  }catch(e){}
+  if(!s0)s0=new Date().toISOString().slice(0,10);
+  if(had!==s0){try{localStorage.setItem(LS_LIC0,s0)}catch(e){}}
+  return s0;
+}
 function licTrialLeft(){
-  var s0=null;
-  try{s0=localStorage.getItem(LS_LIC0)}catch(e){}
-  if(!s0){s0=new Date().toISOString().slice(0,10);try{localStorage.setItem(LS_LIC0,s0)}catch(e){}}
-  var t=Date.parse(s0+"T00:00:00");
+  var t=Date.parse(licTrial0()+"T00:00:00");
   if(isNaN(t))return 0;
   return LIC_TRIAL-Math.floor((Date.now()-t)/864e5);
 }

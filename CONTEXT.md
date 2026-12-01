@@ -4722,6 +4722,37 @@ button closes it and the Menu is still there; `history.back()` closes it
 too; a refused fetch shows the message; dark theme colours. NOT checked: the
 installed app on the phone or the Surface.
 
+**The manual opens inside the app too (version `2026-12-01 · 8`).** Asked
+after `· 7` whether the manual should get the same button: "Sí, també el
+manual".
+- `btnHelp` calls `manOpen()`: the same `#legalBack` window and the same
+  floating button, with the manual in an `<iframe class="legal-frame">` —
+  whole and untouched, because it is a long page with its own styles, index
+  and pictures (the two short pages are taken apart instead, see `· 7`).
+  With Ctrl or Shift held the button opens a tab as before, to read it
+  beside the app on a computer.
+- **The history rule again:** the frame is made new at every opening and
+  removed on closing (`legalClose` drops any iframe and the `is-frame`
+  class), and the manual's index links (`#despeses`…) are caught in the
+  frame's document and scrolled to by hand — a second load or a jump inside
+  a frame would add steps to the history the phone's back button counts.
+  Other links get `target=_blank`.
+- **Theme.** The manual's dark look depends on the device's
+  `prefers-color-scheme` (its `@media` block and every picture's
+  `<source>`), the app has a theme of its own, and Chrome does NOT pass the
+  frame's `color-scheme` down to that media query (tried). So on load the
+  app rewrites those conditions inside the frame to `all` / `not all` by its
+  own theme. If the manual ever gets a `prefers-color-scheme:light` rule,
+  `manOpen` has to learn it.
+- The body of the manual gets 96 px of bottom padding in the frame, for the
+  button.
+Checked in the preview at phone width: opens from the Menu; an index link
+goes to its section with no new history entry and no hash; the button and
+`history.back()` both close it and the Menu is there; app dark → dark
+manual with the dark pictures, app light → light; Ctrl+click opens a tab;
+Privacitat still opens after it. NOT checked: the installed app on the
+phone or the Surface, nor without a connection.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

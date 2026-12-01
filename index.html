@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-EQiMVwxHTlQiNEiTkKPnCK6CXcx3ZF9EwalCUKuewX8=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-XYP+vbBZkinqi9+z+QR2QfkPQFzbF/oGgL9dgz8I+eQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -858,6 +858,9 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .legal-doc a{color:var(--gold)}
 .legal-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:131;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:999px;background:var(--accs);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .legal-fab:hover{background:var(--accsh)}
+/* the manual, in the same window: a page of its own, so in a frame (see manOpen) */
+.legal-view.is-frame{overflow:hidden}
+.legal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg1)}
 #appVer{font-family:inherit!important;font-size:12px!important;text-align:left!important;color:var(--tx3);padding:0;margin:0!important;border:0}
 #sideTools #m2Out{min-height:44px;margin:0;padding:0 6px;background:none;border:0;color:var(--red);font-size:14px!important;font-weight:600;white-space:nowrap;cursor:pointer}
 
@@ -9527,7 +9530,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 7";
+var APP_VERSION="2026-12-01 · 8";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -10159,8 +10162,15 @@ function wirePt(){
     if(b.dataset.live==="end")focusField($$(ptNum($$("ptCs").value)!=null?"ptCe":"ptTotal"));
   });
 }
-// A page of its own beside the app, so it can be read alongside it.
-$$("btnHelp").addEventListener("click",function(){window.open("manual.html","_blank","noopener")});
+// It was a page of its own beside the app, so it could be read alongside it.
+// Since 2026-12-01 · 8 it opens inside the app, like the privacy page and for
+// the same reason (see manOpen, beside legalOpen); with Ctrl or Shift held it
+// still opens in a tab of its own, for reading it next to the app on a
+// computer.
+$$("btnHelp").addEventListener("click",function(e){
+  if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)){window.open("manual.html","_blank","noopener");return}
+  manOpen();
+});
 $$("btnBulkArx").addEventListener("click",function(){if(mob())closeSide();if(nvWide())nvGo("arx");else openBulkArchive()});
 $$("delBack").addEventListener("click",function(e){if(e.target===$$("delBack"))closeDelModal()});
 $$("delConfirm").addEventListener("click",async function(){
@@ -24493,7 +24503,59 @@ function draftWire(){
 // (see THE PHONE'S BACK BUTTON). The links keep their address, so opening
 // one in a new tab with the mouse still works, and so does the page itself
 // for whoever arrives from outside (Google's consent screen).
-function legalClose(){$$("legalBack").style.display="none";$$("legalDoc").textContent=""}
+function legalClose(){
+  var v=$$("legalBack");
+  v.style.display="none";v.classList.remove("is-frame");
+  $$("legalDoc").textContent="";
+  [].forEach.call(v.querySelectorAll("iframe"),function(f){f.remove()});
+}
+// THE MANUAL, IN THE SAME WINDOW (2026-12-01 · 8). The user, asked whether the
+// manual should open inside the app with the same button: "Sí, també el
+// manual". It is a long page with its own styles, its own index and sixty
+// pictures, so it is not taken apart like the two short pages: it goes in a
+// frame, whole and untouched.
+// The frame is made new at every opening and thrown away on closing, and the
+// links of the manual's index (#despeses…) are not followed but scrolled to
+// by hand: either a second load or a jump inside the frame would add a step
+// to the history the phone's back button counts (THE PHONE'S BACK BUTTON),
+// and a step that belongs to a frame no longer there is one that back cannot
+// take. Any other link opens in a tab, never in the frame.
+// The manual's dark look hangs on the DEVICE's setting (`prefers-color-scheme`
+// in its styles and in the `<source>` of every picture), and the app has a
+// theme of its own: a light manual inside a dark app. Chrome does not pass the
+// frame's `color-scheme` down to that question (tried), so once the page is
+// in, those conditions are rewritten to "always" or "never" by the app's
+// theme. Only in this frame: the file is not touched.
+function manOpen(){
+  legalClose();
+  var view=$$("legalBack"),f=document.createElement("iframe");
+  f.className="legal-frame";f.title=uiT("Manual d'ús");
+  var dark=!document.documentElement.classList.contains("light");
+  f.addEventListener("load",function(){
+    try{
+      var d=f.contentDocument,on=(dark?"":"not ")+"all",isDark=/prefers-color-scheme\s*:\s*dark/;
+      d.body.style.paddingBottom="96px";             // room for the floating button
+      d.documentElement.style.colorScheme=dark?"dark":"light";
+      [].forEach.call(d.styleSheets,function(sh){
+        try{[].forEach.call(sh.cssRules,function(r){if(r.media&&isDark.test(r.media.mediaText))r.media.mediaText=on})}catch(x){}
+      });
+      [].forEach.call(d.querySelectorAll("source[media]"),function(so){if(isDark.test(so.media))so.media=on});
+      d.addEventListener("click",function(e){
+        var a=e.target&&e.target.closest?e.target.closest("a"):null;if(!a)return;
+        var h=a.getAttribute("href")||"";
+        if(h.charAt(0)==="#"){
+          e.preventDefault();
+          var t=null;try{t=h.length>1?d.getElementById(decodeURIComponent(h.slice(1))):null}catch(x){}
+          if(t)t.scrollIntoView();else d.documentElement.scrollTop=d.body.scrollTop=0;
+        }else if(!/^mailto:|^tel:/i.test(h)){a.target="_blank";a.rel="noopener"}
+      });
+    }catch(x){errLog("obrir "+f.getAttribute("src"),x)}
+  });
+  f.src="manual.html";
+  view.classList.add("is-frame");
+  view.insertBefore(f,$$("legalClose"));
+  view.style.display="block";
+}
 async function legalOpen(url){
   var box=$$("legalDoc"),view=$$("legalBack");
   box.textContent=uiT("Carregant…");

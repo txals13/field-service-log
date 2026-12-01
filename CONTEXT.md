@@ -4597,6 +4597,24 @@ settings says "Despeses a tots els aparells: activades"; unticked and saved,
 the file has no `exOn`, the technician's switch is back and works. NOT
 checked: real devices.
 
+**Selecting text no longer closes the window (version `2026-12-01 · 4`).** He,
+with a screenshot of "Edita la visita" on the computer: marking a field's
+text to erase it and letting go of the mouse outside the window closed it,
+with everything typed in it. A press inside a window released on the dark
+backdrop makes the browser send a `click` to what both ends have in common —
+the backdrop — and thirty-two windows close on exactly that
+(`if(e.target===$$("…Back"))close()`).
+- One guard for all, not thirty-two edits: `pressAt` is where the last
+  `pointerdown` landed; a `click` on a `.modal-back` whose press began
+  somewhere else is stopped in the capture phase, before the window's own
+  listener. The press is forgotten after every click, so a click made by
+  code passes as before. **Every backdrop that closes on a click must carry
+  the class `modal-back`** (all thirty-two do) for the guard to cover it.
+Checked in the preview with the real mouse: dragging from the client box to
+outside "Nova visita" — the browser does send the click to `newBack`, and
+the window stays open; a plain click on the backdrop still closes it; so
+does a click made by code.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

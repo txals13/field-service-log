@@ -5065,6 +5065,38 @@ the list without being touched; not signed in → queued without any alert,
 and up at the first flush after signing in. NOT checked: real Google, a real
 phone, a large video.
 
+**The ZIP import's media through the queue (version `2026-12-02 · 8`).** "la
+importació del ZIP també". Imported with no connection or before signing in,
+the media a ZIP carries was not restored at all ("inicia la sessió i torna a
+importar"), and a file whose upload failed was counted and forgotten.
+- `importSessionZip`: WITH a connection nothing changes — each file goes
+  straight to Drive, not through IndexedDB first (the ZIP is still there to
+  import again, and a large video would be written twice for nothing). What
+  cannot go up — no token, offline, or an upload that fails — is kept with
+  `mqAdd` under its attachment, marked "queued", and `mqFlush` sends it at
+  the next sync. Its `driveId` is cleared first: the one it came with points
+  at another folder or another account, and `mqFlush` treats a queued photo
+  that already has an id as "replace that file with the original".
+- A file that is NOT in the ZIP (fetched from Drive by its old id) still
+  needs the connection: counted as not restored, as before.
+- The repair pass over a visit already on the device skips a video that is
+  already waiting (`img.qid`), so importing the same ZIP twice queues nothing
+  twice.
+- `tally.queued` / `sum.queued`, and one more line in the closing alert
+  ("N fitxer(s) multimèdia a la cua: …"), its words in the block added in
+  `· 7`.
+Checked in the preview with made-up ZIPs (photo + video + voice note):
+online → the three restored directly, queue empty, the old alert; offline →
+"3 fitxer(s) multimèdia a la cua", ⏳ on the three, identical in the queue;
+the same ZIP imported again → still three; page reloaded with the connection
+back → the three uploaded by themselves to photos/ videos/ audio/ of the
+visit's new folder, identical, one copy each (the photo's id reached the
+visit one pass later: a sync swapped the visit while it was going up — the
+`done` entry handed it over); not signed in, a ZIP with one video inside and
+one only on Drive → one queued, one "no s'ha restaurat", and the queued one
+up at the first flush after signing in. NOT checked: real Google, a real
+ZIP made by the app, a large video.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

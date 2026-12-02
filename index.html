@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4ZxyLxPfXzfAw8QzdhZNofPTnPIWwoIEUFemSGNyqjM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Gs7cCmI1PB363g1eWIgBCa4CEfDzRWJ8fl71ZePGRp4=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9789,7 +9789,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 7";
+var APP_VERSION="2026-12-02 · 8";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -10834,7 +10834,7 @@ async function importSessionZip(file){
   var had={};sessions.forEach(function(x){had[x.id]=x});
   var res=mergeImportedSessions(list);
   saveLocal();renderAll();
-  var tally={added:res.added.length,skipped:res.skipped,restored:0,failed:0,noLogin:0};
+  var tally={added:res.added.length,skipped:res.skipped,restored:0,failed:0,noLogin:0,queued:0};
 
   // index the media by file name, whichever folder it sits in
   var media={};
@@ -10873,7 +10873,7 @@ async function importSessionZip(file){
     (zs.entries||[]).forEach(function(en){entryMedia(en).forEach(function(im){if(im.type==="video"&&im.name)zv[en.id+"|"+im.name]=im})});
     (ls.entries||[]).forEach(function(en){
       entryMedia(en).forEach(function(img){
-        if(img.type!=="video"||img.driveId||img.uploadStatus==="err"||!img.name)return;
+        if(img.type!=="video"||img.driveId||img.qid||img.uploadStatus==="err"||!img.name)return;
         var hit=media[img.name],zi=zv[en.id+"|"+img.name];
         if(hit)pending.push({sess:ls,img:img,hit:hit,fix:1});
         else if(zi&&zi.driveId)pending.push({sess:ls,img:img,old:zi.driveId,fix:1});
@@ -10882,27 +10882,44 @@ async function importSessionZip(file){
   });
 
   if(!pending.length){if(res.added.length){saveLocal();renderAll()}return tally}
+  // WHAT CANNOT GO UP NOW WAITS IN THE QUEUE (2026-12-02 · 8). Imported with
+  // no connection, or before signing in, the media of the ZIP was simply not
+  // restored: "inicia la sessió i torna a importar", and a file whose upload
+  // failed half-way was counted and forgotten. The bytes are right here, in
+  // the ZIP, so each such file is now kept in the queue (mqAdd) under its
+  // attachment, marked as waiting, and goes up by itself at the next sync.
+  // With a connection nothing changes: straight to Drive, as before, and
+  // only what fails is queued. A file that is NOT in the ZIP and has to be
+  // fetched from Drive by its old id still needs the connection, as it did.
   var token=isLoggedIn?await ensureToken():null;
-  if(!token){
-    res.added.forEach(function(sess){(sess.entries||[]).forEach(function(en){entryMedia(en).forEach(function(img){img.driveId=null})})});
-    saveLocal();renderAll();
-    tally.noLogin=pending.filter(function(p){return !p.fix}).length;
-    return tally;
-  }
+  var can=!!token&&navigator.onLine!==false;
+  if(!token)res.added.forEach(function(sess){(sess.entries||[]).forEach(function(en){entryMedia(en).forEach(function(img){img.driveId=null})})});
 
-  var okCount=0,failCount=0;
+  var okCount=0,failCount=0,qCount=0,noLogin=0;
   for(var i=0;i<pending.length;i++){
     var p=pending[i];
     setSyncSt("loading",uiT("Restaurant la multimèdia")+" "+(i+1)+"/"+pending.length+"…");
     try{
+      if(!p.hit&&!can){                               // only on Drive, and Drive cannot be reached
+        p.img.driveId=null;
+        if(!token){if(!p.fix)noLogin++}else failCount++;
+        continue;
+      }
       var blob=p.hit?await p.hit.entry.async("blob"):await driveBlobById(token,p.old);
       if(!blob)throw new Error(uiT("no és a Drive"));
       var f=new File([blob],p.img.name,{type:mimeForName(p.img.name)});
-      var up=await uploadMedia(p.sess,f,p.hit?p.hit.kind:"videos");
+      var kind=p.hit?p.hit.kind:"videos";
+      var up=can?await uploadMedia(p.sess,f,kind):null;
       if(up){p.img.driveId=up.driveId;p.img.name=up.name;p.img.uploadStatus="ok";okCount++;if(p.fix)fixed[p.sess.id]=1;try{fileCache.set(p.img,f)}catch(e){}}
-      else{p.img.driveId=null;failCount++}
+      else{
+        p.img.driveId=null;                           // the id it came with points at another folder, or another account
+        if(await mqAdd(p.sess.id,p.img,f,kind)){p.img.uploadStatus="queued";qCount++;if(p.fix)fixed[p.sess.id]=1}
+        else if(!token){if(!p.fix)noLogin++}
+        else failCount++;
+      }
     }catch(err){p.img.driveId=null;failCount++}
   }
+  tally.queued=qCount;tally.noLogin=noLogin;
   // a visit repaired in place: a new object, so the change is stamped and synced
   if(Object.keys(fixed).length)sessions=sessions.map(function(x){return fixed[x.id]?Object.assign({},x):x});
   setSyncSt("ok","");
@@ -10938,7 +10955,7 @@ $$("importFile").addEventListener("change",async function(e){
 // One loop for both doors into the app: the file picker and the archive folder.
 async function importFiles(files){
   if(!files||!files.length)return;
-  var sum={added:0,skipped:0,restored:0,failed:0,noLogin:0},bad=[];
+  var sum={added:0,skipped:0,restored:0,failed:0,noLogin:0,queued:0},bad=[];
   for(var i=0;i<files.length;i++){
     var f=files[i];
     if(files.length>1)setSyncSt("loading",uiT("Important")+" "+(i+1)+"/"+files.length+" · "+f.name+"…");
@@ -10948,7 +10965,7 @@ async function importFiles(files){
         f=await driveStandInToFile(f);
       }
       var t=/\.zip$/i.test(f.name)?await importSessionZip(f):await importJsonFile(f);
-      ["added","skipped","restored","failed","noLogin"].forEach(function(k){sum[k]+=(t&&t[k])||0});
+      ["added","skipped","restored","failed","noLogin","queued"].forEach(function(k){sum[k]+=(t&&t[k])||0});
     }catch(err){bad.push(f.name+": "+((err&&err.message)||err))}
   }
   setSyncSt("ok","");
@@ -10958,6 +10975,8 @@ async function importFiles(files){
     +(sum.skipped?"\n"+sum.skipped+" "+uiT("omeses (ja existien)."):"");
   if(sum.restored||sum.failed)
     msg+="\n\n"+sum.restored+" "+uiT("fitxer(s) multimèdia restaurat(s) a Drive")+(sum.failed?", "+sum.failed+" "+uiT("han fallat"):"")+".";
+  if(sum.queued)
+    msg+="\n\n"+sum.queued+" "+uiT("fitxer(s) multimèdia a la cua: es pujaran sols quan hi hagi connexió i hagis entrat a Google.");
   if(sum.noLogin)
     msg+="\n\n"+sum.noLogin+" "+uiT("fitxer(s) multimèdia no s'han restaurat perquè no has iniciat la sessió de Google.")
       +"\n"+uiT("Inicia-la i torna a importar per recuperar els vídeos.");
@@ -25032,9 +25051,11 @@ async function legalOpen(url){
 // the loose files of the folder, waiting in the queue (2026-12-02 · 7)
 (function(){
   var es={"A la cua: es pujaran sols quan hi hagi connexió":"En cola: se subirán solos cuando haya conexión",
-    "Treu-lo de la cua":"Quítalo de la cola","Vols treure aquest fitxer de la cua?":"¿Quieres quitar este archivo de la cola?"};
+    "Treu-lo de la cua":"Quítalo de la cola","Vols treure aquest fitxer de la cua?":"¿Quieres quitar este archivo de la cola?",
+    "fitxer(s) multimèdia a la cua: es pujaran sols quan hi hagi connexió i hagis entrat a Google.":"archivo(s) multimedia en cola: se subirán solos cuando haya conexión y hayas entrado en Google."};
   var en={"A la cua: es pujaran sols quan hi hagi connexió":"Queued: they will upload by themselves once there is a connection",
-    "Treu-lo de la cua":"Take it out of the queue","Vols treure aquest fitxer de la cua?":"Take this file out of the queue?"};
+    "Treu-lo de la cua":"Take it out of the queue","Vols treure aquest fitxer de la cua?":"Take this file out of the queue?",
+    "fitxer(s) multimèdia a la cua: es pujaran sols quan hi hagi connexió i hagis entrat a Google.":"media file(s) queued: they will upload by themselves once there is a connection and you are signed in to Google."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

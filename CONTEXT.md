@@ -4833,6 +4833,37 @@ something, back, "no" → stays, back, "yes" → menu; the visit's details →
 back → menu; delete confirmed → no menu, no error. NOT checked: a real
 Android phone with its back button or gesture.
 
+**The screen typeface comes from the app itself (version `2026-12-02 · 2`).**
+One of the review's proposals, picked by him from the list of what was
+pending ("Treure la lletra de Google Fonts i servir-la des de l'app"). Inter
+came from Google Fonts: a stylesheet and the font files asked of Google at
+every first opening — the last thing the page fetched from a third party to
+draw itself, and one that gave Google the visitor's address.
+- **Eight files downloaded with his yes** (asked with the list: name, source,
+  size; "Sí, baixa'ls tots"): the seven `.woff2` that Google's stylesheet
+  gave for `Inter:wght@400;500;600;700;800` — Inter v20, the variable font,
+  one file per alphabet — from `fonts.gstatic.com`, each fetched twice and
+  compared, and `OFL.txt` from `github.com/google/fonts`. In
+  `lib/inter-v20/`, named by alphabet; sizes and SHA-256 in `lib/README.md`.
+- `index.html`: the three `<link>`s to Google are gone; seven `@font-face`
+  rules open the stylesheet, with Google's own `unicode-range`s and
+  `font-weight:100 900` (one file, every weight). **The policy lost
+  `https://fonts.googleapis.com` (style-src) and `https://fonts.gstatic.com`
+  (font-src)** — `tools/csp.py` only rewrites script-src, so those were
+  edited by hand.
+- `sw.js`: `FONTS` (the seven files) is fetched with the libraries by
+  `precarregaLibs` and kept in `fsl-libs-1`, but is NOT in `estatLibs`: the
+  line "what is missing for reports without connection" is about reports.
+  Google Fonts is out of the `CDN` pattern.
+- `privacy.html` (dated 2 December now, three languages): Google Fonts is no
+  longer among the requests; the typeface is "part of the app itself".
+- A new version of Inter = a new folder name, like every library.
+Checked in the preview: Inter loads from `lib/` (`document.fonts.check`),
+no request to Google for it, no content-policy line; Greek, Cyrillic,
+Vietnamese and extended Latin text fetch their own files when shown; after
+one reload the worker holds all seven. NOT checked: a device with no
+connection, and the installed app.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -47,12 +47,20 @@ const LIBS = [
   ["./lib/noto-sans-0.2.3/NotoSans_700Bold.ttf", "tipografies del PDF"],
   ["./lib/amiri-0.2.3/Amiri_400Regular.ttf", "tipografies del PDF"]
 ];
+/* La lletra de les pantalles (Inter), que des del 2026-12-02 tambe es a lib/ i
+   ja no ve de Google Fonts. Es baixa amb les llibreries, perque sense cobertura
+   l'app no canvii de lletra en cap alfabet, pero no surt a la llista del que
+   "falta per fer informes": no es per als informes. */
+const FONTS = ["latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "vietnamese"]
+  .map(n => "./lib/inter-v20/inter-" + n + ".woff2");
 /* La carpeta de les llibreries, tal com la veu aquest worker (l'app pot viure
    en una subcarpeta del domini, com a GitHub Pages). */
 const LIB_DIR = new URL("./lib/", self.location.href).href;
-/* Aquí, a més, la tipografia del disseny nou (Inter, de Google Fonts): es guarda
-   com una llibreria més, perquè sense cobertura l'app no canviï de lletra. */
-const CDN = /^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+/* Fins al 2026-12-02 aqui hi havia tambe Google Fonts, d'on venia la lletra de
+   les pantalles; ara es a lib/ (FONTS, mes amunt). Les adreces de CDN que
+   queden ja no les demana ningu: la politica de contingut de la pagina no les
+   deixaria passar. */
+const CDN = /^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -173,7 +181,7 @@ async function responLib(req){
    Les que ja hi són no es tornen a baixar, així que cada obertura costa poc. */
 async function precarregaLibs(){
   const cache = await caches.open(LIBS_CACHE);
-  await Promise.all(LIBS.map(async ([url]) => {
+  await Promise.all(LIBS.map(l => l[0]).concat(FONTS).map(async url => {
     if(await cache.match(url, {ignoreVary:true})) return;
     try{ await baixaLib(url); }catch(e){}
   }));

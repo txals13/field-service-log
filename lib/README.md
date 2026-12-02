@@ -49,6 +49,30 @@ perque els PDF surtin iguals que abans.
 `.gitattributes` diu a git que no toqui els salts de linia de res d'aquesta
 carpeta: si ho fes, els fitxers publicats deixarien de coincidir amb la taula.
 
+## La lletra de les pantalles: Inter (des del 2 de desembre de 2026)
+
+Venia de Google Fonts a cada primera obertura. Ara es a `inter-v20/`: els set
+fitxers que el full d'estils de Google donava per a
+`Inter:wght@400;500;600;700;800` (la versio 20, la tipografia variable: un
+fitxer per alfabet, que val per a tots els gruixos), baixats de
+`fonts.gstatic.com/s/inter/v20/` dues vegades i comparats byte per byte. Els
+noms son nostres; a la dreta, el final del nom que tenien a Google. Les regles
+`@font-face` del principi d'`index.html` porten els mateixos `unicode-range`
+que les de Google, de manera que el navegador nomes demana els alfabets que
+una pantalla ensenya. El worker (`FONTS` a `sw.js`) els desa tots.
+
+| Fitxer | Alfabet | A Google acabava en | Bytes | SHA-256 |
+|---|---|---|---|---|
+| `inter-v20/inter-latin.woff2` | llati | `…SjIa1ZL7.woff2` | 48256 | `3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62` |
+| `inter-v20/inter-latin-ext.woff2` | llati ampliat | `…SjIa25L7SUc.woff2` | 85068 | `34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956` |
+| `inter-v20/inter-cyrillic.woff2` | cirilic | `…SjIa0ZL7SUc.woff2` | 18748 | `71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075` |
+| `inter-v20/inter-cyrillic-ext.woff2` | cirilic ampliat | `…SjIa2JL7SUc.woff2` | 25960 | `ca157063339ac4ad418f214f3abfed119b0798ab4d377386ce5c9e5a7a435ebd` |
+| `inter-v20/inter-greek.woff2` | grec | `…SjIa1pL7SUc.woff2` | 18996 | `1be3448e292fbf05ffe176fe1e43f135013d50b1e7d324ad1a558f623d3bb6f6` |
+| `inter-v20/inter-greek-ext.woff2` | grec ampliat | `…SjIa2ZL7SUc.woff2` | 11232 | `6e9e020a25f9b56d418f2c085b1d3c09725a4da23fe693a5b463064606732190` |
+| `inter-v20/inter-vietnamese.woff2` | vietnamita | `…SjIa2pL7SUc.woff2` | 10252 | `5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2` |
+
+`inter-v20/OFL.txt` es la llicencia (SIL Open Font License 1.1), tal com es al
+repositori de Google Fonts (`github.com/google/fonts`, `ofl/inter/OFL.txt`).
+
 Queden fora, perque s'han de carregar de Google: l'inici de sessio
-(`accounts.google.com/gsi/client`) i Drive (`apis.google.com/js/api.js`). I la
-tipografia Inter de les pantalles, que ve de Google Fonts.
+(`accounts.google.com/gsi/client`) i Drive (`apis.google.com/js/api.js`).

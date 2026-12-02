@@ -4954,6 +4954,41 @@ Drive" with a queued photo → one file, the original. NOT checked: real
 Google, a real phone in airplane mode, a 12-megapixel photo and the room
 fifty of them take.
 
+**Voice notes through the queue too (version `2026-12-02 · 5`).** "Les notes
+de veu també", his answer to the one thing the photo change had left out. A
+voice note recorded with no connection lost nothing (the whole recording is
+a data URL inside the visit), but its FILE never reached `audio/` on Drive by
+itself: it stayed without a Drive id until somebody pressed "Desa a Drive".
+- `buildAudioAttachment`: the recording goes through `mqAdd(..., "audio")`,
+  exactly like a photo: sent at once when there is a connection (`mqUpload`),
+  otherwise by `mqFlush` at the next sync, start-up included; ⏳ meanwhile.
+  With no visit open nothing is queued, as before. `uploadAudio` is gone.
+- `upBadgeAc` has a "queued" badge (⏳, the photo's own title, so no new
+  translation key); `audioChipEl` shows it in the log too, where a chip
+  carried no badge at all.
+- `mqFlush`: a queued voice note whose file is missing from the queue is
+  sent from the copy inside the visit (`fileFromLocal`) instead of being
+  marked as failed. A voice note that ALREADY has a Drive id (another device
+  pressed "Desa a Drive" first) just leaves the queue: the bytes are the
+  same, so there is nothing to replace — unlike a photo.
+- "Desa a Drive" already skipped anything whose file waits in this device's
+  queue (`mqHere`), so it never puts up a second copy.
+- Found on the way and fixed: the retry on a failed attachment
+  (`retryUpload`, the ! on the chip) sent a voice note to `photos/`; it now
+  uses `mediaKind(img)`. "Desa a Drive" used to move it back to `audio/`.
+- The bytes are now kept twice on the device while the note waits (inside
+  the visit and in the queue): somewhere between 0.2 and 1 MB a minute (my
+  estimate, not measured), and the queue's copy goes once it is uploaded.
+Checked in the preview with made-up recordings (a real microphone was not
+used): online → file in `audio/`, queue empty; offline → ⏳ on the chip and
+in the log, the bytes identical in the queue; page reloaded with the
+connection back → uploaded by itself, identical, id in the visit at the
+next pass (30 s); "Desa a Drive" with a queued note → one file, identical;
+a Drive id arriving from another device first → nothing uploaded, queue
+empty. NOT checked: real Google, a real phone in airplane mode, a real
+recording. Still not through the queue: the HMI screen photos of the
+counters and the drawing shots.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

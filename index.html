@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-KPQvm0/rP9aDGCFmz53X9IvgO9h3EN8ONWkPIives2k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-nD+PFWMiP/3SZR3YeUFIc77ftJ7GWuuQlk+rxFh81uM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4563,6 +4563,7 @@ async function mqFlush(){
         await mqDrop(it.qid);delete f.img.qid;changed[f.sess.id]=1;continue;
       }
       var b=await mqBlob(it.qid);
+      if(!b&&it.kind==="audio")b=fileFromLocal(f.img);   // a voice note is whole inside the visit as well
       if(!b){await mqDrop(it.qid);delete f.img.qid;f.img.uploadStatus="err";changed[f.sess.id]=1;continue}
       var file;try{file=new File([b],f.img.name||it.name,{type:it.mime||b.type||"video/mp4"})}catch(e){file=b}
       if(await mqUpload(f.sess,f.img,file,it.kind)){done++;changed[f.sess.id]=1}
@@ -7901,7 +7902,7 @@ function retryUpload(img,bk){
   if(!active||!file){alert(uiT("No es pot tornar a provar: treu aquest adjunt i torna'l a afegir."));return}
   img.uploadStatus="loading";
   renderThumbs(bk);
-  uploadMedia(active,file,img.type==="video"?"videos":"photos").then(function(r){
+  uploadMedia(active,file,mediaKind(img)).then(function(r){
     if(r)mediaUploaded(img,r);else img.uploadStatus="err";
     renderThumbs(bk);
     scheduleSave();
@@ -8021,6 +8022,7 @@ function audioSrc(img){return img.data||(img.driveId?driveStreamUrl(img.driveId)
 function stopCurAudio(){if(curAudio){try{curAudio.pause()}catch(e){}}curAudio=null;curAudioImg=null}
 function upBadgeAc(img){
   if(img.uploadStatus==="loading")return"<span class=\"ac-badge\" style=\"color:var(--blue)\">⟳</span>";
+  if(img.uploadStatus==="queued")return"<span class=\"ac-badge\" title=\"A la cua: es pujarà sol quan hi hagi connexió\">⏳</span>";
   if(img.uploadStatus==="err")return"<span class=\"ac-badge err\" title=\"No s'ha pogut pujar — toca per tornar-ho a provar\" style=\"color:var(--red);cursor:pointer\">!</span>";
   if(img.uploadStatus==="ok")return"<span class=\"ac-badge\" style=\"color:var(--green)\">✓</span>";
   return"";
@@ -8042,7 +8044,7 @@ function audioChipEl(img,cfg){
   var el=document.createElement("div");el.className="audio-chip";
   el.innerHTML="<button class=\"ac-play\" title=\"Reprodueix / pausa\">▶</button>"
     +"<span class=\"ac-dur\">🎧 "+fmtDur(img.duration)+"</span>"
-    +(cfg.editable?upBadgeAc(img):"")
+    +(cfg.editable||img.uploadStatus==="queued"?upBadgeAc(img):"")
     +(cfg.editable?"<button class=\"ac-del\" title=\"Treu\">✕</button>":"");
   el.querySelector(".ac-play").addEventListener("click",function(){playAudioToggle(img,el.querySelector(".ac-play"))});
   var db=el.querySelector(".ac-del");if(db)db.addEventListener("click",function(){if(cfg.onDelete)cfg.onDelete()});
@@ -8099,20 +8101,35 @@ function onRecStop(){
   renderRecUI(bk,false);
   if(blob.size)buildAudioAttachment(blob,dur,bk);
 }
-function uploadAudio(sess,blob,name){return uploadMedia(sess,new File([blob],name,{type:blob.type||"audio/webm"}),"audio")}
+// A VOICE NOTE WAITS IN THE QUEUE TOO (2026-12-02 · 5). Recorded with no
+// connection it lost nothing -- the whole recording lives inside the visit --
+// but its FILE never reached the audio/ folder on Drive by itself afterwards:
+// somebody had to press "Desa a Drive". Now it rides the same queue as a photo
+// and a video (mqAdd, kind "audio"): sent straight away when there is a
+// connection, and otherwise by the queue at the next sync, start-up included.
 function buildAudioAttachment(blob,dur,bk){
   var active=sessions.find(function(s){return s.id===aid});
   var ext=/mp4/.test(blob.type)?"m4a":/ogg/.test(blob.type)?"ogg":"webm";
   var name="voice_"+fnameStamp()+"."+ext;
   var img={type:"audio",data:null,name:name,duration:dur,uploadStatus:(active&&isLoggedIn)?"loading":""};
-  fileCache.set(img,blob);
+  var file;try{file=new File([blob],name,{type:blob.type||"audio/webm"})}catch(e){file=blob}
+  fileCache.set(img,file);
   var fr=new FileReader();
   fr.onload=function(ev){
     img.data=ev.target.result;
-    MB[bk].set(MB[bk].get().concat([img]));renderThumbs(bk);
-    if(active&&isLoggedIn)uploadAudio(active,blob,name).then(function(r){
-      if(r)mediaUploaded(img,r);else img.uploadStatus="err";
-      renderThumbs(bk);scheduleSave();
+    var B=MB[bk];
+    B.set(B.get().concat([img]));renderThumbs(bk);
+    if(!active)return;
+    B.busy(1);
+    mqAdd(active.id,img,file,"audio").then(function(kept){
+      B.busy(-1);
+      if(!isLoggedIn||navigator.onLine===false||tokenStale()){img.uploadStatus=kept?"queued":"";renderThumbs(bk);return}
+      img.uploadStatus="loading";renderThumbs(bk);
+      var up=kept?mqUpload(active,img,file,"audio"):uploadMedia(active,file,"audio").then(function(r){if(r)mediaUploaded(img,r);return !!r});
+      up.then(function(ok){
+        if(!ok)img.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
+        renderThumbs(bk);scheduleSave();
+      });
     });
   };
   fr.readAsDataURL(blob);
@@ -9696,7 +9713,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 4";
+var APP_VERSION="2026-12-02 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;

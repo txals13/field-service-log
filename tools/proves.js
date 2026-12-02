@@ -366,6 +366,68 @@
         cert(!newer("2026-12-02 · 1",""),"ni si la que corre no es pot llegir");
       });
     })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // The format of the data has a number (2026-12-02 · 3): every visit
+    // carries the one of the app that last changed it, a merge keeps the
+    // higher of the two, and an app that meets a number above its own takes
+    // nothing in. The app under test is format 1, so "newer" here is 2 and 3.
+    grup("Format de les dades");
+    (function(){
+      var FMT=app("DATA_FMT"),fmtOf=app("fmtOf"),fmtMax=app("fmtMax"),fmtMeet=app("fmtMeet");
+      var histMerge=app("histMerge"),usrMerge=app("usrMerge"),imp=app("mergeImportedSessions");
+      function ahead(){return app("fmtAhead")}
+      function reset(){app("fmtAhead=0");app("fmtPaint()")}
+      prova("una visita canviada en aquest aparell porta el format d'aquesta app",function(){
+        var v=change(visit(),5,withField("notes","una nota",5));
+        igual(v.fmt,FMT);
+        cert(!(v.fAt&&v.fAt.fmt),"el format no és un camp que es fusioni per hores");
+      });
+      prova("una visita sense número és del format 1, i el d'una llista és el més alt",function(){
+        igual(fmtOf(visit()),1);
+        igual(fmtOf(visit({fmt:3})),3);
+        igual(fmtMax([visit(),visit({id:"v2",fmt:2}),visit({id:"v3"})]),2);
+        igual(fmtMax([]),1);
+      });
+      prova("canviar una visita d'un format més nou no li abaixa el número",function(){
+        var v=change(visit({fmt:3}),5,withField("notes","tocada per una app més vella",5));
+        igual(v.fmt,3);
+      });
+      prova("la fusió de dues còpies porta el format més alt, en un ordre i en l'altre",function(){
+        var old=visit({fmt:3,updatedAt:at(1),entries:[ent("e1",0,"primera"),ent("e2",1,"de l'app nova")]});
+        var late=visit({updatedAt:at(9),notes:"canvi posterior d'una app vella"});
+        igual(merge(old,late).fmt,3,"guanya la còpia posterior, que no en portava");
+        igual(merge(late,old).fmt,3,"en l'altre ordre");
+        igual(merge(visit(),visit({updatedAt:at(9)})).fmt,undefined,"dues còpies sense número no en guanyen cap");
+      });
+      prova("només un número més alt que el de l'app atura l'aparell",function(){
+        reset();
+        try{
+          cert(!fmtMeet(1,"prova")&&!fmtMeet(FMT,"prova"),"el mateix format no atura res");
+          igual(ahead(),0);
+          cert(fmtMeet(FMT+1,"prova"),"un de més nou, sí");
+          igual(ahead(),FMT+1);
+          fmtMeet(FMT+3,"prova");fmtMeet(FMT+2,"prova");
+          igual(ahead(),FMT+3,"es recorda el més alt que s'ha trobat");
+        }finally{reset();try{window.fslErr.clear()}catch(e){}}
+      });
+      prova("una visita d'un format més nou no s'importa; les altres, sí",function(){
+        window.alert=function(){};             // the import says so with an alert, a moment later
+        setS([]);
+        try{
+          var r=imp([visit({id:"nova",fmt:FMT+1}),visit({id:"bona"}),visit({id:"bona2",fmt:FMT})]);
+          igual(r.added.map(function(x){return x.id}).sort(),["bona","bona2"]);
+          igual(getS().map(function(x){return x.id}).sort(),["bona","bona2"]);
+        }finally{setS([]);app("aid=null")}
+      });
+      prova("l'historial i la llista d'usuaris porten el format, i el més alt dels que es fusionen",function(){
+        igual(histMerge({v:1,visits:{},seen:{}},{v:1,visits:{},seen:{}}).v,FMT);
+        igual(histMerge({v:4,visits:{},seen:{}},{v:1,visits:{},seen:{}}).v,4);
+        igual(histMerge({visits:{},seen:{}},{v:4,visits:{},seen:{}}).v,4,"en l'altre ordre, i amb un fitxer sense número");
+        igual(usrMerge({v:1,dev:{},man:{},gone:{}},null).v,FMT);
+        igual(usrMerge(null,{v:5,dev:{},man:{},gone:{}}).v,5);
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

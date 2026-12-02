@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Jr4KCTzqfkJDO0IoMK9YWz/mf+b1CCA61no7jhzDQJk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-PW3gAcMVeEV/ZEiyn57++9S8TdYgqG+/jc/1LILtWqo=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1662,6 +1662,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     <span style="flex:1">&#9888; La sessió de Drive ha caducat — els canvis només es desen en aquest dispositiu</span>
     <button class="btn-sm" id="btnReconnect" style="background:var(--red);color:#fff;border-color:var(--red)">Reconnecta</button>
   </div>
+  <div id="fmtBar" class="auth-bar" style="display:none">
+    <span style="flex:1">&#9888; Les dades d'aquest compte les ha desat una versió més nova de l'app. Actualitza-la per tornar a sincronitzar; el que facis mentrestant es queda en aquest aparell.</span>
+    <button class="btn-sm" id="btnFmt" style="background:var(--red);color:#fff;border-color:var(--red)">Actualitza</button>
+  </div>
   <div id="moveBar" class="auth-bar" style="display:none">
     <span style="flex:1" id="moveMsg"></span>
     <button class="btn-sm" id="btnMove" style="background:var(--red);color:#fff;border-color:var(--red)">Canvia de compte</button>
@@ -2978,6 +2982,32 @@ var LS_UILANG  = LSP+"uilang";  // the language the INTERFACE is shown in
 var LS_DRAFT   = LSP+"draft";   // the entry being written in each open visit (see draftWire)
 var LS_LIC     = LSP+"lic";     // the licence token, as it was pasted in
 var LS_LIC0    = LS_BASE+"lic0"; // the day this DEVICE first opened the app: one for all its profiles (see licTrial0)
+// ── THE FORMAT OF THE DATA HAS A NUMBER (2026-12-02 · 3) ───────────────────────
+// Two devices of one account are rarely on the same version of the app (an
+// installed app is not closed for days). While every version writes the same
+// kind of data that does not matter. The day a version writes something an
+// older one would misread or drop — a new way to mark what was deleted, a
+// field split in two — the older one, syncing as usual, damages it without
+// knowing. Nothing said which data came from which generation of the app.
+// Now it is written down:
+//   · every VISIT carries `fmt`, put there whenever this app changes it
+//     (stampChanged), so it travels wherever the visit goes: the data file on
+//     Drive, a visit's session.json, a ZIP that is imported years later. A
+//     visit with none is format 1 — everything written before this;
+//   · the three files that are one object each — the machines' history, the
+//     users' list, the company settings — carry it as the `v` they always had
+//     and nobody read.
+// And it is obeyed: an app that meets a number ABOVE its own (fmtMeet) stops
+// writing data to Drive, takes in nothing of what it read, and says so in a
+// red bar with the button that updates it. What is done meanwhile stays on
+// the device and goes up after the update.
+// DATA_FMT IS RAISED ONLY when a change makes data an older app would damage:
+// not for a new optional field an old app simply carries along. Raising it
+// locks every device that has not updated out of syncing — that is the point,
+// and the cost.
+// It cannot protect against versions from before 2026-12-02 · 3: they do not
+// look.
+var DATA_FMT=1,fmtAhead=0;         // fmtAhead: the highest number met above ours; 0 = none
 var DATA_FILE  = SEPARAT ? "field_service_log_data_nou.json" : "field_service_log_data.json";
 var ROOT_NAME  = SEPARAT ? "Field Service Log (nou)" : "Field Service Log";
 var OUT_NAME   = "Outputs";
@@ -3726,7 +3756,7 @@ function saveLocalLS(){
 // field, the later change. What arrives from Drive is marked as seen, entry
 // by entry, so a sync is not taken for a change of ours.
 var seenObj=new Map(),seenEnt=new WeakSet();
-var FLD_SKIP={id:1,entries:1,entGone:1,expenses:1,exGone:1,exSeq:1,fAt:1,modAt:1,updatedAt:1};
+var FLD_SKIP={id:1,entries:1,entGone:1,expenses:1,exGone:1,exSeq:1,fAt:1,modAt:1,updatedAt:1,fmt:1};
 function markSeen(){
   sessions.forEach(function(x){
     if(!x||!x.id)return;
@@ -3741,6 +3771,7 @@ function stampChanged(){
     var prev=seenObj.get(x.id);
     if(prev===x)return;
     x.modAt=t||(t=now());
+    if(!(+x.fmt>=DATA_FMT))x.fmt=DATA_FMT;      // changed by this app: at least this app's format (never lowered)
     stampParts(x,prev,t);
     seenObj.set(x.id,x);
   });
@@ -3767,6 +3798,21 @@ function stampParts(x,prev,t){
   if(fa)x.fAt=fa;
 }
 function sStamp(x){var a=(x&&x.modAt)||"",b=(x&&x.updatedAt)||"";return a>b?a:b}
+// The format numbers (see DATA_FMT, at the top).
+function fmtOf(x){var n=x&&+x.fmt;return n>0?n:1}                 // of a visit; none = 1
+function fmtOfFile(d){var n=d&&+d.v;return n>0?n:1}               // of the history, the users' list, the company settings
+function fmtMax(list){var m=1;(list||[]).forEach(function(x){var n=fmtOf(x);if(n>m)m=n});return m}
+// What was just read says `n`. Above ours: remember it, show the bar, and tell
+// the caller (true) to take nothing in and write nothing.
+function fmtMeet(n,where){
+  if(!(n>DATA_FMT))return false;
+  if(!fmtAhead)errLog("dades d'una versi\u00f3 m\u00e9s nova de l'app",where+" \u00b7 "+n+" > "+DATA_FMT);
+  if(n>fmtAhead)fmtAhead=n;
+  try{fmtPaint()}catch(e){}
+  return true;
+}
+var FMT_ST="Cal actualitzar l'app per sincronitzar";
+function fmtPaint(){var b=$$("fmtBar");if(b)b.style.display=fmtAhead?"flex":"none"}
 async function saveLocal(){
   stampChanged();
   if(idb){
@@ -4123,6 +4169,7 @@ function dataUrlToBlob(dataUrl){
 // later via ↑ Import on any device — a fresh app/device never reads this
 // file on its own, so it stays empty until someone imports it manually.
 async function saveSessionJsonToDrive(token,sess,folderId){
+  if(fmtAhead)return;                 // see DATA_FMT
   var jsonStr=sessionToJson(sess);
   var existingId=await driveFind(token,"session.json",folderId,"application/json");
   if(existingId){
@@ -6710,6 +6757,7 @@ async function reconcileOutputs(token){
       if(!Array.isArray(list))continue;
       list.forEach(function(v){
         if(!v||!v.id||sessions.some(function(y){return y.id===v.id}))return;
+        if(fmtMeet(fmtOf(v),"session.json"))return;         // from a newer app: left where it is
         if(v.id in gone){if(goneEntry(gone,v.id).f===f.id&&!newerThanGone(gone,v))return;goneForget([v.id])}
         sessions.push(Object.assign({},v,{folderId:f.id,folderName:f.name}));
         changed=true;
@@ -6848,6 +6896,12 @@ function visitAhead(w,o){
   return false;
 }
 function visitMerge(w,o){
+  var r=visitMerge0(w,o);
+  // what comes out holds content of both: it is of the later format of the two
+  if(o&&r&&fmtOf(o)>fmtOf(r))r=Object.assign({},r,{fmt:fmtOf(o)});
+  return r;
+}
+function visitMerge0(w,o){
   var m=exMergeVisit(w,o);
   var m1=entMergeVisit(m,o),m2=fldMergeVisit(m1,o);
   if(m2===m)return m;
@@ -6936,6 +6990,8 @@ async function loadFromDrive(){
     for(var i=0;i<dupes.length;i++){
       try{data=mergeSessionLists(data,await readDataFile(token,dupes[i].id))}catch(e){dupes[i].unread=true}
     }
+    // written by a newer app than this one: not merged, not written over
+    if(fmtMeet(fmtMax(data),"visites")){setSyncSt("error",FMT_ST);return false}
     driveFileId=keep.id;saveTok();
     // Merge with this device: for a session present on both sides keep the
     // more recently modified one (a just-made local edit must not be thrown
@@ -6989,12 +7045,14 @@ async function saveToDrive(){
   savingDrive=true;
   try{
     var token=await ensureToken();if(!token){saveLocal();return}
+    if(fmtAhead){saveLocal();setSyncSt("error",FMT_ST);return}        // see DATA_FMT: this device waits for its update
     // Never write before Drive has been read on this page: the save would
     // stand in for data it has not seen. Read first (it merges), then write.
     if(!dataFileChecked&&!await loadFromDrive()){
-      saveLocal();setSyncSt("error","Encara no s'ha pogut llegir Drive: desat en aquest aparell");
+      saveLocal();setSyncSt("error",fmtAhead?FMT_ST:"Encara no s'ha pogut llegir Drive: desat en aquest aparell");
       return;
     }
+    if(fmtAhead){saveLocal();setSyncSt("error",FMT_ST);return}
     setSyncSt("loading","Desant…");
     try{
       // Read-modify-write. Another device may have saved since this one last
@@ -7006,6 +7064,7 @@ async function saveToDrive(){
         try{
           stampChanged();
           var latest=await readDataFile(token,driveFileId),gone=goneGet();
+          if(fmtMeet(fmtMax(latest),"visites")){saveLocal();setSyncSt("error",FMT_ST);return}   // another device updated since
           var mergedNow=mergeSessionLists(latest,sessions).filter(function(x){return !goneBlocks(gone,x)});
           if(mergedNow.length!==sessions.length){sessions=orderSessions(mergedNow);markSeen();saveLocal();setTimeout(renderAll,0)}
           else{sessions=orderSessions(mergedNow);markSeen()}
@@ -7054,6 +7113,7 @@ function scheduleSave(){if(aid)sessions=sessions.map(function(s){return s.id===a
 var syncBusy=false,lastSyncAt=0,redrawPending=false;
 function syncTick(force){
   if(!isLoggedIn||syncBusy)return;
+  if(fmtAhead)return;                 // see DATA_FMT: nothing of this device goes to Drive until it is updated
   if(tokenStale()){needRenew=true;refreshSyncDot();return}      // waiting for a tap to renew
   if(!force&&Date.now()-lastSyncAt<5000)return;
   syncBusy=true;lastSyncAt=Date.now();syncQuiet=true;
@@ -9601,7 +9661,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 2";
+var APP_VERSION="2026-12-02 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -10589,6 +10649,13 @@ $$("mediaClose").addEventListener("click",function(e){e.stopPropagation();closeM
 $$("btnImport").addEventListener("click",function(){$$("importFile").click()});
 function mergeImportedSessions(list){
   var existIds={};sessions.forEach(function(s){existIds[s.id]=1});
+  // A visit written by a newer app than this one is not imported: this app
+  // would read it wrong, and the next save would carry that to Drive.
+  var newer=list.filter(function(s){return s&&fmtOf(s)>DATA_FMT}).length;
+  if(newer){
+    list=list.filter(function(s){return !(s&&fmtOf(s)>DATA_FMT)});
+    setTimeout(function(){alert(uiT("Hi ha visites fetes amb una versió més nova de l'app i no s'han importat. Actualitza l'app i torna-les a importar."))},0);
+  }
   var added=orderSessions(list.filter(function(s){return s.id&&!existIds[s.id]}));
   // The folder an imported visit names is where it CAME FROM — another account,
   // or a folder deleted here and sitting in the trash. Kept, the Outputs
@@ -15627,7 +15694,7 @@ function histForget(s){
 }
 function histGoneStamp(r){return r?String(r.del?(r.at||""):(r.gone||"")):""}
 function histMerge(a,b){
-  var out={v:1,visits:{},seen:Object.assign({},(a&&a.seen)||{},(b&&b.seen)||{}),office:{}};
+  var out={v:Math.max(DATA_FMT,fmtOfFile(a),fmtOfFile(b)),visits:{},seen:Object.assign({},(a&&a.seen)||{},(b&&b.seen)||{}),office:{}};
   // the office's notes: one per point, the one written last
   [a,b].forEach(function(h){
     var om=(h&&h.office)||{};
@@ -15686,7 +15753,7 @@ async function histSync(){
   histBusy=true;
   try{
     histUpsertLive();
-    if(!isLoggedIn||navigator.onLine===false){await histSaveLocal();return}
+    if(!isLoggedIn||navigator.onLine===false||fmtAhead){await histSaveLocal();return}
     var token=await ensureToken();if(!token){await histSaveLocal();return}
     var rootId=await getRootId(token);
     var q="name="+JSON.stringify(HIST_FILE)+" and trashed=false"+(rootId?" and "+JSON.stringify(rootId)+" in parents":"");
@@ -15695,8 +15762,9 @@ async function histSync(){
     var files=(await lr.json()).files||[],remote={v:1,visits:{},seen:{}};
     for(var i=0;i<files.length;i++){
       try{var rr=await fetch("https://www.googleapis.com/drive/v3/files/"+files[i].id+"?alt=media",{headers:{Authorization:"Bearer "+token}});
-        if(rr.ok){var d=await rr.json();if(d&&d.visits)remote=histMerge(remote,d)}}catch(e){}
+        if(rr.ok){var d=await rr.json();if(d&&d.visits){if(fmtMeet(fmtOfFile(d),"historial"))break;remote=histMerge(remote,d)}}}catch(e){}
     }
+    if(fmtAhead){await histSaveLocal();return}          // a newer app's history: not merged, not written over
     hist=histMerge(remote,hist);
     histGoneNotes();
     histApplyGone();
@@ -22667,7 +22735,7 @@ function cfgList(d){
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
 async function cfgBuild(){
-  var t=await exTplGet(),d={v:1,at:now(),by:meName(),gem:gemKey(),tsCols:tsColDef()};
+  var t=await exTplGet(),d={v:DATA_FMT,at:now(),by:meName(),gem:gemKey(),tsCols:tsColDef()};
   if(t&&t.buf)d.tpl={name:t.name||"",b64:cfgB64(t.buf)};
   var lt=licTecGet();if(lt)d.licTec=lt;
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
@@ -22731,6 +22799,7 @@ async function cfgPull(force){
   var rr=await fetch("https://www.googleapis.com/drive/v3/files/"+f.files[0].id+"?alt=media",{headers:{Authorization:"Bearer "+token}});
   if(!rr.ok)return false;
   var d=await rr.json();if(!d||!d.at)return false;
+  if(fmtMeet(fmtOfFile(d),"configuraci\u00f3 de l'empresa"))return false;      // a newer app's settings: not applied
   var c=cfgLocal();
   if(!c||c.at!==d.at)await cfgApply(d);
   else if(d.licTec)await cfgLic(d.licTec);   // the licence had not been read yet last time
@@ -22738,6 +22807,7 @@ async function cfgPull(force){
   return d;
 }
 async function cfgPush(d){
+  if(fmtAhead)return false;           // see DATA_FMT
   var token=await ensureToken();if(!token)return false;
   var f=await cfgFiles(token);if(!f)return false;
   var body=JSON.stringify(d),ok=false;
@@ -23415,7 +23485,7 @@ function usrMe(){return{name:meName(),role:lic?licRoleReal():"",at:now(),ver:APP
 // Row by row, the later one; a row taken out stays out unless it was written
 // again after that.
 function usrMerge(a,b){
-  var o={v:1,dev:{},man:{},gone:{}};
+  var o={v:Math.max(DATA_FMT,fmtOfFile(a),fmtOfFile(b)),dev:{},man:{},gone:{}};
   [a,b].forEach(function(x){
     if(!x)return;
     ["dev","man","gone"].forEach(function(g){
@@ -23437,7 +23507,7 @@ function usrMerge(a,b){
 // the administrator's change to the list: it is applied to the merge and
 // always written.
 async function usrSync(force,edit){
-  if(usrBusy||!isLoggedIn||navigator.onLine===false)return false;
+  if(usrBusy||!isLoggedIn||navigator.onLine===false||fmtAhead)return false;
   if(!force&&Date.now()-usrLast<600000)return false;
   usrBusy=true;
   try{
@@ -23447,7 +23517,7 @@ async function usrSync(force,edit){
     var remote=null,i;
     for(i=0;i<f.files.length;i++){
       try{var rr=await fetch("https://www.googleapis.com/drive/v3/files/"+f.files[i].id+"?alt=media",{headers:{Authorization:"Bearer "+token}});
-        if(rr.ok){var d=await rr.json();if(d&&d.dev)remote=usrMerge(remote,d)}else return false}catch(e){return false}
+        if(rr.ok){var d=await rr.json();if(d&&d.dev){if(fmtMeet(fmtOfFile(d),"usuaris"))return false;remote=usrMerge(remote,d)}}else return false}catch(e){return false}
     }
     var u=usrMerge(remote,usrLocal());
     if(edit)edit(u);
@@ -24014,6 +24084,7 @@ function diagFacts(){
   function yn(b){return uiT(b?"sí":"no")}
   return [
     ["Versió",APP_VERSION],
+    ["Format de les dades",String(DATA_FMT)+(fmtAhead?" \u00b7 "+uiT("al compte n'hi ha del")+" "+fmtAhead:"")],
     ["Llicència",licWords()||"\u2014"],
     ["Aparell",usrPlat()||"\u2014"],
     ["Navegador",navigator.userAgent||"\u2014"],
@@ -24557,6 +24628,31 @@ function draftWire(){
   // handler of their own: read it once that has run
   ["m2Sev","btnIntern"].forEach(function(id){var b=$$(id);if(b)b.addEventListener("click",function(){setTimeout(draftSave,0)})});
 }
+// ── THE BAR OF A DEVICE THAT MET NEWER DATA (2026-12-02 · 3; see DATA_FMT) ────
+// Its button looks for the published version at once and updates; if none is
+// found (no signal) it says so — the bar stays, and so does the block.
+async function fmtGo(){
+  var b=$$("btnFmt");b.disabled=true;
+  try{await updCheck(true)}catch(e){}
+  b.disabled=false;
+  if(updSeen){updGo();return}
+  alert(uiT("No s'ha trobat cap versió més nova publicada. Comprova la connexió i torna-ho a provar."));
+}
+$$("btnFmt").addEventListener("click",fmtGo);
+(function(){
+  var es={"Les dades d'aquest compte les ha desat una versió més nova de l'app. Actualitza-la per tornar a sincronitzar; el que facis mentrestant es queda en aquest aparell.":"Los datos de esta cuenta los ha guardado una versión más nueva de la app. Actualízala para volver a sincronizar; lo que hagas mientras tanto se queda en este aparato.",
+    "Cal actualitzar l'app per sincronitzar":"Hay que actualizar la app para sincronizar",
+    "Hi ha visites fetes amb una versió més nova de l'app i no s'han importat. Actualitza l'app i torna-les a importar.":"Hay visitas hechas con una versión más nueva de la app y no se han importado. Actualiza la app y vuelve a importarlas.",
+    "No s'ha trobat cap versió més nova publicada. Comprova la connexió i torna-ho a provar.":"No se ha encontrado ninguna versión más nueva publicada. Comprueba la conexión y vuelve a probarlo.",
+    "Format de les dades":"Formato de los datos","al compte n'hi ha del":"en la cuenta los hay del"};
+  var en={"Les dades d'aquest compte les ha desat una versió més nova de l'app. Actualitza-la per tornar a sincronitzar; el que facis mentrestant es queda en aquest aparell.":"This account's data was saved by a newer version of the app. Update it to sync again; what you do meanwhile stays on this device.",
+    "Cal actualitzar l'app per sincronitzar":"The app must be updated to sync",
+    "Hi ha visites fetes amb una versió més nova de l'app i no s'han importat. Actualitza l'app i torna-les a importar.":"Some visits were made with a newer version of the app and were not imported. Update the app and import them again.",
+    "No s'ha trobat cap versió més nova publicada. Comprova la connexió i torna-ho a provar.":"No newer published version was found. Check the connection and try again.",
+    "Format de les dades":"Data format","al compte n'hi ha del":"the account holds format"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── A NEW VERSION, SAID TO AN APP LEFT OPEN (2026-12-01 · 9) ─────────────────
 // The same Diagnòstic showed a window of the app still running a build of two
 // days before, after a newer one had run on the same phone: the page only

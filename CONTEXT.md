@@ -4864,6 +4864,49 @@ Vietnamese and extended Latin text fetch their own files when shown; after
 one reload the worker holds all seven. NOT checked: a device with no
 connection, and the installed app.
 
+**The format of the data has a number (version `2026-12-02 · 3`).** One of
+the review's proposals, picked by him from the list of what was pending ("Un
+número de versió dins dels fitxers de dades"). The case: two devices of one
+account on different versions of the app; the day a version writes
+something an older one would misread, the older one damages it at its next
+sync. Nothing said which generation of the app had written what. There is
+no real data yet, which made this the cheap moment.
+- `DATA_FMT` (1), declared with the storage keys at the top. **Raise it only
+  for a change that makes data an older app would damage** — not for a new
+  optional field. Raising it locks every device that has not updated out of
+  syncing until it does.
+- **Visits carry `fmt`**, set by `stampChanged` on every visit this app
+  changes (never lowered); none = 1. The data file and `session.json` are
+  bare lists, and a wrapper would have broken every older app and old ZIP —
+  so the number is inside each visit and travels with it. `fmt` is in
+  `FLD_SKIP` (not a field merged by time); `visitMerge` gives the result the
+  higher of the two copies' numbers (`visitMerge0` is the merge it was).
+- **The three one-object files** (history, users, company settings) carry it
+  as the `v` they always had and nobody read: `histMerge`/`usrMerge` write
+  `max(DATA_FMT, both)`, `cfgBuild` writes `DATA_FMT`.
+- **Obeyed** (`fmtMeet(n, where)` → sets `fmtAhead`, logs once per page,
+  shows `#fmtBar`): `loadFromDrive` returns before merging anything;
+  `saveToDrive` does not write (also when the file read just before writing
+  turned newer); `histSync`, `usrSync`, `cfgPull`/`cfgPush`,
+  `saveSessionJsonToDrive` and the Outputs reconcile's adoption skip;
+  `syncTick` does nothing at all. Local work goes on and is saved on the
+  device; after the update the load-time merge pushes it. `fmtAhead` only
+  clears with a reload.
+- `mergeImportedSessions` leaves out visits with a higher `fmt` and says so.
+- The bar's button (`fmtGo`) runs `updCheck(true)` and then `updGo()`; with
+  no newer version found it says so and the block stays.
+- Diagnòstic shows "Format de les dades: 1" (+ the account's when ahead).
+- **It cannot protect against versions before this one: they do not look.**
+Seven tests ("Format de les dades"), 50 in all. Checked in the preview with
+the fake Drive: a save writes `fmt:1` on the visit and `v:1` on history and
+users; with the Drive file hand-edited to `fmt:2` and an extra visit — no
+write of any kind, the file byte-identical, the local change kept, the bar,
+one log line, no tick; after a reload the bar is back at once; the button
+with nothing published → the message; a JSON with one newer visit → the
+other one imported, a message; Drive back at 1 → a second device loads both
+visits and saves normally. NOT checked: real Google, and a real bump of
+`DATA_FMT` (there has been none).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-nD+PFWMiP/3SZR3YeUFIc77ftJ7GWuuQlk+rxFh81uM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-f5zaEhT1YUy6oApEr5e+hR3sJwSKuRPEsPDDN6HJN7k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4516,8 +4516,44 @@ function mqFind(qid){
       var xm=exImgs(xs[k]).find(function(x){return x&&x.qid===qid});
       if(xm)return {sess:sessions[i],img:xm};
     }
+    // the screen photos (2026-12-02 · 6): one per counter reading, two per
+    // production test. `fld` says which field of the visit holds it, so the
+    // queue can hand that field over as a new object (see mqFlush).
+    var cs=sessions[i].counters;
+    if(cs){
+      if(cs.arr&&cs.arr.shot&&cs.arr.shot.qid===qid)return {sess:sessions[i],img:cs.arr.shot,fld:"counters"};
+      if(cs.dep&&cs.dep.shot&&cs.dep.shot.qid===qid)return {sess:sessions[i],img:cs.dep.shot,fld:"counters"};
+    }
+    var ts=sessions[i].prodTests||[];
+    for(var n=0;n<ts.length;n++){
+      if(ts[n]&&ts[n].shotStart&&ts[n].shotStart.qid===qid)return {sess:sessions[i],img:ts[n].shotStart,fld:"prodTests"};
+      if(ts[n]&&ts[n].shotEnd&&ts[n].shotEnd.qid===qid)return {sess:sessions[i],img:ts[n].shotEnd,fld:"prodTests"};
+    }
   }
   return null;
+}
+// ONE WAY IN FOR A PICTURE THAT IS NOT PICKED WITH THE PHOTO BUTTONS
+// (2026-12-02 · 6): the drawing shots, and the screen photos of the counters
+// and of the production tests. They were sent straight to Drive and, with no
+// connection, never again by themselves -- and the full-size file was gone
+// with the next reload. Now they wait in the queue like an entry's photo:
+// kept on the device first, sent at once when there is a connection, and
+// otherwise by mqFlush at the next sync. True when it is on Drive.
+function fileNamed(file,name){
+  try{return new File([file],name,{type:file.type||"image/jpeg",lastModified:file.lastModified||Date.now()})}catch(e){return file}
+}
+async function mqSend(sess,img,file,kind,paint){
+  var kept=await mqAdd(sess.id,img,file,kind);
+  if(!isLoggedIn||navigator.onLine===false||tokenStale()){img.uploadStatus=kept?"queued":"";if(paint)paint();return false}
+  img.uploadStatus="loading";if(paint)paint();
+  var ok=false;
+  try{
+    if(kept)ok=await mqUpload(sess,img,file,kind);
+    else{var r=await uploadMedia(sess,file,kind);if(r){mediaUploaded(img,r);ok=true}}
+  }catch(e){}
+  if(!ok&&!img.driveId)img.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
+  if(paint)paint();
+  return ok;
 }
 // Upload one queued video (the file from the queue); true when it is on Drive.
 async function mqUpload(sess,img,file,kind){
@@ -4535,12 +4571,15 @@ async function mqFlush(){
   var l=await mqList();mqCount(l);if(!l.length)return;
   mqBusy=true;
   try{
-    var done=0,changed={};
+    var done=0,changed={},chF={};
+    // a visit's fields are compared as objects when a change is noted down
+    // (stampParts): a screen photo changed in place needs its field renewed
+    function mark(f){changed[f.sess.id]=1;if(f.fld)(chF[f.sess.id]||(chF[f.sess.id]={}))[f.fld]=1}
     for(var i=0;i<l.length;i++){
       var it=l[i];if(mqActive[it.qid])continue;
       var f=mqFind(it.qid);
       if(it.done){                                   // already up: hand the id to any copy still waiting
-        if(f){if(!f.img.driveId)mediaUploaded(f.img,it.done);delete f.img.qid;changed[f.sess.id]=1}
+        if(f){if(!f.img.driveId)mediaUploaded(f.img,it.done);delete f.img.qid;mark(f)}
         else await mqDrop(it.qid);
         continue;
       }
@@ -4558,22 +4597,29 @@ async function mqFlush(){
           if(!r0)continue;                             // not this time: it stays in the queue
           f.img.driveId=r0.driveId;f.img.uploadStatus="ok";delete f.img.qid;
           await mqDone(it.qid,r0);queueTrash(f.sess.id,[old]);
-          done++;changed[f.sess.id]=1;continue;
+          done++;mark(f);continue;
         }
-        await mqDrop(it.qid);delete f.img.qid;changed[f.sess.id]=1;continue;
+        await mqDrop(it.qid);delete f.img.qid;mark(f);continue;
       }
       var b=await mqBlob(it.qid);
       if(!b&&it.kind==="audio")b=fileFromLocal(f.img);   // a voice note is whole inside the visit as well
-      if(!b){await mqDrop(it.qid);delete f.img.qid;f.img.uploadStatus="err";changed[f.sess.id]=1;continue}
+      if(!b){await mqDrop(it.qid);delete f.img.qid;f.img.uploadStatus="err";mark(f);continue}
       var file;try{file=new File([b],f.img.name||it.name,{type:it.mime||b.type||"video/mp4"})}catch(e){file=b}
-      if(await mqUpload(f.sess,f.img,file,it.kind)){done++;changed[f.sess.id]=1}
+      if(await mqUpload(f.sess,f.img,file,it.kind)){done++;mark(f)}
     }
     if(Object.keys(changed).length){
       // new objects, so the change is stamped and goes to Drive with the next save
-      sessions=sessions.map(function(x){return changed[x.id]?Object.assign({},x):x});
+      sessions=sessions.map(function(x){
+        if(!changed[x.id])return x;
+        var o=Object.assign({},x),cf=chF[x.id]||{};
+        if(cf.counters&&o.counters)o.counters=Object.assign({},o.counters);
+        if(cf.prodTests&&o.prodTests)o.prodTests=o.prodTests.slice();
+        return o;
+      });
       isDirty=true;saveLocal();
       if(hasUnsaved())renderSidebar();else renderAll();
       exRefresh();
+      try{if($$("ctrBack").style.display!=="none")ctrRenderShots();if($$("ptBack").style.display!=="none")ptRenderShots()}catch(e){}
     }
     if(done)repNote("&#10003; "+pl(done,"fitxer de la cua pujat","fitxers de la cua pujats")+" "+uiT("a la carpeta del projecte"),"ok");
   }finally{mqBusy=false}
@@ -6246,6 +6292,7 @@ function putDrawingShot(page,file,tgt){
     // so the session's folder does not fill up with every state of the sheet
     var sess=sessions.find(function(x){return x.id===aid});
     if(list[at].driveId&&sess)queueTrash(sess.id,[list[at].driveId]);
+    if(list[at].qid&&tgt==="pend")mqDrop(list[at].qid);    // and leaves the queue (in an edit the saved entry may still carry it)
     list[at]=img;
   } else list.push(img);
   B.set(list);renderThumbs(tgt);
@@ -6254,18 +6301,16 @@ function putDrawingShot(page,file,tgt){
 }
 // The shots go up on closing the viewer, not on every part picked: a drawing
 // is read for several parts at a time and only its last state is kept.
+// Through the queue (2026-12-02 · 6): with no connection, or before signing
+// in, the shot waits on the device and goes up by itself (see mqSend).
 function uploadDrawingShots(){
   var sess=sessions.find(function(x){return x.id===aid});
-  if(!sess||!isLoggedIn)return;
+  if(!sess)return;
   var tgt=drawTarget;
   MB[tgt].get().forEach(function(img){
-    if(!img.drawPage||img.uploadStatus==="ok"||img.uploadStatus==="loading")return;
+    if(!img.drawPage||img.driveId||img.qid||img.uploadStatus==="ok"||img.uploadStatus==="loading")return;
     var file=fileCache.get(img);if(!file)return;
-    img.uploadStatus="loading";renderThumbs(tgt);
-    uploadMedia(sess,file,"photos").then(function(r){
-      if(r)mediaUploaded(img,r);else img.uploadStatus="err";
-      renderThumbs(tgt);scheduleSave();
-    });
+    mqSend(sess,img,file,"photos",function(){renderThumbs(tgt)}).then(function(){scheduleSave()},function(){});
   });
 }
 function setDrawStatus(msg){var el=$$("drawStatus");if(!el)return;el.textContent=msg||"";clearTimeout(setDrawStatus._t);if(msg)setDrawStatus._t=setTimeout(function(){el.textContent=""},3500)}
@@ -6972,7 +7017,7 @@ async function refreshDriveInfo(token){
   var left=lk.length?"<br><span style=\"color:var(--orange)\" title=\""+esc(lk.map(function(k){return lm[k].why}).filter(Boolean).join(" · "))+"\">"+uiT("⚠ Esborra a mà a Drive (Outputs):")+" "
     +lk.map(function(k){return "«"+esc(lm[k].name||k)+"»"}).join(", ")+" "+uiT("— hi ha un fitxer que l'app no pot tocar (p. ex. una còpia de Google Docs)")+"</span>":"";
   var pend=pendReps&&pendReps.length?"<br><span style=\"color:var(--orange)\">&#9203; "+pl(pendReps.length,"informe pendent","informes pendents")+" "+uiT("de pujar")+"</span>":"";
-  if(mqN-mqNT)pend+="<br><span style=\"color:var(--orange)\">&#9203; "+pl(mqN-mqNT,"vídeo a la cua","vídeos a la cua")+" "+uiT("per pujar")+"</span>";
+  if(mqN-mqNT)pend+="<br><span style=\"color:var(--orange)\">&#9203; "+(mqN-mqNT)+" "+uiT(mqN-mqNT===1?"fitxer":"fitxers")+" "+uiT("a la cua")+" "+uiT("per pujar")+"</span>";
   if(mqNT)pend+="<br><span style=\"color:var(--orange)\">&#9203; "+pl(mqNT,"tiquet a la cua","tiquets a la cua")+" "+uiT("per pujar")+"</span>";
   pend+=libsLine();
   if(!isLoggedIn){el.innerHTML=uiT("Sense entrar a Google: només aquest aparell")+pend+left;return}
@@ -8127,7 +8172,7 @@ function buildAudioAttachment(blob,dur,bk){
       img.uploadStatus="loading";renderThumbs(bk);
       var up=kept?mqUpload(active,img,file,"audio"):uploadMedia(active,file,"audio").then(function(r){if(r)mediaUploaded(img,r);return !!r});
       up.then(function(ok){
-        if(!ok)img.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
+        if(!ok&&!img.driveId)img.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
         renderThumbs(bk);scheduleSave();
       });
     });
@@ -8905,7 +8950,7 @@ function handleFiles(e,bk){
         img.uploadStatus="loading";renderThumbs(bk);
         var up=kept?mqUpload(active,img,file):uploadMedia(active,file,"videos").then(function(r){if(r)mediaUploaded(img,r);return !!r});
         up.then(function(ok){
-          if(!ok)img.uploadStatus=kept?"queued":"err";
+          if(!ok&&!img.driveId)img.uploadStatus=kept?"queued":"err";
           renderThumbs(bk);scheduleSave();
         });
       });
@@ -8937,7 +8982,7 @@ function handleFiles(e,bk){
           img2.uploadStatus="loading";renderThumbs(bk);
           var up=kept?mqUpload(active,img2,file,"photos"):uploadMedia(active,file,"photos").then(function(r3){if(r3)mediaUploaded(img2,r3);return !!r3});
           up.then(function(ok){
-            if(!ok)img2.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
+            if(!ok&&!img2.driveId)img2.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
             renderThumbs(bk);scheduleSave();
           });
         });
@@ -9713,7 +9758,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 5";
+var APP_VERSION="2026-12-02 · 6";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -9941,12 +9986,9 @@ var ctrShotFor=null;
 // the Drive copy "to ours" renamed it to those digits. The production test's
 // photos had done the same since they were added. Both go through here now:
 // the name is put back, and it is the one Drive gets.
-function shotUploaded(im,r){
-  var nm=im.name;
-  mediaUploaded(im,r);
-  im.name=nm;
-  if(im.driveId&&nm&&nm!==r.name)driveRename(im.driveId,nm);
-}
+// (2026-12-02 · 6) Solved one step earlier now: the file is given its name
+// BEFORE it goes up (fileNamed, in ctrShotTake and ptShotTake), so Drive
+// answers with ours and there is nothing to put back.
 // A photo kept under the camera's name by the versions before: given its own
 // the next time it is shown, on Drive too. Says whether it changed anything.
 function shotHealName(im,want){
@@ -9976,7 +10018,7 @@ function ctrRenderShots(){
     var im=c[k]&&c[k].shot;
     if(!im||!(im.data||im.driveId)){box.innerHTML="";return}
     if(shotHealName(im,ctrShotName(a,k)))scheduleSave();
-    box.innerHTML="<div>"+esc(im.name||"")+(im.uploadStatus==="loading"?" · "+esc(uiT("pujant…")):im.uploadStatus==="err"?" · "+esc(uiT("no s'ha pogut pujar a Drive")):"")
+    box.innerHTML="<div>"+esc(im.name||"")+(im.uploadStatus==="loading"?" · "+esc(uiT("pujant…")):im.uploadStatus==="queued"?" · ⏳ "+esc(uiT("a la cua")):im.uploadStatus==="err"?" · "+esc(uiT("no s'ha pogut pujar a Drive")):"")
       +"<span class=\"x\" data-ctrx=\""+k+"\" title=\""+esc(uiT("Treu la foto"))+"\">&#10005;</span></div>"
       +(im.data?"<img src=\""+im.data+"\" alt=\"\">":"");
   });
@@ -9986,6 +10028,7 @@ function ctrShotDrop(k){
   if(!confirm(uiT("Vols treure aquesta foto?")))return;
   var im=a.counters&&a.counters[k]&&a.counters[k].shot;
   if(im&&im.driveId)queueTrash(ctrSessId,[im.driveId]);
+  if(im&&im.qid)mqDrop(im.qid);
   ctrSetShot(k,null);ctrRenderShots();
 }
 async function ctrShotTake(k,file){
@@ -9993,21 +10036,22 @@ async function ctrShotTake(k,file){
   // one photo per reading: the one it replaces leaves Drive too
   var old=a.counters&&a.counters[k]&&a.counters[k].shot;
   if(old&&old.driveId)queueTrash(sid,[old.driveId]);
+  if(old&&old.qid)await mqDrop(old.qid);
   var im={id:uid(),type:"image",name:ctrShotName(a,k),data:null,uploadStatus:isLoggedIn?"loading":""};
   try{im.data=await makeLocalImageData(file)}catch(e){}
   ctrSetShot(k,im,sid);ctrRenderShots();
-  if(isLoggedIn){
-    try{
-      var r=await uploadMedia(a,file,"photos");
-      if(r)shotUploaded(im,r);else im.uploadStatus="err";
-    }catch(e){im.uploadStatus="err"}
-    // still this reading's photo? It may have been taken off, or taken again,
-    // while this one was on its way: then it is nobody's, and leaves Drive
-    var now2=sessions.find(function(x){return x.id===sid}),cur=now2&&now2.counters&&now2.counters[k]&&now2.counters[k].shot;
-    if(cur&&cur.id===im.id){
-      ctrSetShot(k,im,sid);                       // stamps the change so it syncs
-      if(ctrSessId===sid&&$$("ctrBack").style.display!=="none")ctrRenderShots();
-    }else if(im.driveId)queueTrash(sid,[im.driveId]);
+  // Through the queue (2026-12-02 · 6), under its own name from the start:
+  // with no connection it waits on the device and goes up by itself.
+  await mqSend(a,im,fileNamed(file,im.name),"photos",function(){if(ctrSessId===sid&&$$("ctrBack").style.display!=="none")ctrRenderShots()});
+  // still this reading's photo? It may have been taken off, or taken again,
+  // while this one was on its way: then it is nobody's, and leaves Drive
+  var now2=sessions.find(function(x){return x.id===sid}),cur=now2&&now2.counters&&now2.counters[k]&&now2.counters[k].shot;
+  if(cur&&cur.id===im.id){
+    ctrSetShot(k,im,sid);                       // stamps the change so it syncs
+    if(ctrSessId===sid&&$$("ctrBack").style.display!=="none")ctrRenderShots();
+  }else{
+    if(im.driveId)queueTrash(sid,[im.driveId]);
+    if(im.qid)mqDrop(im.qid);
   }
 }
 // The sums, live, as the numbers are typed.
@@ -10224,7 +10268,7 @@ function ptRenderShots(){
     var im=t&&t[ptShotKey(w)];
     if(!im||!(im.data||im.driveId)){box.innerHTML="";return}
     if(shotHealName(im,ptShotName(t,w)))scheduleSave();
-    box.innerHTML="<div style=\"font-size:11px;color:var(--tx3)\">"+esc(im.name||"")
+    box.innerHTML="<div style=\"font-size:11px;color:var(--tx3)\">"+esc(im.name||"")+(im.uploadStatus==="queued"?" · ⏳ "+esc(uiT("a la cua")):"")
       +"<span class=\"x\" data-x=\""+w+"\" title=\"Treu la foto\">&#10005;</span></div>"
       +(im.data?"<img src=\""+im.data+"\" alt=\"\">":"");
     var x=box.querySelector("[data-x]");
@@ -10236,27 +10280,40 @@ function ptShotDrop(w){
   if(!confirm(uiT("Vols treure aquesta foto?")))return;
   var im=t[ptShotKey(w)];
   if(im&&im.driveId)queueTrash(ptSessId,[im.driveId]);
+  if(im&&im.qid)mqDrop(im.qid);
   ptSetTests(function(l){return l.map(function(x){
     if(x.id!==id)return x;
     var o=Object.assign({},x);delete o[ptShotKey(w)];return o})});
   ptRenderShots();
 }
 async function ptShotTake(w,file){
-  var t=ptTest(),id=ptId,sess=ptSess();if(!t||!file)return;
+  var t=ptTest(),id=ptId,sid=ptSessId,sess=ptSess(),key=ptShotKey(w);if(!t||!file)return;
+  if(t[key]&&t[key].qid)await mqDrop(t[key].qid);     // the one it replaces leaves the queue
   var im={id:uid(),type:"image",name:ptShotName(t,w),data:null,uploadStatus:(sess&&isLoggedIn)?"loading":""};
   try{im.data=await makeLocalImageData(file)}catch(e){}
   ptSetTests(function(l){return l.map(function(x){
     if(x.id!==id)return x;
-    var o=Object.assign({},x);o[ptShotKey(w)]=im;return o})});
+    var o=Object.assign({},x);o[key]=im;return o})});
   ptRenderShots();
-  if(sess&&isLoggedIn){
-    try{
-      var r=await uploadMedia(sess,file,"photos");
-      if(r)shotUploaded(im,r);else im.uploadStatus="err";
-    }catch(e){im.uploadStatus="err"}
-    ptSetTests(function(l){return l});   // stamp the change so it syncs
-    ptRenderShots();
+  if(!sess)return;
+  // Through the queue (2026-12-02 · 6), like the counters' photo.
+  await mqSend(sess,im,fileNamed(file,im.name),"photos",ptRenderShots);
+  // Still this test's photo? Then ours goes back in (a sync may have swapped
+  // the visit for a copy made before the upload finished), as a new object so
+  // the change is noted down and syncs. Otherwise it is nobody's.
+  var found=false;
+  var next=sessions.map(function(x){
+    if(x.id!==sid)return x;
+    return Object.assign({},x,{prodTests:(x.prodTests||[]).map(function(y){
+      if(y.id!==id||!y[key]||y[key].id!==im.id)return y;
+      found=true;var o=Object.assign({},y);o[key]=im;return o})});
+  });
+  if(found){sessions=next;scheduleSave()}
+  else{
+    if(im.driveId)queueTrash(sid,[im.driveId]);
+    if(im.qid)mqDrop(im.qid);
   }
+  ptRenderShots();
 }
 function wirePt(){
   if(ptWired)return;ptWired=true;

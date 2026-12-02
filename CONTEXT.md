@@ -4989,6 +4989,48 @@ empty. NOT checked: real Google, a real phone in airplane mode, a real
 recording. Still not through the queue: the HMI screen photos of the
 counters and the drawing shots.
 
+**The counters' screen photos and the drawing shots through the queue
+(version `2026-12-02 · 6`).** "fotos de comptadors i dibuixos també": the
+last pictures that went straight to Drive. With no connection (or before
+signing in) they kept only the reduced copy inside the visit and their file
+never went up afterwards — "Desa a Drive" does not even walk the counters'
+or the tests' photos.
+- `mqSend(sess,img,file,kind,paint)`: one way in — `mqAdd`, then `mqUpload`
+  at once when there is a connection, "queued" otherwise; falls back to the
+  direct upload when IndexedDB refuses the file. `fileNamed(file,name)` gives
+  the file its own name BEFORE it goes up, so `shotUploaded` (put the name
+  back after the upload) is gone.
+- `ctrShotTake`, `ptShotTake`, `uploadDrawingShots` go through `mqSend`.
+  The photo a new one replaces, or one taken off (`ctrShotDrop`,
+  `ptShotDrop`, `putDrawingShot` in the composer), leaves the queue too.
+  `ptShotTake` now puts its photo back by id after the upload, as the
+  counters' already did (a sync may swap the visit meanwhile).
+- `mqFind` also looks in `counters.arr/dep.shot` and in every test's
+  `shotStart`/`shotEnd`, and returns `fld` ("counters" / "prodTests").
+  `mqFlush` (`mark(f)`) hands that field over as a NEW object, because
+  `stampParts` compares fields by reference: changed in place, the Drive id
+  would not get its `fAt` and could lose against another device's copy.
+  It also redraws the counters' and the test's window when one is open.
+- The two windows say "⏳ a la cua" under the photo (`uiT("a la cua")`,
+  already in the tables).
+- The account card said "N vídeos a la cua per pujar" for whatever waited —
+  wrong since photos entered the queue in `· 4`. It says "N fitxers a la cua
+  per pujar" now, built from keys the tables already had.
+- A direct upload that loses the race with the queue (`mqUpload` answers
+  false because `mqFlush` took the item first) no longer marks as "queued"
+  a picture that already has its Drive id (video, photo, voice note and
+  `mqSend`).
+Checked in the preview: a counters photo online → full-size file in
+`photos/` under "<project> comptadors arribada.jpg"; offline, the counters'
+departure photo, a test's start photo and a drawing shot → ⏳ / "a la cua",
+the three files identical in the queue; page reloaded with the connection
+back → the three uploaded by themselves, identical, under their own names,
+ids in the visit at the next pass and in the Drive data file at the one
+after, `fAt.counters` and `fAt.prodTests` stamped; a queued photo taken
+again → one item in the queue; taken off → none. NOT checked: real Google,
+a real phone, the drawing shot made from a real manual (the test put a
+picture in by hand through `putDrawingShot`).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

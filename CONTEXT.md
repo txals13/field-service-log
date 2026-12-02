@@ -4800,6 +4800,39 @@ log line, no version check; visible → all three. Three tests for
 left open — that is his to see after the NEXT version (this one has to be
 running already for the bar to appear).
 
+**Back from an option of the visit's menu returns to the menu (version
+`2026-12-02 · 1`).** He, on Android: "dins el menú durant la visita, quan
+selecciono opció i torno enrera surto del menú. Vull quedar-me al menú."
+Picking a row of the ⋮ menu closes the menu and opens the row's window, so
+back closed the window and left him on the visit.
+- `m2Ret` (`{aid, at, seen, backing, backAt}`) is set when a row is picked
+  (`openM2More`'s click handler); `m2RetWatch()` runs at the end of every
+  `navRead()`. The first window to appear within three seconds is "the one
+  from the menu" (`seen`). The `popstate` handler marks `backing` before it
+  closes the top window; when the watch then finds no window left over the
+  visit (`m2RetExtra()` — everything in `navStack` that is not in
+  `NAV_LEVELS` = visit, vlog, tab), it calls `openM2More()` again, rebuilt.
+- **Only the back button does it** — my decision, told to him: a window
+  closed with its own button (Desa, Tanca, ✕) leaves him on the visit as
+  before and forgets the menu (the watch sees the window gone with no
+  `backing`). If he wants the buttons to return to the menu too, that is the
+  `else if(!n)m2Ret=null` line.
+- A window that stays open after back (it asked about unsaved changes and he
+  said no, or it took a step inside) keeps `m2Ret`; `backing` lapses after
+  1.5 s.
+- The rows that open no window are marked with `nw(...)` and do not set it:
+  search, save to Drive, sync, reopen.
+- The reopened menu's history entry is pushed with no tap before it; Chrome
+  may skip such entries, which the handler already tolerates (it closes the
+  top layer whatever entry it lands on, then syncs).
+Checked in the preview at phone width (the row picked with the real mouse,
+back with `history.back()`): counters → back → menu → back → visit; closed
+with Cancel → visit, and a later edit window + back brings no menu; general
+notes and the report menu → back → menu; search sets nothing; typed
+something, back, "no" → stays, back, "yes" → menu; the visit's details →
+back → menu; delete confirmed → no menu, no error. NOT checked: a real
+Android phone with its back button or gesture.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

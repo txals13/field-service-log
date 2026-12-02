@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-+dek0h1FJJkOOtrcnxJAM1aRwWeD2TOZSjwfTo0bo1o=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4fDH3ElwGNiksUnU57cgtOxw3qZ6qhuJLxnZ6HkBQ7g=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9361,6 +9361,41 @@ function navRead(){
       delete navDirty[k];
     }
   });
+  m2RetWatch();
+}
+// ── BACK FROM AN OPTION OF THE VISIT'S MENU RETURNS TO THE MENU (2026-12-02 · 1) ──
+// The user, on Android: "in the menu during the visit, when I pick an option
+// and go back I am out of the menu. I want to stay in the menu." Picking a
+// row of the ⋮ menu closes the menu and opens the row's window, so back
+// closed that window and left him on the visit: every look at a second
+// option cost a trip back into the menu.
+// `m2Ret` remembers that a row was just picked (openM2More sets it). The
+// window that appears within three seconds is "the one from the menu"; when
+// the PHONE'S BACK closes it and nothing else is left open over the visit,
+// the menu opens again, rebuilt, so its notes are fresh. Back once more
+// closes the menu, as always.
+// Only back does it. A window closed with its own button (Desa, Tanca, ✕)
+// leaves you on the visit as before — you finished there — and forgets the
+// menu. So does anything that changes the visit under it.
+// The rows that open no window (search, sync, save to Drive, reopen) do not
+// set it at all.
+var m2Ret=null;                                   // {aid, at, seen, backing, backAt}
+var NAV_LEVELS={visit:1,vlog:1,tab:1};            // where one IS; everything else in the stack is a window
+function m2RetExtra(){return navStack.filter(function(k){return !NAV_LEVELS[k]}).length}
+function m2RetWatch(){
+  var r=m2Ret;if(!r)return;
+  if(r.aid!==aid){m2Ret=null;return}
+  var n=m2RetExtra();
+  if(r.backing){
+    // back was pressed on the window from the menu: gone, and nothing else open → the menu again
+    if(!n&&!m2Sheet){m2Ret=null;setTimeout(function(){if(aid===r.aid&&!m2Sheet&&!m2RetExtra())openM2More()},0)}
+    else if(Date.now()-r.backAt>1500)r.backing=false;      // it stayed open (it asked first, or took a step inside)
+    return;
+  }
+  if(!r.seen){
+    if(Date.now()-r.at>3000)m2Ret=null;           // the row opened nothing
+    else if(n)r.seen=true;
+  }else if(!n)m2Ret=null;                         // closed with its own button
 }
 function navSync(){
   navQueued=false;
@@ -9398,7 +9433,14 @@ window.addEventListener("popstate",function(){
   var cur=navHere();
   navRead();                                // the stack as it stands
   if(cur>=navWant()){navSync();return}
-  if(navStack.length){navClose(navStack[navStack.length-1]);setTimeout(navSync,0);return}
+  if(navStack.length){
+    var top=navStack[navStack.length-1];
+    if(m2Ret){
+      if(NAV_LEVELS[top]||m2Ret.aid!==aid)m2Ret=null;       // back at the visit itself: nothing to return to
+      else{m2Ret.seen=true;m2Ret.backing=true;m2Ret.backAt=Date.now()}
+    }
+    navClose(top);setTimeout(navSync,0);return;
+  }
   // the root: once more leaves
   navToast();
   var mine=++navArmed;
@@ -9475,6 +9517,7 @@ function openM2More(){
   var isOpen=a.status==="open",r=curRev(a),mh=machineSessions(a).length;
   // ic: a name in NV_IC. red: the row that deletes.
   function it(ic,label,note,act,red){return {ic:ic,label:label,note:note||"",act:act,red:!!red}}
+  function nw(x){x.nowin=true;return x}          // a row that opens no window: back has nothing to return from
   function click(id){return function(){var b=$$(id);if(b)b.click()}}
   // By the moment of the visit (2026-11-17): what is filled in while working,
   // what is looked up, the report at the end, the visit itself. Deleting goes
@@ -9486,7 +9529,7 @@ function openM2More(){
       it("chart","Proves de producció",prodChipNote(a),function(){openProdList()}),
       exOn()?it("receipt","Despeses",exChipNote(a),function(){openExpenses()}):null,
       isOpen?it("note","Notes generals",(a.notes||"").trim()?"":uiT("buides"),function(){nvNeedLog();m2Show("notes");focusField($$("notesIn"))}):null,
-      it("search","Cerca al registre","",function(){nvNeedLog();if(!document.body.classList.contains("m2-find"))$$("btnM2Find").click();else focusField($$("filtIn"))})
+      nw(it("search","Cerca al registre","",function(){nvNeedLog();if(!document.body.classList.contains("m2-find"))$$("btnM2Find").click();else focusField($$("filtIn"))}))
     ]],
     ["Consulta",[
       $$("manualChip")?it("book","Manual de recanvis",/Vincula|Link/.test($$("manualChip").textContent)?uiT("sense vincular"):"",click("manualChip")):null,
@@ -9508,9 +9551,9 @@ function openM2More(){
     ]],
     ["Visita",[
       it("pencil","Dades de la visita",a.contact||"",function(){openNewModal(a)}),
-      $$("btnSessSync")?it("cloudup","Desa a Drive",uiT("fotos que hi faltin"),click("btnSessSync")):null,
-      $$("btnSync")?it("sync","Sincronitza ara","",click("btnSync")):null,
-      isOpen?it("check","Tanca la visita","",function(){nvSumOpen()}):it("undo","Reobre la visita","",click("btnReopen"))
+      $$("btnSessSync")?nw(it("cloudup","Desa a Drive",uiT("fotos que hi faltin"),click("btnSessSync"))):null,
+      $$("btnSync")?nw(it("sync","Sincronitza ara","",click("btnSync"))):null,
+      isOpen?it("check","Tanca la visita","",function(){nvSumOpen()}):nw(it("undo","Reobre la visita","",click("btnReopen")))
     ]],
     // also on the ✕ in the list of visits; here it closes the menu, on its own
     ["",[
@@ -9522,7 +9565,7 @@ function openM2More(){
     var rows=sec[1].filter(Boolean);
     if(!rows.length)return "";
     return (sec[0]?"<div class=\"nv-msec\">"+sec[0]+"</div>":"")+"<div class=\"nm-card"+(sec[0]?"":" solo")+"\">"+rows.map(function(x){
-      acts.push(x.act);
+      acts.push(x);
       return "<button class=\"m2-more-it"+(x.red?" del":"")+"\" data-i=\""+(acts.length-1)+"\"><span class=\"nm-ic\">"+nvI(x.ic,20)+"</span><span>"+esc(x.label)+"</span>"
         +"<span class=\"nm-go\">"+(x.note?"<span class=\"nt\">"+esc(x.note)+"</span>":"")+(x.red?"":nvI("right",18))+"</span></button>";
     }).join("")+"</div>";
@@ -9532,8 +9575,9 @@ function openM2More(){
   Array.prototype.forEach.call(list.querySelectorAll("[data-i]"),function(b){
     b.addEventListener("click",function(e){
       e.stopPropagation();   // or the document click closes what this opens
-      var fn=acts[+b.dataset.i];
+      var row=acts[+b.dataset.i],fn=row.act;
       m2HideNow();
+      m2Ret=row.nowin?null:{aid:aid,at:Date.now(),seen:false,backing:false,backAt:0};
       fn();
       // it opened a dialog, not another sheet: give the history entry back
       if(!m2Sheet){try{if(history.state&&history.state.m2)history.back()}catch(e){}}
@@ -9545,7 +9589,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-01 · 9";
+var APP_VERSION="2026-12-02 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;

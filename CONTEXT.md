@@ -5031,6 +5031,40 @@ again → one item in the queue; taken off → none. NOT checked: real Google,
 a real phone, the drawing shot made from a real manual (the test put a
 picture in by hand through `putDrawingShot`).
 
+**The loose files of the visit's folder through the queue (version
+`2026-12-02 · 7`).** "els fitxers solts de la carpeta també": the last
+upload that went straight to Drive ("＋ Afegeix fotos / vídeos" in "Fitxers de
+la carpeta"). With no connection it answered "N fitxer(s) no s'han pogut
+pujar", and before signing in it refused the files outright.
+- A loose file belongs to no entry: nothing in the visit points at it, so
+  `mqFind` cannot find it and there is no Drive id to hand over. Its queue
+  item carries `loose:true` (`mqAdd` takes a fifth argument, `extra`, merged
+  into the item) and is enough by itself: `sessId` for the folder, `kind`
+  for photos/ videos/ audio/.
+- `mqLoose(it,sess,file)` uploads one and drops it from the queue (no `done`
+  entry). `mqFlush` takes the `loose` items first; one whose visit is not on
+  the device is dropped after a day, like an attachment nobody carries.
+- `folUpload`: each file goes through `mqAdd(...,{loose:true})`, then up at
+  once when it can; `ensureToken()` is still called first when signed in and
+  online, as the direct upload did. Only a file the device cannot keep AND
+  cannot send counts as failed (the old alert).
+- The window has `#folQueue` above the list (`folQueuePaint`): the files
+  waiting for THIS visit, each with a ✕ (asks first; not while it is on its
+  way up). It shows with no connection and before signing in, when the list
+  itself cannot. `folQueueUp`, called by `mqFlush`, repaints it and re-reads
+  the folder when the window is open.
+- Three new strings, in their own block at the end of the script.
+- A waiting file is not in the ZIP until it is on Drive: the ZIP reads the
+  folder.
+Checked in the preview: online → in `photos/`, in the list, queue empty;
+offline, a photo, a video and a third one → the three under "⏳ A la cua",
+identical in the queue; the ✕ takes one out; page reloaded with the
+connection back and the window open → the two uploaded by themselves (to
+`photos/` and `videos/`, identical, one copy each), the window moved them to
+the list without being touched; not signed in → queued without any alert,
+and up at the first flush after signing in. NOT checked: real Google, a real
+phone, a large video.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

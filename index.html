@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-f5zaEhT1YUy6oApEr5e+hR3sJwSKuRPEsPDDN6HJN7k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4ZxyLxPfXzfAw8QzdhZNofPTnPIWwoIEUFemSGNyqjM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2524,6 +2524,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button class="btn-sm" id="folOpenDrive" title="Obre la carpeta d'aquesta sessió a Drive">&#8599; Obre-la a Drive</button>
         <input type="file" id="folFileIn" accept="image/*,video/*,audio/*" multiple style="display:none">
       </div>
+      <div id="folQueue"></div>
       <div id="folList" style="max-height:56vh;overflow:auto"></div>
       <div class="modal-actions"><button id="folClose">Tanca</button></div>
     </div>
@@ -4483,12 +4484,14 @@ function mqWaiting(l){return l.filter(function(x){return !x.done}).length}
 var mqHere={};
 function mqCount(l){mqN=mqWaiting(l);mqNT=l.filter(function(x){return !x.done&&x.kind==="tiquets"}).length;mqHere={};l.forEach(function(x){if(!x.done)mqHere[x.qid]=1})}
 async function mqSave(l){try{if(idb)await idbSet(idb,MQ_KEY,l)}catch(e){}mqCount(l);refreshDriveInfo()}
-async function mqAdd(sessId,img,file,kind){
+async function mqAdd(sessId,img,file,kind,extra){
   if(!idb)return false;
   img.qid=img.qid||uid();
   try{await idbSet(idb,"mq:"+img.qid,file)}catch(e){delete img.qid;return false}
   var l=(await mqList()).filter(function(x){return x.qid!==img.qid});
-  l.push({qid:img.qid,sessId:sessId,kind:kind||"videos",name:img.name||file.name||"video.mp4",mime:file.type||"video/mp4",at:now()});
+  var it={qid:img.qid,sessId:sessId,kind:kind||"videos",name:img.name||file.name||"video.mp4",mime:file.type||"video/mp4",at:now()};
+  if(extra)Object.assign(it,extra);
+  l.push(it);
   await mqSave(l);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   // ask the browser not to clear it
   return true;
@@ -4566,17 +4569,44 @@ async function mqUpload(sess,img,file,kind){
     return true;
   }finally{delete mqActive[q]}
 }
+// A LOOSE FILE OF THE VISIT'S FOLDER (2026-12-02 · 7), added from "Fitxers de
+// la carpeta": it belongs to no entry, so there is nothing in the visit to
+// find it by (mqFind) and no Drive id to hand over afterwards. Its queue item
+// says `loose` and is enough by itself: the visit (`sessId`) for the folder,
+// `kind` for photos/ videos/ audio/. Uploaded, it simply leaves the queue.
+// True when it is on Drive. `file` spares reading it back when it is at hand.
+async function mqLoose(it,sess,file){
+  if(mqActive[it.qid])return false;
+  mqActive[it.qid]=1;
+  try{
+    if(!file){
+      var b=await mqBlob(it.qid);
+      if(!b){await mqDrop(it.qid);return false}
+      try{file=new File([b],it.name||b.name||"fitxer",{type:it.mime||b.type||"application/octet-stream"})}catch(e){file=b}
+    }
+    var r=await uploadMedia(sess,file,it.kind);
+    if(!r)return false;
+    await mqDrop(it.qid);
+    return true;
+  }finally{delete mqActive[it.qid]}
+}
 async function mqFlush(){
   if(mqBusy||!idb||!isLoggedIn||navigator.onLine===false||tokenStale())return;
   var l=await mqList();mqCount(l);if(!l.length)return;
   mqBusy=true;
   try{
-    var done=0,changed={},chF={};
+    var done=0,changed={},chF={},looseUp={};
     // a visit's fields are compared as objects when a change is noted down
     // (stampParts): a screen photo changed in place needs its field renewed
     function mark(f){changed[f.sess.id]=1;if(f.fld)(chF[f.sess.id]||(chF[f.sess.id]={}))[f.fld]=1}
     for(var i=0;i<l.length;i++){
       var it=l[i];if(mqActive[it.qid])continue;
+      if(it.loose){                                  // a loose file of the folder: see mqLoose
+        var ls=sessions.find(function(x){return x.id===it.sessId});
+        if(!ls){if(Date.now()-Date.parse(it.at||0)>864e5)await mqDrop(it.qid);continue}
+        if(await mqLoose(it,ls)){done++;looseUp[ls.id]=1}
+        continue;
+      }
       var f=mqFind(it.qid);
       if(it.done){                                   // already up: hand the id to any copy still waiting
         if(f){if(!f.img.driveId)mediaUploaded(f.img,it.done);delete f.img.qid;mark(f)}
@@ -4621,6 +4651,7 @@ async function mqFlush(){
       exRefresh();
       try{if($$("ctrBack").style.display!=="none")ctrRenderShots();if($$("ptBack").style.display!=="none")ptRenderShots()}catch(e){}
     }
+    if(Object.keys(looseUp).length)folQueueUp(looseUp);
     if(done)repNote("&#10003; "+pl(done,"fitxer de la cua pujat","fitxers de la cua pujats")+" "+uiT("a la carpeta del projecte"),"ok");
   }finally{mqBusy=false}
 }
@@ -9758,7 +9789,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 6";
+var APP_VERSION="2026-12-02 · 7";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -16873,6 +16904,13 @@ function openFolder(){
     $$("folAdd").addEventListener("click",function(){pickMedia("folFileIn",folUpload,true)});
     $$("folFileIn").addEventListener("change",folUpload);
     $$("folPick").addEventListener("click",folPickFromDrive);
+    $$("folQueue").addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("[data-folq]"):null,row=b&&b.closest("[data-qid]");if(!row)return;
+      var q=row.dataset.qid;
+      if(mqActive[q])return;                          // on its way up right now
+      if(!confirm(uiT("Vols treure aquest fitxer de la cua?")))return;
+      mqDrop(q).then(folQueuePaint);
+    });
     $$("folOpenDrive").addEventListener("click",async function(){
       var t=await ensureToken();if(!t)return;
       var sx=sessions.find(function(x){return x.id===aid});if(!sx)return;
@@ -16880,7 +16918,25 @@ function openFolder(){
       if(id)window.open("https://drive.google.com/drive/folders/"+id,"_blank");
     });
   }
+  folQueuePaint();
   loadFolder(false);
+}
+// What waits in this device's queue for THIS visit's folder, above the list:
+// it shows with no connection and before signing in, when the list cannot.
+async function folQueuePaint(){
+  var box=$$("folQueue");if(!box)return;
+  var l=(await mqList()).filter(function(x){return x.loose&&!x.done&&x.sessId===aid});
+  box.innerHTML=l.length?"<div class=\"fol-head\">&#9203; "+esc(uiT("A la cua: es pujaran sols quan hi hagi connexió"))+"</div>"
+    +l.map(function(x){
+      return "<div class=\"fol-row\" data-qid=\""+esc(x.qid)+"\"><span class=\"fol-name\">"+esc(x.name||"")+"</span>"
+        +"<span class=\"fol-acts\"><button class=\"btn-xs\" data-folq=\"del\" title=\""+esc(uiT("Treu-lo de la cua"))+"\">&#10005;</button></span></div>";
+    }).join(""):"";
+}
+// The queue has put loose files up: the window, if it is open, follows.
+function folQueueUp(ids){
+  var fb=$$("folBack");if(!fb||fb.style.display==="none")return;
+  folQueuePaint();
+  if(ids[aid])loadFolder(true);
 }
 async function loadFolder(force){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
@@ -16910,15 +16966,28 @@ async function folUpload(ev){
   var files=Array.from(ev.target.files||[]);
   ev.target.value="";
   if(!s||!files.length)return;
-  if(!isLoggedIn){alert(uiT("Inicia la sessió amb Google per afegir fitxers a la carpeta."));return}
+  // THROUGH THE QUEUE (2026-12-02 · 7). With no connection the files were
+  // refused ("no s'han pogut pujar"), and before signing in they could not
+  // even be picked. Now each one is kept on the device first (mqAdd, marked
+  // `loose`), sent at once when it can be, and otherwise by the queue at the
+  // next sync. Only a file the device has no room to keep counts as failed.
+  if(isLoggedIn&&navigator.onLine!==false){try{await ensureToken()}catch(e){}}
+  var can=isLoggedIn&&navigator.onLine!==false&&!tokenStale();
   var done=0,failed=0;
   for(var i=0;i<files.length;i++){
-    folNote("<span class=\"spinner\"></span> "+uiT("Pujant")+" "+(i+1)+" "+uiT("de")+" "+files.length+"…");
+    if(can)folNote("<span class=\"spinner\"></span> "+uiT("Pujant")+" "+(i+1)+" "+uiT("de")+" "+files.length+"…");
     var kind=/^video\//.test(files[i].type)?"videos":/^audio\//.test(files[i].type)?"audio":"photos";
-    var r=await uploadMedia(s,files[i],kind);
-    if(r)done++;else failed++;
+    var q={name:files[i].name};
+    var kept=await mqAdd(s.id,q,files[i],kind,{loose:true});
+    var ok=false;
+    if(can){
+      if(kept)ok=await mqLoose({qid:q.qid,name:q.name,mime:files[i].type,kind:kind},s,files[i]);
+      else ok=!!(await uploadMedia(s,files[i],kind));
+    }
+    if(ok)done++;else if(!kept)failed++;
   }
-  await loadFolder(true);
+  await folQueuePaint();
+  if(can)await loadFolder(true);
   if(failed)alert(failed+" "+uiT("fitxer(s) no s'han pogut pujar. Comprova la connexió i torna-ho a provar."));
 }
 // ── Files that were already in Drive ─────────────────────────────────────────
@@ -24957,6 +25026,15 @@ async function legalOpen(url){
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"No se ha podido abrir la página. Comprueba la conexión y vuelve a probarlo."};
   var en={"Privacitat":"Privacy","Condicions":"Terms","Torna al menú":"Back to the menu",
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"The page could not be opened. Check the connection and try again."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the loose files of the folder, waiting in the queue (2026-12-02 · 7)
+(function(){
+  var es={"A la cua: es pujaran sols quan hi hagi connexió":"En cola: se subirán solos cuando haya conexión",
+    "Treu-lo de la cua":"Quítalo de la cola","Vols treure aquest fitxer de la cua?":"¿Quieres quitar este archivo de la cola?"};
+  var en={"A la cua: es pujaran sols quan hi hagi connexió":"Queued: they will upload by themselves once there is a connection",
+    "Treu-lo de la cua":"Take it out of the queue","Vols treure aquest fitxer de la cua?":"Take this file out of the queue?"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

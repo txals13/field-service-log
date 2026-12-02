@@ -4907,6 +4907,53 @@ other one imported, a message; Drive back at 1 → a second device loads both
 visits and saves normally. NOT checked: real Google, and a real bump of
 `DATA_FMT` (there has been none).
 
+**The recovery drill, and photos through the queue (version `2026-12-02 ·
+4`).** He picked "Un assaig de recuperació des de Drive" from the list of
+what was pending. Done in the preview with a Drive stand-in that keeps the
+bytes of resumable uploads (scratchpad `gdemu_up.js`, on top of `gdemu.js`):
+device A with a full visit made through the app's own forms (entries, an
+internal one, a photo, notes, counters, hours, an expense with its receipt,
+company settings), then an EMPTY device B with only the Google sign-in.
+- **Came back on B:** the visit field for field; the photo's original byte
+  for byte (SHA-256); the receipt; the history; the company settings (Gemini
+  key, criteria, Despeses on, columns); the technicians' licence, installed
+  by itself.
+- **Did not, being device-only:** the administrator's own licence (B comes
+  up as a technician until it is pasted), the device's technician name,
+  language and theme, the card's digits, local folders, a half-written
+  entry, and whatever had not synced when the device was lost.
+- **Two findings, fixed at his "Sí, arregla-ho":** a photo taken with no
+  connection kept only its 1600 px copy inside the visit — the original
+  lived in `fileCache` (memory) and was gone at the next reload; and when
+  the connection returned its FILE never went to the Drive folder by itself
+  (`uploadStatus:"err"` stayed) until somebody pressed "Desa a Drive".
+  - `handleFiles`: a photo now goes through `mqAdd(..., "photos")` first,
+    exactly like a video: the original is kept in IndexedDB (`mq:<qid>`),
+    sent at once when there is a connection (`mqUpload`) and otherwise by
+    `mqFlush` at the next sync, start-up included; ⏳ meanwhile. If IndexedDB
+    refuses it (no room) it falls back to the direct upload, as before.
+  - `mqFlush`, kind "photos" only: a queued photo that ALREADY has a Drive
+    id (another device pressed "Desa a Drive" and put the reduced copy up
+    first) uploads its original, takes the new id and sends the reduced file
+    to the Drive trash (`queueTrash`).
+  - "Desa a Drive" (`syncSessionToDrive`) skips a photo whose original
+    waits in THIS device's queue (`mqHere`) and nudges the queue instead.
+  - As with videos, the Drive id reaches the visit one pass later when a
+    sync swaps the visit in between (the `done` entry of the queue hands it
+    over).
+- NOT changed, told to him: a voice note recorded with no connection is kept
+  whole inside the visit, but its file still needs "Desa a Drive"; the HMI
+  screen photos of the counters and the drawing shots do not go through the
+  queue.
+Checked in the preview: online → original on Drive, queue empty; offline →
+⏳, the 2400×1800 original identical in the queue, 1600×1200 inside the
+visit; page reloaded with the connection back → uploaded by itself,
+identical, id in the data file after the next pass; a reduced copy put up
+first → replaced by the original, the reduced one in the trash; "Desa a
+Drive" with a queued photo → one file, the original. NOT checked: real
+Google, a real phone in airplane mode, a 12-megapixel photo and the room
+fifty of them take.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

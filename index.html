@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-PW3gAcMVeEV/ZEiyn57++9S8TdYgqG+/jc/1LILtWqo=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-KPQvm0/rP9aDGCFmz53X9IvgO9h3EN8ONWkPIives2k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4236,6 +4236,7 @@ async function syncSessionToDrive(token,sess){
       }
       if(img.type==="video"){if(!img.driveId&&!img.qid)res.missingVideos++;continue}
       if(img.driveId||!img.data)continue;
+      if(img.qid&&mqHere[img.qid]){setTimeout(mqFlush,0);continue}    // its original waits in this device's queue: that goes up, not the reduced copy
       var blob=dataUrlToBlob(img.data);if(!blob)continue;
       var isAudio=img.type==="audio";
       var kind=isAudio?"audio":"photos";
@@ -4544,7 +4545,23 @@ async function mqFlush(){
         continue;
       }
       if(!f){if(Date.now()-Date.parse(it.at||0)>864e5)await mqDrop(it.qid);continue}
-      if(f.img.driveId){await mqDrop(it.qid);delete f.img.qid;changed[f.sess.id]=1;continue}
+      if(f.img.driveId){
+        // A photo whose reduced copy another device has already put on Drive
+        // ("Desa a Drive" there, from the copy inside the visit) while the
+        // original was still waiting here: the original goes up and takes its
+        // place; the reduced file goes to the Drive trash.
+        var b0=it.kind==="photos"?await mqBlob(it.qid):null;
+        if(b0){
+          var old=f.img.driveId,file0;
+          try{file0=new File([b0],f.img.name||it.name,{type:it.mime||b0.type||"image/jpeg"})}catch(e){file0=b0}
+          var r0=await uploadMedia(f.sess,file0,"photos");
+          if(!r0)continue;                             // not this time: it stays in the queue
+          f.img.driveId=r0.driveId;f.img.uploadStatus="ok";delete f.img.qid;
+          await mqDone(it.qid,r0);queueTrash(f.sess.id,[old]);
+          done++;changed[f.sess.id]=1;continue;
+        }
+        await mqDrop(it.qid);delete f.img.qid;changed[f.sess.id]=1;continue;
+      }
       var b=await mqBlob(it.qid);
       if(!b){await mqDrop(it.qid);delete f.img.qid;f.img.uploadStatus="err";changed[f.sess.id]=1;continue}
       var file;try{file=new File([b],f.img.name||it.name,{type:it.mime||b.type||"video/mp4"})}catch(e){file=b}
@@ -8879,6 +8896,15 @@ function handleFiles(e,bk){
       // Store a downscaled copy locally (fast to render, small to store); the
       // full-res original still goes to Drive. fileCache keeps the original
       // File for the Drive upload + retry.
+      // THE ORIGINAL WAITS IN THE QUEUE TOO (2026-12-02 · 4). The recovery
+      // drill showed what a photo taken with no connection was left with:
+      // the reduced copy inside the visit and nothing else — the original
+      // lived only in fileCache (memory) and was gone with the next reload —
+      // and its file never reached the Drive folder by itself afterwards:
+      // somebody had to press "Desa a Drive". A video did not have either
+      // problem, because it goes through the queue (mqAdd). Now a photo does
+      // the same: kept whole on the device first, sent straight away when
+      // there is a connection, and otherwise by the queue at the next sync.
       var img2={data:null,type:"image",name:file.name,uploadStatus:(active&&isLoggedIn)?"loading":""};
       fileCache.set(img2,file);
       B.set(B.get().concat([img2]));renderThumbs(bk);
@@ -8886,10 +8912,19 @@ function handleFiles(e,bk){
       makeLocalImageData(file).then(function(d){img2.data=d;B.busy(-1);renderThumbs(bk)});
       B.busy(1);
       getFileTs(file).then(function(ts){img2.capturedAt=ts;B.busy(-1);renderThumbs(bk)});
-      if(active&&isLoggedIn)uploadMedia(active,file,"photos").then(function(r3){
-        if(r3)mediaUploaded(img2,r3);else img2.uploadStatus="err";
-        renderThumbs(bk);scheduleSave();
-      });
+      if(active){
+        B.busy(1);
+        mqAdd(active.id,img2,file,"photos").then(function(kept){
+          B.busy(-1);
+          if(!isLoggedIn||navigator.onLine===false||tokenStale()){img2.uploadStatus=kept?"queued":"";renderThumbs(bk);return}
+          img2.uploadStatus="loading";renderThumbs(bk);
+          var up=kept?mqUpload(active,img2,file,"photos"):uploadMedia(active,file,"photos").then(function(r3){if(r3)mediaUploaded(img2,r3);return !!r3});
+          up.then(function(ok){
+            if(!ok)img2.uploadStatus=kept?"queued":"err";      // queued: the next sync tries again
+            renderThumbs(bk);scheduleSave();
+          });
+        });
+      }
     }
   });
   e.target.value="";
@@ -9661,7 +9696,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 3";
+var APP_VERSION="2026-12-02 · 4";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;

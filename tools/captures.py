@@ -135,6 +135,12 @@ window.__SHOT=(function(){
     lic={n:"Indústries d'Exemple, S.L.",x:"2027-12-31",s:5,i:"2026-01-01",f:["exp","ts","man"],r:"adm"};licReady=true;
     try{localStorage.setItem(LSP+"me","Marc Soler");localStorage.setItem(LSP+"devid","dshot");
       localStorage.setItem(LSP+"exon","1");
+      /* El perfil del Chrome es conserva d'una passada a l'altra, i la captura
+         "cfg" (l'ultima) hi deixa les etiquetes d'exemple de l'empresa: sense
+         treure-les, a la passada seguent el camp Etiqueta de les altres
+         captures sortiria amb la llista de l'empresa i no amb les de l'app. */
+      try{var c0=JSON.parse(localStorage.getItem(LSP+"cfg")||"null");
+        if(c0&&c0.tags){delete c0.tags;localStorage.setItem(LSP+"cfg",JSON.stringify(c0))}}catch(e0){}
       localStorage.setItem(LSP+"usr",JSON.stringify({v:1,dev:{
         dshot:{name:"Marc Soler",role:"adm",at:new Date().toISOString(),ver:APP_VERSION,plat:"Windows"},
         d2:{name:"Laia Puig",role:"tec",at:new Date().toISOString(),ver:APP_VERSION,plat:"Android"},

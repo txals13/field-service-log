@@ -5151,6 +5151,35 @@ their tags; the ten new strings resolve in es and en. NOT checked: real
 Google, a real phone's own datalist/dropdown, a technician's licence (the
 profile was on the trial, which is not a technician).
 
+**The manual's "to the top" button (version `2026-12-04 · 2`).** "Al manual hi
+ha botó Enrera, vull també per anar al principi del document". A second
+floating button in the reading window (`#legalTop`, class `legal-fab top`, on
+the right; "Enrere" stays on the left). First for the manual only, as he
+asked; offered for the two short pages (privacy, terms) and he said "Sí,
+també" the same day, before committing, so all three are in `· 2`.
+- `manOpen`'s load handler listens to the frame's own scroll and shows the
+  button once the reader is more than 500 px down; `legalClose` hides it.
+- The click sets the frame document's `scrollTop` to 0. No jump to "#": that
+  would add a step to the history the phone's back button counts.
+- Privacy and terms are not in a frame: `#legalBack` itself scrolls, so a
+  scroll listener on it (skipped while `is-frame`) shows the button and the
+  click sets its `scrollTop` to 0. `legalOpen` hides it (a page opens at the
+  top, and so does going from one page to the other).
+- Two strings added to the privacy/terms block of translations.
+Checked in the preview at phone width: hidden at the top, shown after
+scrolling, a real click takes the manual to the top and hides it again, the
+history length does not change, closing removes it, the manual reopened
+starts without it; es and en resolve. Privacy and terms: hidden on opening,
+shown after scrolling, the click goes to the top and hides it, hidden again
+after following the link from one page to the other, and gone on closing.
+NOT checked: a real phone, the Surface.
+Found on the way, in `tools/captures.py`: Chrome's profile for the captures
+(`%TEMP%/fsl-captures-profile`) is kept between runs, and the `cfg` capture,
+the last one, leaves the example company tags of `· 1` in it — so on the NEXT
+run the composer and the edit window were captured with the company's
+dropdown (entrada-nova 100 px taller). `base()` now takes `tags` out of the
+stored settings before every capture; two runs in a row give the same files.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

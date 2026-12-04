@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-zLZkeuvUsireZBUOkmXGQfihpazFL8G0yxBuJ6K1iro=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-skIdHiUVC1OZiJdRUHvMKA+20J5EIMtQxlAe0wcoB4k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -870,6 +870,8 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .legal-doc a{color:var(--gold)}
 .legal-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:131;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border:0;border-radius:999px;background:var(--accs);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .legal-fab:hover{background:var(--accsh)}
+/* the second button, on the other side: back to the top of the document */
+.legal-fab.top{left:auto;right:16px;padding:0 18px 0 14px}
 /* the manual, in the same window: a page of its own, so in a frame (see manOpen) */
 .legal-view.is-frame{overflow:hidden}
 .legal-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg1)}
@@ -1957,6 +1959,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
   <div class="legal-view" id="legalBack" style="display:none">
     <div class="legal-doc" id="legalDoc" data-noui></div>
     <button type="button" class="legal-fab" id="legalClose" title="Torna al menú" aria-label="Torna al menú"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Enrere</span></button>
+    <button type="button" class="legal-fab top" id="legalTop" style="display:none" title="Ves al principi del document" aria-label="Ves al principi del document"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Al principi</span></button>
   </div>
 
   <!-- Start from zero: every visit and the whole history out, on every device -->
@@ -9833,7 +9836,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-04 · 1";
+var APP_VERSION="2026-12-04 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -25004,6 +25007,7 @@ window.addEventListener("online",function(){updCheck()});
 function legalClose(){
   var v=$$("legalBack");
   v.style.display="none";v.classList.remove("is-frame");
+  $$("legalTop").style.display="none";
   $$("legalDoc").textContent="";
   [].forEach.call(v.querySelectorAll("iframe"),function(f){f.remove()});
 }
@@ -25038,6 +25042,18 @@ function manOpen(){
         try{[].forEach.call(sh.cssRules,function(r){if(r.media&&isDark.test(r.media.mediaText))r.media.mediaText=on})}catch(x){}
       });
       [].forEach.call(d.querySelectorAll("source[media]"),function(so){if(isDark.test(so.media))so.media=on});
+      // TO THE TOP OF THE DOCUMENT (2026-12-04 · 2). The user: "Al manual hi ha
+      // botó Enrera, vull també per anar al principi del document". The
+      // manual is some forty screens long on a phone and its index is at the
+      // top. A second floating button, on the right, shown once the reader is
+      // past the first screen (at the top it would do nothing). It moves the
+      // frame's own scroll: no jump to "#", which would add a step to the
+      // history the phone's back button counts.
+      var top=$$("legalTop"),see=function(){
+        if(!f.isConnected)return;                    // a manual closed meanwhile
+        top.style.display=(d.documentElement.scrollTop||d.body.scrollTop)>500?"":"none";
+      };
+      f.contentWindow.addEventListener("scroll",see,{passive:true});see();
       d.addEventListener("click",function(e){
         var a=e.target&&e.target.closest?e.target.closest("a"):null;if(!a)return;
         var h=a.getAttribute("href")||"";
@@ -25057,7 +25073,7 @@ function manOpen(){
 async function legalOpen(url){
   var box=$$("legalDoc"),view=$$("legalBack");
   box.textContent=uiT("Carregant…");
-  view.style.display="block";view.scrollTop=0;
+  view.style.display="block";view.scrollTop=0;$$("legalTop").style.display="none";
   try{
     var u=new URL(url,location.href),r=await fetch(u.pathname,{cache:"no-cache"});
     if(!r.ok)throw new Error("HTTP "+r.status);
@@ -25085,6 +25101,20 @@ async function legalOpen(url){
     });
   });
   $$("legalClose").addEventListener("click",legalClose);
+  // The same button on the two short pages ("Sí, també", the same day). They
+  // are not in a frame: it is the window itself that scrolls.
+  $$("legalBack").addEventListener("scroll",function(){
+    var v=$$("legalBack");
+    if(v.classList.contains("is-frame"))return;      // the manual looks after its own
+    $$("legalTop").style.display=v.scrollTop>500?"":"none";
+  },{passive:true});
+  $$("legalTop").addEventListener("click",function(){
+    var v=$$("legalBack"),f=v.querySelector("iframe");
+    try{
+      if(f){var d=f.contentDocument;if(d)d.documentElement.scrollTop=d.body.scrollTop=0}
+      else{v.scrollTop=0;$$("legalTop").style.display="none"}
+    }catch(e){}
+  });
   // one page points at the other: that opens here too, not in a tab
   $$("legalDoc").addEventListener("click",function(e){
     var a=e.target&&e.target.closest?e.target.closest("a"):null;
@@ -25095,8 +25125,10 @@ async function legalOpen(url){
 })();
 (function(){
   var es={"Privacitat":"Privacidad","Condicions":"Condiciones","Torna al menú":"Vuelve al menú",
+    "Al principi":"Al principio","Ves al principi del document":"Ve al principio del documento",
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"No se ha podido abrir la página. Comprueba la conexión y vuelve a probarlo."};
   var en={"Privacitat":"Privacy","Condicions":"Terms","Torna al menú":"Back to the menu",
+    "Al principi":"To the top","Ves al principi del document":"Go to the top of the document",
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"The page could not be opened. Check the connection and try again."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};

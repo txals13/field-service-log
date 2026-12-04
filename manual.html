@@ -379,9 +379,9 @@
 <p>El botó <span class="btn">⬇</span> de dalt de la visita (o <span class="btn">⋮</span> › <span class="btn">Informe i exportació</span>) obre el menú <strong>Informe</strong>, amb tots els formats:</p>
 <div class="scroll"><table>
   <tr><th>Opció</th><th>Què fa</th></tr>
-  <tr><td>PDF</td><td>L'informe complet. A la columna Adjunts de cada entrada hi ha els noms dels fitxers; les fotos surten en gran en un annex al final.</td></tr>
+  <tr><td>PDF</td><td>L'informe complet. A la columna Adjunts de cada entrada hi ha un codi curt per fitxer (<code>F1</code>, <code>V1</code>, <code>A1</code>); les fotos surten en gran en un annex al final, cada una amb el seu codi.</td></tr>
   <tr><td>Word (DOCX)</td><td>El mateix informe, editable. Té la mateixa forma que el PDF.</td></tr>
-  <tr><td>HTML</td><td>Es pot obrir a qualsevol navegador. Com el PDF: els noms dels fitxers a cada entrada i les fotos en gran al final.</td></tr>
+  <tr><td>HTML</td><td>Es pot obrir a qualsevol navegador. Com el PDF: un codi per fitxer a cada entrada i les fotos en gran al final.</td></tr>
   <tr><td>Recanvis (Excel)</td><td>Els recanvis de la visita: un full de recomanats per cotitzar, un de canviats, el detall i les dades de la sessió.</td></tr>
   <tr><td>Full d'hores…</td><td>Obre el full d'hores per signar (vegeu <a href="#hores">full d'hores</a>). Només amb el mòdul a la llicència.</td></tr>
   <tr><td>Informe intern (PDF)</td><td>Les entrades internes i les notes internes, en un PDF a part. <strong>No és per al client.</strong> Només surt al menú si la visita té alguna cosa interna.</td></tr>
@@ -401,12 +401,14 @@
 <p><strong>Al registre</strong>, el bloc «Com ha quedat» d'una incidència resolta diu també quant va trigar a resoldre's («resolt en 2 h 28 min»). Una entrada que tanca un problema d'una visita anterior porta un requadre gris amb aquell problema: la data i el projecte de la visita, la gravetat i el text com es va escriure (traduït, si l'informe va en un altre idioma).</p>
 <p>Les entrades surten en <strong>una sola taula</strong>, amb la capçalera (Hora, Gravetat, Etiqueta, Descripció, Adjunts) a dalt i repetida només quan la taula passa a una pàgina nova. Cada dia va en una <strong>caixa pròpia</strong>, separada de les altres per una mica d'aire, amb una franja que diu el dia de la setmana, la data, quantes entrades hi ha i els problemes, avisos, resolts i OK d'aquell dia. Cada entrada porta només l'hora. Si la visita dura <strong>més d'una setmana</strong>, cada setmana comença amb una franja de color («Setmana 39 · 21/09/2026 – 27/09/2026 · 4 dies · 4 entrades»); en una visita d'una sola setmana, aquesta franja no hi surt. Una franja de dia (o de setmana) mai queda sola a peu de pàgina.</p>
 <p><strong>L'aspecte</strong>: les capçaleres de les taules són gris clar amb el text en majúscules petites, i cada títol d'apartat porta una ratlla de color a l'esquerra. Les signatures van just després de l'últim apartat, i les fotos grans surten en una pàgina nova, com a <strong>Annex · Fotos</strong>, amb el projecte, la revisió i quantes fotos hi ha.</p>
-<p>A la columna <strong>Adjunts</strong> (PDF, Word i HTML) hi ha <strong>només els noms</strong> dels fitxers, un per línia, sense miniatures: les fotos pel nom, els vídeos amb <code>»</code> davant i les notes de veu amb <code>•</code>. Les fotos de la resolució («com ha quedat») també hi són. Dels vídeos, només hi surten els que són a la carpeta de la visita (un vídeo que no s'ha pogut pujar no hi surt). L'apartat «Fotos» del final té totes les fotos en gran, senceres i sense deformar, amb l'hora i el nom a sota.</p>
+<p>A la columna <strong>Adjunts</strong> (PDF, Word i HTML) cada fitxer surt amb un <strong>codi curt</strong>, sense miniatures ni noms llargs: <code>F1</code>, <code>F2</code>… les fotos, <code>V1</code>… els vídeos i <code>A1</code>… les notes de veu, tres per línia. Es numeren seguits per tot l'informe, en l'ordre del registre. Els de la resolució («com ha quedat») van en <strong>verd</strong>; els altres, en blau. Just a sobre de la taula, una línia petita diu què vol dir cada lletra. Dels vídeos, només hi surten els que són a la carpeta de la visita (un vídeo que no s'ha pogut pujar no hi surt).</p>
+<p>L'apartat «Fotos» del final té totes les fotos en gran, senceres i sense deformar, amb el <strong>codi</strong>, l'hora i el nom del fitxer a sota: el nom sencer d'una foto es llegeix allà. A l'HTML, a més, deixant el ratolí sobre un codi surt el nom del fitxer (i la durada, si és una nota de veu). El nom d'un vídeo o d'una nota de veu no surt escrit al PDF ni al Word: el codi obre el fitxer.</p>
+<p>Els codis són <strong>de cada document</strong>. Si després de fer un informe afegeixes una foto al mig de la visita, a la revisió següent les fotos de darrere porten un número més: quan parlis d'una foto amb el client, digues també de quina revisió és.</p>
 <h3>Obrir les fotos i els vídeos des de l'informe</h3>
-<p>Els noms de la columna Adjunts són enllaços, en blau:</p>
+<p>Els codis de la columna Adjunts són enllaços:</p>
 <ul>
-  <li>El nom d'una <strong>foto</strong> porta a la seva foto en gran, a l'apartat «Fotos» del final. <strong>Clicant aquella foto</strong> (o el nom que té a sota) s'obre el fitxer original.</li>
-  <li>El nom d'un <strong>vídeo</strong> o d'una <strong>nota de veu</strong> obre el fitxer directament.</li>
+  <li>El codi d'una <strong>foto</strong> porta a la seva foto en gran, a l'apartat «Fotos» del final. <strong>Clicant aquella foto</strong> (o el nom que té a sota) s'obre el fitxer original.</li>
+  <li>El codi d'un <strong>vídeo</strong> o d'una <strong>nota de veu</strong> obre el fitxer directament.</li>
 </ul>
 <p>On s'obre el fitxer depèn d'on és l'informe:</p>
 <ul>

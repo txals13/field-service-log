@@ -5180,6 +5180,56 @@ run the composer and the edit window were captured with the company's
 dropdown (entrada-nova 100 px taller). `base()` now takes `tags` out of the
 stored settings before every capture; two runs in a row give the same files.
 
+**Short codes in the reports' Adjunts column (version `2026-12-04 · 3`).**
+"Quan el text d'adjunts és molt llarg, es veu molt atapaït. Provem en comptes
+de nom algun tipus d'icona o codi que identifiqui la foto?" Four boards on the
+design canvas (as it is, H codes, I icon and count, J no column); he chose
+**"La H, codi curt"**. It is the ONLY change to the reports he has approved:
+the other proposals on that canvas (A–G, I, J) stay unchosen.
+- `attCodes(entries)` walks the log once and gives every file a code: `F1…`
+  photos, `V1…` videos, `A1…` voice notes, numbered through the whole report
+  in log order (an entry's own files, then its outcome's). It returns a Map
+  keyed by the file object, with `.n` (how many of each) and `.fix` (is there
+  any outcome file). `attItems(e)` now also says `fix` per item.
+- `attRows(e,codes)` gives an entry's files three to a line; `attRowsText`
+  is the plain text of that ("F1 F2 V1\nF3"), what the PDF and the Word
+  measure the column with. `attLegend(codes,R)` builds the one-line legend out
+  of keys that already exist (`R.photo`, `R.video`, `R.voice`, `R.fix`) — no
+  new key in `RPT.en`, so nothing new to translate; only the letters in use
+  appear, and no legend at all in a report without files.
+- **HTML**: the cell is a wrap of small bordered chips, blue, the outcome's
+  green; a photo's chip goes to `#fsl-ph-k`, a video's or a voice note's
+  through `mediaA`; `title` = the file name (and the duration of a voice
+  note). The column is 84 px wide. The annex caption starts with the code.
+- **PDF**: the cell holds empty lines to book the room and `didDrawCell`
+  writes each code itself, so each one gets its own colour and its own link
+  rectangle (`toShot` for a photo, `doc.link` to `mediaHref` otherwise). The
+  legend is a 7 pt line over the table head (its 4.2 mm are counted in the
+  "does the head fit on this page" check). Annex: code in bold, then the time,
+  the name on the line under.
+- **Word**: `codeRun(a,size)` is an Internal/ExternalHyperlink run per code,
+  one paragraph per line of three; a legend paragraph before the table; the
+  annex's bookmark paragraph is code + time.
+- `entryColWidths`: the column's minimum is now the widest line of codes (up
+  to 36 mm) so three codes never wrap; in the test visit the column went to
+  17.4 mm and the description got the rest.
+- `attLine` stays only for the name line of the Word annex.
+What is lost, said to him: a video's or a voice note's NAME is no longer
+printed in the PDF or the Word (the annex has photos only) — the code opens
+the file; the voice note's duration shows only as the HTML chip's tooltip; and
+the numbers belong to each document, so a photo added in the middle of the
+visit renumbers the ones after it in the next revision.
+Checked in the preview with a made-up visit (5 entries, 9 photos, 2 videos, a
+voice note, an outcome photo): the three formats in ca, legend in es and en,
+a visit with no files (no legend, no annex), 14 photos + a video + a voice
+note in one entry (five lines of three and one of one, nothing wraps), the
+print HTML (no outside links), the local HTML of the ZIP (`photos/`,
+`videos/`, `audio/`), the internal PDF. The PDF was rendered with the app's
+own pdf.js and its link rectangles read; the Word was checked by reading
+`word/document.xml` out of the file. NOT checked: the file opened in Word
+itself, Acrobat, a phone, the jump inside "Revisa i signa", a translated
+report through Gemini.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

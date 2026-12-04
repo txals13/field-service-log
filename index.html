@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Gs7cCmI1PB363g1eWIgBCa4CEfDzRWJ8fl71ZePGRp4=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-zLZkeuvUsireZBUOkmXGQfihpazFL8G0yxBuJ6K1iro=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1907,6 +1907,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <div><label for="cfgCPf">Rendiment mínim (%)</label><input type="text" id="cfgCPf" inputmode="decimal" autocomplete="off"></div>
           <div><label for="cfgCRj">Rebuig màxim (%)</label><input type="text" id="cfgCRj" inputmode="decimal" autocomplete="off"></div>
         </div></div>
+      <div class="nv-sec">Etiquetes</div>
+      <div class="field"><label for="cfgTags">Llista de l'empresa, una per línia</label>
+        <textarea id="cfgTags" rows="4" spellcheck="false" autocomplete="off" placeholder="En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)"></textarea>
+        <div class="ts-note" style="margin-top:5px">Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.</div></div>
       <div class="nv-sec">Llicència dels tècnics</div>
       <div class="field"><div class="cfg-val" id="cfgLicNow" style="margin-bottom:6px" data-noui></div>
         <textarea id="cfgLic" rows="2" spellcheck="false" autocomplete="off" placeholder="Per canviar-la, enganxa aquí la llicència nova dels tècnics"></textarea></div>
@@ -5932,27 +5936,67 @@ var TAG_GEN=[
 //    only so tagLabel can spell out an old tag that holds a conjunt number
 //    when the daily summary is written. Nothing offers them for picking. --
 var tagOptKey=null, tagOpts=[];
+// THE COMPANY'S OWN TAGS (2026-12-04 · 1). The six above are a machinery
+// technician's; a company in another trade, or one that wants its history to
+// line up on its own words, writes its list in the company's settings
+// (`tags`, in the settings file) and every device offers THAT list instead of
+// the six. He decided the three things it hung on: the company's list
+// REPLACES the app's; a tag that is not on the list can still be typed; and
+// the tags are in ONE language, as the administrator wrote them (they are
+// data, not interface: nothing translates them on screen).
+// A list worth the name: trimmed, no repeats whatever the capitals, at most
+// 60 tags of 40 characters.
+function tagClean(list){
+  var out=[],seen={};
+  (Array.isArray(list)?list:[]).forEach(function(t){
+    t=String(t==null?"":t).replace(/\s+/g," ").trim().slice(0,40);
+    var k=t.toLowerCase();
+    if(!t||seen[k]||out.length>=60)return;
+    seen[k]=1;out.push(t);
+  });
+  return out;
+}
+// The list this device applied last, or null when the company has none. Read
+// by its own key: the settings' variables are declared further down, and the
+// first screen is drawn before them.
+function cfgTags(){
+  try{var c=JSON.parse(localStorage.getItem(LSP+"cfg")||"null"),t=tagClean(c&&c.tags);return t.length?t:null}catch(e){return null}
+}
 function fillTagTargets(){
-  // The TEXT FIELD's own list: the generic ones. This is the box you type a
-  // tag into, so what it offers has to be the handful worth typing again and
-  // again — not the manual's conjunts, which are numbers and are what the
-  // dropdown below is for.
+  // The TEXT FIELD's own list: the company's tags when it has set them, the
+  // generic ones otherwise. This is the box you type a tag into, so what it
+  // offers has to be the handful worth typing again and again — not the
+  // manual's conjunts, which are numbers and are what the dropdown is for.
+  var ct=cfgTags();
   var dl=$$("tagOptions");
-  if(dl)dl.innerHTML=TAG_GEN.map(function(t){
+  if(dl)dl.innerHTML=ct?ct.map(function(t){return "<option value=\""+esc(t)+"\"></option>"}).join("")
+    :TAG_GEN.map(function(t){
     return "<option value=\""+esc(t.v)+"\">"+esc(uiT(t.l))+"</option>"}).join("");
-  // The DROPDOWNS: the linked manual's conjunts, and only when there is one.
+  var et=$$("eTag");
+  if(et){
+    if(ct){et.placeholder=ct.slice(0,3).join(", ");et.dataset.co="1"}
+    else if(et.dataset.co){et.placeholder=uiT("p. ex. ELEC, MEC, PLC");delete et.dataset.co}
+  }
+  // The DROPDOWNS: the company's tags (a typing list barely shows on a phone,
+  // so they are here too) and the linked manual's conjunts, each when there
+  // are any; under two headings when there are both.
+  var own=ct?ct.map(function(t){return "<option value=\""+esc(t)+"\">"+esc(t)+"</option>"}).join(""):"";
   var opts=tagOpts.map(function(o){return "<option value=\""+esc(o.v)+"\">"+esc(o.l)+"</option>"}).join("");
+  var list=own&&opts?"<optgroup label=\""+esc(uiT("Etiquetes de l'empresa"))+"\">"+own+"</optgroup>"
+    +"<optgroup label=\""+esc(uiT("Conjunts del manual"))+"\">"+opts+"</optgroup>":own+opts;
+  var first=own?"&#9662; "+esc(uiT("Etiqueta"))+"…":"";
   // The composer's own select, rebuilt with the composer on every render.
   var ts=$$("tagSel");
   if(ts){
-    if(tagOpts.length){ts.style.display="";ts.innerHTML="<option value=\"\">&#9662; Conjunt del manual…</option>"+opts}
+    if(list){ts.style.display="";ts.title=uiT(own?"Etiquetes de l'empresa":"Els conjunts del manual vinculat");
+      ts.innerHTML="<option value=\"\">"+(first||"&#9662; Conjunt del manual…")+"</option>"+list}
     else{ts.style.display="none";ts.innerHTML=""}
   }
   var sel=$$("eTagSel");
   if(sel){
-    if(tagOpts.length){
+    if(list){
       sel.style.display="";
-      sel.innerHTML="<option value=\"\">&#9662; Tria un conjunt del manual…</option>"+opts;
+      sel.innerHTML="<option value=\"\">"+(first||"&#9662; Tria un conjunt del manual…")+"</option>"+list;
     }else{sel.style.display="none";sel.innerHTML=""}
   }
 }
@@ -9789,7 +9833,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-02 · 8";
+var APP_VERSION="2026-12-04 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -22850,6 +22894,8 @@ function nvDeskRender(a,isOpen){
 // technician's device the switch then goes from the menu, like everything the
 // company sets. It is only ever `true` or absent: absent means each device
 // decides, as before, and it does nothing where the licence has no expenses.
+// `tags` (2026-12-04 · 1): the company's own list of entry tags, an array of
+// strings; absent means the app's six. See tagClean / cfgTags, by TAG_GEN.
 // `arx` and `ptCrit` (2026-12-01 · 1; he asked what else belonged here and
 // said yes to these two): the Drive folder the project ZIPs are archived in,
 // which every device used to ask for on its first export — one that answered
@@ -22894,7 +22940,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,tags:tagClean(d.tags)}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -22928,6 +22974,7 @@ function cfgList(d){
     +"\n\u00b7 "+uiT("Despeses a tots els aparells")+": "+uiT(d.exOn===true?"activades":"cada aparell decideix")
     +"\n\u00b7 "+uiT("Carpeta d'arxiu a Drive")+": "+(ax||uiT("la de cada aparell"))
     +"\n\u00b7 "+uiT("Criteris de les proves de producció")+": "+(cfgCritWords(d.ptCrit)||uiT("els de cada aparell"))
+    +"\n\u00b7 "+uiT("Etiquetes de les entrades")+": "+(tagClean(d.tags).length?pl(tagClean(d.tags).length,"etiqueta","etiquetes"):uiT("les de l'app"))
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
@@ -22938,6 +22985,7 @@ async function cfgBuild(){
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
   var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
   if(cfgHas("exOn"))d.exOn=true;
+  var tg=cfgTags();if(tg)d.tags=tg;                 // like exOn: what was published last, until the window changes it
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
   d.acct=driveEmail||"";
@@ -22962,6 +23010,7 @@ async function cfgApply(d){
   if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
   if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
   cfgRemember(d);
+  try{fillTagTargets()}catch(e){}                   // the Tag box follows the company's list at once
   try{moveCheck()}catch(e){}
   if(d.licTec)await cfgLic(d.licTec);
   try{roleApply()}catch(e){}
@@ -23088,6 +23137,7 @@ async function cfgWinOpen(){
   $$("cfgCOee").value=pc.oee||"";$$("cfgCAv").value=pc.avail||"";$$("cfgCPf").value=pc.perf||"";$$("cfgCRj").value=pc.rej||"";
   $$("cfgLic").value="";
   $$("cfgExOn").checked=c.exOn===true;
+  $$("cfgTags").value=(cfgTags()||[]).join("\n");
   cfgWinMsg("");cfgWinPaint();
   $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
   $$("cfgBack").style.display="flex";
@@ -23136,7 +23186,10 @@ async function cfgWinSave(){
     try{
       var d=await cfgBuild();
       if(exAll)d.exOn=true;else delete d.exOn;
+      var tags=tagClean($$("cfgTags").value.split("\n"));
+      if(tags.length)d.tags=tags;else delete d.tags;      // blank: back to the app's own six
       ok=await cfgPush(d);
+      if(ok){try{fillTagTargets()}catch(e){}}
     }catch(e){ok=false;errLog("desar la configuració de l'empresa",e)}
     try{exLabel()}catch(e){}
   }finally{
@@ -25045,6 +25098,21 @@ async function legalOpen(url){
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"No se ha podido abrir la página. Comprueba la conexión y vuelve a probarlo."};
   var en={"Privacitat":"Privacy","Condicions":"Terms","Torna al menú":"Back to the menu",
     "No s'ha pogut obrir la pàgina. Comprova la connexió i torna-ho a provar.":"The page could not be opened. Check the connection and try again."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the company's own tags (2026-12-04 · 1)
+(function(){
+  var es={"Etiquetes":"Etiquetas","Llista de l'empresa, una per línia":"Lista de la empresa, una por línea",
+    "En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)":"En blanco: las de la app (MEC, ELEC, PLC, HID, NEU, SEG)",
+    "Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.":"Son las que el campo «Etiqueta» propone en todos los equipos, en lugar de las de la app. Se pueden seguir escribiendo etiquetas que no estén en la lista.",
+    "Etiquetes de les entrades":"Etiquetas de las entradas","les de l'app":"las de la app","etiqueta":"etiqueta","etiquetes":"etiquetas",
+    "Etiquetes de l'empresa":"Etiquetas de la empresa","Conjunts del manual":"Conjuntos del manual"};
+  var en={"Etiquetes":"Tags","Llista de l'empresa, una per línia":"The company's list, one per line",
+    "En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)":"Blank: the app's own (MEC, ELEC, PLC, HID, NEU, SEG)",
+    "Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.":"These are what the Tag box offers on every device, instead of the app's own. Tags that are not on the list can still be typed.",
+    "Etiquetes de les entrades":"Entry tags","les de l'app":"the app's own","etiqueta":"tag","etiquetes":"tags",
+    "Etiquetes de l'empresa":"The company's tags","Conjunts del manual":"Assemblies in the manual"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

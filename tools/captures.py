@@ -62,7 +62,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            780),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
-    ("configuracio",   "cfg",        "#cfgBack .modal",     1250),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     1450),
 ]
 
 
@@ -174,7 +174,8 @@ window.__SHOT=(function(){
         localStorage.setItem(LSP+"lictec","FSL1."+b64({n:"Indústries d'Exemple, S.L.",x:"2027-12-31",s:5,i:"2026-01-01",f:["exp","ts","man"],r:"tec"})+".AAAA");
         localStorage.setItem(LSP+"cfg",JSON.stringify({at:"2026-11-30T09:15:00.000Z",by:"Marc Soler",gem:true,
           tsCols:["wk","date","day","vi","i","f","vf","travel","work","total"],tpl:"Full de despeses.xlsx",lic:true,
-          arx:"Field Service Log \u203a Arxiu",ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true}));
+          arx:"Field Service Log \u203a Arxiu",ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true,
+          tags:["Omplidora","Etiquetadora","Fi de l\u00ednia","Climatitzaci\u00f3"]}));
       }catch(e){}
       exTplMem={name:"Full de despeses.xlsx",at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
       nvGo("menu");cfgWinOpen();

@@ -4514,8 +4514,8 @@ list, he said yes to these two.
 - **Deliberately left out, and told him:** the default speed unit and the
   expenses' currency (each device keeps "the one used last", so a company
   value would not last), the card's last digits (one per technician), the
-  administrator's licence, personal preferences. **Offered, not decided:** the
-  company's own tags, which would be new work.
+  administrator's licence, personal preferences. The company's own tags were
+  offered here and built later (`2026-12-04 · 1`, further down).
 - The row's title changed, so its two translations' KEYS changed with it.
 Checked in the preview with a fake Drive: the administrator's confirm lists
 the folder and "OEE ≥ 80 % · disponibilitat ≥ 90 % · rebuig ≤ 2 %", the file
@@ -5096,6 +5096,60 @@ visit one pass later: a sync swapped the visit while it was going up — the
 one only on Drive → one queued, one "no s'ha restaurat", and the queued one
 up at the first flush after signing in. NOT checked: real Google, a real
 ZIP made by the app, a large video.
+
+**The company's own tag list (version `2026-12-04 · 1`).** Offered earlier (the
+settings-window paragraph), explained to him on 2026-12-04, and decided in one line:
+"Substitueix. Pot continuar. Sí, un sol idioma." — the company's list
+REPLACES the app's six; a tag that is not on the list CAN still be typed; the
+tags are in ONE language, as the administrator wrote them.
+- The settings file has one more field, `tags`: an array of strings, absent
+  when the company has none. An older app ignores a field it does not know and
+  a newer one reads a file without it as "the app's six", so `DATA_FMT` was
+  NOT raised. Like every other value of the file, the last publish wins and a
+  technician's device cannot change it.
+- `tagClean(list)` (by `TAG_GEN`): trims, collapses spaces, drops blanks and
+  repeats whatever the capitals, at most 60 tags of 40 characters. Used on the
+  way in (`cfgRemember`) and on the way out (`cfgWinSave`).
+- `cfgTags()`: the list this device applied last, or null. It reads
+  `LSP+"cfg"` by its own key because `fillTagTargets` runs on the first screen,
+  before the settings' variables are declared.
+- `fillTagTargets()`: the datalist `#tagOptions` holds the company's tags
+  instead of `TAG_GEN` (no label beside them: they are data, nothing
+  translates them); the edit window's placeholder shows the first three; and
+  the dropdowns `#tagSel` / `#eTagSel`, which used to exist only for the linked
+  manual's conjunts, now list the company's tags too — a datalist barely shows
+  on a phone — under two headings ("Etiquetes de l'empresa", "Conjunts del
+  manual") when there are both. Called again from `cfgApply` and after a
+  successful `cfgWinSave`, so the Tag box follows the list at once.
+- The window (`#cfgBack`) has a section "Etiquetes" with a textarea
+  (`#cfgTags`, one per line) before the technicians' licence; saved blank, the
+  field is deleted from the file and the six come back. `cfgBuild` carries the
+  published list along (like `exOn`), so a publish from another path does not
+  drop it. `cfgList` (the confirm and the technician's read-only view) has one
+  more line, "Etiquetes de les entrades: N etiquetes | les de l'app".
+- Nothing else looks at the list: entries keep the tag they were given, the
+  history and the reports print `e.tag` as it is (the report builders were not
+  touched; `typed.push(e.text,e.tag)` in `buildPdfBlob` only picks fonts), and
+  nothing validates a tag against the list.
+- Words in a hand-written block at the end of the script ("the company's own
+  tags"), in the standard form: `tools/i18n_check.py` recognises a block only
+  by the exact line `Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});`
+  (a guarded variant made the count of missing keys jump from 121 to 145).
+  None of the ten keys existed before, so nothing is overridden.
+- `tools/captures.py`: the `cfg` capture has four example tags and is taller.
+Checked in the preview with a fake Drive and two profiles on it: before any
+list the Tag box offers the six and the dropdown is hidden; a list of six
+lines with a repeat in other capitals, padding and a blank line is saved as
+four tags, the file holds `tags`, the datalist and the dropdown hold only
+those four, picking one in the dropdown fills the box, an entry takes it, and
+an entry with a tag typed by hand that is not on the list is accepted; with
+made-up manual conjunts the dropdown shows the two headings; reopening the
+window shows the list; the second profile had the list when it started; saved
+blank from the second profile, the file loses `tags`, the six come back there
+at once and on the first profile at its next start, and the two entries keep
+their tags; the ten new strings resolve in es and en. NOT checked: real
+Google, a real phone's own datalist/dropdown, a technician's licence (the
+profile was on the trial, which is not a technician).
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-gLcP35+rWs5UDrSyLtxZN4XuqWrQuOq68bhafKn6lA0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Hj2hXPSaqktZoRfskrGEVP0SaG+YP9u+LPMaOp7V5NE=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5719,8 +5719,9 @@ function devRow(d){
   if(d.page){sheet.title=uiT("Obre el full de l'esquema");sheet.addEventListener("click",function(){devOpenSheet(d.page,d.man)})}
   else{sheet.disabled=true;sheet.title=uiT("Aquest full no és al mapa del manual.")}
   acts.appendChild(bt);acts.appendChild(bu);acts.appendChild(sheet);
-  // the other sheets the tag is drawn on, each by its own name: the machine
-  // drawing among them is where the element sits
+  // the other sheets the tag is drawn on, each by its own name. The drawings
+  // of the machine are never among them: the splitter does not record the
+  // elements on those sheets (checked on both real catalogues, 2026-12-05)
   (d.others||[]).forEach(function(o){
     var b=document.createElement("button");b.className="btn-sm dev-osh";
     b.textContent="📐 "+o.sheet+(o.title?" · "+o.title:"");b.title=uiT("Obre el full de l'esquema");
@@ -5943,29 +5944,117 @@ function buildViewerNav(cat,numPages){
   if(mp.length)add("mec",nvT("Dibuixos"),mp,mi);
   // -- the electrical schematic --
   var tables=cat.tables||[],sheets=[],seenS={};
-  (cat.sheets||[]).forEach(function(x){var p=ok(x&&x.page);if(p&&!seenS[p]){seenS[p]=1;sheets.push({sheet:String(x.sheet).trim(),page:p})}});
+  (cat.sheets||[]).forEach(function(x){var p=ok(x&&x.page);if(p&&!seenS[p]){seenS[p]=1;sheets.push({sheet:String(x.sheet).trim(),page:p,title:String(x.title||"").trim()})}});
   sheets.sort(function(a,b){return a.page-b.page});
   var eTabs=tables.filter(function(t){return t&&t.kind==="electrical"}),onSheet={};
   eTabs.forEach(function(t){(t.rows||[]).forEach(function(r){
     var f=String(r.full||"").trim(),tag=String(r.tag||"").trim();
     if(f&&tag){(onSheet[f]=onSheet[f]||[]).push(tag)}
   })});
-  var ep=sheets.map(function(x){return x.page}),ei=[];
+  var ep=sheets.map(function(x){return x.page}),ei=[],tabItems=[],tabAt={};
   eTabs.forEach(function(t){
     var tp=uniq((t.pages||[]).concat((t.rows||[]).map(function(r){return r.page})));
     if(!tp.length)return;
     ep=ep.concat(tp);
-    ei.push({label:(t.name||"").trim()||nvT("Materials elèctrics"),sub:tp.length>1?tp.length+" "+nvT("pàg."):"",page:tp[0],lvl:0});
+    var it={label:(t.name||"").trim()||nvT("Materials elèctrics"),sub:tp.length>1?tp.length+" "+nvT("pàg."):"",page:tp[0],lvl:0};
+    tabItems.push(it);tp.forEach(function(p){if(!tabAt[p])tabAt[p]=it});
   });
+  // THE SCHEMATIC BY STATION (2026-12-05 · 2). With the splitter's newer blocks
+  // (see buildDeviceIndex) a sheet has a NAME, and the index is cut where the
+  // schematic itself is cut: the drawings of the machine, the cabinet, each
+  // station under its own title ("STATION 700: BOX FORMER"), and the material
+  // list at the end, where it is bound. Which sheets are a station's goes by
+  // the sheet's NUMBER, from the station's to the next one's -- the rule the
+  // splitter gives the elements their station by, and for the same reason:
+  // there are sheets of one station titled with the name of another. Below 90
+  // a sheet is a drawing of the machine and before the first station it is the
+  // cabinet: the splitter's own two numbers (stationOfSheetNum). The sheets of
+  // the material list are numbered past the last station and would fall in it,
+  // so a sheet goes by the table whose page it is before it goes by its number
+  // -- and the list's own cover sheet, which has no rows and so is no page of
+  // the table, goes with it because it carries the same title as the next one.
+  // The elements are not recorded on the drawings of the machine (their
+  // `sheets` never name one), so which of the first sheets are drawings cannot
+  // be told by what they show: the cover and the schematic's own index are the
+  // run of consecutive numbers the schematic opens with (1, 2 … 5), and the
+  // drawings are what follows below 90. With no gap there is no such heading.
+  // A catalogue without `stations` keeps the flat list it had, material list
+  // first; one without `elements` keeps the material list's tags on each line.
+  var stList=[];
+  (cat.stations||[]).forEach(function(x){
+    var n=parseInt(x&&x.num,10);
+    if(!isNaN(n))stList.push({num:n,name:String(x.name||"").trim(),sheet:String(x.sheet||"").trim()});
+  });
+  stList.sort(function(a,b){return a.num-b.num});
+  var byStation=stList.length>0,els=Array.isArray(cat.elements)?cat.elements:[];
+  if(els.length){
+    // every tag DRAWN on a sheet, not only the listed ones: the sheet's own
+    // first, the field elements before the rest
+    var drawn={};
+    els.forEach(function(e){
+      var tag=String((e&&e.tag)||"").trim();if(!tag)return;
+      var own=String(e.sheet||"").trim(),all=(Array.isArray(e.sheets)?e.sheets:[]).map(function(v){return String(v).trim()});
+      if(own&&all.indexOf(own)<0)all.push(own);
+      all.forEach(function(v){if(v)(drawn[v]=drawn[v]||[]).push({tag:tag,k:(v===own?0:2)+(e.field?0:1)})});
+    });
+    onSheet={};
+    Object.keys(drawn).forEach(function(v){
+      onSheet[v]=drawn[v].sort(function(a,b){return a.k-b.k||a.tag.localeCompare(b.tag,undefined,{numeric:true})}).map(function(o){return o.tag});
+    });
+  }
+  var titleOf={};sheets.forEach(function(x){if(x.title&&!titleOf[x.sheet])titleOf[x.sheet]=x.title});
+  var drw0=0;
+  if(byStation){
+    var prevN=null;
+    sheets.some(function(x){
+      var n=parseInt(x.sheet,10);
+      if(isNaN(n)||n>=90)return true;
+      if(prevN!==null&&n>prevN+1){drw0=x.page;return true}
+      prevN=n;return false;
+    });
+  }
+  function stOf(n){var st=null;stList.forEach(function(v){if(v.num<=n)st=v});return st}
+  function band(x){
+    if(tabAt[x.page])return "t"+tabItems.indexOf(tabAt[x.page]);
+    var n=parseInt(x.sheet,10);if(isNaN(n))return "";
+    if(n<90)return (drw0&&x.page>=drw0)?"d":"";
+    var st=stOf(n);return st?"s"+st.num:"c";
+  }
+  var bands=byStation?sheets.map(band):[];
+  for(var bi=bands.length-2;bi>=0;bi--){
+    if(bands[bi].charAt(0)!=="t"&&bands[bi+1].charAt(0)==="t"&&sheets[bi].title&&sheets[bi].title===sheets[bi+1].title)bands[bi]=bands[bi+1];
+  }
+  function bandHead(b,x){
+    if(b.charAt(0)==="t"){var it=tabItems[+b.slice(1)];it.used=1;it.page=Math.min(it.page,x.page);return it}
+    if(b==="d")return {label:nvT("Dibuixos de la màquina"),page:x.page,lvl:0};
+    if(b==="c")return {label:nvT("Armari"),page:x.page,lvl:0};
+    var st=stOf(parseInt(x.sheet,10));
+    return {label:titleOf[st.sheet]||(st.num+(st.name?" · "+st.name:"")),page:x.page,lvl:0};
+  }
+  if(!byStation)ei=tabItems.slice();
   // the manual's own headings that fall inside the schematic name its parts
   var secs=(cat.sections||[]).map(function(x){return {num:String(x.num||"").trim(),title:String(x.title||"").trim(),page:ok(x.page)}}).filter(function(x){return x.page});
   var s0=sheets.length?sheets[0].page:0,s1=sheets.length?sheets[sheets.length-1].page:0,si=0;
   var eSecs=secs.filter(function(x){return x.page>=s0&&x.page<=s1}).sort(function(a,b){return a.page-b.page});
-  sheets.forEach(function(x){
+  var lastBand=null;
+  sheets.forEach(function(x,xi){
     while(si<eSecs.length&&eSecs[si].page<=x.page){ei.push({label:(eSecs[si].num+" "+eSecs[si].title).trim(),page:eSecs[si].page,lvl:0});si++}
+    if(byStation){
+      var b=bands[xi];
+      if(b!==lastBand){
+        lastBand=b;
+        if(b){
+          var hd=bandHead(b,x);ei.push(hd);
+          // a station's cover sheet IS its heading: one line, not two
+          if(b.charAt(0)==="s"&&x.title&&hd.label===x.title)return;
+        }
+      }
+    }
     var tags=onSheet[x.sheet]||[];
-    ei.push({label:nvT("Full")+" "+x.sheet,sub:tags.slice(0,6).join(" · ")+(tags.length>6?" …":""),page:x.page,lvl:1});
+    ei.push({label:nvT("Full")+" "+x.sheet+(x.title?" · "+x.title:""),sub:tags.slice(0,6).join(" · ")+(tags.length>6?" …":""),page:x.page,lvl:1});
   });
+  // a material list none of whose pages is on the sheet map still gets its line
+  if(byStation)tabItems.forEach(function(it){if(!it.used)ei.push(it)});
   ep=uniq(ep);
   if(ep.length){var sc=schLabel(catSchematic(cat));add("elec",nvT("Esquema elèctric")+(sc?" · "+sc:""),ep,ei)}
   // -- the manual's other lists --
@@ -10119,7 +10208,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-05 · 1";
+var APP_VERSION="2026-12-05 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -25517,13 +25606,15 @@ async function legalOpen(url){
     "Afegeix aquesta línia de la llista de materials com a recanvi":"Añade esta línea de la lista de materiales como recambio",
     "Escriu el nom i l'etiqueta al text de l'entrada, on tenies el cursor":"Escribe el nombre y la etiqueta en el texto de la entrada, donde tenías el cursor",
     "Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana":"Vincula el elemento a la entrada como informativo: ni se pide ni se recomienda",
-    "A sota de l'entrada (informatiu)":"Debajo de la entrada (informativo)","Inserit al text":"Insertado en el texto"};
+    "A sota de l'entrada (informatiu)":"Debajo de la entrada (informativo)","Inserit al text":"Insertado en el texto",
+    "Dibuixos de la màquina":"Dibujos de la máquina"};
   var en={"Totes les estacions":"All stations","Armari":"Cabinet","de camp":"in the field","Al text":"Into the text","A sota":"Below",
     "Escriu l'etiqueta (p. ex. 520Q1) o un tros del nom, o tria una estació.":"Type the tag (e.g. 520Q1) or part of the name, or pick a station.",
     "Afegeix aquesta línia de la llista de materials com a recanvi":"Add this line of the material list as a spare part",
     "Escriu el nom i l'etiqueta al text de l'entrada, on tenies el cursor":"Write the name and the tag into the entry's text, where the cursor was",
     "Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana":"Tie the element to the entry as informative: neither ordered nor recommended",
-    "A sota de l'entrada (informatiu)":"Below the entry (informative)","Inserit al text":"Written into the text"};
+    "A sota de l'entrada (informatiu)":"Below the entry (informative)","Inserit al text":"Written into the text",
+    "Dibuixos de la màquina":"Machine drawings"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

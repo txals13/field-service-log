@@ -5297,6 +5297,39 @@ element does as the schematic prints it, and no page inside an element (the page
   titles (`buildViewerNav`, group `elec`) — the material list's sheets (10000…) must be left out
   of the last station by the electrical table's pages; later, the checklist per station.
 
+**The viewer's index of the schematic, by station (version `2026-12-05 · 2`).** The third piece of
+the same plan ("Sí, fes-lo"). In `buildViewerNav`, group `elec`, when the catalogue has `stations`:
+- A sheet's line is "Full N · <title>", and the index is cut by headings (`lvl:0`): «Dibuixos de la
+  màquina», «Armari», each station under its cover sheet's title, and the material list LAST (its
+  own item, which in a catalogue without stations still comes first, as before). A heading's page
+  is its first sheet's; a station's cover sheet is the heading itself (one line, not two).
+- **Which sheets are a station's goes by the sheet's NUMBER** (`stOf`: the last station whose
+  number is not above it), never by the title — the splitter's rule for the elements, and for its
+  reason. Below 90 a sheet is a drawing of the machine and before the first station the cabinet:
+  the splitter's own two numbers (`stationOfSheetNum`).
+- **The material list's sheets are numbered past the last station** (10000…) and would fall in
+  it: a sheet goes by the table whose page it is (`tabAt`) before it goes by its number. The list's
+  own COVER sheet has no rows, so it is no page of the table: it joins the list because it carries
+  the same title as the sheet after it (a backward pass over `bands`).
+- **The elements are NOT recorded on the drawings of the machine**: in both real catalogues no
+  element's `sheets` names a sheet below 90. So "which of the first sheets are drawings" cannot be
+  read off what they show: the cover and the schematic's own index are the run of consecutive
+  numbers the schematic opens with (1…5), and the drawings start at the first gap (`drw0`). No
+  gap, no «Dibuixos de la màquina» heading. For the same reason the element search's "other
+  sheets" buttons never offer a machine drawing — "where is it on the machine" needs the splitter
+  to record the tags on those sheets, which it was told not to do yet.
+- The tags under a sheet's line come from `elements` when there are any (every tag drawn there,
+  the sheet's own first and the field ones before the rest; six at most), and from the material
+  list as before when there are none.
+- A catalogue without `stations`: the flat list it had, with the sheet's title added when it has
+  one.
+- Checked in the preview by calling `buildViewerNav` on the SHAPE of the two real catalogues
+  (sheet numbers, pages and station numbers as they are; every title, name and reference replaced,
+  the file deleted afterwards): 5 front sheets, then drawings / cabinet / 3 and 6 stations /
+  material list with its cover, items in page order, the current-page mark on the right line; and
+  on the same shape without `elements` and without `stations`. `tools/proves.py`: 50, 0 failures.
+  The checker's baseline stays at 135. **Not checked: the real viewer with the real PDF, a phone.**
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

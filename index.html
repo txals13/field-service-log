@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-KxEW9vsSDtrr6UeVI4nMvtT+4DR+7JH6Gh12V7/Gy2A=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-gLcP35+rWs5UDrSyLtxZN4XuqWrQuOq68bhafKn6lA0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -290,10 +290,18 @@ textarea{resize:none;line-height:1.4}
 .fchip{font-size:11px;padding:3px 8px;border-radius:12px;border:1px solid var(--bd,#4b5563);background:transparent;color:var(--tx3);cursor:pointer}
 .fchip.on{border-color:var(--gold);background:rgba(245,158,11,.15);color:var(--tx1,#fff);font-weight:700}
 #filtMore.on{border-color:var(--gold);color:var(--gold);font-weight:700}
-.dev-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.dev-row{padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25)}
 .dev-tag{font-family:monospace;font-weight:600;font-size:14px}
-.dev-den{font-size:12px;margin-top:2px}
+.dev-kind{font-size:11px;font-weight:400;color:var(--tx3);margin-left:8px}
+.dev-den{font-size:13px;margin-top:2px}
 .dev-meta{font-size:11px;color:var(--tx3);margin-top:2px}
+.dev-mat{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--tx2);margin-top:5px;padding-left:8px;border-left:2px solid rgba(128,128,128,.35)}
+.dev-mat span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dev-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+.dev-acts .dev-osh{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dev-sth{position:sticky;top:0;z-index:1;background:var(--bg1);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--tx2);padding:10px 0 5px;border-bottom:1px solid rgba(128,128,128,.45)}
+.dev-stb{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font-size:13px;padding:11px 10px;margin-bottom:6px}
+.dev-stb span:last-child{font-size:11px;color:var(--tx3);font-weight:400;white-space:nowrap}
 @media(min-width:480px){.modal-back{align-items:center}}
 .modal{background:var(--bg1);border:1px solid var(--br2);border-radius:12px 12px 0 0;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media(min-width:480px){.modal{border-radius:12px}}
@@ -2546,8 +2554,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button class="btn-g btn-sm" id="devClose" style="margin-left:auto">&#10005;</button>
       </div>
       <input type="text" id="devQ" placeholder="Etiqueta, nom, fabricant o referència…" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px 10px;margin-bottom:6px">
+      <select id="devSt" data-noui style="display:none;width:100%;box-sizing:border-box;font-size:14px;padding:7px 8px;margin-bottom:6px"></select>
       <div id="devStatus" style="font-size:11px;color:var(--tx3);margin-bottom:6px;min-height:14px"></div>
-      <div id="devList" style="overflow:auto;flex:1;min-height:100px"></div>
+      <div id="devList" data-noui style="overflow:auto;flex:1;min-height:100px"></div>
     </div>
   </div>
   <div class="modal-back" id="drawBack" style="display:none">
@@ -3519,14 +3528,20 @@ function manualsOfParts(s,devOnly){
   var refs=sessManuals(s),used=[];
   collectSessionParts(s).forEach(function(it){
     if(devOnly&&!(it.part&&it.part.dev))return;
+    if(devNamedOnly(it.part))return;
     var r=partManual(s,it.part);
     if(r&&used.indexOf(r)<0)used.push(r);
   });
   return refs.filter(function(r){return used.indexOf(r)>=0});
 }
+// An element of the schematic tied to an entry only to NAME it (2026-12-05 · 1:
+// "A sota" in the element search, status "Informatiu"). Both notes below are
+// about ordering -- "s'han demanat sobre la base del manual", "abans de
+// demanar-los" -- and nothing was ordered: such a part raises neither.
+function devNamedOnly(p){return !!(p&&p.dev&&partSt(p)==="inf")}
 function manualNoteOf(s,R){
   var refs=sessManuals(s);
-  if(!refs.length||!collectSessionParts(s).length)return "";
+  if(!refs.length||!collectSessionParts(s).some(function(it){return !devNamedOnly(it.part)}))return "";
   var used=manualsOfParts(s);if(!used.length)used=[refs[0]];
   var names=used.map(function(r){return r.base||r.pdfName||r.serial}).filter(Boolean);
   if(!names.length)return "";
@@ -3551,7 +3566,7 @@ function hasSetPart(s){
 // with the schematic's name when the catalogue carries one, and without it
 // when it does not, because the warning is worth making either way.
 function hasDevPart(s){
-  return collectSessionParts(s).some(function(x){return x.part&&x.part.dev});
+  return collectSessionParts(s).some(function(x){return x.part&&x.part.dev&&!devNamedOnly(x.part)});
 }
 function devNoteOf(s,R){
   if(!hasDevPart(s))return "";
@@ -5480,24 +5495,79 @@ function schLabel(sc){
   return n&&r?(n+" · "+r):(n||r);
 }
 var devIndex=null, devIndexKey=null, devCurrent=[], devTarget="edit";
+// ELEMENTS OF THE SCHEMATIC, BY STATION (2026-12-05 · 1). The user: "vull un
+// ordre per les zones p.ex («STATION 700: BOX FORMER») i poder identificar un
+// element que jo escrigui i que em surti les dades de l'esquema. Vull poder fer
+// servir l'element a l'informe per nom com amb recanvis".
+// Until now this search knew only the electrical material list: no motors and
+// no valves (they are not on it), a sensor's "name" was its catalogue
+// designation and not what it does, and a tag with three lines came up three
+// times. The splitter now writes three more blocks into the catalogue:
+//   sheets[].title   the sheet's own name
+//   stations[]       {num, name, sheet}: the zones of the machine
+//   elements[]       {tag, letters, kind, field, station, name, sheet, sheets[]}
+//                    every tag drawn on the schematic; `station` is the
+//                    station's number, 0 the cabinet, null not known; `name`
+//                    what the element does, as the schematic prints it; no
+//                    page in it -- the page comes through sheets[]
+// With `elements` the index is ONE ITEM PER ELEMENT (`el:true`), with the
+// material lines of its tag hanging from it (`mats`); the lines whose tag is on
+// no sheet (cables, mostly) follow as items of their own. A catalogue written
+// before has no `elements`, and then the index is what it was: the material
+// list, line by line.
+var DEV_KIND={
+  ca:{sensor:"Sensor",valve:"Electrovàlvula",safety:"Seguretat",motor:"Motor",button:"Polsador",light:"Pilot",pressure:"Pressòstat"},
+  es:{sensor:"Sensor",valve:"Electroválvula",safety:"Seguridad",motor:"Motor",button:"Pulsador",light:"Piloto",pressure:"Presostato"},
+  en:{sensor:"Sensor",valve:"Solenoid valve",safety:"Safety",motor:"Motor",button:"Push button",light:"Indicator light",pressure:"Pressure switch"}
+};
+function devKind(k){var t=DEV_KIND[uiLang()]||DEV_KIND.ca;return (k&&t[k])||""}
 function buildDeviceIndex(cat){
-  var sheets={};
-  ((cat&&cat.sheets)||[]).forEach(function(x){sheets[String(x.sheet).trim()]=x.page});
-  var list=[];
+  var sheets={},titles={};
+  ((cat&&cat.sheets)||[]).forEach(function(x){
+    var k=String(x.sheet).trim();sheets[k]=x.page;
+    if(x.title)titles[k]=String(x.title).trim();
+  });
+  var rows=[],byTag={};
   ((cat&&cat.tables)||[]).forEach(function(t){
     if(t.kind!=="electrical")return;
     (t.rows||[]).forEach(function(r){
       var tag=(r.tag||"").toString().trim();if(!tag)return;
       var full=(r.full||"").toString().trim();
-      list.push({tag:tag,ref:(r.ref||"").toString().trim(),den:(r.denominacio||"").toString().trim(),fab:(r.fab||"").toString().trim(),
-                 tipus:(r.tipus||"").toString().trim(),cant:(r.cant||"").toString().trim(),full:full,page:sheets[full]||null,srcPage:r.page||null});
+      var d={tag:tag,ref:(r.ref||"").toString().trim(),den:(r.denominacio||"").toString().trim(),fab:(r.fab||"").toString().trim(),
+             tipus:(r.tipus||"").toString().trim(),cant:(r.cant||"").toString().trim(),full:full,page:sheets[full]||null,srcPage:r.page||null};
+      rows.push(d);(byTag[tag]=byTag[tag]||[]).push(d);
     });
   });
+  var els=(cat&&Array.isArray(cat.elements))?cat.elements:[];
+  if(!els.length)return rows;
+  var stName={};
+  ((cat&&cat.stations)||[]).forEach(function(x){
+    var n=parseInt(x&&x.num,10);if(isNaN(n))return;
+    var nm=String(x.name||"").trim();
+    // the cover sheet's own title ("STATION 700: BOX FORMER") when the map has it
+    stName[n]=titles[String(x.sheet||"").trim()]||(n+(nm?" · "+nm:""));
+  });
+  var list=[],seen={};
+  els.forEach(function(e){
+    var tag=String((e&&e.tag)||"").trim();if(!tag||seen[tag])return;seen[tag]=1;
+    var full=String(e.sheet||"").trim();
+    var st=(e.station===null||e.station===undefined||e.station==="")?null:parseInt(e.station,10);
+    if(st!==null&&isNaN(st))st=null;
+    var others=[],got={};
+    (Array.isArray(e.sheets)?e.sheets:[]).forEach(function(x){
+      x=String(x).trim();
+      if(!x||x===full||got[x]||!sheets[x])return;
+      got[x]=1;others.push({sheet:x,page:sheets[x],title:titles[x]||""});
+    });
+    list.push({el:true,tag:tag,name:String(e.name||"").trim(),kind:String(e.kind||""),field:!!e.field,
+               st:st,stName:st>0?(stName[st]||String(st)):"",full:full,page:sheets[full]||null,others:others,mats:byTag[tag]||[]});
+  });
+  rows.forEach(function(d){if(!seen[d.tag]){d.st=null;list.push(d)}});
   return list;
 }
 // Every linked manual's devices in one list, each knowing its manual (`man`,
-// `manName`). A catalogue that will not load is left out; only when none
-// loads is it an error.
+// `manName`, and `mi`, its place among the visit's manuals). A catalogue that
+// will not load is left out; only when none loads is it an error.
 var devMulti=false;
 async function getDeviceIndex(refs){
   var key=refs.map(function(r){return r.jsonId||""}).join(",");
@@ -5507,74 +5577,191 @@ async function getDeviceIndex(refs){
     if(!refs[i].jsonId)continue;
     try{
       var cat=await getManualCatalog(refs[i].jsonId);ok++;
-      buildDeviceIndex(cat).forEach(function(d){d.man=refs[i].id||"";d.manName=manName(refs[i]);list.push(d)});
+      buildDeviceIndex(cat).forEach(function(d){
+        d.man=refs[i].id||"";d.manName=manName(refs[i]);d.mi=i;
+        (d.mats||[]).forEach(function(m){m.man=d.man;m.manName=d.manName});
+        list.push(d);
+      });
     }catch(e){err=e}
   }
   if(!ok&&err)throw err;
   devIndex=list;devIndexKey=key;
   return devIndex;
 }
-function devNorm(v){return (v||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function devNorm(v){return (v||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+// The stations. An item's station is its manual's plus the number: two manuals
+// of one visit can both have a station 700. The order is the schematic's own --
+// the stations by number -- then the cabinet, then what has no station.
+var devSt="", devHasSt=false, devCaret=null, devWrote=false;
+function devStKey(d){return (d.man||"")+"|"+(d.st===null||d.st===undefined?"x":d.st)}
+function devStOrd(d){return (d.mi||0)*1e7+(d.st>0?d.st:(d.st===0?4e6:5e6))}
+function devStLabel(d){
+  var l=d.st>0?(d.stName||String(d.st)):(d.st===0?uiT("Armari"):uiT("Altres"));
+  return devMulti&&d.manName?l+" · "+d.manName:l;
+}
+function devCmp(a,b){
+  return devStOrd(a)-devStOrd(b)||(b.field?1:0)-(a.field?1:0)||a.tag.localeCompare(b.tag,undefined,{numeric:true});
+}
+function devStations(){
+  var out=[],by={};
+  devCurrent.forEach(function(d){
+    var k=devStKey(d),g=by[k];
+    if(!g){g=by[k]={key:k,label:devStLabel(d),n:0,nf:0};out.push(g)}
+    g.n++;if(d.field)g.nf++;
+  });
+  return out;
+}
+function devTextTa(){return $$(devTarget==="pend"?"entIn":"eText")}
 async function openDeviceSearch(target){
   devTarget=target||"edit";
   var sess=sessions.find(function(x){return x.id===aid});
   var refs=manFor(sess);
   if(!sess||!refs.length){alert(uiT("Primer vincula un manual de recanvis a aquesta sessió."));return}
-  devMulti=refs.length>1;
+  // where the cursor was in the entry's text, before this window takes the
+  // focus: it is where "Al text" will write
+  var ta=devTextTa();
+  devCaret=(ta&&typeof ta.selectionStart==="number")?ta.selectionStart:null;devWrote=false;
+  devMulti=refs.length>1;devSt="";devHasSt=false;
   $$("devManual").textContent=refs.map(manName).join(" + ");
   $$("devList").innerHTML="";$$("devStatus").textContent=uiT("Carregant…");
+  var sel=$$("devSt");sel.innerHTML="";sel.style.display="none";
   $$("devBack").style.display="flex";
   var q=$$("devQ");q.value="";
   try{
     devCurrent=await getDeviceIndex(refs);
+    devHasSt=devCurrent.some(function(d){return d.el});
+    if(devHasSt){
+      devCurrent=devCurrent.slice().sort(devCmp);
+      var o=document.createElement("option");o.value="";o.textContent=uiT("Totes les estacions");sel.appendChild(o);
+      devStations().forEach(function(g){var p=document.createElement("option");p.value=g.key;p.textContent=g.label+" ("+g.n+")";sel.appendChild(p)});
+      sel.style.display="block";
+    }
     $$("devStatus").textContent=devCurrent.length
-      ? uiT("Escriu l'etiqueta del component (p. ex. 520Q1), o un tros del nom.")
+      ? (devHasSt?uiT("Escriu l'etiqueta (p. ex. 520Q1) o un tros del nom, o tria una estació.")
+                 :uiT("Escriu l'etiqueta del component (p. ex. 520Q1), o un tros del nom."))
       : uiT("Aquest manual no porta la llista de materials elèctrica.");
     renderDevList("");
     try{q.focus()}catch(e){}
   }catch(e){$$("devStatus").textContent=uiT("No s'ha pogut carregar el catàleg: ")+((e&&e.message)||e)}
 }
-function closeDeviceSearch(){$$("devBack").style.display="none"}
+function closeDeviceSearch(){
+  $$("devBack").style.display="none";
+  // back in the text where the last piece went in, as after a pick off a drawing
+  if(devWrote&&devCaret!=null&&!SOFT_KB){var ta=devTextTa();try{ta.focus();ta.setSelectionRange(devCaret,devCaret)}catch(e){}}
+  devWrote=false;
+}
+// Everything an item can be found by, in one string: the tag, what it does,
+// what it is, its station, and what the material list says of it.
+function devHay(d){
+  var a=[d.tag,d.name,d.stName,d.kind?DEV_KIND.ca[d.kind]:"",devKind(d.kind),d.den,d.fab,d.tipus,d.ref];
+  (d.mats||[]).forEach(function(m){a.push(m.den,m.fab,m.tipus,m.ref)});
+  return devNorm(a.filter(Boolean).join("\n"));
+}
 function devHits(q){
   q=devNorm(q).trim();
-  if(!q)return devCurrent.slice();
+  var words=q?q.split(/\s+/):[];
   var hits=devCurrent.filter(function(d){
-    return devNorm(d.tag).indexOf(q)>=0||devNorm(d.den).indexOf(q)>=0||devNorm(d.fab).indexOf(q)>=0||devNorm(d.tipus).indexOf(q)>=0||devNorm(d.ref).indexOf(q)>=0;
+    if(devSt&&devStKey(d)!==devSt)return false;
+    if(!words.length)return true;
+    var h=d.hay||(d.hay=devHay(d));
+    return words.every(function(w){return h.indexOf(w)>=0});
   });
-  // a tag that starts with what was typed comes first; then tags that contain it; then the rest
-  function rank(d){var t=devNorm(d.tag);return t.indexOf(q)===0?0:(t.indexOf(q)>=0?1:2)}
-  hits.sort(function(a,b){return rank(a)-rank(b)||a.tag.localeCompare(b.tag)});
+  if(!q)return hits;
+  // inside a station: a tag that starts with what was typed, then tags that
+  // contain it, then names that contain it, then the rest
+  function rank(d){var t=devNorm(d.tag);return t.indexOf(q)===0?0:(t.indexOf(q)>=0?1:(d.name&&devNorm(d.name).indexOf(q)>=0?2:3))}
+  hits.sort(function(a,b){
+    return (devHasSt?devStOrd(a)-devStOrd(b):0)||rank(a)-rank(b)||(devHasSt?(b.field?1:0)-(a.field?1:0):0)||a.tag.localeCompare(b.tag,undefined,{numeric:true});
+  });
   return hits;
+}
+function devOpenSheet(page,man){
+  closeDeviceSearch();drawTarget=devTarget;
+  // from the editor, the viewer goes on top the way a pick does: the edit
+  // modal is hidden and closeDrawings brings it back
+  if(editingId&&$$("editBack").style.display!=="none"){pickReturnEdit=true;$$("editBack").style.display="none"}
+  openDrawings(page,false,undefined,man);   // the sheet is in THIS device's manual
+}
+function devMatText(m){return [m.den,[m.fab,m.tipus].filter(Boolean).join(" "),m.ref].filter(Boolean).join(" · ")}
+function devRow(d){
+  var row=document.createElement("div");row.className="dev-row";
+  var mats=d.el?d.mats:[],kind=d.el?devKind(d.kind):"";
+  // an element with no name of its own shows only its material lines: the
+  // designation is on the first of them, and once is enough
+  var title=d.el?d.name:d.den;
+  var meta=d.el?"":[d.ref,[d.fab,d.tipus].filter(Boolean).join(" "),devMulti&&!devHasSt?d.manName:""].filter(Boolean).join(" · ");
+  var info=document.createElement("div");
+  info.innerHTML="<div class=\"dev-tag\">"+esc(d.tag)+(kind?"<span class=\"dev-kind\">"+esc(kind)+"</span>":"")+"</div>"
+    +(title?"<div class=\"dev-den\">"+esc(title)+"</div>":"")+(meta?"<div class=\"dev-meta\">"+esc(meta)+"</div>":"");
+  row.appendChild(info);
+  // what the material list says of this tag: each line can still be asked for
+  mats.forEach(function(m){
+    var line=document.createElement("div");line.className="dev-mat";
+    var tx=document.createElement("span");tx.textContent=devMatText(m);
+    var b=document.createElement("button");b.className="btn-sm";b.textContent=uiT("Afegeix");
+    b.title=uiT("Afegeix aquesta línia de la llista de materials com a recanvi");
+    b.addEventListener("click",function(){addDevicePart(m)});
+    line.appendChild(tx);line.appendChild(b);row.appendChild(line);
+  });
+  var acts=document.createElement("div");acts.className="dev-acts";
+  var bt=document.createElement("button");bt.className="btn-sm";bt.textContent=uiT("Al text");
+  bt.title=uiT("Escriu el nom i l'etiqueta al text de l'entrada, on tenies el cursor");
+  bt.addEventListener("click",function(){devInsertText(d)});
+  var bu=document.createElement("button");bu.className="btn-sm btn-gold";
+  if(d.el){
+    bu.textContent=uiT("A sota");bu.title=uiT("Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana");
+    bu.addEventListener("click",function(){devAddElement(d)});
+  }else{
+    bu.textContent=uiT("Afegeix");
+    bu.addEventListener("click",function(){addDevicePart(d)});
+  }
+  var sheet=document.createElement("button");sheet.className="btn-sm";sheet.textContent="📐 "+(d.full?uiT("Full")+" "+d.full:uiT("Full"));
+  if(d.page){sheet.title=uiT("Obre el full de l'esquema");sheet.addEventListener("click",function(){devOpenSheet(d.page,d.man)})}
+  else{sheet.disabled=true;sheet.title=uiT("Aquest full no és al mapa del manual.")}
+  acts.appendChild(bt);acts.appendChild(bu);acts.appendChild(sheet);
+  // the other sheets the tag is drawn on, each by its own name: the machine
+  // drawing among them is where the element sits
+  (d.others||[]).forEach(function(o){
+    var b=document.createElement("button");b.className="btn-sm dev-osh";
+    b.textContent="📐 "+o.sheet+(o.title?" · "+o.title:"");b.title=uiT("Obre el full de l'esquema");
+    b.addEventListener("click",function(){devOpenSheet(o.page,d.man)});
+    acts.appendChild(b);
+  });
+  row.appendChild(acts);
+  return row;
 }
 function renderDevList(q){
   var box=$$("devList");box.innerHTML="";
-  var hits=devHits(q);
-  if(!devNorm(q).trim()&&hits.length>40){box.innerHTML="<div class=\"dev-meta\">"+hits.length+" "+uiT("dispositius. Escriu per buscar.")+"</div>";return}
+  var typed=!!devNorm(q).trim();
+  // nothing typed and no station chosen: the stations themselves, to pick one
+  if(!typed&&!devSt&&devHasSt){
+    devStations().forEach(function(g){
+      var b=document.createElement("button");b.type="button";b.className="dev-stb";
+      var a=document.createElement("span");a.textContent=g.label;
+      var c=document.createElement("span");c.textContent=g.nf+" "+uiT("de camp")+" · "+g.n+" "+uiT("en total");
+      b.appendChild(a);b.appendChild(c);
+      b.addEventListener("click",function(){devSt=g.key;$$("devSt").value=g.key;renderDevList($$("devQ").value)});
+      box.appendChild(b);
+    });
+    return;
+  }
+  var hits=devHits(q),cap=devSt?400:40;
+  if(!typed&&!devSt&&hits.length>40){box.innerHTML="<div class=\"dev-meta\">"+hits.length+" "+uiT("dispositius. Escriu per buscar.")+"</div>";return}
   if(!hits.length){box.innerHTML="<div class=\"dev-meta\">"+uiT("Cap dispositiu amb aquest text.")+"</div>";return}
-  hits.slice(0,40).forEach(function(d){
-    var row=document.createElement("div");row.className="dev-row";
-    var info=document.createElement("div");
-    var meta=[d.ref,[d.fab,d.tipus].filter(Boolean).join(" "),devMulti?d.manName:""].filter(Boolean).join(" · ");
-    info.innerHTML="<div class=\"dev-tag\">"+esc(d.tag)+"</div><div class=\"dev-den\">"+esc(d.den)+"</div>"+(meta?"<div class=\"dev-meta\">"+esc(meta)+"</div>":"");
-    var add=document.createElement("button");add.className="btn-sm btn-gold";add.textContent=uiT("Afegeix");
-    add.addEventListener("click",function(){addDevicePart(d)});
-    var sheet=document.createElement("button");sheet.className="btn-sm";sheet.textContent="📐 "+(d.full?uiT("Full")+" "+d.full:uiT("Full"));
-    if(d.page){sheet.title=uiT("Obre el full de l'esquema");sheet.addEventListener("click",function(){
-      closeDeviceSearch();drawTarget=devTarget;
-      // from the editor, the viewer goes on top the way a pick does: the edit
-      // modal is hidden and closeDrawings brings it back
-      if(editingId&&$$("editBack").style.display!=="none"){pickReturnEdit=true;$$("editBack").style.display="none"}
-      openDrawings(d.page,false,undefined,d.man);   // the sheet is in THIS device's manual
-    })}
-    else{sheet.disabled=true;sheet.title=uiT("Aquest full no és al mapa del manual.")}
-    row.appendChild(info);row.appendChild(add);row.appendChild(sheet);
-    box.appendChild(row);
+  var last=null;
+  hits.slice(0,cap).forEach(function(d){
+    if(devHasSt&&!devSt){
+      var k=devStKey(d);
+      if(k!==last){last=k;var h=document.createElement("div");h.className="dev-sth";h.textContent=devStLabel(d);box.appendChild(h)}
+    }
+    box.appendChild(devRow(d));
   });
-  if(hits.length>40){var more=document.createElement("div");more.className="dev-meta";more.textContent=(hits.length-40)+" "+uiT("més: afina la cerca.");box.appendChild(more)}
+  if(hits.length>cap){var more=document.createElement("div");more.className="dev-meta";more.textContent=(hits.length-cap)+" "+uiT("més: afina la cerca.");box.appendChild(more)}
 }
-// A device enters the entry as a part: the tag where a drawing's position
-// would go, PRODEC's reference, the designation with maker and type behind it,
-// and the sheet's page so the history can point back at the schematic.
+// A line of the material list enters the entry as a part: the tag where a
+// drawing's position would go, the reference, the designation with maker and
+// type behind it, and the sheet's page so the history can point back at the
+// schematic.
 function addDevicePart(d){
   var den=d.den+((d.fab||d.tipus)?" · "+[d.fab,d.tipus].filter(Boolean).join(" "):"");
   var np={pos:d.tag,ref:d.ref,cant:d.cant||"1",denominacio:den,conjunt:"Esquema elèctric",grup:d.full?("Full "+d.full):"",page:d.page||d.srcPage||null,st:lastPartSt,dev:true};
@@ -5583,12 +5770,52 @@ function addDevicePart(d){
   else{eParts.push(np);rEParts()}
   $$("devStatus").textContent="✓ "+uiT("Afegit")+": "+d.tag+" — "+d.den+". "+uiT("Busca'n un altre, o tanca per tornar.");
 }
+// What an element is called in an entry: what it does and its tag, the way a
+// part is its name and its reference. One without a name of its own takes the
+// material list's; one with neither is its tag.
+function devElName(d){
+  var name=d.el?(d.name||((d.mats&&d.mats[0])?d.mats[0].den:"")):(d.den||"");
+  return name+(name?" - ":"")+d.tag;
+}
+// "A sota": the element itself tied to the entry, to name it and not to order
+// it -- hence "Informatiu", which the technician changes if the thing was
+// replaced. The reports print a part's reference and name but not its `pos`,
+// so the tag goes in the name. The reference travels only when the material
+// list has exactly one line for the tag: with several there is no telling
+// which was meant, and each can be added by its own button. `lastPartSt` is
+// left alone: the next part picked off a drawing is not informative for this.
+function devAddElement(d){
+  var m=d.mats&&d.mats.length===1?d.mats[0]:null;
+  var np={pos:d.tag,ref:m?m.ref:"",cant:"1",denominacio:devElName(d),conjunt:"Esquema elèctric",grup:d.full?("Full "+d.full):"",page:d.page||null,st:"inf",dev:true};
+  if(d.man)np.man=d.man;
+  if(devTarget==="pend"){pParts.push(np);rPParts()}
+  else{eParts.push(np);rEParts()}
+  $$("devStatus").textContent="✓ "+uiT("A sota de l'entrada (informatiu)")+": "+np.denominacio+". "+uiT("Busca'n un altre, o tanca per tornar.");
+}
+// "Al text": the same name, quoted, where the cursor was in the entry's text --
+// the edit window's, or the box a new entry is being written in. An `input`
+// event goes out as if it had been typed, so the box grows and a new entry's
+// draft is kept.
+function devInsertText(d){
+  var ta=devTextTa();if(!ta)return;
+  var ins='"'+devElName(d)+'"';
+  devCaret=textInsertAt(ta,ins,devCaret);devWrote=true;
+  try{ta.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){autoH(ta)}
+  $$("devStatus").textContent="✓ "+uiT("Inserit al text")+": "+ins+". "+uiT("Busca'n un altre, o tanca per tornar.");
+}
 $$("devClose").addEventListener("click",closeDeviceSearch);
 $$("devBack").addEventListener("click",function(e){if(e.target===$$("devBack"))closeDeviceSearch()});
 $$("devQ").addEventListener("input",function(){renderDevList(this.value)});
+$$("devSt").addEventListener("change",function(){devSt=this.value;renderDevList($$("devQ").value)});
 $$("devQ").addEventListener("keydown",function(e){
   if(e.key==="Escape"){closeDeviceSearch();return}
-  if(e.key==="Enter"){e.preventDefault();var h=devHits(this.value);if(h.length===1||(h.length&&devNorm(h[0].tag)===devNorm(this.value).trim()))addDevicePart(h[0])}
+  if(e.key==="Enter"){
+    e.preventDefault();
+    var h=devHits(this.value),x=devNorm(this.value).trim();
+    if(!x||!h.length)return;
+    var one=h.length===1?h[0]:h.filter(function(d){return devNorm(d.tag)===x})[0];
+    if(one){if(one.el)devAddElement(one);else addDevicePart(one)}
+  }
 });
 function curManId(){return (viewerRef&&viewerRef.id)||""}
 // Is this the manual a sheet filed with an entry was taken from? One filed
@@ -6484,6 +6711,16 @@ function addResolvedPart(r,qty,st){
   captureDrawingShot();
   setDrawStatus(uiT("✓ Afegit (")+PST_APP[st]+"): "+(r.set?uiT("conjunt")+" "+(r.ref||r.denominacio):"Pos "+r.pos)+(cant?" ×"+cant:"")+uiT(". Toca'n un altre, o tanca per tornar."));
 }
+// Puts `ins` into a text box at `at` (null: at the end), with single spaces
+// around it, and answers where the text now ends -- the caret for the next one.
+function textInsertAt(ta,ins,at){
+  var v=ta.value;at=(at==null?v.length:Math.min(at,v.length));
+  var before=v.slice(0,at),after=v.slice(at);
+  var pre=(before&&!/\s$/.test(before))?" ":"";
+  var post=(after&&!/^[\s.,;:]/.test(after))?" ":"";
+  ta.value=before+pre+ins+post+after;
+  return (before+pre+ins).length;
+}
 // Writes "<denomination> - <reference>" into the description at the caret the
 // field had when picking started, keeping single spaces around it. The edit
 // modal is hidden while the viewer is up, so the caret is remembered rather
@@ -6497,12 +6734,7 @@ function insertPartText(r){
   // reference out of the manual, and they have to reach the report as the
   // manual writes them.
   ins='"'+ins+'"';
-  var v=ta.value,at=(textPickCaret==null?v.length:Math.min(textPickCaret,v.length));
-  var before=v.slice(0,at),after=v.slice(at);
-  var pre=(before&&!/\s$/.test(before))?" ":"";
-  var post=(after&&!/^[\s.,;:]/.test(after))?" ":"";
-  ta.value=before+pre+ins+post+after;
-  textPickCaret=(before+pre+ins).length; // next pick lands after this one
+  textPickCaret=textInsertAt(ta,ins,textPickCaret); // next pick lands after this one
   autoH(ta);
   setDrawStatus(uiT("✓ Inserit")+" "+ins+uiT(". Toca'n un altre, o tanca per tornar."));
 }
@@ -9887,7 +10119,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-04 · 3";
+var APP_VERSION="2026-12-05 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -25275,6 +25507,23 @@ async function legalOpen(url){
   var en={"A la cua: es pujaran sols quan hi hagi connexió":"Queued: they will upload by themselves once there is a connection",
     "Treu-lo de la cua":"Take it out of the queue","Vols treure aquest fitxer de la cua?":"Take this file out of the queue?",
     "fitxer(s) multimèdia a la cua: es pujaran sols quan hi hagi connexió i hagis entrat a Google.":"media file(s) queued: they will upload by themselves once there is a connection and you are signed in to Google."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the elements of the schematic, by station (2026-12-05 · 1)
+(function(){
+  var es={"Totes les estacions":"Todas las estaciones","Armari":"Armario","de camp":"de campo","Al text":"Al texto","A sota":"Debajo",
+    "Escriu l'etiqueta (p. ex. 520Q1) o un tros del nom, o tria una estació.":"Escribe la etiqueta (p. ej. 520Q1) o un trozo del nombre, o elige una estación.",
+    "Afegeix aquesta línia de la llista de materials com a recanvi":"Añade esta línea de la lista de materiales como recambio",
+    "Escriu el nom i l'etiqueta al text de l'entrada, on tenies el cursor":"Escribe el nombre y la etiqueta en el texto de la entrada, donde tenías el cursor",
+    "Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana":"Vincula el elemento a la entrada como informativo: ni se pide ni se recomienda",
+    "A sota de l'entrada (informatiu)":"Debajo de la entrada (informativo)","Inserit al text":"Insertado en el texto"};
+  var en={"Totes les estacions":"All stations","Armari":"Cabinet","de camp":"in the field","Al text":"Into the text","A sota":"Below",
+    "Escriu l'etiqueta (p. ex. 520Q1) o un tros del nom, o tria una estació.":"Type the tag (e.g. 520Q1) or part of the name, or pick a station.",
+    "Afegeix aquesta línia de la llista de materials com a recanvi":"Add this line of the material list as a spare part",
+    "Escriu el nom i l'etiqueta al text de l'entrada, on tenies el cursor":"Write the name and the tag into the entry's text, where the cursor was",
+    "Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana":"Tie the element to the entry as informative: neither ordered nor recommended",
+    "A sota de l'entrada (informatiu)":"Below the entry (informative)","Inserit al text":"Written into the text"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

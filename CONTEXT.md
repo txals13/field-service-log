@@ -5230,6 +5230,73 @@ own pdf.js and its link rectangles read; the Word was checked by reading
 itself, Acrobat, a phone, the jump inside "Revisa i signa", a translated
 report through Gemini.
 
+**Elements of the schematic, by station (version `2026-12-05 · 1`).** The user: "vull un ordre per
+les zones p.ex («STATION 700: BOX FORMER») i poder identificar un element que jo escrigui i que em
+surti les dades de l'esquema. Vull poder fer servir l'element a l'informe per nom com amb recanvis",
+and on how it enters an entry: "igual que amb els recanvis. A dins i a sota." The splitter now writes
+three more blocks into the catalogue (all optional; a catalogue without them is read as before):
+`sheets[].title`; `stations[]` `{num, name, sheet}`; `elements[]` `{tag, letters, kind, field,
+station, name, sheet, sheets[]}` — `kind` one of sensor / valve / safety / motor / button / light /
+pressure or "", `station` the station's number, 0 the cabinet, null not known, `name` what the
+element does as the schematic prints it, and no page inside an element (the page comes through
+`sheets[]`, which already follows the renumbering of a cut-down PDF).
+- **The device search (`#devBack`) is now one item per ELEMENT** when the catalogue has `elements`:
+  `buildDeviceIndex` returns `{el:true, tag, name, kind, field, st, stName, full, page, others[],
+  mats[]}` — `mats` are the electrical material list's lines of that tag (the old row objects),
+  `others` the other sheets the tag is drawn on, each with its title. Material lines whose tag is on
+  no sheet (cables, mostly) follow as items of their own with `st:null`. Without `elements` the
+  index is the material list line by line, exactly the old one. `getDeviceIndex` adds `man`,
+  `manName` and `mi` (the manual's place among the visit's), and copies `man` onto the `mats`.
+- **Order and grouping.** `devStKey` = manual + station (two manuals can both have a 700),
+  `devStOrd` = stations by number, then the cabinet, then no station; `devCmp` puts field elements
+  first inside a station, then the tag in numeric order. With nothing typed and no station chosen
+  the list IS the stations (`.dev-stb`, with "N de camp · M en total"); `#devSt` is the same choice
+  as a select. Searching the whole schematic prints a sticky header (`.dev-sth`) per station;
+  inside a station a tag that starts with the text comes first, then tags containing it, then
+  names. The match is now by WORDS, every one of them, over one string per item (`devHay`: tag,
+  name, kind in Catalan and in the app's language, station title, and each material line's
+  designation, maker, type and reference). 40 results at most over the whole schematic, 400 inside
+  a station.
+- **Three things per element** (`devRow`): «Al text» → `devInsertText` writes the quoted
+  `"<name> - <tag>"` at the caret the entry's text had when the window opened (`devCaret`; the box
+  is `#eText` from the editor and `#entIn` from the composer, `devTextTa`) and sends an `input`
+  event so the box grows and the composer's draft is kept; «A sota» → `devAddElement` pushes a part
+  `{pos:tag, ref, cant:"1", denominacio:"<name> - <tag>", conjunt:"Esquema elèctric", grup:"Full N",
+  page, st:"inf", dev:true}`; each material line keeps its own «Afegeix» → `addDevicePart`, as
+  before, with `lastPartSt`. The name is `devElName`: the schematic's, else the first material
+  line's designation, else the tag alone. **The tag goes in `denominacio` because no report prints
+  a part's `pos`** (they print quantity, reference, name, status). The reference travels with «A
+  sota» only when the tag has exactly ONE material line. `lastPartSt` is not touched by «A sota».
+  Enter on an exact tag does «A sota» (or «Afegeix» on an old catalogue).
+- `textInsertAt(ta,ins,at)` is the one place that writes at a remembered caret with single spaces
+  around; `insertPartText` uses it too (same behaviour as before).
+- **The reports' two notes do not fire for an element that was only named**: `devNamedOnly(p)` =
+  `dev` and status `inf`; `manualsOfParts`, `manualNoteOf` and `hasDevPart` skip such parts. Both
+  notes speak of ordering ("s'han demanat…", "abans de demanar-los"), and nothing was. An
+  informative part off a DRAWING still raises the manual's note, as it did.
+- The kinds' names are a table of their own, `DEV_KIND` (ca / es / en), read by `devKind`, not
+  `uiT`: "Seguretat" is already a key of the interface with another meaning. `#devList` and
+  `#devSt` are `data-noui`: what they show is the schematic's own text, and every label of the
+  app's inside them goes through `uiT` by hand. **The checker's baseline is now "unique keys
+  missing 135"** (was 121): the fourteen new ones are `DEV_KIND`'s own values.
+- No change to what is saved or synchronised: a part is the same object it was. `DATA_FMT` stays.
+- The rows of the list are now a block with the buttons underneath (`.dev-acts`), for every
+  catalogue: three buttons and the other sheets do not fit beside the text on a phone.
+- Checked in the preview with an INVENTED catalogue (two stations, cabinet, a cable line): the
+  station list and counts, the select, search by tag / name / kind / two words / reference, the
+  three buttons from the composer and from the editor, the draft kept, Enter on an exact tag, a
+  sheet button opening the right page of the right manual, an old catalogue (no select, no
+  headers, «Afegeix» as before), both notes for a visit with a replaced device and neither for one
+  with only named elements, Catalan and English, phone width. `tools/proves.py`: 50, 0 failures.
+  **Not checked: a real catalogue from Drive inside the app, a real phone, two manuals in one
+  visit, the reports' PDF and Word with such a part** (they print it through the same parts table).
+- Seen in the two real catalogues and NOT handled here (it is the splitter's): tags that begin
+  with a letter (M201, P201, X220 — they look like potentials and terminals) are in `elements`,
+  and the M ones come marked as field motors (9 and 12 of them). Told to the user.
+- Still to do, as planned with him: the viewer's index of the schematic by station with the sheet
+  titles (`buildViewerNav`, group `elec`) — the material list's sheets (10000…) must be left out
+  of the last station by the electrical table's pages; later, the checklist per station.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

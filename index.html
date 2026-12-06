@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Vb76Y4ZqilkLiEGMXwIN13mXoXVzBvv+w9UUIqXz1Eg=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-eaa/czWWx7+Cmh+W+VwoSdeN1rm/0PuHbJFDb75HuKM=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -314,16 +314,33 @@ textarea{resize:none;line-height:1.4}
 .media-modal img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:6px}
 .media-modal video{max-width:95vw;max-height:90vh;border-radius:6px}
 .media-close{position:fixed;top:12px;right:12px;z-index:201;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.media-close:hover{background:rgba(255,255,255,.3)}
 .media-name{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:11px;font-family:monospace;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:20px;pointer-events:none;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .media-acts{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:201;display:flex;gap:8px;cursor:default}
-.media-acts button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:rgba(11,22,38,.82);color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
-.media-acts button.pri{background:#7FAEFF;border-color:#7FAEFF;color:#0B1626}
+/* 2026-12-06 · 5 — the user, with a capture of «Amb marques» as white letters
+   on almost nothing: "I do not like the colour of the one that switches, and
+   on the phone it cannot be seen". Two things were wrong. The button was a
+   dark glass with a faint rim, which is lost on a dark photo and on the black
+   around it. And the app's own `button:hover{background:var(--bg2)}` comes
+   later in the sheet with the same weight as `.media-acts button`, so under
+   the mouse — and, on a phone, after the tap, where hover sticks — it turned
+   pale under white letters. Now it is a solid white button with dark letters,
+   a dark rim and a shadow (it reads on a white drawing, on a dark photo and on
+   the black alike), and every button of the viewer and of the drawing editor
+   says what it is under the pointer, so the general rule no longer reaches
+   them. */
+.media-acts button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #0B1626;background:#fff;color:#0B1626;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.media-acts button:hover{background:#E3EAF4}
+.media-acts button.pri{background:#7FAEFF;color:#0B1626}
+.media-acts button.pri:hover{background:#9CC0FF}
 /* drawing on a photo (2026-12-06): always dark, like any picture editor */
 #mkBack{position:fixed;inset:0;z-index:210;background:#050B14;display:flex;flex-direction:column;color:#F1F5FB;touch-action:none;-webkit-user-select:none;user-select:none}
 #mkTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#13233B;border-bottom:1px solid #3A5378}
 #mkTop span{font-size:14px;font-weight:600;color:#B4C0D2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-tb{min-height:44px;padding:0 14px;border:0;background:none;color:#F1F5FB;font-size:15px;font-family:inherit;cursor:pointer;border-radius:10px;flex:none}
+.mk-tb:hover{background:rgba(255,255,255,.1)}
 .mk-tb.pri{background:#7FAEFF;color:#0B1626;font-weight:700;padding:0 20px}
+.mk-tb.pri:hover{background:#9CC0FF}
 .mk-tb:disabled{opacity:.5}
 #mkMain{flex:1;min-height:0;display:flex;flex-direction:column}
 #mkCol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -336,14 +353,17 @@ textarea{resize:none;line-height:1.4}
 #mkBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#13233B;border-top:1px solid #3A5378}
 #mkTools{display:flex;gap:6px}
 .mk-t{flex:1 1 0;min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#1B304F;border:1.5px solid #3A5378;border-radius:12px;color:#F1F5FB;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;padding:0}
-.mk-t.on{background:rgba(127,174,255,.18);border-color:#7FAEFF;color:#7FAEFF}
+.mk-t:hover{background:#243D63}
+.mk-t.on,.mk-t.on:hover{background:rgba(127,174,255,.18);border-color:#7FAEFF;color:#7FAEFF}
 .mk-t svg,.mk-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #mkRow{display:flex;align-items:center;gap:4px}
 #mkRow .mk-sp{flex:1}
 .mk-c{width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid transparent;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mk-c:hover{background:none}
 .mk-c.on{border-color:#7FAEFF}
 .mk-c i{width:26px;height:26px;border-radius:50%;border:2px solid #0B1626;box-shadow:0 0 0 1.5px #C5D0E0;display:block;pointer-events:none}
 .mk-i{width:48px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#1B304F;border:1.5px solid #3A5378;border-radius:10px;color:#F1F5FB;cursor:pointer;padding:0}
+.mk-i:hover{background:#243D63}
 .mk-i:disabled{opacity:.4;cursor:default}
 #mkHint{font-size:12px;line-height:1.4;color:#B4C0D2}
 @media(min-width:820px) and (min-aspect-ratio:1/1){
@@ -10330,7 +10350,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-06 · 4";
+var APP_VERSION="2026-12-06 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;

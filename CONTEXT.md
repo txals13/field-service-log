@@ -5471,6 +5471,20 @@ licence per named person, one licence with the role chosen on the device, a hard
   (2 new, "Places de tècnic"; brought up to `· 4`). The manual's Usuaris capture was made again. **Not checked: a pair
   signed with his real key pasted into the published app, real Drive, a phone.**
 
+**The viewer's «Original / Amb marques» button could not be read (version `2026-12-06 · 5`).** He
+sent a capture of it as white letters on almost nothing: "El color per canviar no m'agrada i al
+mòbil no es veu". Two causes, both in the style sheet. The button was a dark glass with a faint
+rim, lost on a dark photo and on the black around it. And the app's general
+`button:hover{background:var(--bg2)}` comes LATER in the sheet with the same weight as
+`.media-acts button` (and more weight than a bare class such as `.mk-tb`, `.mk-t`, `.mk-i`,
+`.mk-c`, `.media-close`): under the mouse — and on a phone after the tap, where hover sticks — the
+button went pale under its white letters. Now it is solid white with dark letters, a dark rim and
+a shadow, and every button of the viewer and of the drawing editor states its own colour under the
+pointer. **Any new button on an always-dark surface needs its own `:hover` rule**, or the general
+one paints it with the theme's light grey. Checked in the preview on a white drawing and on a dark
+photo, desktop and phone size, with the pointer on it and after pressing it. Not checked on a real
+phone.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

@@ -61,7 +61,7 @@
 <header>
   <div class="logo">Field Service Log</div>
   <h1>Manual d'ús</h1>
-  <p class="sub">Com fer servir l'aplicació, de la primera entrada fins a l'arxiu. Actualitzat el 4 de desembre de 2026.</p>
+  <p class="sub">Com fer servir l'aplicació, de la primera entrada fins a l'arxiu. Actualitzat el 6 de desembre de 2026.</p>
 </header>
 
 <nav class="toc">
@@ -439,6 +439,16 @@
   <li><strong>Els informes de dins del ZIP del projecte</strong>: l'obren de <strong>la mateixa carpeta</strong>, a <code>photos/</code>, <code>videos/</code> o <code>audio/</code>, al costat de l'informe. Així l'arxiu es pot revisar <strong>sense connexió</strong>, i continua funcionant quan la visita ja s'ha esborrat de Drive. Descomprimeix el ZIP abans d'obrir l'informe. Amb el PDF, ho fa Adobe Acrobat Reader (i la majoria de visors d'escriptori), després de preguntar-t'ho; el visor de PDF de Chrome i Edge no obre fitxers des d'un PDF, i en aquest cas val més l'HTML o el Word.</li>
 </ul>
 
+<h3 id="logo">El logo de l'empresa als documents</h3>
+<p>Els documents poden portar una imatge a la capçalera, normalment el <strong>logo de l'empresa</strong>. Es posa un cop, a Menú › <span class="btn">Logo dels documents</span> › <span class="btn">Tria una imatge…</span>, i des d'aquell moment surt <strong>a dalt a la dreta</strong> de:</p>
+<ul>
+  <li>l'<strong>informe</strong> de la visita, en PDF, Word i HTML (i també l'informe de les proves de producció i l'informe intern);</li>
+  <li>el <strong>full d'hores</strong>, a cada full;</li>
+  <li>l'<strong>historial de la màquina</strong>.</li>
+</ul>
+<p>Val un PNG, un JPG o un SVG. L'app en guarda una còpia preparada per al paper: sobre fons blanc, sense els marges buits del voltant (un logo desat amb molt d'aire sortiria petit) i a una mida que no fa pesar els documents. Als documents ocupa com a molt 5 cm d'ample i 1,6 cm d'alt, amb les seves proporcions. Si la imatge és <strong>blanca del tot</strong> —la versió d'un logo feta per a fons foscos— l'app no l'accepta, perquè sobre el paper no es veuria: tria la versió per a fons blanc. La finestra ensenya el logo tal com sortirà, i <span class="btn">Treu-lo</span> el treu: els documents tornen a sortir sense.</p>
+<p>El logo es desa en aquell aparell. <strong>En una empresa</strong>, l'administrador el posa a la <a href="#cfg-empresa">Configuració de l'empresa</a> i el desa: arriba a tots els aparells quan sincronitzen, i en un aparell de tècnic ja no es pot canviar. Els documents que ja s'havien fet no canvien; els que es facin a partir de llavors el porten. No surt als Excel: el de l'informe són dades, i el full de despeses de l'empresa ja porta el seu.</p>
+
 <h3>L'informe intern</h3>
 <p>Informe › <span class="btn">Informe intern (PDF)</span> és un sol PDF amb <strong>totes les entrades marcades d'internes i les notes internes</strong>, per passar-ho a algú: al company que hi anirà la propera vegada, al cap. El fa el mateix constructor que l'informe del client, amb les entrades internes a dins i les notes internes fent de notes generals. No hi van les proves de producció, que són cosa del client, ni les signatures, perquè no és un document que ningú signi. Només surt al menú quan la visita té alguna entrada interna o alguna nota interna.</p>
 <p><strong>No es tradueix mai</strong>: va en l'idioma de l'app. No el llegeix ningú de fora, i així tampoc no viatja cap text cap al model de traducció.</p>
@@ -785,6 +795,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>Menú › <span class="btn">Configuració de l'empresa</span>, amb sessió de Google. A l'aparell de l'administrador s'obre una finestra amb tot el que es reparteix a tots els aparells, per veure-ho i canviar-ho allà mateix:</p>
 <ul>
   <li><strong>Clau de Gemini</strong>: s'escriu a la casella. Buida, cada aparell fa servir la seva.</li>
+  <li><strong>Logo dels documents</strong>: la imatge que surt a la capçalera dels informes, del full d'hores i de l'historial de la màquina. <span class="btn">Tria'l…</span> per posar-lo o canviar-lo, <span class="btn">Treu-lo</span> per treure'l de tots els aparells. <a href="#logo">Com es fa servir</a>.</li>
   <li><strong>Columnes del full d'hores</strong>: les que surten marcades són les de partida de cada full nou. La data no es pot treure.</li>
   <li><strong>Despeses a tots els aparells</strong>: marcat, el mòdul de Despeses queda activat a tots els aparells que el tenen a la llicència, sense que cada tècnic hagi d'encendre l'interruptor del seu Menú. En un aparell de tècnic, aquell interruptor desapareix. Sense marcar, cada aparell decideix.</li>
   <li><strong>Full buit de l'empresa</strong>, per a les despeses: <span class="btn">Tria'l…</span> per posar-lo o canviar-lo, <span class="btn">Treu-lo</span> per treure'l.</li>
@@ -796,7 +807,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <figure>
   <picture>
     <source srcset="manual-img/configuracio-fosc.webp" media="(prefers-color-scheme:dark)">
-    <img src="manual-img/configuracio-clar.webp" width="780" height="2900" loading="lazy" alt="La finestra de Configuració de l'empresa: la clau de Gemini, les columnes del full d'hores, les despeses, la carpeta d'arxiu, els criteris de les proves, les etiquetes i la llicència dels tècnics">
+    <img src="manual-img/configuracio-clar.webp" width="780" height="3300" loading="lazy" alt="La finestra de Configuració de l'empresa: la clau de Gemini, el logo dels documents, les columnes del full d'hores, les despeses, la carpeta d'arxiu, els criteris de les proves, les etiquetes i la llicència dels tècnics">
   </picture>
   <figcaption>La <strong>Configuració de l'empresa</strong>. Res no canvia fins que es prem <strong>Desa per a tots els aparells</strong>.</figcaption>
 </figure>

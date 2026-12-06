@@ -62,7 +62,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            780),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
-    ("configuracio",   "cfg",        "#cfgBack .modal",     1450),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     1650),
 ]
 
 
@@ -184,6 +184,15 @@ window.__SHOT=(function(){
           tags:["Omplidora","Etiquetadora","Fi de l\u00ednia","Climatitzaci\u00f3"]}));
       }catch(e){}
       exTplMem={name:"Full de despeses.xlsx",at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
+      /* el logo dels documents: un d'inventat, dibuixat aqui mateix */
+      try{
+        var lc=document.createElement("canvas");lc.width=330;lc.height=90;
+        var lx=lc.getContext("2d");lx.fillStyle="#fff";lx.fillRect(0,0,330,90);
+        lx.fillStyle="#0B6E4F";lx.beginPath();lx.arc(45,45,43,0,7);lx.fill();
+        lx.fillStyle="#F2A900";lx.fillRect(29,29,32,32);
+        lx.fillStyle="#12324A";lx.font="bold 46px Arial";lx.fillText("EXEMPLE",104,62);
+        coLogoMem={name:"logo-exemple.png",data:lc.toDataURL("image/png"),w:330,h:90};
+      }catch(e){}
       nvGo("menu");cfgWinOpen();
     }
   };

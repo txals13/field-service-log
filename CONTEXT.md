@@ -5390,6 +5390,52 @@ to the report: not to be done unless he asks.
   **Not checked: a real finger on a phone or the Surface, the real viewer with a real PDF, Google's
   real Drive, the PDF / Word reports with a marked photo, a photo taken with the camera.**
 
+**The company's logo on the documents (version `2026-12-06 · 2`).** He asked: "Vull poder pujar una
+imatge (normalment logo corporatiu) per poder personalitzar els documents, especialment els que
+s'entreguen als clients." (He attached a saved copy of his company's web page as the example; it
+holds only links to the logo, and nothing of it — name, image, text — is in the repo or in any
+test.) Built straight away, no proposal board: he asked for the feature, not for a design.
+- **What it is** (comment at "THE IMAGE THAT HEADS THE DOCUMENTS" in `index.html`). ONE image per
+  device, in IndexedDB (`"cologo"`: `{name,data,w,h,at}`) and in memory (`coLogoMem`, read at start
+  by `logoLoad` from `loadSessions`, because `buildReportHTML` is synchronous). `logoGet()` is the
+  only reader.
+- **What is kept is a rendition, not the file** (`logoRead`): drawn on WHITE (every document is a
+  white page; a PNG with transparency is what jsPDF and Word do not always agree on), its blank
+  margins cut off (242 of 255 on any channel counts as blank), at most `LOGO_MAXW` × `LOGO_MAXH`
+  (900 × 450), never enlarged unless it is an SVG. PNG; JPEG .9 only when the PNG is over ~250 kB
+  and the JPEG is smaller (a photograph). A picture that is white all over is refused with its own
+  message (the "white" variant of a logo). `logoOk` is the gate everywhere: `data` is written into
+  HTML as it is (`src="…"`) and can come from the company's file on Drive, so nothing passes but a
+  plain base64 PNG / JPEG data URL under 1.5 MB with a width and a height.
+- **Where it is drawn**: top right of the header, at most 50 × 16 mm (PDF, Word) / 220 × 64 px
+  (HTML), own proportions. `logoHtmlOpen/Close` wrap the header block of `buildReportHTML` and of
+  the history (`mhRender`, so on screen too); `logoPdf(doc,xr,yTop,yBot,maxW)` in `buildPdfBlob`
+  (client, production-test and internal) and on every sheet of `buildTimesheetBlob` (alias
+  `"cologo"`: one copy in the file; the "1 / 2" moves in beside it), narrowed if the title is long;
+  in `buildDocxDocument` the header becomes a one-row table (title + line | logo) whose only
+  border is the rule under it. **Without a logo every document is byte for byte what it was.**
+  Not in the report's .xlsx (data) nor in the expenses sheet (the company's own, with its logo).
+  The foot of every document still says "Field Service Log".
+- **Where it is set**: Menú › «Logo dels documents» (`#btnLogo` > `#lgBack`: preview on white,
+  «Tria una imatge…», «Treu-lo») for the device; and a row in the company's settings window
+  (`cfgW.logo` / `logoCh`, applied on Desa). `cfgBuild` puts the device's logo in the file
+  (`d.logo={name,data,w,h}`), `cfgApply` takes it, and **takes it away when the file has none and
+  the file applied last had one** (`cfgHas("logo")`, remembered by `cfgRemember`) — a logo a device
+  set for itself is left alone. On a technician's device with a company logo (`logoLocked`) the
+  window only shows it. No merge rule (the settings file is last-wins), no `DATA_FMT` change: an
+  older app ignores `logo` — but an older app on the administrator's device that publishes the
+  settings would publish them without it, and the technicians' devices would lose it.
+- Checked in the preview with a made-up logo: the window (white picture refused, margins cut,
+  828 × 220 kept from a 1400 × 700 canvas, kept across a reload), the HTML report, the PDF report
+  (client and internal), the timesheet (one sheet and two), the history, and the Word report
+  **opened in real Word** (converted to PDF with it: logo right, rule under, and the no-logo
+  document unchanged); the settings window, publishing to the Drive stand-in, a technician's
+  device taking it / locked / losing it when the company drops it, a device's own logo kept.
+  `tools/proves.py`: 56, 0 failures (2 new, "El logo dels documents"). The manual's capture of the
+  settings window was made again (`tools/captures.py configuracio`, now 1650 px tall, with a
+  made-up logo). **Not checked: a real phone, Google's real Drive, a real company logo (his own),
+  an SVG file, the production-test PDF, LibreOffice / Google Docs opening the Word file.**
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

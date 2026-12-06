@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-DH8tx0ZAJCxnMwI1AsBYpk7Zvp2Zwb4QlLCYzY87NtU=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-HYHUiku61HB9qdI879ikBRtow9wAWe6GFUbj14dU1RE=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -991,6 +991,9 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .cfg-chip input{width:auto;margin:0;flex:none}
 .cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cfg-row .cfg-val{flex:1 1 170px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.cfg-logo{height:30px;max-width:110px;background:#fff;border:1px solid var(--br);border-radius:4px;padding:2px;flex:none;object-fit:contain}
+.lg-prev{background:#fff;border:1px solid var(--br);border-radius:8px;min-height:96px;padding:14px;margin:10px 0 8px;display:flex;align-items:center;justify-content:center;color:#5A6576;font-size:13px;text-align:center}
+.lg-prev img{display:block;max-width:100%;max-height:110px}
 .cfg-crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 .cfg-msg{font-size:12.5px;color:var(--red);min-height:18px;margin-top:8px}
 .foto-go{display:block;width:100%;min-height:104px;font-size:21px;font-weight:700;border-radius:18px;margin:14px 0 2px}
@@ -1799,6 +1802,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <div class="nm-card">
         <button id="btnLic" class="nm-row" title="La llicència d'ús de l'aplicació: es desa només en aquest aparell i es comprova sense cobertura"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><span class="nm-tx"><b>Llic&egrave;ncia</b><small>Es comprova sense cobertura</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnCfg" class="nm-row" title="La clau de Gemini, les columnes del full d'hores, el full de despeses, la carpeta d'arxiu i els criteris de les proves de producció, desats a Drive per a tots els aparells"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 10h2a2 2 0 012 2v9M3 21h18M8 8h4M8 12h4M8 16h4"/></svg></span><span class="nm-tx"><b>Configuració de l'empresa</b><small id="nmCfgVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnLogo" class="nm-row" title="Una imatge, normalment el logo de l'empresa, que surt a la capçalera dels informes, del full d'hores i de l'historial"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="nm-tx"><b>Logo dels documents</b><small id="nmLogoVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnUsers" class="nm-row" title="Qui fa servir l'app a l'empresa, amb quin aparell, i quines visites té cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M18 14a7 7 0 014 6"/></svg></span><span class="nm-tx"><b>Usuaris</b><small id="nmUsrVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnCfgMove" class="nm-row" title="Passa l'empresa a un altre compte de Google: cada aparell rep l'avís, i les visites amb les fotos i els vídeos es copien al compte nou"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/></svg></span><span class="nm-tx"><b>Canvia el compte de Google</b><small>Passa l'empresa a un altre compte</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small>Corrector i traducció dels informes</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -1935,6 +1939,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <form id="cfgGemForm" autocomplete="off">
         <div class="field"><label for="cfgGem">Clau de l'API</label><input type="password" id="cfgGem" placeholder="Sense clau" autocomplete="new-password" spellcheck="false"></div>
       </form>
+      <div class="nv-sec">Documents</div>
+      <div class="field"><label>Logo dels documents</label>
+        <div class="cfg-row"><img id="cfgLogoImg" class="cfg-logo" alt="" style="display:none"><span class="cfg-val" id="cfgLogoName" data-noui></span>
+          <button type="button" class="btn-sm" id="cfgLogoPick">Tria'l&hellip;</button>
+          <button type="button" class="btn-sm" id="cfgLogoDrop">Treu-lo</button></div>
+        <div class="ts-note" style="margin-top:5px">Surt a la capçalera dels informes, del full d'hores i de l'historial de la màquina, a tots els aparells.</div>
+        <input type="file" id="cfgLogoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" style="display:none"></div>
       <div class="nv-sec">Full d'hores</div>
       <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
       <div class="nv-sec">Despeses</div>
@@ -1969,6 +1980,23 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="modal-actions">
         <button id="cfgCancel">Cancel·la</button>
         <button class="btn-gold" id="cfgSave">Desa per a tots els aparells</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The image (normally the company's logo) that heads the documents -->
+  <div class="modal-back" id="lgBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,460px)">
+      <div class="modal-title">Logo dels documents</div>
+      <div class="cfg-note">Surt a dalt a la dreta dels informes (PDF, Word i HTML), del full d'hores i de l'historial de la màquina. Normalment és el logo de l'empresa.</div>
+      <div id="lgPrev" class="lg-prev" data-noui></div>
+      <div id="lgInfo" class="cfg-note" data-noui></div>
+      <div id="lgMsg" class="cfg-msg" data-noui></div>
+      <input type="file" id="lgIn" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" style="display:none">
+      <div class="modal-actions">
+        <button id="lgDrop">Treu-lo</button>
+        <button id="lgPick">Tria una imatge&hellip;</button>
+        <button class="btn-gold" id="lgClose">Tanca</button>
       </div>
     </div>
   </div>
@@ -3848,6 +3876,7 @@ function loadLocal(){try{return JSON.parse(localStorage.getItem(LS_DATA)||"[]")}
 async function loadSessions(){
   idb=await idbOpen();
   try{await nouTplCarry()}catch(e){}
+  try{await logoLoad()}catch(e){}
   if(idb){
     var v=await idbGet(idb,"sessions");
     if(Array.isArray(v))return v;
@@ -10299,7 +10328,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-06 · 1";
+var APP_VERSION="2026-12-06 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -14930,6 +14959,7 @@ function roleApply(){
   b=$$("nmMeVal");if(b)b.textContent=meName()||uiT(tec?"Sense nom: es veuen totes les visites":"Sense nom");
   // what the company has set is not a technician's to change (see cfgPull)
   b=$$("nmCfgVal");if(b)b.textContent=cfgWords();
+  try{logoLabel()}catch(e){}
   b=$$("btnGemKey");if(b)b.style.display=tec&&cfgHas("gem")?"none":"";
   b=$$("btnCfgMove");if(b)b.style.display=tec?"none":"";
   b=$$("btnUsers");if(b)b.style.display=tec?"none":"";
@@ -16158,9 +16188,9 @@ function mhRender(cur,all,L,forPrint,stampLbl){
   function nx(ref,when){return "<div class=\"mhr-nx\">"+(ref?"<span class=\"mhr-mono\" style=\"color:#1A56C9\">"+esc(ref)+"</span>":"")+(ref&&when?" · ":"")+(when||"").replace("<br>"," · ")+"</div>"}
 
   // ── THE HEADER, as on a report: the tag, the title, one grey line ─────────
-  var h="<div class=\"mhr-hd\"><span class=\"mhr-tag\">"+esc((mhDisp(newest.machine)||"—").toUpperCase())+"</span>"
+  var h=logoHtmlOpen("","mhr-hd")+"<span class=\"mhr-tag\">"+esc((mhDisp(newest.machine)||"—").toUpperCase())+"</span>"
     +"<h1>"+esc(H.title)+"</h1>"
-    +"<div class=\"mhr-sub\">"+esc(mhDisp(newest.client)||"—")+" · "+all.length+" "+esc(H.visits)+(period?" · "+period:"")+"</div></div>";
+    +"<div class=\"mhr-sub\">"+esc(mhDisp(newest.client)||"—")+" · "+all.length+" "+esc(H.visits)+(period?" · "+period:"")+"</div>"+logoHtmlClose();
 
   // ── THE DETAILS, in the reports' three groups: client, equipment, visits ──
   var ctrX=null;all.forEach(function(x){if(!ctrX&&ctrLast(x))ctrX=x});      // the newest visit that read the counters
@@ -17619,12 +17649,12 @@ function buildReportHTML(s,forPrint,lang,rev,opts){
     +".sig{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:60px}.sl{border-top:1px solid #5A6576;padding-top:8px;font-size:12px;color:#5A6576;margin-top:48px}"
     +".ft{margin-top:28px;padding-top:12px;border-top:1px solid #E6EAF0;font-size:11px;color:#8593A6;display:flex;justify-content:space-between}"
     +"@media print{body{margin:0;padding:16px}}</style></head><body>"
-    +"<div style=\"border-bottom:3px solid #0F2B5B;padding-bottom:14px;margin-bottom:16px\">"
+    +logoHtmlOpen("border-bottom:3px solid #0F2B5B;padding-bottom:14px;margin-bottom:16px")
     +"<span style=\"background:#1A56C9;color:#fff;border-radius:4px;padding:3px 8px;font-size:10px;font-weight:600;letter-spacing:.08em\">"+esc(tl.toUpperCase())+"</span>"
     +"<h1>"+esc(R.title)+"</h1>"
     +"<div style=\"color:#5A6576;font-size:13px\">"+esc(revLine(R,rev,tl))+"</div>"
     +(opts&&opts.partial?"<div style=\"margin-top:8px;background:#fef3c7;border:1px solid #F0A92E;color:#92400e;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700\">&#9888; "+esc(partialLine(R,opts.partial))+"</div>":"")
-    +"</div>"
+    +logoHtmlClose()
     // the details in three groups: client, equipment, visit
     +"<div class=\"meta\">"+reportMetaGroups(s,R).map(function(g){
       return "<div><div class=\"mg\">"+esc(g.t)+"</div>"
@@ -18955,7 +18985,9 @@ async function buildTimesheetBlob(s){
     // header
     doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(15,43,91);
     doc.text(t.title,M,y+6);
-    if(many){doc.setFontSize(11);doc.text((idx+1)+" / "+parts.length,W-M,y+6,{align:"right"})}
+    // the company's logo on every sheet; the sheet's number moves in beside it
+    var lgW=logoPdf(doc,W-M,M-2.2,y+12,CW-doc.getTextWidth(t.title)-(many?22:6));
+    if(many){doc.setFontSize(11);doc.text((idx+1)+" / "+parts.length,W-M-(lgW?lgW+4:0),y+6,{align:"right"})}
     doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90,101,118);
     doc.text(t.gen+" "+fts(T.generatedAt||now()),M,y+12);
     doc.setDrawColor(15,43,91);doc.setLineWidth(0.8);doc.line(M,y+15,W-M,y+15);
@@ -19696,7 +19728,11 @@ async function buildPdfBlob(s,lang,rev,opts){
     y+=5.5;
   }
   doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(15,43,91);
-  doc.text(I?(R.internTitle||"Informe intern"):(V&&R.pt?R.pt.validation:R.title),M,y+6);
+  var ttl=I?(R.internTitle||"Informe intern"):(V&&R.pt?R.pt.validation:R.title);
+  doc.text(ttl,M,y+6);
+  // the company's logo at the right of the header, between the top of the page
+  // and the rule, and never over the title
+  logoPdf(doc,W-M,M-2.2,y+12,CW-doc.getTextWidth(ttl)-6);
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(90,101,118);
   doc.text(revLine(R,rev,tl),M,y+12);
   doc.setDrawColor(15,43,91);doc.setLineWidth(0.8);doc.line(M,y+15,W-M,y+15);
@@ -20593,10 +20629,28 @@ async function buildDocxDocument(D,s,lang,rev,opts){
       new D.Table({width:{size:W.reduce(function(a,b){return a+b},0),type:D.WidthType.DXA},columnWidths:W,layout:D.TableLayoutType.FIXED,rows:trs}),
       P({spacing:{after:60},children:[T({text:""})]})];
   })();
-  var children=[
+  var headPs=[
     P({spacing:{after:60},children:[T({text:R.title,bold:true,size:hp(18),font:"Arial",color:"0F2B5B"})]}),
     P({spacing:{after:120},border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:"0F2B5B",space:4}},
-       children:[T({text:revLine(R,rev,tl),size:hp(9),font:"Arial",color:"5A6576"})]})]
+       children:[T({text:revLine(R,rev,tl),size:hp(9),font:"Arial",color:"5A6576"})]})];
+  // With the company's logo the header is a table of one row — the title and
+  // its line on the left, the logo on the right — with no borders but the rule
+  // under it. Without one it is the two paragraphs it always was.
+  var lg=logoGet(),lgImg=lg?toImg(lg.data):null;
+  if(lgImg){try{
+    var lf=logoFit(lg.w,lg.h,50,16),LGW=tw(lf.w+3);
+    var hb={top:NONE,left:NONE,right:NONE,bottom:{style:D.BorderStyle.SINGLE,size:6,color:"0F2B5B"}},hm={top:0,bottom:80,left:0,right:0};
+    headPs=[new D.Table({width:{size:tw(CW),type:D.WidthType.DXA},columnWidths:[tw(CW)-LGW,LGW],layout:D.TableLayoutType.FIXED,
+      rows:[new D.TableRow({cantSplit:true,children:[
+        new D.TableCell({width:{size:tw(CW)-LGW,type:D.WidthType.DXA},borders:hb,margins:hm,verticalAlign:D.VerticalAlign.BOTTOM,
+          children:[P({spacing:{after:60},children:[T({text:R.title,bold:true,size:hp(18),font:"Arial",color:"0F2B5B"})]}),
+                    P({children:[T({text:revLine(R,rev,tl),size:hp(9),font:"Arial",color:"5A6576"})]})]}),
+        new D.TableCell({width:{size:LGW,type:D.WidthType.DXA},borders:hb,margins:hm,verticalAlign:D.VerticalAlign.CENTER,
+          children:[P({alignment:D.AlignmentType.RIGHT,children:[new D.ImageRun({data:lgImg.bytes,type:lgImg.type,
+            transformation:{width:Math.round(lf.w*96/25.4),height:Math.round(lf.h*96/25.4)}})]})]})]})]}),
+      P({spacing:{after:120},children:[T({text:"",size:hp(2)})]})];
+  }catch(e){}}
+  var children=headPs
     .concat(opts&&opts.partial?[P({spacing:{after:120},shading:{fill:"FEF3C7"},children:[T({text:"⚠ "+partialLine(R,opts.partial),bold:true,size:hp(9),font:"Arial",color:"92400E"})]})]:[])
     .concat([metaTable,
     P({spacing:{before:120,after:120},children:counters})
@@ -24073,7 +24127,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,tags:tagClean(d.tags)}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,tags:tagClean(d.tags),logo:logoOk(d.logo)}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -24108,12 +24162,14 @@ function cfgList(d){
     +"\n\u00b7 "+uiT("Carpeta d'arxiu a Drive")+": "+(ax||uiT("la de cada aparell"))
     +"\n\u00b7 "+uiT("Criteris de les proves de producció")+": "+(cfgCritWords(d.ptCrit)||uiT("els de cada aparell"))
     +"\n\u00b7 "+uiT("Etiquetes de les entrades")+": "+(tagClean(d.tags).length?pl(tagClean(d.tags).length,"etiqueta","etiquetes"):uiT("les de l'app"))
+    +"\n\u00b7 "+uiT("Logo dels documents")+": "+uiT(d.logo?"sí":"no")
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
 async function cfgBuild(){
   var t=await exTplGet(),d={v:DATA_FMT,at:now(),by:meName(),gem:gemKey(),tsCols:tsColDef()};
   if(t&&t.buf)d.tpl={name:t.name||"",b64:cfgB64(t.buf)};
+  var lg=logoGet();if(lg)d.logo={name:lg.name||"",data:lg.data,w:lg.w,h:lg.h};
   var lt=licTecGet();if(lt)d.licTec=lt;
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
   var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
@@ -24142,6 +24198,13 @@ async function cfgApply(d){
   if(d.arx&&d.arx.id){try{arxDriveSet({id:d.arx.id,name:d.arx.name||"Arxiu"})}catch(e){}}
   if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
   if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
+  // the logo of the documents: the company's takes the place of the device's,
+  // and one the company no longer publishes is taken back from a device that
+  // had it from this file (cfgHas still tells of the file applied last)
+  try{
+    if(logoOk(d.logo))await logoSet({name:d.logo.name,data:d.logo.data,w:d.logo.w,h:d.logo.h,at:d.at});
+    else if(cfgHas("logo"))await logoSet(null);
+  }catch(e){}
   cfgRemember(d);
   try{fillTagTargets()}catch(e){}                   // the Tag box follows the company's list at once
   try{moveCheck()}catch(e){}
@@ -24224,6 +24287,175 @@ $$("btnCfg").addEventListener("click",async function(){
     await cfgWinOpen();
   }finally{cfgBusy=false;try{roleApply()}catch(e){}}
 });
+// ── THE IMAGE THAT HEADS THE DOCUMENTS (2026-12-06 · 2) ──────────────────────
+// He asked: "Vull poder pujar una imatge (normalment logo corporatiu) per
+// poder personalitzar els documents, especialment els que s'entreguen als
+// clients." One image per device, kept in IndexedDB ("cologo") and in memory
+// (coLogoMem: the HTML builders are synchronous), drawn at the top right of
+// the header of the visit report (PDF, Word, HTML — and the production-test
+// and the internal PDFs), the timesheet and the machine's history. Not in the
+// .xlsx files: the report's is data, and the expenses' is the company's own
+// sheet, which brings its logo with it.
+// What is kept is NOT the file picked but a rendition of it (logoRead): on
+// white — every document is a white page, and a PNG with transparency is the
+// one thing jsPDF and Word do not always agree on —, its blank margins cut
+// off, so that a logo saved with air around it does not come out small, and
+// no larger than LOGO_MAXW × LOGO_MAXH. A picture that is white all over (the
+// "white" version of a logo, made for dark backgrounds) is refused: on paper
+// nothing of it would show.
+// It travels with the company's settings (cfgBuild / cfgApply): published by
+// the administrator, every device takes it, and a technician's device cannot
+// change it while the company publishes one. A company that stops publishing
+// one takes it back from the devices that had it from the file. The image is
+// never in the repo, like the expense sheet.
+// `data` goes into HTML as written (src="…"), and it can come from a file on
+// Drive: logoOk lets through nothing but a plain base64 PNG or JPEG.
+var LOGO_MAXW=900,LOGO_MAXH=450,LOGO_RE=/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/]+=*$/;
+var coLogoMem=null;
+function logoOk(l){return !!l&&typeof l==="object"&&typeof l.data==="string"&&l.data.length<1500000&&LOGO_RE.test(l.data)&&l.w>0&&l.h>0}
+function logoGet(){return logoOk(coLogoMem)?coLogoMem:null}
+async function logoLoad(){
+  try{var t=idb?await idbGet(idb,"cologo"):null;if(logoOk(t))coLogoMem=t}catch(e){}
+  try{logoLabel()}catch(e){}
+  return coLogoMem;
+}
+async function logoSet(l){
+  coLogoMem=logoOk(l)?{name:String(l.name||"").slice(0,120),data:l.data,w:+l.w,h:+l.h,at:l.at||now()}:null;
+  try{if(idb){if(coLogoMem)await idbSet(idb,"cologo",coLogoMem);else await idbDel(idb,"cologo")}}catch(e){}
+  try{logoLabel()}catch(e){}
+}
+// The largest size of proportions w:h that fits in maxW × maxH.
+function logoFit(w,h,maxW,maxH){
+  if(!(w>0&&h>0&&maxW>0&&maxH>0))return{w:0,h:0};
+  var k=Math.min(maxW/w,maxH/h);
+  return{w:w*k,h:h*k};
+}
+// The file picked, made into what is kept: {name,data,w,h}, or {err} with why
+// not ("big", "white", "read").
+function logoRead(file){
+  return new Promise(function(res){
+    if(!file){res({err:"read"});return}
+    if(file.size>12*1024*1024){res({err:"big"});return}
+    var fr=new FileReader();
+    fr.onerror=function(){res({err:"read"})};
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=function(){res({err:"read"})};
+      im.onload=function(){
+        try{
+          var w=im.naturalWidth,h=im.naturalHeight;
+          if(!(w>0&&h>0)){res({err:"read"});return}
+          var svg=/svg/i.test(file.type||"")||/\.svg$/i.test(file.name||"");
+          // worked on at up to twice the size kept, so that what is left once
+          // the margins are gone is still sharp; a drawing in vectors is made
+          // as large as that, a picture in dots is never enlarged
+          var k=Math.min(LOGO_MAXW*2/w,LOGO_MAXH*2/h);if(!svg&&k>1)k=1;
+          var cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
+          var cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+          var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cw,ch);cx.drawImage(im,0,0,cw,ch);
+          var px=cx.getImageData(0,0,cw,ch).data,x0=cw,y0=ch,x1=-1,y1=-1,x,y,i;
+          for(y=0;y<ch;y++)for(x=0;x<cw;x++){
+            i=(y*cw+x)*4;
+            if(px[i]<242||px[i+1]<242||px[i+2]<242){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+          }
+          if(x1<0){res({err:"white"});return}
+          var tw=x1-x0+1,th=y1-y0+1,f=logoFit(tw,th,LOGO_MAXW,LOGO_MAXH);
+          if(f.w>tw){f.w=tw;f.h=th}
+          var ow=Math.max(1,Math.round(f.w)),oh=Math.max(1,Math.round(f.h));
+          var out=document.createElement("canvas");out.width=ow;out.height=oh;
+          var ox=out.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,ow,oh);
+          try{ox.imageSmoothingQuality="high"}catch(e){}
+          ox.drawImage(cv,x0,y0,tw,th,0,0,ow,oh);
+          // a logo is flat colours and PNG keeps them clean; a photograph
+          // weighs several times less as JPEG
+          var data=out.toDataURL("image/png");
+          if(data.length>250000){var j=out.toDataURL("image/jpeg",.9);if(j.length<data.length)data=j}
+          var l={name:String(file.name||"logo").slice(0,120),data:data,w:ow,h:oh};
+          res(logoOk(l)?l:{err:"read"});
+        }catch(e){res({err:"read"})}
+      };
+      im.src=fr.result;
+    };
+    try{fr.readAsDataURL(file)}catch(e){res({err:"read"})}
+  });
+}
+function logoErr(e){
+  return uiT(e==="big"?"Aquesta imatge pesa massa (més de 12 MB). Tria'n una de més petita."
+    :e==="white"?"Aquesta imatge és blanca del tot: sobre el paper dels documents no es veuria. Tria la versió del logo feta per a fons blanc."
+    :"No s'ha pogut llegir aquesta imatge. Tria un PNG, un JPG o un SVG.");
+}
+// On a technician's device, the logo the company publishes is not theirs to change.
+function logoLocked(){return isTec()&&cfgHas("logo")}
+function logoLabel(){
+  var b=$$("nmLogoVal");if(!b)return;
+  var l=logoGet();
+  b.textContent=l?(logoLocked()?uiT("El posa l'empresa"):(l.name||"logo")):uiT("No n'hi ha cap");
+}
+// ── in the documents ──
+// The header of an HTML document with the logo at its right: the header's own
+// block goes between the two, as it was. Without a logo the header is exactly
+// what it always was.
+function logoHtmlOpen(style,cls){
+  var l=logoGet(),st=[style||"",l?"display:flex;align-items:flex-start;justify-content:space-between;gap:20px":""].filter(Boolean).join(";");
+  return "<div"+(cls?" class=\""+cls+"\"":"")+(st?" style=\""+st+"\"":"")+">"+(l?"<div style=\"min-width:0\">":"");
+}
+function logoHtmlClose(){
+  var l=logoGet();
+  return (l?"</div><img src=\""+l.data+"\" alt=\"\" style=\"flex:none;display:block;max-width:min(220px,40%);max-height:64px;width:auto;height:auto\">":"")+"</div>";
+}
+// In a PDF: against the right edge `xr`, centred between `yTop` and `yBot`
+// (the top of the header and a little above its rule), at most `maxW` wide and
+// 16 mm tall. One copy in the file however many pages draw it. Returns the
+// width it took, 0 without a logo.
+function logoPdf(doc,xr,yTop,yBot,maxW){
+  var l=logoGet();if(!l)return 0;
+  try{
+    var f=logoFit(l.w,l.h,Math.max(16,Math.min(50,maxW)),Math.min(16,yBot-yTop));
+    if(!f.w)return 0;
+    doc.addImage(l.data,/^data:image\/png/.test(l.data)?"PNG":"JPEG",xr-f.w,yTop+(yBot-yTop-f.h)/2,f.w,f.h,"cologo","FAST");
+    return f.w;
+  }catch(e){return 0}
+}
+// ── the window: Menú › Logo dels documents ──
+function logoWinPaint(msg){
+  var l=logoGet(),lock=logoLocked(),p=$$("lgPrev");
+  p.textContent="";
+  if(l){var im=document.createElement("img");im.alt="";im.src=l.data;p.appendChild(im)}
+  else p.textContent=uiT("Encara no n'hi ha cap: els documents surten sense logo.");
+  $$("lgPick").style.display=lock?"none":"";
+  $$("lgDrop").style.display=(l&&!lock)?"":"none";
+  $$("lgMsg").textContent=msg||"";
+  $$("lgInfo").textContent=lock?uiT("El posa l'empresa: en aquest aparell no es pot canviar.")
+    :(!isTec()&&isLoggedIn?uiT("Aquest és el logo d'aquest aparell. Perquè el tinguin tots els aparells de l'empresa, obre Configuració de l'empresa i desa-la."):"");
+}
+function logoWinClose(){$$("lgBack").style.display="none"}
+$$("btnLogo").addEventListener("click",function(){uiApply($$("lgBack"));logoWinPaint();$$("lgBack").style.display="flex"});
+$$("lgClose").addEventListener("click",logoWinClose);
+$$("lgBack").addEventListener("click",function(e){if(e.target===$$("lgBack"))logoWinClose()});
+$$("lgPick").addEventListener("click",function(){if(!logoLocked())$$("lgIn").click()});
+$$("lgIn").addEventListener("change",async function(e){
+  var f=(e.target.files||[])[0];e.target.value="";
+  if(!f||logoLocked())return;
+  var r=await logoRead(f);
+  if(r.err){logoWinPaint(logoErr(r.err));return}
+  await logoSet(r);logoWinPaint();
+});
+$$("lgDrop").addEventListener("click",async function(){
+  if(logoLocked()||!confirm(uiT("Vols treure el logo dels documents d'aquest aparell?")))return;
+  await logoSet(null);logoWinPaint();
+});
+// ── and in the company's settings (the window below) ──
+$$("cfgLogoPick").addEventListener("click",function(){$$("cfgLogoIn").click()});
+$$("cfgLogoIn").addEventListener("change",async function(e){
+  var f=(e.target.files||[])[0];e.target.value="";
+  if(!f||!cfgW)return;
+  var r=await logoRead(f);
+  if(!cfgW)return;
+  if(r.err){cfgWinMsg(logoErr(r.err));return}
+  cfgW.logo=r;cfgW.logoCh=true;cfgWinMsg("");cfgWinPaint();
+});
+$$("cfgLogoDrop").addEventListener("click",function(){if(!cfgW)return;cfgW.logo=null;cfgW.logoCh=true;cfgWinPaint()});
+
 // ── THE COMPANY'S SETTINGS, IN A WINDOW (2026-12-01 · 2) ─────────────────────
 // Until now the row published, after a confirm, "what this device holds": to
 // change a value the administrator had to go and change it wherever it lived
@@ -24249,6 +24481,10 @@ function cfgWinPaint(){
   if(!cfgW)return;
   $$("cfgTplName").textContent=cfgW.tpl?(cfgW.tpl.name||"xlsx"):uiT("no n'hi ha");
   $$("cfgTplDrop").style.display=cfgW.tpl?"":"none";
+  var lg=cfgW.logo,li=$$("cfgLogoImg");
+  $$("cfgLogoName").textContent=lg?(lg.name||"logo"):uiT("no n'hi ha");
+  $$("cfgLogoDrop").style.display=lg?"":"none";
+  if(lg){li.src=lg.data;li.style.display=""}else{li.removeAttribute("src");li.style.display="none"}
   $$("cfgArxName").textContent=cfgW.arx&&cfgW.arx.id?(cfgW.arx.name||"Arxiu"):uiT("cada aparell tria la seva");
   var k=licPeek(cfgW.licTec);
   $$("cfgLicNow").textContent=k?(k.n||"")+", "+uiT("fins al {x}").replace("{x}",k.x||""):uiT("no n'hi ha");
@@ -24256,7 +24492,7 @@ function cfgWinPaint(){
 async function cfgWinOpen(){
   var c=cfgLocal()||{},t=null;
   try{t=await exTplGet()}catch(e){}
-  cfgW={tpl:t&&t.buf?{name:t.name||"",buf:t.buf}:null,tplCh:false,arx:arxDriveGet(),licTec:licTecGet()};
+  cfgW={tpl:t&&t.buf?{name:t.name||"",buf:t.buf}:null,tplCh:false,arx:arxDriveGet(),licTec:licTecGet(),logo:logoGet(),logoCh:false};
   uiApply($$("cfgBack"));
   $$("cfgNote").textContent=(c.at?uiT("Desada el {d}").replace("{d}",dmy(c.at))+(c.by?" \u00b7 "+c.by:"")+". ":"")
     +uiT("El que desis aquí arriba a tots els aparells de l'empresa quan sincronitzen. En els dels tècnics no es pot canviar.");
@@ -24311,6 +24547,7 @@ async function cfgWinSave(){
       else{exTplMem=null;try{if(idb)await idbDel(idb,"extpl")}catch(e){}}
       try{exTplLabel()}catch(e){}
     }
+    if(cfgW.logoCh)await logoSet(cfgW.logo);
     arxDriveSet(cfgW.arx&&cfgW.arx.id?cfgW.arx:null);
     if(cfgW.licTec){try{localStorage.setItem(LS_LICTEC,cfgW.licTec)}catch(e){}}
     // 2. and the file is built from the device, as it always was
@@ -26339,6 +26576,36 @@ async function legalOpen(url){
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
+// the logo on the documents (2026-12-06 · 2)
+(function(){
+  var es={"Logo dels documents":"Logo de los documentos","Documents":"Documentos","Tria una imatge…":"Elige una imagen…",
+    "Una imatge, normalment el logo de l'empresa, que surt a la capçalera dels informes, del full d'hores i de l'historial":"Una imagen, normalmente el logo de la empresa, que sale en la cabecera de los informes, de la hoja de horas y del historial",
+    "Surt a dalt a la dreta dels informes (PDF, Word i HTML), del full d'hores i de l'historial de la màquina. Normalment és el logo de l'empresa.":"Sale arriba a la derecha de los informes (PDF, Word y HTML), de la hoja de horas y del historial de la máquina. Normalmente es el logo de la empresa.",
+    "Surt a la capçalera dels informes, del full d'hores i de l'historial de la màquina, a tots els aparells.":"Sale en la cabecera de los informes, de la hoja de horas y del historial de la máquina, en todos los dispositivos.",
+    "Encara no n'hi ha cap: els documents surten sense logo.":"Todavía no hay ninguno: los documentos salen sin logo.",
+    "El posa l'empresa: en aquest aparell no es pot canviar.":"Lo pone la empresa: en este dispositivo no se puede cambiar.",
+    "El posa l'empresa":"Lo pone la empresa","No n'hi ha cap":"No hay ninguno",
+    "Aquest és el logo d'aquest aparell. Perquè el tinguin tots els aparells de l'empresa, obre Configuració de l'empresa i desa-la.":"Este es el logo de este dispositivo. Para que lo tengan todos los dispositivos de la empresa, abre Configuración de la empresa y guárdala.",
+    "Aquesta imatge pesa massa (més de 12 MB). Tria'n una de més petita.":"Esta imagen pesa demasiado (más de 12 MB). Elige una más pequeña.",
+    "Aquesta imatge és blanca del tot: sobre el paper dels documents no es veuria. Tria la versió del logo feta per a fons blanc.":"Esta imagen es blanca del todo: sobre el papel de los documentos no se vería. Elige la versión del logo hecha para fondo blanco.",
+    "No s'ha pogut llegir aquesta imatge. Tria un PNG, un JPG o un SVG.":"No se ha podido leer esta imagen. Elige un PNG, un JPG o un SVG.",
+    "Vols treure el logo dels documents d'aquest aparell?":"¿Quieres quitar el logo de los documentos de este dispositivo?"};
+  var en={"Logo dels documents":"Logo on the documents","Documents":"Documents","Tria una imatge…":"Pick an image…",
+    "Una imatge, normalment el logo de l'empresa, que surt a la capçalera dels informes, del full d'hores i de l'historial":"An image, normally the company's logo, shown in the header of the reports, the timesheet and the history",
+    "Surt a dalt a la dreta dels informes (PDF, Word i HTML), del full d'hores i de l'historial de la màquina. Normalment és el logo de l'empresa.":"It is shown at the top right of the reports (PDF, Word and HTML), the timesheet and the machine's history. Normally it is the company's logo.",
+    "Surt a la capçalera dels informes, del full d'hores i de l'historial de la màquina, a tots els aparells.":"It is shown in the header of the reports, the timesheet and the machine's history, on every device.",
+    "Encara no n'hi ha cap: els documents surten sense logo.":"There is none yet: the documents come out without a logo.",
+    "El posa l'empresa: en aquest aparell no es pot canviar.":"The company sets it: it cannot be changed on this device.",
+    "El posa l'empresa":"Set by the company","No n'hi ha cap":"There is none",
+    "Aquest és el logo d'aquest aparell. Perquè el tinguin tots els aparells de l'empresa, obre Configuració de l'empresa i desa-la.":"This is this device's logo. For every device of the company to have it, open Company settings and save them.",
+    "Aquesta imatge pesa massa (més de 12 MB). Tria'n una de més petita.":"This image is too heavy (over 12 MB). Pick a smaller one.",
+    "Aquesta imatge és blanca del tot: sobre el paper dels documents no es veuria. Tria la versió del logo feta per a fons blanc.":"This image is white all over: it would not show on the paper of the documents. Pick the version of the logo made for a white background.",
+    "No s'ha pogut llegir aquesta imatge. Tria un PNG, un JPG o un SVG.":"This image could not be read. Pick a PNG, a JPG or an SVG.",
+    "Vols treure el logo dels documents d'aquest aparell?":"Remove the logo on the documents from this device?"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+
 // ── A PRESS THAT BEGAN INSIDE A WINDOW DOES NOT CLOSE IT (2026-12-01 · 4) ─────
 // The user, with a screenshot of "Edita la visita": "when I mark the texts to
 // erase them, if I go outside the balloon the pop-up closes". Selecting text

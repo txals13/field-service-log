@@ -473,6 +473,32 @@
         igual(mkName(""),"foto_marcada.jpg");
       });
     })();
+
+    // ── THE LOGO ON THE DOCUMENTS (2026-12-06 · 2) ──
+    // No merge here (the company's settings are last-wins). What is tested is
+    // the gate: the logo's data is written into HTML as it is and can come from
+    // a file on Drive, so nothing but a plain picture may pass; and the sum
+    // that decides its size on the page.
+    grup("El logo dels documents");
+    (function(){
+      var logoOk=app("logoOk"),logoFit=app("logoFit");
+      prova("només passa una imatge PNG o JPEG neta, amb mides",function(){
+        var ok={name:"l.png",data:"data:image/png;base64,iVBORw0KGgo=",w:300,h:80};
+        cert(logoOk(ok),"un PNG net");
+        cert(logoOk(Object.assign({},ok,{data:"data:image/jpeg;base64,/9j/4AAQ"})),"un JPEG net");
+        cert(!logoOk(Object.assign({},ok,{data:"data:image/png;base64,AAAA\" onerror=\"alert(1)"})),"cometes dins de la imatge");
+        cert(!logoOk(Object.assign({},ok,{data:"data:image/svg+xml;base64,PHN2Zz4="})),"un SVG sense passar per l'app");
+        cert(!logoOk(Object.assign({},ok,{data:"https://example.com/logo.png"})),"una adreça");
+        cert(!logoOk(Object.assign({},ok,{w:0})),"sense amplada");
+        cert(!logoOk(null)&&!logoOk("data:image/png;base64,AAAA")&&!logoOk({}),"res que no sigui un logo");
+      });
+      prova("al document cap sencer dins del seu requadre, amb les seves proporcions",function(){
+        igual(logoFit(300,300,50,16),{w:16,h:16},"quadrat");
+        igual(logoFit(900,90,50,16),{w:50,h:5},"allargat");
+        igual(logoFit(100,400,50,16),{w:4,h:16},"dret");
+        igual(logoFit(0,10,50,16),{w:0,h:0},"sense mida");
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

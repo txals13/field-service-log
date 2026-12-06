@@ -5459,8 +5459,8 @@ licence per named person, one licence with the role chosen on the device, a hard
   whoever no longer uses the app or to ask for more seats; the Menu's Usuaris row then adds
   «· més tècnics que places». **Nothing is blocked**, on purpose. The notice is the customer's
   administrator's; the author still sees nothing until the Worker keeps its tally.
-- Not decided by him, mine: that the administrator's device holds no seat. If the price is per
-  person including the office, `usrTecCount` is the place.
+- **The administrator's device holds no seat**: my choice at first, then asked, and he answered
+  "No, com ara" (2026-12-06). Do not count it.
 - Checked in the preview: the count (two devices under one name, a nameless one, a hand-added
   name), the notice in ca/es/en, the Menu row, the technicians' licence overriding the device's own,
   the owner's showing nothing; the tool with a key pair made on the spot (both licences verified by

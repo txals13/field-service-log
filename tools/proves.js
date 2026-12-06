@@ -499,6 +499,39 @@
         igual(logoFit(0,10,50,16),{w:0,h:0},"sense mida");
       });
     })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // The licence's seats (2026-12-06 · 3). Nothing is merged here either;
+    // what is tested is the count the administrator is shown: whose seats
+    // they are, and who holds one.
+    grup("Places de tècnic");
+    (function(){
+      var seats=app("licSeatsOf"),count=app("usrTecCount"),people=app("usrPeople");
+      function U(dev,man){return {v:1,dev:dev||{},man:man||{},gone:{}}}
+      prova("les places són les de la llicència dels tècnics, i si no n'hi ha, les de l'administrador",function(){
+        igual(seats({n:"E",s:1,r:"adm"},{n:"E",s:4,r:"tec"}),4,"mana la dels tècnics");
+        igual(seats({n:"E",s:3,r:"adm"},null),3,"només la d'administrador");
+        igual(seats({n:"E",s:3},null),3,"una llicència d'abans dels rols compta com a administrador");
+        igual(seats({n:"Jo",s:1,r:"own"},null),0,"la del propietari no ven places");
+        igual(seats({n:"Jo",s:1,r:"own"},{n:"E",s:2,r:"tec"}),2,"el propietari amb la dels tècnics guardada");
+        igual(seats(null,null),0,"sense llicència");
+        igual(seats({n:"E",s:3,r:"adm"},{n:"E",s:9,r:"adm"}),3,"una que no és de tècnic no compta com la dels tècnics");
+      });
+      prova("es compten persones amb un aparell de tècnic, no aparells ni noms sense aparell",function(){
+        setS([visit({id:"vx",tech:"Algú Sense Aparell"})]);
+        var P=people(U({
+          a1:{name:"Oficina Prova",role:"adm",at:at(1)},
+          t1:{name:"Tècnic U",role:"tec",at:at(1)},
+          t2:{name:"tecnic u",role:"tec",at:at(2)},      // el mateix nom en un segon aparell
+          t3:{name:"Tècnic Dos",role:"tec",at:at(1)},
+          t4:{name:"",role:"tec",at:at(1)},t5:{name:"",role:"tec",at:at(1)},   // dos aparells sense nom
+          p1:{name:"En Prova",role:"",at:at(1)}          // un aparell en període de prova
+        },{m_x:{name:"Afegit A Mà",at:at(1)}}));
+        igual(count(P),4,"dos amb nom i dos sense");
+        igual(count(people(U({a1:{name:"Oficina Prova",role:"adm",at:at(1)}}))),0,"només l'administrador");
+        setS([]);
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

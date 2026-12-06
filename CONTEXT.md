@@ -5436,6 +5436,38 @@ test.) Built straight away, no proposal board: he asked for the feature, not for
   made-up logo). **Not checked: a real phone, Google's real Drive, a real company logo (his own),
   an SVG file, the production-test PDF, LibreOffice / Google Docs opening the Word file.**
 
+**The licence's seats and the pair of licences (version `2026-12-06 · 3`).** He asked, with a capture
+of the issuing tool, what the «Tècnics» and «Rol» boxes do, how they go with the licences, and
+whether the system should change. Told: the role decides what a device shows; `s` was only ever
+SHOWN, nothing counted it; a company's two licences are typed twice and can drift apart. My advice
+was to keep the system (two licences, signed role, "count, do not block" of 2026-11-06) and make two
+small changes; he said "Sí, tots dos". Rejected in that answer, do not rebuild them unasked: a
+licence per named person, one licence with the role chosen on the device, a hard limit.
+- **The issuing tool** (`tools/llicencies.html`): «Genera la parella: administrador + tècnic» signs
+  two licences from the same form — same holder, expiry, seats and modules, each its own id, `r`
+  `adm` and `tec` (the Rol box is not looked at; with «Propietari» chosen it refuses). Both go to the
+  register; «Copia la d'administrador», «Copia la de tècnic», and the mail text for the pair, which
+  tells the customer the three steps on the administrator's device. The single licence is as it was
+  (`formBase` > `mkPay` > `signPay`). The box is now labelled «Tècnics (places)».
+- **The app** (comment at "SEATS" in `index.html`): `licSeatsOf(own,tec)` — the seats are the
+  technicians' licence's when the device holds one to hand out (`LS_LICTEC`, read with `licPeek`,
+  for showing only), else the device's own when it is an administrator's; the owner's sells none.
+  `usrTecCount(P)` counts PEOPLE of `usrPeople` with a device whose role is `tec` (two devices under
+  one name are one; each nameless technician's device counts; names added by hand, names only on
+  visits, trial devices and the administrator's device hold no seat). The Users window opens with
+  «Places de tècnic ocupades: n de s», or, over the count, an orange notice that says to take out
+  whoever no longer uses the app or to ask for more seats; the Menu's Usuaris row then adds
+  «· més tècnics que places». **Nothing is blocked**, on purpose. The notice is the customer's
+  administrator's; the author still sees nothing until the Worker keeps its tally.
+- Not decided by him, mine: that the administrator's device holds no seat. If the price is per
+  person including the office, `usrTecCount` is the place.
+- Checked in the preview: the count (two devices under one name, a nameless one, a hand-added
+  name), the notice in ca/es/en, the Menu row, the technicians' licence overriding the device's own,
+  the owner's showing nothing; the tool with a key pair made on the spot (both licences verified by
+  its own step 4, the register, the copy buttons, the mail text). `tools/proves.py`: 58, 0 failures
+  (2 new, "Places de tècnic"). The manual's Usuaris capture was made again. **Not checked: a pair
+  signed with his real key pasted into the published app, real Drive, a phone.**
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

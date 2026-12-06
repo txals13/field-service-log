@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-HYHUiku61HB9qdI879ikBRtow9wAWe6GFUbj14dU1RE=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-DWK+6kmV2ibcnwTj2E8zph5SNrsAj1yhnxgC2SJL9ds=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -957,6 +957,8 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .usr-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--tx1)}
 .usr-d{font-size:12.5px;color:var(--tx3);margin-top:3px}
 .usr-w{font-size:12.5px;color:var(--orange);margin-top:3px}
+.usr-seat{font-size:12.5px;color:var(--tx3);margin:0 0 10px}
+.usr-seat.over{color:var(--orange);border:1px solid var(--orange);border-radius:10px;padding:8px 10px}
 .usr-v{display:block;width:100%;text-align:left;font-size:13px;padding:6px 0;margin-top:4px;background:none;border:0;border-top:1px solid var(--br);border-radius:0;color:var(--tx2);cursor:pointer;white-space:normal;font-weight:inherit}
 .usr-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #usrBack .modal{background:var(--bg0)}
@@ -10328,7 +10330,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-06 · 2";
+var APP_VERSION="2026-12-06 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -25184,8 +25186,9 @@ function usrKnown(name){
     ||Object.keys(u.man).some(function(k){return nameLoose(u.man[k].name,name)});
 }
 function usrWords(){
-  var n=Object.keys(usrLocal().dev).length;
-  return n?pl(n,"aparell","aparells"):uiT("Qui fa servir l'app i quines visites té");
+  var n=Object.keys(usrLocal().dev).length,over=false;
+  try{over=usrSeatsOver()}catch(e){}
+  return n?pl(n,"aparell","aparells")+(over?" \u00b7 "+uiT("més tècnics que places"):""):uiT("Qui fa servir l'app i quines visites té");
 }
 // People, not devices: the rows of one name together, the open visits under
 // that name (matched as loosely as a technician's own lists do), and last the
@@ -25212,6 +25215,52 @@ function usrPeople(u){
   function rank(p){return p.orph?2:p.k?0:1}
   return P.sort(function(a,b){return rank(a)-rank(b)||a.name.localeCompare(b.name)});
 }
+// ── SEATS · how many technicians the licence was sold for (2026-12-06 · 3) ──
+// The licence's `s` ("Tècnics" in the issuing tool) was only ever shown. The
+// user asked what that box did and how it went with the role; told that
+// nothing counted it, he said yes to a notice. A count, not a block, as he
+// decided on 2026-11-06: the licence is checked offline in the page, and
+// shutting a technician out in the middle of a visit costs more than the seat
+// it saves. The notice is for the customer's administrator; the author's own
+// tally is still the Worker's to keep.
+//   · The seats are those of the TECHNICIANS' licence when this device holds
+//     one to hand out — that is the licence the seats are sold on — and else
+//     this device's own when it is an administrator's (a person alone, or a
+//     company that has not stored the other one yet). The owner's own licence
+//     sells no seats.
+//   · What is counted is PEOPLE with a technician's device in the list: a
+//     phone and a tablet under one name are one seat. A technician's device
+//     with no name cannot be told from another, so each of those counts.
+//   · A name added by hand, or one that is only written on visits, holds no
+//     seat: nobody is using the app under it yet. The administrator's own
+//     device holds none either, even if visits are made from it.
+// A person who has left stays in the list until taken out of it, which is
+// what the notice says to do first.
+function licSeatsOf(own,tec){
+  if(tec&&tec.r==="tec"&&+tec.s>0)return Math.floor(+tec.s);
+  if(own&&(LIC_ROLES[own.r]?own.r:"adm")==="adm"&&+own.s>0)return Math.floor(+own.s);
+  return 0;
+}
+function licSeats(){return licSeatsOf(LIC_ON&&licReady?lic:null,licPeek(licTecGet()))}
+function usrTecCount(P){
+  var n=0;
+  (P||[]).forEach(function(p){
+    var t=(p.devs||[]).filter(function(d){return d.role==="tec"}).length;
+    if(t)n+=p.k?1:t;
+  });
+  return n;
+}
+function usrSeatsOver(){
+  var s=licSeats();
+  return !!s&&usrTecCount(usrPeople(usrLocal()))>s;
+}
+function usrSeatsHtml(P){
+  var s=licSeats();if(!s)return "";
+  var n=usrTecCount(P);
+  if(n<=s)return "<div class=\"usr-seat\">"+esc(uiT("Places de tècnic ocupades: {n} de {s}.").replace("{n}",n).replace("{s}",s))+"</div>";
+  return "<div class=\"usr-seat over\">"+esc(uiT("La llicència és per a {s} i a la llista n'hi ha {n}.").replace("{s}",pl(s,"tècnic","tècnics")).replace("{n}",n)
+    +" "+uiT("Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència."))+"</div>";
+}
 function usrSeenW(at){
   var d=new Date(at),t=new Date();
   if(isNaN(d.getTime()))return "";
@@ -25221,9 +25270,10 @@ function usrSeenW(at){
 function usrRender(){
   var u=usrLocal(),P=usrPeople(u),h="",me=usrDev();
   usrShown=P;
+  h=usrSeatsHtml(P);
   $$("usrNote").textContent=uiT(isLoggedIn?"Cada aparell s'apunta sol a la llista quan sincronitza amb Drive."
     :"Entra amb Google per veure els aparells de l'empresa: la llista es desa a Drive.");
-  if(!P.length)h="<div class=\"nv-none\">"+esc(uiT("Encara no hi ha ningú a la llista."))+"</div>";
+  if(!P.length)h+="<div class=\"nv-none\">"+esc(uiT("Encara no hi ha ningú a la llista."))+"</div>";
   P.forEach(function(p,i){
     var roles={};p.devs.forEach(function(d){if(d.role)roles[d.role]=1});
     h+="<div class=\"usr-p\"><div class=\"usr-h\"><b>"+esc(p.name||uiT("(sense nom)"))+"</b>"
@@ -26602,6 +26652,20 @@ async function legalOpen(url){
     "Aquesta imatge és blanca del tot: sobre el paper dels documents no es veuria. Tria la versió del logo feta per a fons blanc.":"This image is white all over: it would not show on the paper of the documents. Pick the version of the logo made for a white background.",
     "No s'ha pogut llegir aquesta imatge. Tria un PNG, un JPG o un SVG.":"This image could not be read. Pick a PNG, a JPG or an SVG.",
     "Vols treure el logo dels documents d'aquest aparell?":"Remove the logo on the documents from this device?"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+
+// the technicians' seats in the people window (2026-12-06 · 3)
+(function(){
+  var es={"Places de tècnic ocupades: {n} de {s}.":"Plazas de técnico ocupadas: {n} de {s}.",
+    "La llicència és per a {s} i a la llista n'hi ha {n}.":"La licencia es para {s} y en la lista hay {n}.",
+    "Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència.":"Si alguien ya no usa la app, quítalo de la lista. Si sois más, pedid ampliar la licencia.",
+    "més tècnics que places":"más técnicos que plazas"};
+  var en={"Places de tècnic ocupades: {n} de {s}.":"Technician seats in use: {n} of {s}.",
+    "La llicència és per a {s} i a la llista n'hi ha {n}.":"The licence is for {s} and the list has {n}.",
+    "Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència.":"If somebody no longer uses the app, take them off the list. If there are more of you, ask for the licence to be extended.",
+    "més tècnics que places":"more technicians than seats"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

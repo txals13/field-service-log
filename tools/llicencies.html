@@ -34,8 +34,16 @@
     tec = Tècnic: veu les seves visites; no arxiva ni esborra les dels altres.
     own = Propietari (la teva): tots els mòduls i «Veure com a».
   Una empresa rep DUES llicències amb el mateix titular: la d'administrador i
-  la de tècnic, que comparteixen tots els seus tècnics (el nombre de places
-  va a «Tècnics»). Una llicència sense `r`, d'abans, compta com a adm.
+  la de tècnic, que comparteixen tots els seus tècnics. Una llicència sense
+  `r`, d'abans, compta com a adm.
+
+  Les places (2026-12-06) van al camp `s`, «Tècnics»: quantes persones amb
+  rol de tècnic s'han venut. L'app no bloqueja res (la comprovació es fa sense
+  cobertura i no pot comptar instal·lacions), però a la finestra Usuaris de
+  l'administrador diu quantes n'hi ha d'ocupades i avisa quan se'n passen.
+  Per això el número ha de ser EL MATEIX a les dues llicències d'una empresa,
+  igual que el titular, la caducitat i els mòduls: «Genera la parella» les
+  emet totes dues d'un sol cop, i així no es poden desquadrar.
 -->
 <style>
   :root{
@@ -117,11 +125,16 @@
 
   <section>
     <h2>3 · Emet una llicència</h2>
+    <p class="note"><b>Rol</b>: què ensenya i què deixa fer l'aparell. <b>Tècnics</b>: les places
+      venudes; l'app no bloqueja res, però a Usuaris diu a l'administrador quantes n'hi ha
+      d'ocupades i avisa si se'n passen. Una <b>empresa</b> rep dues llicències iguals en tot
+      menys el rol: <b>Genera la parella</b> les fa totes dues d'un cop. Una <b>persona sola</b>
+      en rep una, d'administrador.</p>
     <div class="row">
       <div class="f grow"><label>Titular (surt al peu de cada informe)</label>
         <input type="text" id="n" placeholder="Nom de l'empresa, tal com ha de sortir"></div>
       <div class="f"><label>Caduca el</label><input type="date" id="x"></div>
-      <div class="f" style="width:110px"><label>Tècnics</label><input type="number" id="s" min="1" max="999" value="1"></div>
+      <div class="f" style="width:130px"><label>Tècnics (places)</label><input type="number" id="s" min="1" max="999" value="1"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div class="f"><label>Durada ràpida</label>
@@ -149,11 +162,14 @@
           <label class="ck"><input type="checkbox" id="mCal"> Calendari laboral <span class="key">(privat)</span></label>
           <label class="ck"><input type="checkbox" id="mAll"> Tots, també els que vinguin <span class="key">(la teva)</span></label>
         </div></div>
+      <button id="mk2" disabled title="Dues llicències amb el mateix titular, caducitat, places i mòduls: la d'administrador i la de tècnic. No mira la casella Rol.">Genera la parella: administrador + tècnic</button>
       <button class="gold" id="mk" disabled>Genera la llicència</button>
     </div>
     <div class="out" id="tokOut"></div>
     <div class="row" style="margin-top:10px">
       <button id="cp" style="display:none">&#128203; Copia la llicència</button>
+      <button id="cpA" style="display:none">&#128203; Copia la d'administrador</button>
+      <button id="cpT" style="display:none">&#128203; Copia la de tècnic</button>
       <button id="cpMail" style="display:none">&#9993; Copia el text del correu</button>
     </div>
     <div class="st" id="mkSt"></div>
@@ -186,6 +202,7 @@ var $=function(i){return document.getElementById(i)};
 var ALG={name:"ECDSA",namedCurve:"P-256"},SIG={name:"ECDSA",hash:"SHA-256"};
 var LS_REG="fsl_lic_reg";
 var priv=null,pubFromPriv=null,lastTok="",lastPay=null;
+var lastPair=null;   // {adm:{pay,tok},tec:{pay,tok}} when the last thing issued was a company's pair
 
 function b64u(b){var s="",i;for(i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
   return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -230,7 +247,7 @@ async function useKey(jwk){
     pubFromPriv=await crypto.subtle.importKey("jwk",
       {kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y},ALG,false,["verify"]);
   }catch(e){say("keySt","No s'ha pogut llegir: "+(e.message||e),"bad");return false}
-  $("mk").disabled=false;
+  $("mk").disabled=false;$("mk2").disabled=false;
   say("keySt","Clau carregada. Ja pots emetre llicències.","good");
   return true;
 }
@@ -274,38 +291,94 @@ function setDur(){var v=$("dur").value;if(v)$("x").value=addDays(parseInt(v,10))
 $("dur").addEventListener("change",setDur);
 setDur();
 
-$("mk").addEventListener("click",async function(){
+// What step 3 says, without the role: null (and the reason on screen) when
+// something is missing.
+function formBase(){
   var n=$("n").value.trim(),x=$("x").value,s=parseInt($("s").value,10)||1;
   var f=modList();
   $("f").value.split(",").map(function(t){return t.trim()}).filter(Boolean).forEach(function(t){if(f.indexOf(t)<0)f.push(t)});
-  if(!n){say("mkSt","Falta el titular.","bad");return}
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(x)){say("mkSt","Falta la data de caducitat.","bad");return}
-  if(!priv){say("mkSt","Carrega la clau privada (pas 2).","bad");return}
-  var pay={n:n,x:x,s:s,i:Math.random().toString(16).slice(2,8).toUpperCase()};
-  if(f.length)pay.f=f;
-  pay.r=ROLES[$("r").value]?$("r").value:"adm";
+  if(!n){say("mkSt","Falta el titular.","bad");return null}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(x)){say("mkSt","Falta la data de caducitat.","bad");return null}
+  if(!priv){say("mkSt","Carrega la clau privada (pas 2).","bad");return null}
+  return {n:n,x:x,s:s,f:f};
+}
+// One licence's data: its own id, and the fields in the order they have
+// always been written in.
+function mkPay(b,r){
+  var pay={n:b.n,x:b.x,s:b.s,i:Math.random().toString(16).slice(2,8).toUpperCase()};
+  if(b.f.length)pay.f=b.f.slice();
+  pay.r=r;
+  return pay;
+}
+async function signPay(pay){
   var p64=b64u(new TextEncoder().encode(JSON.stringify(pay)));
   var sig=await crypto.subtle.sign(SIG,priv,new TextEncoder().encode(p64));
-  lastTok="FSL1."+p64+"."+b64u(new Uint8Array(sig));
-  lastPay=pay;
+  return "FSL1."+p64+"."+b64u(new Uint8Array(sig));
+}
+function cpShow(pair){
+  $("cp").style.display=pair?"none":"";
+  $("cpA").style.display=pair?"":"none";$("cpT").style.display=pair?"":"none";
+  $("cpMail").style.display="";
+}
+$("mk").addEventListener("click",async function(){
+  var b=formBase();if(!b)return;
+  var pay=mkPay(b,ROLES[$("r").value]?$("r").value:"adm");
+  lastTok=await signPay(pay);
+  lastPay=pay;lastPair=null;
   show("tokOut",lastTok);
-  $("cp").style.display="";$("cpMail").style.display="";
-  say("mkSt","Emesa per a "+n+" ("+roleWords(pay.r)+"), fins al "+x+", amb "+modWords(pay.f)+". Comprova-la al pas 4 abans d'enviar-la.","good");
+  cpShow(false);
+  say("mkSt","Emesa per a "+pay.n+" ("+roleWords(pay.r)+"), fins al "+pay.x+", amb "+modWords(pay.f)+". Comprova-la al pas 4 abans d'enviar-la.","good");
   regAdd(pay,lastTok);
+});
+// A company's two licences in one go (2026-12-06): the same holder, expiry,
+// seats and modules in both, so the two cannot drift apart — issued one by
+// one, a renewal of only one of them leaves the office expired and the
+// technicians not, and a different «Tècnics» in each makes the app's count of
+// seats say one thing on paper and another on screen.
+$("mk2").addEventListener("click",async function(){
+  if($("r").value==="own"){say("mkSt","La parella és per a una empresa client. La de propietari és una de sola: fes servir «Genera la llicència».","bad");return}
+  var b=formBase();if(!b)return;
+  var pa=mkPay(b,"adm"),pt=mkPay(b,"tec");
+  var ta=await signPay(pa),tt=await signPay(pt);
+  lastPair={adm:{pay:pa,tok:ta},tec:{pay:pt,tok:tt}};
+  lastTok="";lastPay=null;
+  show("tokOut","ADMINISTRADOR · per a l'aparell de l'oficina\n"+ta+"\n\nTÈCNIC · la mateixa per a tots els tècnics\n"+tt);
+  cpShow(true);
+  say("mkSt","Parella emesa per a "+b.n+": administrador i tècnic, fins al "+b.x+", "+b.s+" plac"+(b.s==1?"a":"es")+" de tècnic, amb "+modWords(b.f)+". Comprova-les al pas 4 abans d'enviar-les.","good");
+  regAdd(pt,tt);regAdd(pa,ta);
 });
 function copy(t,msg){
   navigator.clipboard.writeText(t).then(function(){say("mkSt",msg,"good")},
     function(){say("mkSt","El navegador no ha deixat copiar: selecciona-ho a mà.","bad")});
 }
 $("cp").addEventListener("click",function(){if(lastTok)copy(lastTok,"Llicència copiada.")});
+$("cpA").addEventListener("click",function(){if(lastPair)copy(lastPair.adm.tok,"Llicència d'administrador copiada.")});
+$("cpT").addEventListener("click",function(){if(lastPair)copy(lastPair.tec.tok,"Llicència de tècnic copiada.")});
 $("cpMail").addEventListener("click",function(){
+  if(lastPair){
+    var p=lastPair.adm.pay;
+    copy("Bon dia,\n\nAquí teniu les dues llicències del Field Service Log per a "+p.n
+      +", vàlides fins al "+p.x+" per a "+p.s+" tècnic"+(p.s==1?"":"s")+"."
+      +(p.f&&p.f.length?" Inclouen: "+modWords(p.f)+".":"")
+      +"\n\n1. Llicència d'administrador, per a l'aparell de l'oficina:\n\n"+lastPair.adm.tok
+      +"\n\n2. Llicència de tècnic, la mateixa per a tots els vostres tècnics:\n\n"+lastPair.tec.tok
+      +"\n\nPer activar-les, tot des de l'aparell de l'administrador:\n"
+      +"  a) Menú › Llicència: enganxeu-hi la primera sencera i Desa.\n"
+      +"  b) Al mateix lloc, enganxeu-hi la segona i Desa: l'aplicació no la instal·la, la guarda per repartir.\n"
+      +"  c) Menú › Configuració de l'empresa › Desa per a tots els aparells.\n"
+      +"Cada aparell de tècnic rebrà la seva tot sol quan sincronitzi amb el compte de Google de"
+      +" l'empresa: no cal enganxar-la telèfon per telèfon.\n\n"
+      +"A Menú › Usuaris hi veureu quantes places de tècnic teniu ocupades.\n\n"
+      +"El vostre nom sortirà al peu de cada informe.\n\nSalutacions,\n","Text del correu copiat.");
+    return;
+  }
   if(!lastTok)return;
   copy("Bon dia,\n\nAquí teniu la llicència del Field Service Log per a "+lastPay.n
     +", vàlida fins al "+lastPay.x+" per a "+lastPay.s+" tècnic"+(lastPay.s==1?"":"s")+"."
     +(lastPay.f&&lastPay.f.length?" Inclou: "+modWords(lastPay.f)+".":"")
     +(lastPay.r==="tec"?" És la llicència de tècnic: la mateixa per a tots els vostres tècnics."
       :lastPay.r==="adm"?" És la llicència d'administrador.":"")+"\n\n"
-    +lastTok+"\n\nPer activar-la, a cada aparell: obriu l'aplicació, menú lateral → 🔒 Llicència,"
+    +lastTok+"\n\nPer activar-la, a cada aparell: obriu l'aplicació, Menú › Llicència,"
     +" enganxeu-la sencera i Desa. No cal cobertura, i es desa només en aquell aparell, de manera"
     +" que s'ha de fer un cop a cada telèfon o ordinador.\n\nEl vostre nom sortirà al peu de cada"
     +" informe.\n\nSalutacions,\n","Text del correu copiat.")
@@ -357,7 +430,7 @@ $("reg").addEventListener("click",function(e){
   $("r").dispatchEvent(new Event("change"));
   if($("r").value!=="own")allSync();
   $("f").value=f.filter(function(k){return k!=="*"&&!MODS.some(function(m){return m[0]===k})}).join(", ");
-  say("mkSt","Dades de la llicència de "+(r.n||"—")+" ("+roleWords(r.r)+") carregades: canvia el que calgui i genera-la. L'anterior segueix valent fins que caduqui.","good");
+  say("mkSt","Dades de la llicència de "+(r.n||"—")+" ("+roleWords(r.r)+") carregades: canvia el que calgui i genera-la, o genera la parella si és d'una empresa. L'anterior segueix valent fins que caduqui.","good");
   $("n").scrollIntoView({behavior:"smooth",block:"center"});
 });
 $("csv").addEventListener("click",function(){

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Hj2hXPSaqktZoRfskrGEVP0SaG+YP9u+LPMaOp7V5NE=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-DH8tx0ZAJCxnMwI1AsBYpk7Zvp2Zwb4QlLCYzY87NtU=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -315,6 +315,47 @@ textarea{resize:none;line-height:1.4}
 .media-modal video{max-width:95vw;max-height:90vh;border-radius:6px}
 .media-close{position:fixed;top:12px;right:12px;z-index:201;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .media-name{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:11px;font-family:monospace;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:20px;pointer-events:none;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-acts{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:201;display:flex;gap:8px;cursor:default}
+.media-acts button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:rgba(11,22,38,.82);color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.media-acts button.pri{background:#7FAEFF;border-color:#7FAEFF;color:#0B1626}
+/* drawing on a photo (2026-12-06): always dark, like any picture editor */
+#mkBack{position:fixed;inset:0;z-index:210;background:#050B14;display:flex;flex-direction:column;color:#F1F5FB;touch-action:none;-webkit-user-select:none;user-select:none}
+#mkTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#13233B;border-bottom:1px solid #3A5378}
+#mkTop span{font-size:14px;font-weight:600;color:#B4C0D2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-tb{min-height:44px;padding:0 14px;border:0;background:none;color:#F1F5FB;font-size:15px;font-family:inherit;cursor:pointer;border-radius:10px;flex:none}
+.mk-tb.pri{background:#7FAEFF;color:#0B1626;font-weight:700;padding:0 20px}
+.mk-tb:disabled{opacity:.5}
+#mkMain{flex:1;min-height:0;display:flex;flex-direction:column}
+#mkCol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+#mkStage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#mkBox{position:relative;flex:none}
+#mkImg{display:block;width:100%;height:100%;pointer-events:none}
+#mkSvg{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mkTxt{flex:none;display:none;gap:6px;padding:8px;background:#13233B;border-top:1px solid #3A5378}
+#mkTxt input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #3A5378;background:#0B1626;color:#F1F5FB;font-family:inherit;-webkit-user-select:text;user-select:text}
+#mkBar{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#13233B;border-top:1px solid #3A5378}
+#mkTools{display:flex;gap:6px}
+.mk-t{flex:1 1 0;min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#1B304F;border:1.5px solid #3A5378;border-radius:12px;color:#F1F5FB;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;padding:0}
+.mk-t.on{background:rgba(127,174,255,.18);border-color:#7FAEFF;color:#7FAEFF}
+.mk-t svg,.mk-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#mkRow{display:flex;align-items:center;gap:4px}
+#mkRow .mk-sp{flex:1}
+.mk-c{width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid transparent;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mk-c.on{border-color:#7FAEFF}
+.mk-c i{width:26px;height:26px;border-radius:50%;border:2px solid #0B1626;box-shadow:0 0 0 1.5px #C5D0E0;display:block;pointer-events:none}
+.mk-i{width:48px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#1B304F;border:1.5px solid #3A5378;border-radius:10px;color:#F1F5FB;cursor:pointer;padding:0}
+.mk-i:disabled{opacity:.4;cursor:default}
+#mkHint{font-size:12px;line-height:1.4;color:#B4C0D2}
+@media(min-width:820px) and (min-aspect-ratio:1/1){
+  #mkMain{flex-direction:row}
+  #mkBar{order:-1;width:112px;box-sizing:border-box;border-top:0;border-right:1px solid #3A5378;align-items:center;overflow:auto;padding:10px 8px}
+  #mkTools{flex-direction:column;width:100%}
+  .mk-t{flex:none;height:60px}
+  #mkRow{flex-wrap:wrap;justify-content:center;gap:2px}
+  #mkRow .mk-sp{display:none}
+  .mk-i{width:46px;margin-top:6px}
+  #mkHint{display:none}
+}
 /* empty */
 .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center;color:var(--tx2)}
 .empty-icon{font-size:44px;opacity:.3}
@@ -2578,6 +2619,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button class="btn-sm" id="drawNext" style="padding:6px 14px;font-size:15px">&#9654;</button>
         <input type="text" id="drawGoto" placeholder="pàg" style="width:48px;font-size:12px;padding:4px 6px" inputmode="numeric">
         <button class="btn-sm" id="drawGotoBtn">Vés</button>
+        <button class="btn-sm" id="drawMk" title="Dibuixa damunt d'aquest full: queda als adjunts de l'entrada, com una foto">&#9998; Dibuixa</button>
         <span id="drawZoomBox" style="margin-left:auto;display:flex;gap:4px;align-items:center">
           <button class="btn-sm" id="drawZoomOut" style="padding:6px 12px;font-size:15px">&minus;</button>
           <button class="btn-sm" id="drawZoomLbl" title="Restableix el zoom (ajusta a l'amplada)" style="min-width:52px;font-size:12px">100%</button>
@@ -2734,6 +2776,45 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     <div class="media-name" id="mediaName" style="display:none"></div>
     <div id="mediaVidSt" style="display:none;color:#e5e7eb;font-size:13px;text-align:center;margin-top:10px;max-width:90vw"></div>
     <a id="mediaDrive" href="#" target="_blank" rel="noopener" class="btn-sm" style="display:none;margin-top:10px;text-decoration:none">&#8599; Obre'l a Drive</a>
+    <div class="media-acts" id="mediaActs" style="display:none">
+      <button type="button" class="pri" id="mediaDraw" title="Dibuixa fletxes, rodones i text damunt la foto; l'original es guarda sense tocar">&#9998; Dibuixa</button>
+      <button type="button" id="mediaOrig" title="Canvia entre la foto amb les marques i l'original">Original</button>
+    </div>
+  </div>
+
+  <!-- Drawing on a photo (2026-12-06 · 1): arrows, circles, boxes, a pencil and
+       text over an entry's photo or a sheet of the manual. See mkOpen. -->
+  <div id="mkBack" role="dialog" aria-modal="true" aria-label="Dibuixa sobre la foto" style="display:none">
+    <div id="mkTop">
+      <button type="button" class="mk-tb" id="mkCancel">Cancel&middot;la</button>
+      <span>Dibuixa sobre la foto</span>
+      <button type="button" class="mk-tb pri" id="mkSave">Desa</button>
+    </div>
+    <div id="mkMain">
+      <div id="mkCol">
+        <div id="mkStage" data-noui><div id="mkBox"><img id="mkImg" alt="" draggable="false"><svg id="mkSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg></div></div>
+        <div id="mkTxt"><input type="text" id="mkTxtIn" maxlength="60" placeholder="Text de l'etiqueta" autocomplete="off"><button type="button" class="mk-tb pri" id="mkTxtOk">D'acord</button></div>
+      </div>
+      <div id="mkBar">
+        <div id="mkTools">
+          <button type="button" class="mk-t" data-t="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><path d="M10 5h9v9"/></svg><span>Fletxa</span></button>
+          <button type="button" class="mk-t" data-t="o"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Rodona</span></button>
+          <button type="button" class="mk-t" data-t="r"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><span>Quadre</span></button>
+          <button type="button" class="mk-t" data-t="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg><span>Llapis</span></button>
+          <button type="button" class="mk-t" data-t="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v13"/></svg><span>Text</span></button>
+        </div>
+        <div id="mkRow">
+          <button type="button" class="mk-c" data-c="r" aria-label="Vermell"><i style="background:#FF3B30"></i></button>
+          <button type="button" class="mk-c" data-c="y" aria-label="Groc"><i style="background:#FFD60A"></i></button>
+          <button type="button" class="mk-c" data-c="w" aria-label="Blanc"><i style="background:#FFFFFF"></i></button>
+          <button type="button" class="mk-c" data-c="b" aria-label="Blau"><i style="background:#2F80FF"></i></button>
+          <span class="mk-sp"></span>
+          <button type="button" class="mk-i" id="mkUndo" aria-label="Desf&eacute;s" title="Desf&eacute;s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+          <button type="button" class="mk-i" id="mkDel" aria-label="Treu la figura triada" title="Treu la figura triada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+        <div id="mkHint">Tria una figura i arrossega damunt la foto. Toca una figura feta per moure-la, canviar-li la mida o el color, o treure-la.</div>
+      </div>
+    </div>
   </div>
 
   <!-- The app's own camera: where a file input cannot open one (Windows) -->
@@ -4311,7 +4392,7 @@ async function syncSessionToDrive(token,sess){
       if(img.type==="video"){if(!img.driveId&&!img.qid)res.missingVideos++;continue}
       if(img.driveId||!img.data)continue;
       if(img.qid&&mqHere[img.qid]){setTimeout(mqFlush,0);continue}    // its original waits in this device's queue: that goes up, not the reduced copy
-      var blob=dataUrlToBlob(img.data);if(!blob)continue;
+      var blob=dataUrlToBlob(img.orig||img.data);if(!blob)continue;   // a marked photo: its original (see mkSet)
       var isAudio=img.type==="audio";
       var kind=isAudio?"audio":"photos";
       var kindId=folderId?await driveFolder(token,kind,folderId):null;if(!kindId)continue;
@@ -6694,6 +6775,18 @@ function shotBaseOf(page){
 // the first part picked off it and every part after that only repaints the
 // marks over the copy already in hand. The entry cannot be saved while this is
 // running (busy), so what is on the sheet reaches the report with it.
+// the parts picked off a sheet, painted on its shot (also for mkFromSheet)
+function shotPaintMarks(ctx,cv,page,man){
+  viewerMarks.forEach(function(m){
+    if(m.p!==page||(m.m||"")!==man)return;
+    var b=markRect(m,cv.width,cv.height),r=Math.min(b.w,b.h)*.3;
+    ctx.fillStyle=MARK_FILL;ctx.strokeStyle=MARK_COL;ctx.lineWidth=Math.max(1,b.h*.09);
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(b.x,b.y,b.w,b.h,r);
+    else{ctx.moveTo(b.x+r,b.y);ctx.arcTo(b.x+b.w,b.y,b.x+b.w,b.y+b.h,r);ctx.arcTo(b.x+b.w,b.y+b.h,b.x,b.y+b.h,r);ctx.arcTo(b.x,b.y+b.h,b.x,b.y,r);ctx.arcTo(b.x,b.y,b.x+b.w,b.y,r);ctx.closePath()}
+    ctx.fill();ctx.stroke();
+  });
+}
 var shotSeq=0;
 async function captureDrawingShot(){
   if(!viewerDoc||!viewerPickMode||viewerPickPurpose!=="part")return;
@@ -6707,15 +6800,7 @@ async function captureDrawingShot(){
     cv.width=base.width;cv.height=base.height;
     var ctx=cv.getContext("2d");
     ctx.drawImage(base,0,0);
-    viewerMarks.forEach(function(m){
-      if(m.p!==page||(m.m||"")!==man)return;
-      var b=markRect(m,cv.width,cv.height),r=Math.min(b.w,b.h)*.3;
-      ctx.fillStyle=MARK_FILL;ctx.strokeStyle=MARK_COL;ctx.lineWidth=Math.max(1,b.h*.09);
-      ctx.beginPath();
-      if(ctx.roundRect)ctx.roundRect(b.x,b.y,b.w,b.h,r);
-      else{ctx.moveTo(b.x+r,b.y);ctx.arcTo(b.x+b.w,b.y,b.x+b.w,b.y+b.h,r);ctx.arcTo(b.x+b.w,b.y+b.h,b.x,b.y+b.h,r);ctx.arcTo(b.x,b.y+b.h,b.x,b.y,r);ctx.arcTo(b.x,b.y,b.x+b.w,b.y,r);ctx.closePath()}
-      ctx.fill();ctx.stroke();
-    });
+    shotPaintMarks(ctx,cv,page,man);
     var blob=await new Promise(function(res){cv.toBlob(res,"image/jpeg",.85)});
     // a slower shot must not land on top of a newer one
     // ...nor on the sheet of another manual, if the viewer has moved on to one
@@ -6738,11 +6823,14 @@ function putDrawingShot(page,file,tgt){
     var sess=sessions.find(function(x){return x.id===aid});
     if(list[at].driveId&&sess)queueTrash(sess.id,[list[at].driveId]);
     if(list[at].qid&&tgt==="pend")mqDrop(list[at].qid);    // and leaves the queue (in an edit the saved entry may still carry it)
+    // what was drawn on the sheet by hand stays on its new state (see mkSet)
+    if(mkHas(list[at])){img.marks=list[at].marks;img.mkAt=now();if(list[at].mkId)img.mkId=list[at].mkId}
     list[at]=img;
   } else list.push(img);
   B.set(list);renderThumbs(tgt);
   B.busy(1);
-  makeLocalImageData(file).then(function(d){img.data=d;B.busy(-1);renderThumbs(tgt)});
+  return makeLocalImageData(file).then(function(d){img.data=d;return mkHas(img)?mkBake(img):null})
+    .then(function(){B.busy(-1);renderThumbs(tgt)},function(){B.busy(-1)});
 }
 // The shots go up on closing the viewer, not on every part picked: a drawing
 // is read for several parts at a time and only its last state is kept.
@@ -7643,6 +7731,7 @@ function syncTick(force){
   flushTrash();
   flushPendingReports();
   mqFlush();
+  mkSync();
   exReadPending();
   exRenamePass();
 }
@@ -7660,7 +7749,7 @@ function scheduleSync(){
   setInterval(syncTimer,30000);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncTick()});
   window.addEventListener("focus",function(){syncTick()});
-  window.addEventListener("online",function(){flushPendingReports();mqFlush();exReadPending();libsAsk(true)});
+  window.addEventListener("online",function(){flushPendingReports();mqFlush();mkSync();exReadPending();libsAsk(true)});
   document.addEventListener("focusout",function(){
     setTimeout(function(){if(redrawPending&&!hasUnsaved()){redrawPending=false;renderAll()}},0);
   });
@@ -7944,7 +8033,7 @@ function openAttachment(img){
       :!img.driveId&&isLoggedIn?uiT("Aquest vídeo no és a Drive: la visita es va importar d'un ZIP que no el portava. Torna a importar el ZIP de la visita (⇧ Importa): si el vídeo encara és a Drive, també a la paperera, l'app el recupera.")
       :uiT("El vídeo és a Drive. Inicia la sessió per reproduir-lo."));return}
     openDriveVideo(img.driveId,img.name);
-  } else if(img.data)openMedia(img.data,"image",img.name);
+  } else if(img.data){openMedia(img.data,"image",img.name);mediaActsFor(img)}
 }
 function logImgAt(e,t){
   var list=t.dataset.fix?((e.fix&&e.fix.images)||[]):(e.images||[]);
@@ -8387,7 +8476,7 @@ var MB={
 // A video has no local copy at all, only its poster, so there it really is gone.
 function fileFromLocal(img){
   if(!img||!img.data||img.type==="video")return null;
-  var b=dataUrlToBlob(img.data);if(!b)return null;
+  var b=dataUrlToBlob(img.orig||img.data);if(!b)return null;   // a marked photo: its original (see mkSet)
   var nm=img.name||((img.type==="audio"?"voice_":"photo_")+uid()+(img.type==="audio"?".webm":".jpg"));
   try{return new File([b],nm,{type:b.type||(img.type==="audio"?"audio/webm":"image/jpeg")})}catch(e){return b}
 }
@@ -8504,6 +8593,7 @@ function rNames(bk){
     inp.addEventListener("change",function(){
       var n=inp.value.trim();if(!n||n===img.name)return;
       var old=img.name;img.name=n;img.userNamed=true;img.autoName=false;
+      if(img.mkId)driveRename(img.mkId,mkName(n));
       if(img.driveId){st.textContent="⟳";driveRename(img.driveId,n).then(function(ok){st.textContent=ok?"✓":"✗";if(!ok){img.name=old;inp.value=old}scheduleSave()})}
       else scheduleSave();
     });
@@ -9545,6 +9635,7 @@ function autoNameMedia(list,base,force){
     if(im.name===nm)return;
     im.name=nm;im.autoName=true;n++;
     if(im.driveId)driveRename(im.driveId,nm);
+    if(im.mkId)driveRename(im.mkId,mkName(nm));
   });
   return n;
 }
@@ -9729,9 +9820,9 @@ function saveEdit(){
     var b2=$$("eSave");if(b2){b2.disabled=false;b2.innerHTML="✓ Desa els canvis"}
     var pts=earliestTs(eImgs);
     // Attachments dropped in this edit: out of the entry, and out of Drive.
-    var kept={};eImgs.concat(fixOn?fImgs:[]).forEach(function(im){if(im.driveId)kept[im.driveId]=1});
+    var kept={};mkIdsOf(eImgs.concat(fixOn?fImgs:[])).forEach(function(id){kept[id]=1});
     var had=((entry0&&entry0.images)||[]).concat((entry0&&entry0.fix&&entry0.fix.images)||[]);
-    queueTrash(aid,had.map(function(im){return im.driveId}).filter(function(id){return id&&!kept[id]}));
+    queueTrash(aid,mkIdsOf(had).filter(function(id){return !kept[id]}));
     sessions=sessions.map(function(s){if(s.id!==aid)return s;return Object.assign({},s,{entries:sortEntries((s.entries||[]).map(function(en){if(en.id!==entId)return en;var up=Object.assign({},en,{text:captText,severity:newSev,tag:newTag,images:eImgs.slice(),parts:eParts.slice(),editedAt:now()});
       if(newInt)up.intern=true;else delete up.intern;
       var cl=($$("eCloses")&&$$("eCloses").value)||"";
@@ -9768,7 +9859,7 @@ function delEntry(entryId){
   if(!confirm(uiT("Vols eliminar aquesta entrada? No es pot desfer.")))return;
   var act=sessions.find(function(s){return s.id===aid});
   var gone=act&&(act.entries||[]).find(function(en){return en.id===entryId});
-  queueTrash(aid,((gone&&gone.images)||[]).concat((gone&&gone.fix&&gone.fix.images)||[]).map(function(im){return im.driveId}));
+  queueTrash(aid,mkIdsOf(((gone&&gone.images)||[]).concat((gone&&gone.fix&&gone.fix.images)||[])));
   sessions=sessions.map(function(s){if(s.id!==aid)return s;return Object.assign({},s,{entries:(s.entries||[]).filter(function(en){return en.id!==entryId})})});
   scheduleSave();renderAll();
 }
@@ -10208,7 +10299,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-05 · 2";
+var APP_VERSION="2026-12-06 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -11187,6 +11278,7 @@ $$("mediaVid").addEventListener("error",function(){
 });
 function openMedia(src,type,name){
   var mi=$$("mediaImg"),mv=$$("mediaVid"),mn=$$("mediaName");
+  mediaActsOff();
   $$("mediaVidSt").style.display="none";if(type!=="video"||src)$$("mediaDrive").style.display="none";
   if(type==="video"){mi.style.display="none";if(src){mv.src=src;mv.style.display="block"}}
   else{mv.pause();mv.style.display="none";mi.src=src;mi.style.display="block"}
@@ -11195,6 +11287,7 @@ function openMedia(src,type,name){
 }
 function closeMedia(){
   $$("mediaModal").style.display="none";
+  mediaActsOff();
   if(vidAbort){try{vidAbort.abort()}catch(e){}vidAbort=null}
   $$("mediaVidSt").style.display="none";$$("mediaDrive").style.display="none";
   var mv=$$("mediaVid");mv.pause();mv.removeAttribute("src");mv.load();mv.style.display="none";
@@ -11203,6 +11296,603 @@ function closeMedia(){
 $$("mediaModal").addEventListener("click",function(e){if(e.target.id!=="mediaVid"&&e.target.id!=="mediaDrive")closeMedia()});
 $$("mediaVid").addEventListener("click",function(e){e.stopPropagation()});
 $$("mediaClose").addEventListener("click",function(e){e.stopPropagation();closeMedia()});
+
+// ── DRAWING ON A PHOTO (2026-12-06 · 1) ──────────────────────────────────────
+// The user: "Voldria, sobre la foto/dibuix poder dibuixar. Voldria figures
+// establertes com fletxes o rodones per poder assenyalar zones o detalls." Of
+// the three proposals on the board he chose B: five figures (arrow, circle,
+// box, pencil, text), four colours, and a figure already made can be chosen
+// to move it, resize it, recolour it or take it out.
+// HOW A MARKED PHOTO IS KEPT. An attachment is `{data, name, driveId…}`, and
+// `data` (the reduced copy inside the visit) is what every screen and every
+// report shows. So a marked photo keeps:
+//   · `marks`  the figures, as data — fractions of the picture, so they can be
+//              opened and corrected again, and never lose sharpness;
+//   · `orig`   the reduced copy WITHOUT marks: what `data` was;
+//   · `data`   the picture with the marks painted in (mkRender). Nothing that
+//              shows a photo had to change: thumbnails, the viewer, the cards
+//              and the three reports all show the marked one by themselves;
+//   · `mkAt`   when the marks last changed; `mkId` / `mkUp` the marked copy in
+//              the visit's Drive folder and which state of the marks it holds.
+// The ORIGINAL is never touched: the full-size file on Drive stays as it was
+// taken, and wherever the app sends "the photo" from the copy inside the visit
+// (fileFromLocal, syncSessionToDrive, the ZIP) it sends `orig`.
+// Taking every mark out puts `data` back and removes the rest.
+// A change of marks is a change of the entry: the entry is replaced by a new
+// object (stamped and merged like any edit, see stampParts) and says "editat".
+var MK_COL={r:"#FF3B30",y:"#FFD60A",w:"#FFFFFF",b:"#2F80FF"},MK_SW=.01,MK_TZ=.045;
+var MK_FONT="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+function mkHalo(c){return c==="w"?"#10151C":"#FFFFFF"}
+function mkN(v){return Math.round(v*10)/10}
+function mkHas(img){return !!(img&&img.marks&&img.marks.length)}
+function mkGeom(m,W,H){var q=[],p=m.p||[];for(var i=0;i+1<p.length;i+=2)q.push(p[i]*W,p[i+1]*H);return q}
+// the arrow's head: where the shaft ends, and the two other corners
+function mkHead(q,sw){
+  var a=Math.atan2(q[3]-q[1],q[2]-q[0]),len=Math.hypot(q[2]-q[0],q[3]-q[1]),L=Math.min(sw*3.6,len*.6),hw=L*.55;
+  var bx=q[2]-L*Math.cos(a),by=q[3]-L*Math.sin(a);
+  return {bx:bx,by:by,x1:bx+hw*Math.cos(a+Math.PI/2),y1:by+hw*Math.sin(a+Math.PI/2),x2:bx+hw*Math.cos(a-Math.PI/2),y2:by+hw*Math.sin(a-Math.PI/2)};
+}
+function mkTW(s,fs){
+  try{var c=mkTW.c||(mkTW.c=document.createElement("canvas").getContext("2d"));c.font="700 "+fs+"px "+MK_FONT;return c.measureText(s||"").width}
+  catch(e){return String(s||"").length*fs*.6}
+}
+// the box a figure takes up, in pixels of a W×H picture
+function mkBoxOf(m,W,H){
+  var q=mkGeom(m,W,H);
+  if(m.t==="x"){var fs=(m.z||MK_TZ)*Math.max(W,H);return [q[0],q[1]-fs*.82,q[0]+mkTW(m.s,fs),q[1]+fs*.24]}
+  var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(var i=0;i<q.length;i+=2){x0=Math.min(x0,q[i]);x1=Math.max(x1,q[i]);y0=Math.min(y0,q[i+1]);y1=Math.max(y1,q[i+1])}
+  return [x0,y0,x1,y1];
+}
+// The figures painted on a canvas (what is kept and printed) and written as
+// SVG (what the editor shows while they are being made): the same geometry,
+// each with a rim of the opposite tone so it reads on a dark or a light photo.
+function mkPaint(ctx,marks,W,H){
+  var M=Math.max(W,H),sw=M*MK_SW;
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+  (marks||[]).forEach(function(m){
+    var q=mkGeom(m,W,H),col=MK_COL[m.c]||MK_COL.r,hal=mkHalo(m.c);
+    if(m.t==="x"){
+      var fs=(m.z||MK_TZ)*M;
+      ctx.font="700 "+fs+"px "+MK_FONT;ctx.textBaseline="alphabetic";
+      ctx.lineWidth=fs*.22;ctx.strokeStyle=hal;ctx.strokeText(m.s||"",q[0],q[1]);
+      ctx.fillStyle=col;ctx.fillText(m.s||"",q[0],q[1]);
+      return;
+    }
+    var hd=m.t==="a"?mkHead(q,sw):null;
+    function path(){
+      ctx.beginPath();
+      if(m.t==="a"){ctx.moveTo(q[0],q[1]);ctx.lineTo(hd.bx,hd.by)}
+      else if(m.t==="o")ctx.ellipse((q[0]+q[2])/2,(q[1]+q[3])/2,Math.abs(q[2]-q[0])/2,Math.abs(q[3]-q[1])/2,0,0,Math.PI*2);
+      else if(m.t==="r")ctx.rect(Math.min(q[0],q[2]),Math.min(q[1],q[3]),Math.abs(q[2]-q[0]),Math.abs(q[3]-q[1]));
+      else{ctx.moveTo(q[0],q[1]);for(var i=2;i<q.length;i+=2)ctx.lineTo(q[i],q[i+1]);if(q.length===2)ctx.lineTo(q[0]+.01,q[1])}
+    }
+    function head(){ctx.beginPath();ctx.moveTo(q[2],q[3]);ctx.lineTo(hd.x1,hd.y1);ctx.lineTo(hd.x2,hd.y2);ctx.closePath()}
+    ctx.strokeStyle=hal;ctx.lineWidth=sw*1.7;path();ctx.stroke();
+    if(hd){head();ctx.lineWidth=sw*.7;ctx.stroke()}
+    ctx.strokeStyle=col;ctx.lineWidth=sw;path();ctx.stroke();
+    if(hd){head();ctx.fillStyle=col;ctx.fill()}
+  });
+  ctx.restore();
+}
+function mkSvgOf(marks,W,H){
+  var M=Math.max(W,H),sw=M*MK_SW,o="";
+  (marks||[]).forEach(function(m){
+    var q=mkGeom(m,W,H),col=MK_COL[m.c]||MK_COL.r,hal=mkHalo(m.c);
+    if(m.t==="x"){
+      var fs=(m.z||MK_TZ)*M;
+      o+="<text x=\""+mkN(q[0])+"\" y=\""+mkN(q[1])+"\" font-family=\""+MK_FONT+"\" font-size=\""+mkN(fs)+"\" font-weight=\"700\" fill=\""+col+"\" stroke=\""+hal
+        +"\" stroke-width=\""+mkN(fs*.22)+"\" paint-order=\"stroke\" stroke-linejoin=\"round\">"+esc(m.s||"")+"</text>";
+      return;
+    }
+    var hd=m.t==="a"?mkHead(q,sw):null,sh;
+    if(m.t==="a")sh="<path d=\"M"+mkN(q[0])+" "+mkN(q[1])+"L"+mkN(hd.bx)+" "+mkN(hd.by)+"\"";
+    else if(m.t==="o")sh="<ellipse cx=\""+mkN((q[0]+q[2])/2)+"\" cy=\""+mkN((q[1]+q[3])/2)+"\" rx=\""+mkN(Math.abs(q[2]-q[0])/2)+"\" ry=\""+mkN(Math.abs(q[3]-q[1])/2)+"\"";
+    else if(m.t==="r")sh="<rect x=\""+mkN(Math.min(q[0],q[2]))+"\" y=\""+mkN(Math.min(q[1],q[3]))+"\" width=\""+mkN(Math.abs(q[2]-q[0]))+"\" height=\""+mkN(Math.abs(q[3]-q[1]))+"\"";
+    else sh="<polyline points=\""+q.map(mkN).join(" ")+(q.length===2?" "+mkN(q[0]+.01)+" "+mkN(q[1]):"")+"\"";
+    var at=" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"";
+    var hp=hd?"<path d=\"M"+mkN(q[2])+" "+mkN(q[3])+"L"+mkN(hd.x1)+" "+mkN(hd.y1)+"L"+mkN(hd.x2)+" "+mkN(hd.y2)+"Z\"":"";
+    o+=sh+at+" stroke=\""+hal+"\" stroke-width=\""+mkN(sw*1.7)+"\"/>";
+    if(hd)o+=hp+" fill=\"none\" stroke-linejoin=\"round\" stroke=\""+hal+"\" stroke-width=\""+mkN(sw*.7)+"\"/>";
+    o+=sh+at+" stroke=\""+col+"\" stroke-width=\""+mkN(sw)+"\"/>";
+    if(hd)o+=hp+" fill=\""+col+"\"/>";
+  });
+  return o;
+}
+// The picture `base` with the marks painted in, as a JPEG data URL (null if it
+// cannot be made). White under it: a PNG with holes would come out black.
+function mkRender(base,marks){
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
+        var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+        x.drawImage(im,0,0);mkPaint(x,marks,c.width,c.height);
+        res(c.toDataURL("image/jpeg",LOCAL_IMG_QUALITY));
+      }catch(e){res(null)}
+    };
+    im.onerror=function(){res(null)};
+    im.src=base;
+  });
+}
+// A picture that carries marks, painted again from its original (a sheet of
+// the manual whose shot has just been made anew: see putDrawingShot).
+async function mkBake(img){
+  var base=img&&(img.orig||img.data);
+  if(!mkHas(img)||typeof base!=="string")return false;
+  var d=await mkRender(base,img.marks);
+  if(!d)return false;
+  img.orig=base;img.data=d;
+  return true;
+}
+// The marked copy's name on Drive: the photo's, plus _marcada (as the
+// resolution's files say _resolt).
+function mkName(name){
+  var m=/^(.*?)(\.[A-Za-z0-9]{2,5})?$/.exec(String(name||""));
+  return ((m&&m[1])||"foto")+"_marcada.jpg";
+}
+// every Drive file a list of attachments owns: the photo and its marked copy
+function mkIdsOf(list){var o=[];(list||[]).forEach(function(im){if(im){o.push(im.driveId);o.push(im.mkId)}});return o.filter(Boolean)}
+function mkWrap(e,t){
+  var up=Object.assign({},e,{images:(e.images||[]).slice()});
+  if(e.fix)up.fix=Object.assign({},e.fix,{images:(e.fix.images||[]).slice()});
+  if(t)up.editedAt=t;
+  return up;
+}
+// The picture belongs to a saved entry: that entry is a new object now, so the
+// change is stamped, saved and merged. False: it is still being composed (the
+// composer, or a photo just added in the edit window) and goes with its entry.
+function mkTouch(img){
+  var hit=null;
+  sessions.forEach(function(s){(s.entries||[]).forEach(function(e){if(!hit&&entryMedia(e).indexOf(img)>=0)hit={s:s.id,e:e.id}})});
+  if(!hit)return false;
+  var t=now();
+  sessions=sessions.map(function(s){
+    if(s.id!==hit.s)return s;
+    return Object.assign({},s,{updatedAt:t,entries:(s.entries||[]).map(function(e){return e.id===hit.e?mkWrap(e,t):e})});
+  });
+  scheduleSave();
+  return true;
+}
+function mkRepaint(){
+  try{renderThumbs("pend")}catch(e){}
+  if(editingId){try{renderThumbs("edit");if(fixOn)renderThumbs("fix")}catch(e){}}
+  try{if(hasUnsaved())renderLogArea();else renderAll()}catch(e){}
+}
+// The marks of a picture, set. True when done.
+async function mkSet(img,marks,base){
+  base=base||img.orig||img.data;
+  if(marks&&marks.length){
+    var d=await mkRender(base,marks);
+    if(!d)return false;
+    img.orig=base;img.data=d;img.marks=marks;
+  }else{
+    if(!img.marks)return true;
+    img.data=base;delete img.orig;delete img.marks;
+  }
+  img.mkAt=now();
+  mkTouch(img);
+  mkRepaint();
+  setTimeout(mkSync,1500);
+  return true;
+}
+// THE MARKED COPY ON DRIVE. Beside the original, in the visit's photos folder,
+// goes "<name>_marcada.jpg": the picture as the report shows it, for whoever
+// wants to send it on its own. It is made from what the visit holds (`data`),
+// so it needs no queue of its own: at every sync, any marked photo of a saved
+// entry whose copy is not the current one (`mkUp` is not `mkAt`) is sent. The
+// same Drive file is written over while there is one (`mkId`); a photo left
+// without marks sends its copy to the Drive trash. The entry is replaced by a
+// new object so the id travels with it, but its `editedAt` and the visit's
+// `updatedAt` are left alone: nothing the report shows has changed.
+var mkBusy=false;
+async function mkPut(token,id,blob){
+  try{
+    var r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(id)+"?uploadType=media&fields=id,name,trashed",
+      {method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"image/jpeg"},body:blob});
+    if(r.status===404)return {gone:true};
+    if(!r.ok)return null;
+    var j=await r.json();
+    return j.trashed?{gone:true}:{id:j.id||id,name:j.name||""};
+  }catch(e){return null}
+}
+async function mkSync(){
+  if(mkBusy||!isLoggedIn||navigator.onLine===false||tokenStale())return;
+  mkBusy=true;
+  try{
+    var token=await ensureToken();if(!token)return;
+    var ch={},n=0,list=sessions.slice();
+    function note(sid,eid){(ch[sid]||(ch[sid]={}))[eid]=1;n++}
+    for(var i=0;i<list.length;i++){
+      var sid=list[i]&&list[i].id,es=(list[i]&&list[i].entries)||[];
+      for(var j=0;j<es.length;j++){
+        var ims=entryMedia(es[j]);
+        for(var k=0;k<ims.length;k++){
+          var im=ims[k];
+          if(!im||im.type==="video"||im.type==="audio")continue;
+          if(!mkHas(im)){
+            if(im.mkId){queueTrash(sid,[im.mkId]);delete im.mkId;delete im.mkUp;note(sid,es[j].id)}
+            continue;
+          }
+          if(im.mkUp===im.mkAt||typeof im.data!=="string")continue;
+          var at=im.mkAt,b=dataUrlToBlob(im.data);if(!b)continue;
+          var name=mkName(im.name),id=null;
+          if(im.mkId){
+            var pr=await mkPut(token,im.mkId,b);
+            if(!pr)continue;                       // not this time: the next sync tries again
+            if(pr.id){id=pr.id;if(pr.name!==name)driveRename(id,name)}
+          }
+          if(!id){
+            var f;try{f=new File([b],name,{type:"image/jpeg"})}catch(e){f=b}
+            var sess=sessions.find(function(x){return x.id===sid});if(!sess)continue;
+            var r=await uploadMedia(sess,f,"photos");if(!r)continue;
+            id=r.driveId;
+          }
+          im.mkId=id;im.mkUp=at;note(sid,es[j].id);
+        }
+      }
+    }
+    if(n){
+      sessions=sessions.map(function(x){
+        var c=ch[x.id];if(!c)return x;
+        return Object.assign({},x,{entries:(x.entries||[]).map(function(e){return c[e.id]?mkWrap(e):e})});
+      });
+      isDirty=true;saveLocal();
+      if(saveTimer)clearTimeout(saveTimer);
+      saveTimer=setTimeout(function(){if(isDirty&&isLoggedIn)saveToDrive()},2000);
+    }
+  }catch(e){}
+  finally{mkBusy=false}
+}
+// -- the viewer's two buttons: draw on this photo, and see it without marks --
+var mediaCtx=null;
+function mkCan(img){
+  var a=sessions.find(function(s){return s.id===aid});
+  return !!(img&&a&&a.status==="open"&&img.type!=="video"&&img.type!=="audio"&&typeof (img.orig||img.data)==="string");
+}
+function mediaActsOff(){mediaCtx=null;var a=$$("mediaActs");if(a)a.style.display="none"}
+function mediaActsFor(img){
+  var can=mkCan(img),has=mkHas(img)&&typeof img.orig==="string";
+  mediaCtx={img:img,orig:false};
+  $$("mediaDraw").style.display=can?"":"none";
+  $$("mediaOrig").style.display=has?"":"none";
+  $$("mediaOrig").textContent=uiT("Original");
+  $$("mediaActs").style.display=(can||has)?"flex":"none";
+}
+$$("mediaActs").addEventListener("click",function(e){e.stopPropagation()});
+$$("mediaDraw").addEventListener("click",function(){var c=mediaCtx;if(!c)return;closeMedia();mkOpen(c.img)});
+$$("mediaOrig").addEventListener("click",function(){
+  var c=mediaCtx;if(!c)return;
+  c.orig=!c.orig;
+  $$("mediaImg").src=c.orig?c.img.orig:c.img.data;
+  this.textContent=uiT(c.orig?"Amb marques":"Original");
+});
+// -- the editor --
+// `mk` while it is open: the picture, its size, the figures being worked on
+// (a copy: nothing reaches the photo until Desa), the one chosen, the tool and
+// colour, what to undo, and the drag in hand. Everything a finger does is read
+// in fractions of the picture, so the screen's size never matters.
+var mk=null,mkLast={tool:"a",col:"r"};
+function mkOpen(img,after,onCancel){
+  var base=img&&(img.orig||img.data);
+  if(typeof base!=="string")return;
+  var im=new Image();
+  im.onload=function(){
+    mk={img:img,base:base,W:im.naturalWidth||1,H:im.naturalHeight||1,marks:JSON.parse(JSON.stringify(img.marks||[])),
+        sel:-1,tool:mkLast.tool,col:mkLast.col,undo:[],drag:null,txt:null,busy:false,sc:1,after:after||null,onCancel:onCancel||null};
+    $$("mkImg").src=base;
+    $$("mkSvg").setAttribute("viewBox","0 0 "+mk.W+" "+mk.H);
+    $$("mkTxt").style.display="none";$$("mkSave").disabled=false;
+    $$("mkBack").style.display="flex";
+    mkUI();mkFit();
+  };
+  im.onerror=function(){alert(uiT("No s'ha pogut obrir la foto."))};
+  im.src=base;
+}
+function mkClose(){
+  $$("mkBack").style.display="none";$$("mkTxt").style.display="none";
+  $$("mkImg").removeAttribute("src");$$("mkSvg").innerHTML="";
+  mk=null;
+}
+function mkUI(){
+  if(!mk)return;
+  mkLast={tool:mk.tool,col:mk.col};
+  Array.prototype.forEach.call($$("mkTools").querySelectorAll("[data-t]"),function(b){b.classList.toggle("on",b.dataset.t===mk.tool);b.setAttribute("aria-pressed",b.dataset.t===mk.tool?"true":"false")});
+  Array.prototype.forEach.call($$("mkRow").querySelectorAll("[data-c]"),function(b){b.classList.toggle("on",b.dataset.c===mk.col);b.setAttribute("aria-pressed",b.dataset.c===mk.col?"true":"false")});
+}
+// the picture as large as the room left for it, whole
+function mkFit(){
+  if(!mk)return;
+  var st=$$("mkStage"),aw=st.clientWidth,ah=st.clientHeight;
+  if(!aw||!ah)return;
+  mk.sc=Math.min(aw/mk.W,ah/mk.H)||1;
+  var bx=$$("mkBox");
+  bx.style.width=Math.max(1,Math.floor(mk.W*mk.sc))+"px";bx.style.height=Math.max(1,Math.floor(mk.H*mk.sc))+"px";
+  mkDraw();
+}
+window.addEventListener("resize",function(){if(mk)mkFit()});
+// where the chosen figure can be taken by: an arrow's two ends, the four
+// corners of a circle or a box, the far corner of a text (its size)
+function mkHandles(m){
+  var q=mkGeom(m,mk.W,mk.H);
+  if(m.t==="a")return [[q[0],q[1]],[q[2],q[3]]];
+  if(m.t==="o"||m.t==="r")return [[q[0],q[1]],[q[2],q[1]],[q[0],q[3]],[q[2],q[3]]];
+  if(m.t==="x"){var b=mkBoxOf(m,mk.W,mk.H);return [[b[2],b[3]]]}
+  return [];
+}
+function mkDraw(){
+  if(!mk)return;
+  var W=mk.W,H=mk.H,o=mkSvgOf(mk.marks,W,H),m=mk.marks[mk.sel],k=1/mk.sc;
+  if(m){
+    var b=mkBoxOf(m,W,H),pad=(m.t==="o"||m.t==="r")?0:7*k;
+    if(m.t!=="a"){
+      var bx="<rect x=\""+mkN(b[0]-pad)+"\" y=\""+mkN(b[1]-pad)+"\" width=\""+mkN(b[2]-b[0]+pad*2)+"\" height=\""+mkN(b[3]-b[1]+pad*2)+"\" fill=\"none\"";
+      o+=bx+" stroke=\"#0B1626\" stroke-width=\""+mkN(2.5*k)+"\"/>"+bx+" stroke=\"#fff\" stroke-width=\""+mkN(1.5*k)+"\" stroke-dasharray=\""+mkN(6*k)+" "+mkN(5*k)+"\"/>";
+    }
+    mkHandles(m).forEach(function(h){
+      o+="<rect x=\""+mkN(h[0]-8*k)+"\" y=\""+mkN(h[1]-8*k)+"\" width=\""+mkN(16*k)+"\" height=\""+mkN(16*k)+"\" rx=\""+mkN(3*k)+"\" fill=\"#fff\" stroke=\"#0B1626\" stroke-width=\""+mkN(2*k)+"\"/>";
+    });
+  }
+  $$("mkSvg").innerHTML=o;
+  $$("mkUndo").disabled=!mk.undo.length;
+  $$("mkDel").disabled=!m;
+}
+function mkUndoPush(){mk.undo.push(JSON.stringify(mk.marks));if(mk.undo.length>60)mk.undo.shift()}
+function mkUndo(){if(!mk||!mk.undo.length)return;mk.marks=JSON.parse(mk.undo.pop());mk.sel=-1;mkDraw()}
+function mkPt(e){var r=$$("mkSvg").getBoundingClientRect();return {x:(e.clientX-r.left)/(r.width||1),y:(e.clientY-r.top)/(r.height||1)}}
+function mkCl(v){return Math.max(-.02,Math.min(1.02,v))}
+function mkSegD(px,py,ax,ay,bx,by){
+  var dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?((px-ax)*dx+(py-ay)*dy)/l:0;
+  t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-ax-t*dx,py-ay-t*dy);
+}
+// Is the point (pixels of the picture) on this figure? A line: near it. A
+// circle, a box or a text: anywhere inside too, which is where a finger lands.
+function mkHitOne(m,x,y,tol){
+  var q=mkGeom(m,mk.W,mk.H),i;
+  if(m.t==="a")return mkSegD(x,y,q[0],q[1],q[2],q[3])<=tol;
+  if(m.t==="p"){
+    for(i=0;i+3<q.length;i+=2)if(mkSegD(x,y,q[i],q[i+1],q[i+2],q[i+3])<=tol)return true;
+    return q.length===2&&Math.hypot(x-q[0],y-q[1])<=tol;
+  }
+  var b=mkBoxOf(m,mk.W,mk.H);
+  if(m.t==="o"){
+    var rx=(b[2]-b[0])/2+tol,ry=(b[3]-b[1])/2+tol;
+    return Math.pow((x-(b[0]+b[2])/2)/rx,2)+Math.pow((y-(b[1]+b[3])/2)/ry,2)<=1;
+  }
+  return x>=b[0]-tol&&x<=b[2]+tol&&y>=b[1]-tol&&y<=b[3]+tol;
+}
+// Which figure a tap chooses: a line before anything it crosses, then the
+// smallest thing under the finger (a text inside a big circle can be reached),
+// and of two alike the one drawn last.
+function mkHit(x,y){
+  var tol=14/mk.sc,best=-1,ba=Infinity;
+  mk.marks.forEach(function(m,i){
+    if(!mkHitOne(m,x,y,tol))return;
+    var b=mkBoxOf(m,mk.W,mk.H),a=(m.t==="a"||m.t==="p")?0:Math.max(1,b[2]-b[0])*Math.max(1,b[3]-b[1]);
+    if(a<=ba){ba=a;best=i}
+  });
+  return best;
+}
+function mkHandleAt(x,y){
+  var m=mk.marks[mk.sel];if(!m)return -1;
+  var best=-1,bd=20/mk.sc;
+  mkHandles(m).forEach(function(h,i){var d=Math.hypot(x-h[0],y-h[1]);if(d<=bd){bd=d;best=i}});
+  return best;
+}
+function mkNorm(m){
+  var p=m.p;
+  m.p=[Math.min(p[0],p[2]),Math.min(p[1],p[3]),Math.max(p[0],p[2]),Math.max(p[1],p[3])];
+}
+// A finger down: on a handle of the chosen figure it resizes it, on the chosen
+// figure it moves it, anywhere else it is a tap (choose) or a drag (a new
+// figure of the tool in hand) -- which of the two is only known as it moves.
+function mkDown(e){
+  if(!mk||mk.drag||mk.busy||(e.button!=null&&e.button>0))return;
+  e.preventDefault();
+  if(mk.txt){mkTextApply();return}       // a text being typed: taken as it is, and that is all this tap does
+  try{$$("mkSvg").setPointerCapture(e.pointerId)}catch(x){}
+  var p=mkPt(e),x=p.x*mk.W,y=p.y*mk.H,h=mkHandleAt(x,y);
+  var d={id:e.pointerId,x0:p.x,y0:p.y,cx:e.clientX,cy:e.clientY,moved:false,k:"n",i:-1};
+  if(h>=0){d.k="h";d.h=h;d.i=mk.sel}
+  else if(mk.sel>=0&&mkHitOne(mk.marks[mk.sel],x,y,14/mk.sc)){d.k="m";d.i=mk.sel}
+  if(d.k!=="n")d.o=JSON.parse(JSON.stringify(mk.marks[d.i]));
+  mk.drag=d;
+}
+function mkMove(e){
+  var d=mk&&mk.drag;if(!d||d.id!==e.pointerId)return;
+  e.preventDefault();
+  var p=mkPt(e);
+  if(!d.moved){
+    if(Math.hypot(e.clientX-d.cx,e.clientY-d.cy)<6)return;
+    if(d.k==="n"&&mk.tool==="x")return;              // a text is put with a tap, not dragged out
+    d.moved=true;mkUndoPush();
+    if(d.k==="n"){
+      mk.sel=-1;
+      mk.marks.push(mk.tool==="p"?{t:"p",c:mk.col,p:[d.x0,d.y0]}:{t:mk.tool,c:mk.col,p:[d.x0,d.y0,d.x0,d.y0]});
+      d.i=mk.marks.length-1;
+    }
+  }
+  var m=mk.marks[d.i],x=mkCl(p.x),y=mkCl(p.y);
+  if(!m)return;
+  if(d.k==="n"){
+    if(m.t==="p"){
+      var n=m.p.length;
+      if(n<1600&&Math.hypot((x-m.p[n-2])*mk.W,(y-m.p[n-1])*mk.H)*mk.sc>=3)m.p.push(x,y);
+    }else{m.p[2]=x;m.p[3]=y}
+  }else if(d.k==="m"){
+    var dx=p.x-d.x0,dy=p.y-d.y0;
+    m.p=d.o.p.map(function(v,i){return v+(i%2?dy:dx)});
+  }else if(m.t==="a"){m.p[d.h*2]=x;m.p[d.h*2+1]=y}
+  else if(m.t==="x"){
+    var b=mkBoxOf(d.o,mk.W,mk.H),w0=Math.max(1,b[2]-b[0]),w1=Math.max(w0*.2,x*mk.W-b[0]);
+    m.z=Math.max(.015,Math.min(.25,(d.o.z||MK_TZ)*w1/w0));
+  }else{m.p[d.h%2?2:0]=x;m.p[d.h>1?3:1]=y}
+  mkDraw();
+}
+function mkUp(e){
+  var d=mk&&mk.drag;if(!d||d.id!==e.pointerId)return;
+  mk.drag=null;
+  try{$$("mkSvg").releasePointerCapture(e.pointerId)}catch(x){}
+  if(e.type==="pointercancel"){if(d.moved)mkUndo();else mkDraw();return}
+  var p=mkPt(e),m=mk.marks[d.i];
+  if(!d.moved){
+    if(d.k==="m"&&m&&m.t==="x"){mkTextAsk(d.i);return}       // a tap on the chosen text: type it again
+    if(d.k==="n"){
+      var h=mkHit(p.x*mk.W,p.y*mk.H);
+      if(h<0&&mk.tool==="x"&&mk.sel<0){mkTextAsk(-1,p);return}
+      mk.sel=h;
+    }
+    mkDraw();return;
+  }
+  if(d.k==="n"&&m){
+    // a slip of the finger is not a figure
+    var q=mkGeom(m,mk.W,mk.H),b=mkBoxOf(m,mk.W,mk.H),small;
+    if(m.t==="a")small=Math.hypot(q[2]-q[0],q[3]-q[1])*mk.sc<14;
+    else if(m.t==="p")small=Math.max(b[2]-b[0],b[3]-b[1])*mk.sc<8;
+    else small=(b[2]-b[0])*mk.sc<10||(b[3]-b[1])*mk.sc<10;
+    if(small){mk.marks.pop();mk.undo.pop();m=null}
+  }
+  if(m&&(m.t==="o"||m.t==="r"))mkNorm(m);
+  mkDraw();
+}
+// -- a text: typed in a field under the picture, never straight on it --
+function mkTextAsk(i,p){
+  var inp=$$("mkTxtIn");
+  mk.txt={i:i,p:p||null};
+  inp.value=i>=0?(mk.marks[i].s||""):"";
+  $$("mkTxt").style.display="flex";
+  mkFit();
+  setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},30);
+}
+function mkTextOff(){
+  if(!mk)return;
+  mk.txt=null;$$("mkTxt").style.display="none";
+  try{$$("mkTxtIn").blur()}catch(e){}
+  mkFit();
+}
+function mkTextApply(){
+  var t=mk&&mk.txt;if(!t)return;
+  var s=$$("mkTxtIn").value.replace(/\s+/g," ").trim().slice(0,60);
+  if(t.i>=0){
+    var m=mk.marks[t.i];
+    if(m&&m.t==="x"&&s!==m.s){
+      mkUndoPush();
+      if(s)m.s=s;else{mk.marks.splice(t.i,1);mk.sel=-1}    // emptied: the text goes
+    }
+  }else if(s&&t.p){
+    mkUndoPush();
+    // the tap is the middle of the text, and the text stays inside the picture
+    var fs=MK_TZ*Math.max(mk.W,mk.H),tw=mkTW(s,fs)/mk.W;
+    var x=Math.max(.01,Math.min(.99-tw,t.p.x-tw/2)),y=Math.max(fs/mk.H,Math.min(.985,t.p.y+fs*.3/mk.H));
+    mk.marks.push({t:"x",c:mk.col,p:[x,y],s:s,z:MK_TZ});
+  }
+  mkTextOff();
+}
+async function mkSave(){
+  if(!mk||mk.busy)return;
+  mkTextApply();
+  if(!mk.undo.length){mkClose();return}      // nothing to undo: nothing changed
+  var img=mk.img,after=mk.after;
+  function r4(v){return Math.round(v*1e4)/1e4}
+  var marks=mk.marks.map(function(m){
+    var o={t:m.t,c:m.c,p:m.p.map(r4)};
+    if(m.t==="x"){o.s=m.s;o.z=r4(m.z||MK_TZ)}
+    return o;
+  });
+  mk.busy=true;$$("mkSave").disabled=true;
+  var ok=false;
+  try{ok=await mkSet(img,marks,mk.base)}catch(e){}
+  if(!mk)return;
+  mk.busy=false;$$("mkSave").disabled=false;
+  if(!ok){alert(uiT("No s'ha pogut desar el dibuix."));return}
+  mkClose();
+  if(after)after(img);
+}
+function mkCancel(){
+  if(!mk||mk.busy)return;
+  if(mk.undo.length&&!confirm(uiT("Vols descartar els canvis del dibuix?")))return;
+  var oc=mk.onCancel,img=mk.img;
+  mkClose();
+  if(oc)oc(img);
+}
+(function(){
+  var s=$$("mkSvg");
+  s.addEventListener("pointerdown",mkDown);
+  s.addEventListener("pointermove",mkMove);
+  s.addEventListener("pointerup",mkUp);
+  s.addEventListener("pointercancel",mkUp);
+  $$("mkTools").addEventListener("click",function(e){
+    var b=e.target.closest("[data-t]");if(!b||!mk)return;
+    mkTextApply();
+    mk.tool=b.dataset.t;mk.sel=-1;mkUI();mkDraw();
+  });
+  $$("mkRow").addEventListener("click",function(e){
+    var b=e.target.closest("[data-c]");if(!b||!mk)return;
+    mk.col=b.dataset.c;
+    var m=mk.marks[mk.sel];
+    if(m&&m.c!==mk.col){mkUndoPush();m.c=mk.col}     // with a figure chosen, the colour is that figure's
+    mkUI();mkDraw();
+  });
+  $$("mkUndo").addEventListener("click",function(){if(!mk)return;if(mk.txt)mkTextOff();mkUndo()});
+  $$("mkDel").addEventListener("click",function(){
+    if(!mk||mk.sel<0)return;
+    if(mk.txt)mkTextOff();
+    mkUndoPush();mk.marks.splice(mk.sel,1);mk.sel=-1;mkDraw();
+  });
+  $$("mkTxtOk").addEventListener("click",mkTextApply);
+  $$("mkTxtIn").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();mkTextApply()}
+    else if(e.key==="Escape"){e.preventDefault();mkTextOff()}
+  });
+  $$("mkSave").addEventListener("click",mkSave);
+  $$("mkCancel").addEventListener("click",mkCancel);
+})();
+// -- a sheet of the manual: drawn on like a photo --
+// The sheet on screen is filed with the entry being written (the one in the
+// edit window, else the composer) exactly as picking a part off it does -- one
+// shot per sheet, with the parts already picked painted in -- and the editor
+// opens on that shot. Cancelled before anything was drawn, a shot made only
+// for this is taken out again.
+var mkSheetBusy=false;
+async function mkFromSheet(){
+  if(!viewerDoc||mkSheetBusy)return;
+  var sess=sessions.find(function(s){return s.id===aid});
+  if(!sess||sess.status!=="open"){alert(uiT("La visita és tancada: reobre-la per dibuixar sobre el full."));return}
+  var tgt=editingId?"edit":"pend",page=viewerPage,man=curManId(),B=MB[tgt],fresh=false;
+  drawTarget=tgt;
+  function cur(){return B.get().filter(function(im){return im&&im.drawPage===page&&shotOfCurMan(im)})[0]||null}
+  var img=cur();
+  mkSheetBusy=true;setDrawStatus(uiT("Preparant el full…"));
+  try{
+    if(!img){
+      B.busy(1);
+      try{
+        var base=await shotBaseOf(page),cv=document.createElement("canvas");
+        cv.width=base.width;cv.height=base.height;
+        var ctx=cv.getContext("2d");ctx.drawImage(base,0,0);
+        shotPaintMarks(ctx,cv,page,man);
+        var blob=await new Promise(function(res){cv.toBlob(res,"image/jpeg",.85)});
+        if(blob&&viewerPage===page&&curManId()===man){
+          await putDrawingShot(page,new File([blob],drawingShotName(page),{type:"image/jpeg"}),tgt);
+          fresh=true;
+        }
+      }finally{B.busy(-1)}
+      img=cur();
+    }
+    for(var i=0;img&&!img.data&&i<80;i++)await new Promise(function(r){setTimeout(r,100)});
+  }catch(e){img=null}
+  mkSheetBusy=false;setDrawStatus("");
+  if(!img||!img.data){alert(uiT("No s'ha pogut preparar el full."));return}
+  mkOpen(img,function(){setDrawStatus(uiT("El full marcat és als adjunts de l'entrada."))},
+    function(){
+      if(!fresh||mkHas(img))return;
+      if(img.qid&&tgt==="pend")mqDrop(img.qid);
+      B.set(B.get().filter(function(x){return x!==img}));renderThumbs(tgt);
+    });
+}
+$$("drawMk").addEventListener("click",mkFromSheet);
 
 // ── IMPORT JSON ───────────────────────────────────────────────────────────────
 $$("btnImport").addEventListener("click",function(){$$("importFile").click()});
@@ -20350,7 +21040,7 @@ async function exportSessionZip(s,kind,pick){
       expBusy(uiT("Multimèdia")+" "+(mi+1)+"/"+allMedia.length+"…");
       var mb=token&&im.driveId?await driveBlobById(token,im.driveId):null;
       if(!mb&&im.qid)mb=await mqBlob(im.qid);              // still in this device's queue
-      if(!mb&&im.type!=="video"&&typeof im.data==="string"&&/^data:/.test(im.data)){try{mb=dataUrlToBlob(im.data)}catch(e){}}
+      if(!mb&&im.type!=="video"&&typeof im.data==="string"&&/^data:/.test(im.data)){try{mb=dataUrlToBlob(im.orig||im.data)}catch(e){}}
       if(mb){zip.file(mp,mb);if(im.driveId)inZip[im.driveId]=1}
       else lostMedia.push(im.name);
     }
@@ -25615,6 +26305,37 @@ async function legalOpen(url){
     "Lliga l'element a l'entrada com a informatiu: ni es demana ni es recomana":"Tie the element to the entry as informative: neither ordered nor recommended",
     "A sota de l'entrada (informatiu)":"Below the entry (informative)","Inserit al text":"Written into the text",
     "Dibuixos de la màquina":"Machine drawings"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// drawing on a photo (2026-12-06 · 1)
+(function(){
+  var es={"Dibuixa":"Dibuja","Original":"Original","Amb marques":"Con marcas","Dibuixa sobre la foto":"Dibuja sobre la foto",
+    "Fletxa":"Flecha","Rodona":"Círculo","Quadre":"Recuadro","Llapis":"Lápiz","Text":"Texto",
+    "Vermell":"Rojo","Groc":"Amarillo","Blanc":"Blanco","Blau":"Azul","Desfés":"Deshacer","Treu la figura triada":"Quita la figura elegida",
+    "Text de l'etiqueta":"Texto de la etiqueta",
+    "Tria una figura i arrossega damunt la foto. Toca una figura feta per moure-la, canviar-li la mida o el color, o treure-la.":"Elige una figura y arrastra sobre la foto. Toca una figura hecha para moverla, cambiarle el tamaño o el color, o quitarla.",
+    "Dibuixa fletxes, rodones i text damunt la foto; l'original es guarda sense tocar":"Dibuja flechas, círculos y texto sobre la foto; el original se guarda sin tocar",
+    "Canvia entre la foto amb les marques i l'original":"Cambia entre la foto con las marcas y el original",
+    "Dibuixa damunt d'aquest full: queda als adjunts de l'entrada, com una foto":"Dibuja sobre esta hoja: queda en los adjuntos de la entrada, como una foto",
+    "Vols descartar els canvis del dibuix?":"¿Quieres descartar los cambios del dibujo?",
+    "No s'ha pogut desar el dibuix.":"No se ha podido guardar el dibujo.","No s'ha pogut obrir la foto.":"No se ha podido abrir la foto.",
+    "La visita és tancada: reobre-la per dibuixar sobre el full.":"La visita está cerrada: reábrela para dibujar sobre la hoja.",
+    "Preparant el full…":"Preparando la hoja…","No s'ha pogut preparar el full.":"No se ha podido preparar la hoja.",
+    "El full marcat és als adjunts de l'entrada.":"La hoja marcada está en los adjuntos de la entrada."};
+  var en={"Dibuixa":"Draw","Original":"Original","Amb marques":"With marks","Dibuixa sobre la foto":"Draw on the photo",
+    "Fletxa":"Arrow","Rodona":"Circle","Quadre":"Box","Llapis":"Pencil","Text":"Text",
+    "Vermell":"Red","Groc":"Yellow","Blanc":"White","Blau":"Blue","Desfés":"Undo","Treu la figura triada":"Remove the chosen figure",
+    "Text de l'etiqueta":"Label text",
+    "Tria una figura i arrossega damunt la foto. Toca una figura feta per moure-la, canviar-li la mida o el color, o treure-la.":"Pick a figure and drag over the photo. Tap a figure already made to move it, resize it, recolour it or remove it.",
+    "Dibuixa fletxes, rodones i text damunt la foto; l'original es guarda sense tocar":"Draw arrows, circles and text over the photo; the original is kept untouched",
+    "Canvia entre la foto amb les marques i l'original":"Switch between the photo with the marks and the original",
+    "Dibuixa damunt d'aquest full: queda als adjunts de l'entrada, com una foto":"Draw on this sheet: it stays in the entry's attachments, like a photo",
+    "Vols descartar els canvis del dibuix?":"Discard the changes to the drawing?",
+    "No s'ha pogut desar el dibuix.":"The drawing could not be saved.","No s'ha pogut obrir la foto.":"The photo could not be opened.",
+    "La visita és tancada: reobre-la per dibuixar sobre el full.":"The visit is closed: reopen it to draw on the sheet.",
+    "Preparant el full…":"Preparing the sheet…","No s'ha pogut preparar el full.":"The sheet could not be prepared.",
+    "El full marcat és als adjunts de l'entrada.":"The marked sheet is in the entry's attachments."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

@@ -5330,6 +5330,66 @@ the same plan ("Sí, fes-lo"). In `buildViewerNav`, group `elec`, when the catal
   on the same shape without `elements` and without `stations`. `tools/proves.py`: 50, 0 failures.
   The checker's baseline stays at 135. **Not checked: the real viewer with the real PDF, a phone.**
 
+**Drawing on a photo or on a sheet of the manual (version `2026-12-06 · 1`).** He asked: "Voldria,
+sobre la foto/dibuix poder dibuixar. Voldria figures establertes com fletxes o rodones per poder
+assenyalar zones o detalls. Fes una proposta." Three proposals on a design board (A arrow + circle
+only; B five figures, colours, a made figure can be chosen and corrected; C = B + numbered marks
+with captions under the photo in the report). **He chose B.** C is NOT built and would be a change
+to the report: not to be done unless he asks.
+- **How a marked photo is kept** (comment at "DRAWING ON A PHOTO" in `index.html`). An attachment's
+  `data` is what every screen and report shows, so a marked photo keeps `marks` (the figures as
+  data, fractions of the picture: `t` a/o/r/p/x, `c` r/y/w/b, `p` points, and for a text `s`, `z`),
+  `orig` (the reduced copy without marks: what `data` was) and `data` = the picture with the marks
+  painted in (`mkRender`). **No screen and no report had to change.** `mkAt` = when the marks last
+  changed. Every mark removed: `data` is `orig` again and the rest goes.
+- **The original is never touched.** The full-size file on Drive stays as taken, and the three
+  places that send "the photo" from the copy inside the visit send `orig`: `fileFromLocal`,
+  `syncSessionToDrive` and the ZIP's fallback. **Anything new that uploads or exports a photo from
+  `img.data` must use `img.orig||img.data`.**
+- **The editor** (`#mkBack`, `mkOpen(img,after,onCancel)`): works on a COPY of the marks until
+  Desa; pointer events on an SVG laid over the picture, everything read in fractions of it. A drag
+  from anywhere makes a figure of the tool in hand; a TAP chooses the figure under it (`mkHit`: a
+  line first, then the smallest); the chosen one is moved by dragging it and resized by its
+  handles (`mkHandles`); a colour tapped with a figure chosen recolours it. A figure is NOT chosen
+  after being drawn, on purpose: the next drag starting inside it must draw, not move. Text goes
+  through a field under the picture (`mkTextAsk`). Undo = snapshots of the list; "changed" =
+  "there is something to undo". Always dark. Wide and landscape: the tools go to a rail on the
+  left. No zoom inside the editor (v1).
+- **Where it opens.** The photo viewer (`openAttachment` > `mediaActsFor`): «✎ Dibuixa», and
+  «Original / Amb marques» on a marked photo. Only for an entry's photos (thumbnails of the log,
+  the composer, the edit window, the resolution) -- expenses, counters and test shots open the
+  same viewer without the buttons. Not on a closed visit (`mkCan`); not on videos.
+- **A sheet of the manual**: «✎ Dibuixa» in the drawing viewer's bar (`mkFromSheet`) files the
+  sheet on screen with the entry being written (edit window, else the composer) the way picking a
+  part does (`putDrawingShot`, one shot per sheet) and opens the editor on it. Cancelled with
+  nothing drawn, a shot made only for this is removed. `putDrawingShot` now carries the hand marks
+  over when the shot is made anew (a part picked later) and re-bakes them (`mkBake`); it returns a
+  promise. `shotPaintMarks` = the part-marks painting, taken out of `captureDrawingShot`.
+- **Saving** (`mkSet` > `mkTouch`): the picture object is changed IN PLACE (uploads in flight hold
+  it) and its ENTRY is replaced by a new object with `editedAt` (`mkWrap`), so the change is
+  stamped (`mAt`) and merged by the entries' own rule. No new merge rule, no `DATA_FMT` change: an
+  older app shows the marked `data` and carries the other fields along. In the edit window the
+  marks of an already-saved photo are saved at once (as a rename is), whatever Cancel does later.
+- **The marked copy on Drive** (`mkSync`, run beside `mqFlush` at every sync, on coming online and
+  after a save of marks): for every marked photo of a SAVED entry whose `mkUp` is not its `mkAt`,
+  `<name>_marcada.jpg` goes to the visit's photos folder, made from `data` (no queue of its own).
+  The same Drive file is written over while there is one (`mkId`, `mkPut`; gone or trashed = a new
+  one); a photo left without marks sends it to the trash; removing the photo or the entry trashes
+  both (`mkIdsOf` in `saveEdit` / `delEntry`); a rename renames both. Noting `mkId`/`mkUp`
+  replaces the entry (so the id travels) but touches neither `editedAt` nor `updatedAt`.
+  Known limits: two devices that both see marks without a copy in the same minute can each upload
+  one (one stays loose in the folder); deleting the copy by hand in "Fitxers de la carpeta" is not
+  noticed until the marks change.
+- Checked in the preview (made-up visit and picture, Drive stand-in): the five figures and four
+  colours with the mouse, choose / move / resize / recolour / delete / undo, text placed and
+  chosen, save (entry replaced, `editedAt`, `orig` kept, thumbnails and viewer show the marked
+  one, Original toggle), composer and edit window, closed visit, `mkSync` (create, write over the
+  same id, nothing to send, trash), a stand-in sheet (filed, cancelled, kept, re-made with the
+  marks carried), phone and wide layouts. `tools/proves.py`: 54, 0 failures (4 new, "Les marques
+  d'una foto"). The checker's baseline is 136 (the one new "missing" is `MK_FONT`, a font list).
+  **Not checked: a real finger on a phone or the Surface, the real viewer with a real PDF, Google's
+  real Drive, the PDF / Word reports with a marked photo, a photo taken with the camera.**
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

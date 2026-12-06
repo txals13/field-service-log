@@ -428,6 +428,51 @@
         igual(usrMerge(null,{v:5,dev:{},man:{},gone:{}}).v,5);
       });
     })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Drawing on a photo (2026-12-06 · 1). The marks live inside the entry's
+    // picture, so they travel by the entry's own rule -- provided the entry is
+    // replaced by a new object when they change (mkWrap), which is what these
+    // check; the drawing itself is checked on a screen.
+    grup("Les marques d'una foto");
+    (function(){
+      var mkWrap=app("mkWrap"),mkIdsOf=app("mkIdsOf"),mkName=app("mkName");
+      function photo(){return visit({entries:[ent("e1",0,"amb foto",{images:[{type:"image",name:"IMG_1.jpg",data:"data:original",driveId:"d1"}]})]})}
+      // what saving a drawing does to a saved photo: the picture changed in place, its entry replaced
+      function marked(m){return function(v){
+        var im=v.entries[0].images[0];
+        im.orig=im.data;im.data="data:marcada";im.marks=[{t:"a",c:"r",p:[.1,.1,.5,.5]}];im.mkAt=at(m);
+        return Object.assign({},v,{updatedAt:at(m),entries:v.entries.map(function(e){return mkWrap(e,at(m))})});
+      }}
+      prova("dibuixar sobre una foto és un canvi de l'entrada: queda apuntat i diu que s'ha editat",function(){
+        var a=change(photo(),10,marked(10));
+        igual(a.entries[0].mAt,at(10),"mAt");igual(a.entries[0].editedAt,at(10),"editedAt");
+      });
+      prova("les marques arriben a l'altre aparell, encara que la seva còpia de la visita sigui més nova",function(){
+        var base=photo(),a=change(base,10,marked(10)),b=change(base,20,withField("notes","mentrestant",20));
+        [merge(a,b),merge(b,a)].forEach(function(r,i){
+          var im=r.entries[0].images[0],w=i?"B amb A":"A amb B";
+          igual((im.marks||[]).length,1,w);igual(im.orig,"data:original",w);igual(im.data,"data:marcada",w);
+          igual(r.notes,"mentrestant",w);
+        });
+      });
+      prova("apuntar la còpia marcada de Drive no toca la data d'edició ni la de la visita, i també arriba",function(){
+        var a=change(photo(),10,marked(10));
+        var b=change(a,30,function(v){
+          v.entries[0].images[0].mkId="m1";v.entries[0].images[0].mkUp=at(10);
+          return Object.assign({},v,{entries:v.entries.map(function(e){return mkWrap(e)})});
+        });
+        igual(b.entries[0].editedAt,at(10),"editedAt");igual(b.updatedAt,at(10),"updatedAt");igual(b.entries[0].mAt,at(30),"mAt");
+        igual(merge(a,b).entries[0].images[0].mkId,"m1","A amb B");
+        igual(merge(b,a).entries[0].images[0].mkId,"m1","B amb A");
+      });
+      prova("la foto i la seva còpia marcada surten juntes de Drive, i la còpia porta el nom de la foto",function(){
+        igual(mkIdsOf([{driveId:"d1",mkId:"m1"},{driveId:"d2"},{mkId:"m3"},null]),["d1","m1","d2","m3"]);
+        igual(mkName("Fuita racord 1.jpg"),"Fuita racord 1_marcada.jpg");
+        igual(mkName("IMG_2.PNG"),"IMG_2_marcada.jpg");
+        igual(mkName(""),"foto_marcada.jpg");
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

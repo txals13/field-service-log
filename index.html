@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-DWK+6kmV2ibcnwTj2E8zph5SNrsAj1yhnxgC2SJL9ds=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Vb76Y4ZqilkLiEGMXwIN13mXoXVzBvv+w9UUIqXz1Eg=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10330,7 +10330,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-06 · 3";
+var APP_VERSION="2026-12-06 · 4";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -25188,7 +25188,7 @@ function usrKnown(name){
 function usrWords(){
   var n=Object.keys(usrLocal().dev).length,over=false;
   try{over=usrSeatsOver()}catch(e){}
-  return n?pl(n,"aparell","aparells")+(over?" \u00b7 "+uiT("més tècnics que places"):""):uiT("Qui fa servir l'app i quines visites té");
+  return n?pl(n,"aparell","aparells")+(over?" \u00b7 "+uiT("més usuaris que places"):""):uiT("Qui fa servir l'app i quines visites té");
 }
 // People, not devices: the rows of one name together, the open visits under
 // that name (matched as loosely as a technician's own lists do), and last the
@@ -25228,12 +25228,18 @@ function usrPeople(u){
 //     this device's own when it is an administrator's (a person alone, or a
 //     company that has not stored the other one yet). The owner's own licence
 //     sells no seats.
-//   · What is counted is PEOPLE with a technician's device in the list: a
-//     phone and a tablet under one name are one seat. A technician's device
-//     with no name cannot be told from another, so each of those counts.
+//   · What is counted is PEOPLE with a licensed device in the list — a
+//     technician's or an administrator's: a phone and a tablet under one name
+//     are one seat. A device with no name cannot be told from another, so
+//     each of those counts.
+//     THE ADMINISTRATOR HOLDS A SEAT LIKE A TECHNICIAN (2026-12-06 · 4). The
+//     first version left the office out, my choice; asked, the user first
+//     said "no, com ara" and then took it back: "Desfer, administrador ocupa
+//     com a tècnic". So a licence for 5 is the office and four technicians,
+//     and a person alone is 1 of 1.
 //   · A name added by hand, or one that is only written on visits, holds no
-//     seat: nobody is using the app under it yet. The administrator's own
-//     device holds none either, even if visits are made from it.
+//     seat: nobody is using the app under it yet. Neither does a device still
+//     on its trial (no role), nor the owner's own.
 // A person who has left stays in the list until taken out of it, which is
 // what the notice says to do first.
 function licSeatsOf(own,tec){
@@ -25242,23 +25248,23 @@ function licSeatsOf(own,tec){
   return 0;
 }
 function licSeats(){return licSeatsOf(LIC_ON&&licReady?lic:null,licPeek(licTecGet()))}
-function usrTecCount(P){
+function usrSeatCount(P){
   var n=0;
   (P||[]).forEach(function(p){
-    var t=(p.devs||[]).filter(function(d){return d.role==="tec"}).length;
+    var t=(p.devs||[]).filter(function(d){return d.role==="tec"||d.role==="adm"}).length;
     if(t)n+=p.k?1:t;
   });
   return n;
 }
 function usrSeatsOver(){
   var s=licSeats();
-  return !!s&&usrTecCount(usrPeople(usrLocal()))>s;
+  return !!s&&usrSeatCount(usrPeople(usrLocal()))>s;
 }
 function usrSeatsHtml(P){
   var s=licSeats();if(!s)return "";
-  var n=usrTecCount(P);
-  if(n<=s)return "<div class=\"usr-seat\">"+esc(uiT("Places de tècnic ocupades: {n} de {s}.").replace("{n}",n).replace("{s}",s))+"</div>";
-  return "<div class=\"usr-seat over\">"+esc(uiT("La llicència és per a {s} i a la llista n'hi ha {n}.").replace("{s}",pl(s,"tècnic","tècnics")).replace("{n}",n)
+  var n=usrSeatCount(P);
+  if(n<=s)return "<div class=\"usr-seat\">"+esc(uiT("Places ocupades: {n} de {s}, comptant l'administrador.").replace("{n}",n).replace("{s}",s))+"</div>";
+  return "<div class=\"usr-seat over\">"+esc(uiT("La llicència és per a {s} i a la llista n'hi ha {n}, comptant l'administrador.").replace("{s}",pl(s,"tècnic","tècnics")).replace("{n}",n)
     +" "+uiT("Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència."))+"</div>";
 }
 function usrSeenW(at){
@@ -26656,16 +26662,16 @@ async function legalOpen(url){
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
 
-// the technicians' seats in the people window (2026-12-06 · 3)
+// the licence's seats in the people window (2026-12-06 · 3, · 4)
 (function(){
-  var es={"Places de tècnic ocupades: {n} de {s}.":"Plazas de técnico ocupadas: {n} de {s}.",
-    "La llicència és per a {s} i a la llista n'hi ha {n}.":"La licencia es para {s} y en la lista hay {n}.",
+  var es={"Places ocupades: {n} de {s}, comptant l'administrador.":"Plazas ocupadas: {n} de {s}, contando al administrador.",
+    "La llicència és per a {s} i a la llista n'hi ha {n}, comptant l'administrador.":"La licencia es para {s} y en la lista hay {n}, contando al administrador.",
     "Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència.":"Si alguien ya no usa la app, quítalo de la lista. Si sois más, pedid ampliar la licencia.",
-    "més tècnics que places":"más técnicos que plazas"};
-  var en={"Places de tècnic ocupades: {n} de {s}.":"Technician seats in use: {n} of {s}.",
-    "La llicència és per a {s} i a la llista n'hi ha {n}.":"The licence is for {s} and the list has {n}.",
+    "més usuaris que places":"más usuarios que plazas"};
+  var en={"Places ocupades: {n} de {s}, comptant l'administrador.":"Seats in use: {n} of {s}, counting the administrator.",
+    "La llicència és per a {s} i a la llista n'hi ha {n}, comptant l'administrador.":"The licence is for {s} and the list has {n}, counting the administrator.",
     "Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència.":"If somebody no longer uses the app, take them off the list. If there are more of you, ask for the licence to be extended.",
-    "més tècnics que places":"more technicians than seats"};
+    "més usuaris que places":"more users than seats"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

@@ -37,8 +37,9 @@
   la de tècnic, que comparteixen tots els seus tècnics. Una llicència sense
   `r`, d'abans, compta com a adm.
 
-  Les places (2026-12-06) van al camp `s`, «Tècnics»: quantes persones amb
-  rol de tècnic s'han venut. L'app no bloqueja res (la comprovació es fa sense
+  Les places (2026-12-06) van al camp `s`, «Tècnics»: quantes persones s'han
+  venut, L'ADMINISTRADOR INCLÒS (ocupa plaça com un tècnic: una llicència per
+  a 5 és l'oficina i quatre tècnics). L'app no bloqueja res (la comprovació es fa sense
   cobertura i no pot comptar instal·lacions), però a la finestra Usuaris de
   l'administrador diu quantes n'hi ha d'ocupades i avisa quan se'n passen.
   Per això el número ha de ser EL MATEIX a les dues llicències d'una empresa,
@@ -126,7 +127,7 @@
   <section>
     <h2>3 · Emet una llicència</h2>
     <p class="note"><b>Rol</b>: què ensenya i què deixa fer l'aparell. <b>Tècnics</b>: les places
-      venudes; l'app no bloqueja res, però a Usuaris diu a l'administrador quantes n'hi ha
+      venudes, i <b>l'administrador n'ocupa una</b>; l'app no bloqueja res, però a Usuaris diu a l'administrador quantes n'hi ha
       d'ocupades i avisa si se'n passen. Una <b>empresa</b> rep dues llicències iguals en tot
       menys el rol: <b>Genera la parella</b> les fa totes dues d'un cop. Una <b>persona sola</b>
       en rep una, d'administrador.</p>
@@ -344,7 +345,7 @@ $("mk2").addEventListener("click",async function(){
   lastTok="";lastPay=null;
   show("tokOut","ADMINISTRADOR · per a l'aparell de l'oficina\n"+ta+"\n\nTÈCNIC · la mateixa per a tots els tècnics\n"+tt);
   cpShow(true);
-  say("mkSt","Parella emesa per a "+b.n+": administrador i tècnic, fins al "+b.x+", "+b.s+" plac"+(b.s==1?"a":"es")+" de tècnic, amb "+modWords(b.f)+". Comprova-les al pas 4 abans d'enviar-les.","good");
+  say("mkSt","Parella emesa per a "+b.n+": administrador i tècnic, fins al "+b.x+", "+b.s+" plac"+(b.s==1?"a":"es")+" (l'administrador n'ocupa una), amb "+modWords(b.f)+". Comprova-les al pas 4 abans d'enviar-les.","good");
   regAdd(pt,tt);regAdd(pa,ta);
 });
 function copy(t,msg){
@@ -368,7 +369,7 @@ $("cpMail").addEventListener("click",function(){
       +"  c) Menú › Configuració de l'empresa › Desa per a tots els aparells.\n"
       +"Cada aparell de tècnic rebrà la seva tot sol quan sincronitzi amb el compte de Google de"
       +" l'empresa: no cal enganxar-la telèfon per telèfon.\n\n"
-      +"A Menú › Usuaris hi veureu quantes places de tècnic teniu ocupades.\n\n"
+      +"A Menú › Usuaris hi veureu quantes places teniu ocupades; l'administrador també n'ocupa una.\n\n"
       +"El vostre nom sortirà al peu de cada informe.\n\nSalutacions,\n","Text del correu copiat.");
     return;
   }

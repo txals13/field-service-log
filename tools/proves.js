@@ -503,10 +503,10 @@
     // ─────────────────────────────────────────────────────────────────────
     // The licence's seats (2026-12-06 · 3). Nothing is merged here either;
     // what is tested is the count the administrator is shown: whose seats
-    // they are, and who holds one.
+    // they are, and who holds one — the administrator too (· 4).
     grup("Places de tècnic");
     (function(){
-      var seats=app("licSeatsOf"),count=app("usrTecCount"),people=app("usrPeople");
+      var seats=app("licSeatsOf"),count=app("usrSeatCount"),people=app("usrPeople");
       function U(dev,man){return {v:1,dev:dev||{},man:man||{},gone:{}}}
       prova("les places són les de la llicència dels tècnics, i si no n'hi ha, les de l'administrador",function(){
         igual(seats({n:"E",s:1,r:"adm"},{n:"E",s:4,r:"tec"}),4,"mana la dels tècnics");
@@ -517,7 +517,7 @@
         igual(seats(null,null),0,"sense llicència");
         igual(seats({n:"E",s:3,r:"adm"},{n:"E",s:9,r:"adm"}),3,"una que no és de tècnic no compta com la dels tècnics");
       });
-      prova("es compten persones amb un aparell de tècnic, no aparells ni noms sense aparell",function(){
+      prova("es compten persones amb un aparell de tècnic o d'administrador, no aparells ni noms sense aparell",function(){
         setS([visit({id:"vx",tech:"Algú Sense Aparell"})]);
         var P=people(U({
           a1:{name:"Oficina Prova",role:"adm",at:at(1)},
@@ -527,8 +527,10 @@
           t4:{name:"",role:"tec",at:at(1)},t5:{name:"",role:"tec",at:at(1)},   // dos aparells sense nom
           p1:{name:"En Prova",role:"",at:at(1)}          // un aparell en període de prova
         },{m_x:{name:"Afegit A Mà",at:at(1)}}));
-        igual(count(P),4,"dos amb nom i dos sense");
-        igual(count(people(U({a1:{name:"Oficina Prova",role:"adm",at:at(1)}}))),0,"només l'administrador");
+        igual(count(P),5,"l'administrador, dos tècnics amb nom i dos aparells sense");
+        igual(count(people(U({a1:{name:"Oficina Prova",role:"adm",at:at(1)}}))),1,"una persona sola: l'administrador ocupa la seva");
+        igual(count(people(U({a1:{name:"Fa De Tot",role:"adm",at:at(1)},t1:{name:"fa de tot",role:"tec",at:at(1)}}))),1,"el mateix nom amb els dos rols és una plaça");
+        igual(count(people(U({o1:{name:"Autor",role:"own",at:at(1)},p1:{name:"En Prova",role:"",at:at(1)}}))),0,"ni el propietari ni un aparell en prova");
         setS([]);
       });
     })();

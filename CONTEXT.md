@@ -5452,20 +5452,23 @@ licence per named person, one licence with the role chosen on the device, a hard
 - **The app** (comment at "SEATS" in `index.html`): `licSeatsOf(own,tec)` — the seats are the
   technicians' licence's when the device holds one to hand out (`LS_LICTEC`, read with `licPeek`,
   for showing only), else the device's own when it is an administrator's; the owner's sells none.
-  `usrTecCount(P)` counts PEOPLE of `usrPeople` with a device whose role is `tec` (two devices under
-  one name are one; each nameless technician's device counts; names added by hand, names only on
-  visits, trial devices and the administrator's device hold no seat). The Users window opens with
-  «Places de tècnic ocupades: n de s», or, over the count, an orange notice that says to take out
+  `usrSeatCount(P)` counts PEOPLE of `usrPeople` with a device whose role is `tec` or `adm` (two
+  devices under one name are one; each nameless device counts; names added by hand, names only on
+  visits, trial devices and the owner's hold no seat). The Users window opens with
+  «Places ocupades: n de s, comptant l'administrador», or, over the count, an orange notice that says to take out
   whoever no longer uses the app or to ask for more seats; the Menu's Usuaris row then adds
-  «· més tècnics que places». **Nothing is blocked**, on purpose. The notice is the customer's
+  «· més usuaris que places». **Nothing is blocked**, on purpose. The notice is the customer's
   administrator's; the author still sees nothing until the Worker keeps its tally.
-- **The administrator's device holds no seat**: my choice at first, then asked, and he answered
-  "No, com ara" (2026-12-06). Do not count it.
+- **The administrator holds a seat like a technician (`2026-12-06 · 4`).** In `· 3` the office was
+  left out, my choice; asked, he first answered "No, com ara" and then took it back in capitals:
+  "DESFER, ADMINISTRADOR OCUPA COM A TÈCNIC". So `s` is people including the office (5 = the office
+  and four technicians; a person alone is 1 of 1), and the issuing tool says so in its note and in
+  the mail text. Do not leave the administrator out again.
 - Checked in the preview: the count (two devices under one name, a nameless one, a hand-added
   name), the notice in ca/es/en, the Menu row, the technicians' licence overriding the device's own,
   the owner's showing nothing; the tool with a key pair made on the spot (both licences verified by
   its own step 4, the register, the copy buttons, the mail text). `tools/proves.py`: 58, 0 failures
-  (2 new, "Places de tècnic"). The manual's Usuaris capture was made again. **Not checked: a pair
+  (2 new, "Places de tècnic"; brought up to `· 4`). The manual's Usuaris capture was made again. **Not checked: a pair
   signed with his real key pasted into the published app, real Drive, a phone.**
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and

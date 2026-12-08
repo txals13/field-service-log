@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User manual — Field Service Log</title>
+<style>
+  :root{
+    --bg:#ffffff;--bg2:#f3f4f6;--tx:#111827;--tx2:#374151;--tx3:#6b7280;--br:#e5e7eb;
+    --gold:#b45309;--goldbg:#fef3c7;--blue:#1d4ed8;--green:#047857;--greenbg:#ecfdf5;--red:#b91c1c;--orange:#c2410c;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#111827;--bg2:#1f2937;--tx:#f9fafb;--tx2:#d1d5db;--tx3:#9ca3af;--br:#374151;
+      --gold:#f59e0b;--goldbg:rgba(245,158,11,.12);--blue:#60a5fa;--green:#34d399;--greenbg:rgba(16,185,129,.12);--red:#f87171;--orange:#fb923c;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 16px 80px}
+  header{border-bottom:2px solid var(--br);padding-bottom:16px;margin-bottom:22px}
+  .logo{font-family:monospace;font-weight:700;color:var(--blue);font-size:13px;letter-spacing:.3px}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
+  .sub{color:var(--tx3);margin:0;font-size:14px}
+  .langs{color:var(--tx3);margin:8px 0 0;font-size:14px}
+  .langs b{color:var(--tx)}
+  h2{font-size:21px;margin:42px 0 10px;padding-top:6px;border-top:1px solid var(--br)}
+  h3{font-size:16.5px;margin:26px 0 6px}
+  p,li{color:var(--tx2)}
+  strong{color:var(--tx)}
+  a{color:var(--blue)}
+  code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:13.5px;word-break:break-word}
+  ul,ol{padding-left:22px}
+  li{margin:3px 0}
+  .btn{display:inline-block;background:var(--bg2);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-size:13.5px;white-space:nowrap;color:var(--tx)}
+  .tip,.warn{border-left:4px solid var(--green);background:var(--greenbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0}
+  .warn{border-left-color:var(--gold);background:var(--goldbg)}
+  .tip p,.warn p{margin:0}
+  nav.toc{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:14px 18px;margin:0 0 10px}
+  nav.toc b{display:block;margin-bottom:6px}
+  nav.toc ol{margin:0;columns:2;column-gap:28px}
+  @media (max-width:560px){nav.toc ol{columns:1}}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--br);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--tx)}
+  .scroll{overflow-x:auto}
+  /* Captures de pantalla. Es fan amb tools/captures.py i sempre van per
+     parelles, una de clara i una de fosca: aquesta pàgina segueix el tema del
+     sistema, i una captura fosca damunt d'un full blanc (o al revés) canta. */
+  figure{margin:18px 0;padding:0}
+  figure img{display:block;width:100%;max-width:340px;height:auto;border:1px solid var(--br);border-radius:10px}
+  figure.ample img{max-width:470px}
+  figcaption{color:var(--tx3);font-size:13px;margin-top:7px;max-width:470px}
+  .sev-i{color:var(--tx3)}.sev-ok{color:var(--green)}.sev-w{color:var(--orange)}.sev-p{color:var(--red)}
+  footer{margin-top:50px;color:var(--tx3);font-size:13px;border-top:1px solid var(--br);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">Field Service Log</div>
+  <h1>User manual</h1>
+  <p class="sub">How to use the app, from the first entry to the archive. Updated on 8 December 2026.</p>
+  <p class="langs"><a href="manual.html" lang="ca" hreflang="ca">Català</a> · <a href="manual-es.html" lang="es" hreflang="es">Castellano</a> · <b>English</b></p>
+</header>
+
+<nav class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#comencar">Getting started</a></li>
+    <li><a href="#visita">Creating a visit</a></li>
+    <li><a href="#registre">Writing the log</a></li>
+    <li><a href="#editar">Editing an entry and closing problems</a></li>
+    <li><a href="#recanvis">Manuals, drawings and spare parts</a></li>
+    <li><a href="#carpeta">The visit's folder</a></li>
+    <li><a href="#informes">Reports</a></li>
+    <li><a href="#revisions">Revisions and signature</a></li>
+    <li><a href="#idiomes">Languages and translation</a></li>
+    <li><a href="#hores">Timesheet</a></li>
+    <li><a href="#proves">Production tests</a></li>
+    <li><a href="#despeses">Expenses</a></li>
+    <li><a href="#historial">Machine history</a></li>
+    <li><a href="#tancar">Closing, reopening and deleting</a></li>
+    <li><a href="#arxiu">Archiving and loading again</a></li>
+    <li><a href="#ordinador">Folders</a></li>
+    <li><a href="#drive">Drive and sync</a></li>
+    <li><a href="#equip">Working as a team: roles, users and assignments</a></li>
+    <li><a href="#dispositius">Phone, tablet and computer</a></li>
+    <li><a href="#problemes">Common problems</a></li>
+  </ol>
+</nav>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="comencar">1. Getting started</h2>
+<p>The app is a web page that runs in the browser of the phone, the tablet and the computer:
+<a href="https://txals13.github.io/field-service-log/">txals13.github.io/field-service-log</a>.</p>
+
+<h3>What the app looks like</h3>
+<p>On the <strong>phone</strong>, there are four buttons at the bottom: <strong>Home</strong>, <strong>Visits</strong>, <strong>Machines</strong> and <strong>Menu</strong>. On the <strong>computer</strong> and on a wide tablet they are on the left, with two more, <strong>Manuals</strong> and <strong>Archive</strong>, and the Menu is called <strong>Settings</strong> there. In this manual, “Menu” means both.</p>
+<ul>
+  <li><strong>Home</strong>: how many visits you have open, how many problems are still open, how many reports are waiting to be signed, your latest visits and <strong>what is still open</strong> on the machines. A new visit is created from here.</li>
+  <li><strong>Visits</strong>: the list of all the visits, with its search box.</li>
+  <li><strong>Machines</strong>: one row per machine, with how many visits it has and how many issues are still open on it. Tapping it opens its <a href="#historial">history</a>.</li>
+  <li><strong>Menu</strong>: the Google account and the sync, and everything that does not belong to one visit: spare-part manuals, archive, import, folders, language, theme, licence, Gemini key and this manual. At the foot, under the version, <span class="btn">Privacy</span> and <span class="btn">Terms</span> open the privacy policy and the terms of use, in the app's language. All three pages open inside the app itself; the floating button <span class="btn">← Back</span>, at the bottom left, takes you back to the Menu. Once you have scrolled down a little, <span class="btn">↑ To the top</span> also appears at the bottom right, and takes you back to the beginning of the document (in this manual, where the contents are). On the computer, with Ctrl or Shift held down, the manual opens in a separate tab, so you can read it beside the app.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/inici-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/inici-clar.webp" width="780" height="1980" loading="lazy" alt="The Home page: the greeting, the four counters, your visits, the New visit button and the list of what is still open">
+  </picture>
+  <figcaption>The <strong>Home</strong> page, on the phone. At the bottom, the four buttons for moving around the app.</figcaption>
+</figure>
+
+<h3>Installing it</h3>
+<p>When the browser allows it, a bar appears with <span class="btn">Install</span>. Once installed, it opens like an app from the home screen and <strong>works offline</strong>: what you write is saved on the device and goes up to Drive when coverage returns. The reports (PDF, Word, Excel and ZIP) can also be made offline, provided the app has been opened at least once with a connection: that time it stores everything needed to make them. In the Menu, on the account card, a line says whether this device already has everything (<strong>Offline reports: everything ready on this device</strong>) or what is missing, with the button to download it when you have coverage. Check it before you set off. The app updates itself when you open it with a connection; with no coverage it uses the version it already had, and the foot of the Menu says which one that is.</p>
+
+<h3>Signing in with Google</h3>
+<p>On Home, <span class="btn">Sign in</span>; or in the Menu, <span class="btn">Sign in with Google</span>. Once you are signed in, the visits sync between all the devices signed in to the account, and the photos, the videos and the reports are kept in Google Drive, in the <code>Field Service Log</code> folder.</p>
+<p>Without signing in, the app works the same and everything stays on this device only (Home reminds you). Some things do not work then: videos, complete ZIPs and sync.</p>
+<div class="warn"><p>The app only sees the files it has created itself in Drive. A photo you put into the folder by hand from the Drive website is not seen by the app, unless you give it to the app yourself (see <a href="#carpeta">the visit's folder</a>).</p></div>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/en/menu-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/menu-clar.webp" width="780" height="3060" loading="lazy" alt="The Menu page: the Google account, and the sections Work, Preferences and Application">
+  </picture>
+  <figcaption>The <strong>Menu</strong> (on the computer, <strong>Settings</strong>). At the top, the account and the sync; then what is done most often (<em>Work</em>), what is chosen once on each device (<em>Preferences</em>) and what belongs to the app (<em>Application</em>).</figcaption>
+</figure>
+
+<h3>The Gemini key</h3>
+<p>The corrector (<span class="btn">✓</span>) and the translation of the reports run on Gemini, and need a key. In the Menu, <span class="btn">Gemini key</span>: you type it once on each device and it stays in that browser only. It does not travel with the visits, nor in the ZIPs. If the company has distributed it with its settings (see <a href="#equip">working as a team</a>), you do not need to type it.</p>
+<p>Without a key everything works the same, except correcting and translating. If a report has to be translated and there is no key, the app asks you and you can make it with the texts as you wrote them.</p>
+
+<h3>The app's language</h3>
+<p>In the Menu, <span class="btn">App language</span>: you choose the language you want to see the app in, Catalan, Spanish or English. It is remembered on that device only, and when you change it the page reloads. The first time it is opened on a device, the app appears in the browser's language if it is one of these three, and in English if it is not. Below it is <span class="btn">Theme</span>, to choose light or dark.</p>
+<p>This manual opens in the same language as the app. At the very top of the page are the other two, in case you want to read it in another one.</p>
+<p>It has nothing to do with the language of the reports, which is chosen in each visit from the reports menu (<span class="btn">⬇</span>) and can be any of the 29. One is for you; the other, for the client.</p>
+
+<h3>The licence</h3>
+<p>In the Menu, <span class="btn">Licence</span>: paste in the licence you have received, whole, and press <span class="btn">Save</span>. It is done once on each device and stays in that browser only — it does not go into the ZIPs or the backups. It needs no coverage: it is checked inside the app itself, so it works just the same in a plant with no signal. The licence holder's name appears at the foot of every report.</p>
+<p><strong>Without a licence, a 30-day trial.</strong> A device that does not have one yet can use the app for 30 days, counted from the first day it opens it; the foot of the Menu says how many are left. The trial belongs to the device: it does not start again. When it ends, the same happens as with an expired licence (see below).</p>
+<p><strong>The licence also says what it includes.</strong> <a href="#despeses">Expenses</a>, the <a href="#hores">Timesheet</a> and the <a href="#recanvis">Spare-part manuals</a> are modules: if your licence does not carry them, those parts of the app do not appear (what was already in a visit is not lost). And it says the <strong>role</strong> of the device, administrator or technician: see <a href="#equip">working as a team</a>.</p>
+<p>At the foot of every page there is, on the left, <strong>the project number and the revision</strong> (“P-2614 · Rev. 01”); in the middle, the licence holder; and on the right, the page number. This applies to the report, the validation report, the internal report, and the Word and the HTML. On the timesheet, which has no revisions, only the project appears.</p>
+<p><strong>Everything that can be downloaded says whose it is.</strong> The two Excel files and the machine history have no page footer, but they carry the same: the spare-parts Excel ends the “Session” sheet with the licence holder (the project and the revision were already there); the expenses one carries it at the top of “Summary”, under the export date; and the history, on the last line, beside the day and the technician.</p>
+<p>When it expires, the visits you already have stay open and can be finished, exported and archived; you just cannot start new ones until you enter the renewed licence. At the foot of the Menu, beside the version, it always says whose the licence is and with which role; when less than a month is left, also when it expires.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="visita">2. Creating a visit</h2>
+<p><span class="btn">New visit</span>, on Home or in Visits, opens the form. The fields with an asterisk are required. It is divided into three sections, <strong>Customer</strong>, <strong>Equipment</strong> and <strong>Visit</strong>, the same as the header of the reports. With an administrator licence there is a fourth, <strong>Assignment</strong>, to send the visit to a technician (see <a href="#equip">working as a team</a>).</p>
+<p><strong>Start from an earlier visit.</strong> If you have already been to that client, there is no need to type it all again: at the top of the form, the list “Start from an earlier visit” has one line per client and machine, with the date of the last visit (archived ones too). When you choose one, the client, the contact person, the location and the equipment are filled in; the project, the technician, the dates and the type are left for the new visit. From visits archived before 23 November 2026 the contact cannot be copied, because the archive did not keep it.</p>
+<div class="scroll"><table>
+  <tr><th>Field</th><th>What it is for</th></tr>
+  <tr><td><strong>Client / Company *</strong></td><td>Heads the reports. Together with the machine, it identifies the machine in the history.</td></tr>
+  <tr><td><strong>Contact person</strong> and <strong>role</strong></td><td>They appear in the header of all the reports and of the timesheet, and are the name proposed for the client's signatures (it can be changed if someone else signs).</td></tr>
+  <tr><td>Contact <strong>phone</strong> and <strong>email</strong></td><td>They appear on the visit overview, under “See more” (tapping them, you call or write an email), in the Client section of the reports and in the Excel. In the HTML report they can be tapped too.</td></tr>
+  <tr><td><strong>Project number</strong></td><td>It is part of the name of the Drive folder and of all the exported files.</td></tr>
+  <tr><td><strong>Machine / Equipment *</strong></td><td>The name of the equipment (model). With the client, it decides which visits belong to the same machine.</td></tr>
+  <tr><td><strong>Machine / equipment no.</strong></td><td>The serial or machine number of this particular piece of equipment. It appears on the visit overview (“Serial”), in the reports and in the machine history (S/N).</td></tr>
+  <tr><td><strong>Year of manufacture</strong></td><td>It appears on the visit overview and in the reports.</td></tr>
+  <tr><td><strong>Location</strong>, <strong>Technician</strong></td><td>For information; they appear in the reports.</td></tr>
+  <tr><td><strong>Start of the visit</strong></td><td>When you arrived. Leave it blank and the app uses the time of the first entry; fill it in when you create the visit once you are already at the client's or when you are already back. It appears in the header of the reports and marks the beginning of the timesheet.</td></tr>
+  <tr><td><strong>Type</strong></td><td>Commissioning (COM), Maintenance (MNT), Upgrade / Retrofit (RET), Production test (PRD), Assembly (MUN), Set-up and format trials (PAP), Factory acceptance test (FAT) or Installation (INS).</td></tr>
+</table></div>
+<p>The details can be changed later with the pencil on the visit overview, beside the client's name, or with <span class="btn">⋮</span> › <span class="btn">The visit's details</span>.</p>
+<p>In the header of the reports (PDF, Word and HTML) the details appear in <strong>three columns</strong>: Client (client, contact person, phone, email, location), Equipment (machine / equipment, number, year of manufacture) and Visit (project, technician, start, status). The phone, the email, the number and the year only appear if they have been filled in. The spare-parts Excel carries them too.</p>
+<p>The <strong>spare-part manual</strong> does not appear in the header: the file name is long and took a line away from the equipment column. It goes at the end of the spare-parts section, in the reminder that says which manual the parts were ordered from and that its latest updates should be checked.</p>
+<p>The <strong>start</strong> is never the time at which you created the visit in the app. If you have filled in <strong>Start of the visit</strong> in the form, it is that one, unless an entry is earlier (an old photo added afterwards): then the start is that entry's; otherwise, it is the time of the <strong>first entry</strong>, and if you add an entry older than the ones that were there, the start follows it, because a visit cannot begin after its first line. Only when there is neither one thing nor the other does the time at which you created it appear. The visit overview (“Start”) says the same, and it can be changed at any time with the pencil.</p>
+<div class="tip"><p>Always write the client and the machine the same way. Capitals, accents, spaces and hyphens do not count (<code>VLP-320-R</code> and <code>vlp 320 r</code> are the same machine), but the legal form does: “X, S.L.” and “X, S.A.” are different clients.</p></div>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/en/visita-nova-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/visita-nova-clar.webp" width="780" height="2900" loading="lazy" alt="The form of a new visit, with the sections Customer, Equipment and Visit">
+  </picture>
+  <figcaption>The <span class="btn">New visit</span> form. The sections are the same ones that head the reports, and there are only two required fields: the client and the machine.</figcaption>
+</figure>
+
+<h3>The list of visits</h3>
+<p>In <strong>Visits</strong> are all the visits, <strong>from the oldest to the newest</strong>, by the date each one shows: a visit that has not started yet goes by its first planned day (“planned 01/12”), and once it starts, by the start date of its report. This way the visits prepared for later stay at the end, in calendar order. On <strong>Home</strong> there are four visits in the same order: first the open ones and, if fewer than four are left, the last closed ones. Each one shows the client, the project, the machine and the type, the dates, how many entries it has, how many problems, and whether it is in progress or closed; with an administrator licence, also the technician's name. The box “Filter the sessions…” searches by client, machine, project, technician and location, and also inside the text of all the entries: the entries that match appear below their visit and you can go straight to them.</p>
+
+<h3>The visit overview</h3>
+<p>A visit opens on its <strong>overview</strong>: the client and the location, the visit's photo and the details. It has three tabs: <strong>Details</strong>, <strong>Equipment</strong> (the machine, with the buttons for the spare-part manual, the drawings and the counters) and <strong>History</strong>, which opens the <a href="#historial">machine history</a>. “See more” shows the rest of the details and the general notes. If the machine had already been visited, the <strong>last intervention</strong> appears below, and whether anything was left open then.</p>
+<p>The photo is the last one you took on the visit, or the one you choose yourself with the image button.</p>
+<p>At the top of the visit there are always four things: the arrow to go back, the <strong>Drive</strong> indicator (tapping it syncs), <span class="btn">⬇</span>, which opens the <a href="#informes">reports</a> menu, and <span class="btn">⋮</span>, which opens the visit's menu. In this manual, <span class="btn">⋮</span> is always this button.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/visita-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/visita-clar.webp" width="780" height="1688" loading="lazy" alt="The overview of a visit on the phone: the client, the tabs Details, Equipment and History, the photo, the details and the Log activity button">
+  </picture>
+  <figcaption>The overview of a visit, on the phone. <span class="btn">Log activity</span> opens the log.</figcaption>
+</figure>
+<p>The <span class="btn">⋮</span> menu is ordered by the moment of the visit:</p>
+<ul>
+  <li><strong>During the visit</strong>: Machine counters, Production tests, Expenses, General notes and Search the log.</li>
+  <li><strong>Reference</strong>: Spare-part manual, Drawings (if a manual is linked), Machine history and Drive folder.</li>
+  <li><strong>Report</strong>: Visit summary, Review and sign, Report and export, and Timesheet.</li>
+  <li><strong>Visit</strong>: The visit's details, Save to Drive, Sync now and Close the visit (or Reopen the visit).</li>
+  <li>At the very bottom, on its own and in red, <strong>Delete the visit</strong>.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/menu-visita-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/menu-visita-clar.webp" width="780" height="2370" loading="lazy" alt="The visit's menu, with the groups During the visit, Reference, Report and Visit">
+  </picture>
+  <figcaption>The <span class="btn">⋮</span> menu of a visit. Each row says, underneath, how that item stands now: “no readings”, “not linked”, “no tickets”…</figcaption>
+</figure>
+<p>On the <strong>computer</strong> the overview and the log are shown side by side, and below is the rest of the visit in cards: the issues, the tests, the spare parts, the photos and the summary. The bar on the left takes you straight there: Visit, Timeline, Issues, Tests, Spare parts, Evidence, Counters, Timesheet and Summary.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="registre">3. Writing the log</h2>
+<p>On the phone, from the overview, <span class="btn">Log activity</span> opens the log; on the computer you have it beside the overview. <span class="btn">Add entry</span> opens the <strong>New entry</strong> box, and the two buttons beside it take a photo or record a voice note directly.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/registre-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/registre-clar.webp" width="780" height="1688" loading="lazy" alt="The log of a visit: the tabs, the day's entries with their severity and the Add entry button">
+  </picture>
+  <figcaption>The log of a visit, on the phone. At the top, the tabs <strong>Log</strong>, <strong>Issues</strong>, <strong>Spare parts</strong> and <strong>History</strong>; in the middle, the entries by day, with the colour of the severity; at the bottom, <span class="btn">Add entry</span>, the camera and the microphone.</figcaption>
+</figure>
+<ol>
+  <li><strong>Severity</strong>:
+    <span class="sev-i">○ Info</span> ·
+    <span class="sev-ok">● OK</span> ·
+    <span class="sev-w">▲ Warning</span> ·
+    <span class="sev-p">■ Problem</span>.</li>
+  <li><strong>Tag</strong>: what the entry is about. <strong>The field is free</strong> &mdash; write whatever you want in it, the part of the machine (“Vacuum unit”, “Infeed conveyor”…). When you tap it, it suggests the <strong>generic</strong> ones: Mechanical, Electrical, Automation / PLC, Hydraulics, Pneumatics and Safety. If you choose one, the field keeps the short code (<code>MEC</code>, <code>ELEC</code>, <code>PLC</code>, <code>HID</code>, <code>NEU</code>, <code>SEG</code>), which is what appears in the report and what ties the visits together in the machine history: you read the names in the app's language, but the code is always the same, because otherwise two technicians would write different tags for the same thing. If the visit has a <a href="#recanvis">linked manual</a>, the drop-down of its assemblies also appears beside it. <strong>If the company has its own list of tags</strong> (it is saved in the <a href="#cfg-empresa">Company settings</a>), the field proposes that list instead of the generic ones, and you also find it in the drop-down beside it, which is more convenient on the phone. The field is still free: you can write a tag that is not on the list.</li>
+  <li><strong>Description</strong>. Optional if there is a photo: you can add the photo now and write later.</li>
+  <li><span class="btn">Add</span>, or <code>Ctrl+Enter</code> on the computer.</li>
+</ol>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/en/entrada-nova-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/entrada-nova-clar.webp" width="780" height="948" loading="lazy" alt="The box of a new entry: severity, tag, description and the buttons for photo, video, gallery, voice, corrector and internal entry">
+  </picture>
+  <figcaption>The <strong>New entry</strong> box. The buttons below are, in order: take a photo, choose a video, choose an image from the gallery, record a voice note, run the corrector and mark the entry as internal.</figcaption>
+</figure>
+
+<h3>Photos, videos and voice notes</h3>
+<p>If a photo is not from today — you took it three days ago and you add it now — the thumbnail carries its date and, below the thumbnails, a yellow line tells you: <em>📷 Photo of 07/11/2026 (3 days ago) — not today's: the entry will take the photo's date.</em> It is the reminder for photos that are added later: the entry will go to the photo's day, which is where it belongs. When you edit an entry, the date compared is the entry's, not today's.</p>
+<ul>
+  <li><strong>On the phone and the tablet</strong>: the <strong>camera</strong> button opens the camera, the <strong>video</strong> button chooses videos from the gallery, and the <strong>image</strong> button chooses photos or videos you already have in the gallery.</li>
+  <li><strong>Videos are recorded with the phone's camera</strong>, not from the app: that way you have slow motion and all the camera's options, and the video stays in the gallery, which serves as a backup if the upload fails. Then you add it with the video button. Large videos are uploaded in pieces, and if coverage drops for a moment the upload carries on from where it had stopped.</li>
+  <li><strong>Photos offline: also in the queue.</strong> A photo taken with no coverage, or without having signed in to Google, is kept <strong>whole</strong> on the device, at full size, and appears with <strong>⏳</strong>. It goes up by itself when the connection returns, like the videos, even if you have closed the app. In the visit there is also always a reduced copy, which is the one seen on all the devices while the original has not gone up. The same happens with the <strong>photo of the counters screen</strong> (in the visit and in the production tests) and with the <strong>drawing sheet</strong> that is saved when you pick a spare part on it: offline they appear with ⏳ or “queued”, and go up by themselves.</li>
+  <li><strong>Voice notes offline: also in the queue.</strong> A voice note recorded with no coverage, or without having signed in to Google, stays inside the visit, whole, and appears with <strong>⏳</strong>. Its file goes up by itself to the <code>audio/</code> folder in Drive when the connection returns, even if you have closed the app: you no longer need to press “Save to Drive”.</li>
+  <li><strong>Videos offline: the queue.</strong> You can add a video even if you have no coverage or have not signed in to Google. It is kept on the device and appears with <strong>⏳</strong> (orange). In the Menu, on the account card, you can see how many are in the queue. They go up by themselves when the connection returns, at every sync and when you open the app, even if you had closed it. Meanwhile, tapping the thumbnail plays it from the device. On another device, a video that is still in the queue appears with ⏳ and warns that it will be uploaded from the device where you added it. If you remove the video before saving the entry, it leaves the queue too.</li>
+  <li><strong>Watching a video</strong>: tap its thumbnail. The app downloads it from Drive (you see the percentage) and plays it; while the app is open, the second time it does not download it again. Below there is always <span class="btn">↗ Open it in Drive</span>: Drive's player shows any format. If the browser cannot play that video (it often happens with the HEVC format of slow motion), it says so and takes you there.</li>
+  <li><strong>On the computer</strong>: the camera button opens the file dialog. If you have chosen the <a href="#ordinador">project folder</a>, it opens directly in the visit's folder.</li>
+  <li><strong>On a Windows tablet</strong> (a Surface, for example) the app opens its own camera, because there the browser can only open files: it takes photos and videos, starts with the rear camera and closes by itself after each photo.</li>
+  <li>The <strong>drawings</strong> button opens the manual's drawings without leaving the box: you tap a position, the spare part goes into the entry and the marked sheet is attached to it like one more photo (see <a href="#recanvis">spare parts</a>). It only appears if the visit has a linked manual.</li>
+  <li>The <strong>microphone</strong> button records a voice note, on any device. It is saved as <code>.m4a</code>, which opens with a double click on any computer or phone (only if the browser does not allow it, as <code>.webm</code>).</li>
+</ul>
+<p><strong>What you write is not lost if you close the app.</strong> The text of a new entry, with the tag, the severity and the internal mark, is kept on this device while you write it, for each open visit. If you close the app, it reloads or you change visit, you find it the same when you open “Add entry” again. It stops being kept when you add the entry or delete its text. Photos, videos and voice notes attached without having added the entry are not kept.</p>
+<p>The entry takes the time of the photo, not the time you write it: a photo taken at 08:03 and described at 11:00 stays at 08:03. The entries are always in order of time.</p>
+<p>The photos and the videos are uploaded to the visit's Drive folder. A reduced copy of each photo stays on the device so you can see it offline; the original is in Drive.</p>
+<p><strong>The names come from the description.</strong> When you add the entry, the photos, the videos and the voice notes that still have the camera's name (<code>IMG_20261014_091200.jpg</code>) are renamed after a very short description of the entry: the first words that count, numbered if there is more than one. For example, “Main motor bearing with play and noise” gives <code>Main motor bearing play 1.jpg</code>. The ones of <strong>“How it ended” are named like the entry's with <code>_resolved</code> at the end</strong>, so that in the Drive folder the two photos of one problem stay together and read as a pair: <code>Main motor bearing play.jpg</code> and <code>Main motor bearing play_resolved.jpg</code>. The text you write in the resolution does not change the name, and the mark goes in the language you have the app in. In Drive they are renamed the same way. These are <strong>always renamed</strong>, whatever the file coming from the phone is called: a photo uploaded in the resolution's box is the photo of how it ended and there is nothing to guess. If you change the description afterwards, the names follow it. The only thing respected is a name you have typed yourself in the box below the thumbnail.</p>
+<p><strong>The name shows straight away.</strong> In the window for editing the entry, the box below the thumbnail already shows the final name the moment you add the photo, without having to save. And if you correct the description or the tag, on leaving the field the names follow it by themselves. In the new-entry box, however, the name is set when you press <span class="btn">Add</span>: there you are still writing the description while you put the photo in.</p>
+<p>The long numbers given by Android's photo picker (<code>1792319410611143361690826977666.jpg</code>) also count as camera names. And every time you open the app and it syncs with Drive, the files of the <strong>open visits</strong> that still have a camera name (added before this feature or from a device with an old version) are renamed by themselves. Closed visits are not touched, because their reports have already been delivered with those names.</p>
+<p><strong>A copy of the photos on the phone.</strong> Photos taken with the camera button do not stay in the phone's gallery. If you want them there, turn on Menu › <span class="btn">Copy of the photos on the phone</span>: each photo will also be saved to <strong>Downloads</strong>, with the client and the project at the beginning of the name (<code>CAVES_MAS_DEL_PLA_P-2026-163_20261012_101530.jpg</code>), and in the gallery it will appear in the “Download” album. A browser cannot create folders in Downloads or write to the camera's folder; that is why the grouping goes in the name. Videos are not copied.</p>
+
+<h3>Drawing on a photo</h3>
+<p>To point out an area or a detail, open the photo (tap its thumbnail, in the entry or while you write it) and press <span class="btn">✎ Draw</span>. The photo opens on its own, with the tools:</p>
+<ul>
+  <li><strong>Five shapes</strong>: <span class="btn">Arrow</span>, <span class="btn">Circle</span>, <span class="btn">Box</span>, <span class="btn">Pencil</span> (freehand) and <span class="btn">Text</span>. You choose the shape and <strong>drag over the photo</strong>; the arrow points to where you lift your finger. Text is placed with a tap: a field appears to type it, and it stays where you tapped.</li>
+  <li><strong>Four colours</strong>: red, yellow, white and blue. Each shape has an outline in the other tone, so that it shows on a dark photo as well as on a light one.</li>
+  <li><strong>Correcting a shape already made</strong>: tap it and it becomes selected, with small white squares. Dragging it moves it; with the squares you change its size (on the arrow, each end); tapping a colour changes its colour; the bin removes it. Tapping a text that is already selected opens it again to retype it.</li>
+  <li><span class="btn">↶</span> undoes the last thing you did, as many times as needed.</li>
+  <li><span class="btn">Save</span> keeps it; <span class="btn">Cancel</span> leaves it as it was (if you have changed anything, it asks you first).</li>
+</ul>
+<p><strong>The original is not touched.</strong> The photo that was taken is kept as it was, in the app and in Drive. With the marks, the photo opens with one more button, <span class="btn">Original</span>, which shows it with nothing on top. And the marks can be opened again and corrected whenever needed: they are not stuck to the photo.</p>
+<p><strong>Where the marked photo appears.</strong> Everywhere the photo appeared: in the thumbnails, on the visit overview and in the reports. In the visit's folder, in Drive, both are kept: the original and, beside it, a copy with the marks that has the same name with <code>_marcada</code> at the end (<code>Fitting leak 1_marcada.jpg</code>), in case you want to send it on its own. This copy uploads by itself when there is a connection, is made again if you change the marks and goes to Drive's bin if you remove them all.</p>
+<p>Drawing on the photo of an entry already saved is a change to the entry: it is marked as <em>edited</em> and, if the report already had a revision made, the next time you export it the app will ask you whether you want a new one. In a closed visit you cannot draw; the marks that were already there can still be seen. You cannot draw on videos.</p>
+
+<h3>Correcting the text</h3>
+<p><span class="btn">✓</span> corrects the spelling and the grammar of the description; pressing it again undoes the correction. It does not touch what is between quotation marks or the references. It never runs by itself: only when you press it.</p>
+
+<h3>Internal entries</h3>
+<p>The <strong>padlock</strong> button, in the row of buttons of the box, marks the entry you are writing as <strong>internal</strong>: it stays in the app, in the project ZIP and in the machine history, but <strong>it appears nowhere in the client's report</strong> &mdash; neither its row, nor its spare parts, nor its photos, and it does not count in the counters of problems, warnings, resolved and OK at the top.</p>
+<p>It is for what cannot be said to the client and the next visit needs to know: that the part was fitted wrongly by someone else, that the client does not want to pay for the full repair, that the machine has been working out of specification for months.</p>
+<p>While it is armed, the button stays marked and above the box a yellow warning appears, <strong>“🔒 This entry will not appear in the client's report”</strong>. It is armed <strong>for the next entry only</strong>: when you add it, it disarms by itself. This is deliberate &mdash; a forgotten switch would leave entries out of the report without you noticing. In the log, an internal entry carries the tag <strong>🔒 Not in the report</strong>.</p>
+<h3>General notes</h3>
+<p><span class="btn">⋮</span> › <span class="btn">General notes</span> (or <span class="btn">Edit</span>, beside “General notes” on the overview) opens the visit's general notes, with their own <span class="btn">✓ Correct</span>. They appear in the report.</p>
+<p>Below are the <strong>“🔒 Internal notes &mdash; not in the report”</strong>, a separate field that no client report reads. It is for what used to be either left unwritten, or written in softened form in the general notes, which the client reads.</p>
+<p><span class="btn">✨ Summary by day</span> proposes a summary of the visit with one line for each day, made from that day's entries (and from the production tests). Each line begins with the date, for example <code>12/10/2026: Motor bearing replaced, tested and correct.</code> The lines go at the very top of the notes and what you had already written stays below. You can touch up the text as you like. Pressing it again right afterwards undoes the summary. If you make it again later, it replaces the lines of the same days and does not touch the rest. It uses the same Gemini key as the corrector.</p>
+
+<h3>Searching inside the visit</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Search the log</span> (on the computer, the magnifying glass at the top of the log) opens the box “Filter the log…”, which shows only the entries that contain the text: in the description and the resolution, in the tag, the severity and the time, in the entry's <strong>spare parts</strong> (position, reference, name, assembly and whether it is changed or recommended) and in the file names. It searches by words — “motor 5332” finds the entry that talks about a motor and carries the reference 5332-0183 — and ignores capitals and accents. The <span class="btn">⚙</span> button beside it opens the rest of the filters: a <strong>date range</strong>, the <strong>days of the week</strong> and the <strong>severity</strong> (problem, warning, OK, info). They combine with each other and with the text, the button shows how many are active, and <span class="btn">✕ Clear the filters</span> removes everything.</p>
+<p>The same filter serves to make a <strong>partial report</strong>: with the filter set (text, dates, days or severity), open the reports menu (<span class="btn">⬇</span>) and tick <span class="btn">🔍 Only the entries of the filter</span>, which states the whole filter and how many entries it leaves. The PDF, the Word, the HTML and the Excel come out with only those entries, with the counters and the summaries that correspond to them, and with a yellow band under the title saying that it is partial and which filter was used; the file carries FILTRAT in its name. It does not ask for a new revision or touch the signature: the report that is reviewed and signed is always the whole one.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="editar">4. Editing an entry and closing problems</h2>
+<p>Each entry has the <span class="btn">✎</span> to edit it and the <span class="btn">✕</span> to delete it (only while the visit is open). In the editor you can:</p>
+<ul>
+  <li>Change the description, the severity and the tag.</li>
+  <li><strong>Change the date and the time</strong>, and round them with <span class="btn">:05</span>, <span class="btn">:15</span> or <span class="btn">:00</span> (to the nearest 5 minutes, quarter hour or whole hour). It never rounds by itself. A time set by hand overrides the photo's.</li>
+  <li>Add or remove photos, videos and voice notes, and rename them. The new name is changed in Drive too. A removed file goes to Drive's bin.</li>
+  <li>Add spare parts (see <a href="#recanvis">spare parts</a>).</li>
+  <li><strong>Visibility</strong>: the checkbox “🔒 Internal entry” marks or unmarks an entry already written.</li>
+</ul>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/en/entrada-editar-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/entrada-editar-clar.webp" width="780" height="1800" loading="lazy" alt="The window for editing an entry, with the date and the time, the rounding buttons, the severity, the tag and the description">
+  </picture>
+  <figcaption>The editor of an entry. The buttons <span class="btn">:05</span>, <span class="btn">:15</span> and <span class="btn">:00</span> round the time; it never rounds by itself.</figcaption>
+</figure>
+
+<h3>How it ended: closing a problem</h3>
+<p>A <span class="sev-p">■ Problem</span> or a <span class="sev-w">▲ Warning</span> has the button <span class="btn">✔ Add how it ended</span>. It opens a resolution with its own severity, its own text and its own files. The original entry is not touched: in the report both things appear on the same row, the problem and how it ended.</p>
+<p>A resolution in <span class="sev-ok">OK</span> or <span class="sev-i">Info</span> counts as <strong>resolved</strong>. A resolution that still says Warning or Problem closes nothing.</p>
+<p>The <strong>Issues</strong> tab of the visit has all the problems and warnings with their status (“Pending” or resolved), and the same button, <span class="btn">✔ How it ended</span>, beside each one.</p>
+
+<h3>Closing a problem from an earlier visit</h3>
+<p>If the machine has earlier visits with open problems, the editor shows <strong>“Close a problem from an earlier visit”</strong>. You choose the problem from the list and the new entry closes it. The old problem is closed from the new visit and the old one is not modified, because that report was already delivered saying it was open.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="recanvis">5. Manuals, drawings and spare parts</h2>
+<div class="warn"><p>Spare-part manuals are a <strong>module of the licence</strong>: without it there is no Manuals page, no drawings and no device search. The spare parts already in a visit are not lost, and you can always add more by hand from an entry's editor.</p></div>
+<p><strong>Who does what.</strong> Manuals are added, archived and removed by the <strong>administrator</strong>. A <strong>technician</strong> has no Manuals page: they use <strong>the manuals the administrator has linked to the visit</strong>, whatever machine they belong to. In addition, the technician can link the archived manual with the <strong>same machine number</strong> as the visit, without having to wait for the office. They cannot link any other, nor remove from the visit a manual that the administrator put there.</p>
+<h3>Uploading a manual</h3>
+<p>Only with an administrator licence. On the computer, <strong>Manuals</strong>, in the bar on the left; on the phone, Menu › <span class="btn">Spare-part manuals</span>. A manual is two files: the PDF with the drawings and the JSON catalogue with the positions. They are kept on Drive and serve every visit.</p>
+<h3>Linking it to a visit</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Spare-part manual</span> (while it has none, it says “not linked” underneath). Once linked, <span class="btn">Drawings</span> appears in the <span class="btn">⋮</span> menu and on the <strong>Equipment</strong> tab of the visit's details, and next to the <strong>Tag</strong> field there is a drop-down with the manual's assemblies: choosing one puts its number in the field.</p>
+<p>With a technician licence, the window shows the manuals the visit already has and, for linking, only the archived ones with its machine number; there is no button to go and fetch one from Drive. The administrator sees every manual, in folders by client and machine number, and can link more than one: the machine's manual and its annexes, even if they carry another number.</p>
+<h3>Adding a spare part to an entry</h3>
+<p>There are two ways to do it: <strong>while you write the entry</strong>, with the drawings button of the “New entry” box, or <strong>editing it afterwards</strong>, with the buttons below. In the new-entry box the button only appears if the visit has a manual linked, and the chosen spare part appears above the description, as the photos do.</p>
+<ul>
+  <li><span class="btn">🔧 Add a part</span>: you type the quantity, reference and name, and choose whether it is changed or recommended.</li>
+  <li><span class="btn">📐 Pick from the drawing</span>: you tap the position number on the drawing, set the quantity and choose what it is (see below).</li>
+  <li><span class="btn">📐 Insert a part from the drawing</span> (below the description): it writes the name and the reference into the text, in quotation marks, so that the translation does not change them.</li>
+  <li><span class="btn">⚡ Electrical device</span>: you look up an element of the schematic by its tag or by its name, and put it into the text, below the entry or as one more spare part (see below).</li>
+</ul>
+<h3>An element of the electrical schematic</h3>
+<p>The components of the panel and of the machine carry a printed tag —<em>520Q1</em>, <em>4040SB2</em>— and the schematic says what each one does and on which sheet it is drawn; the material list adds the reference, the catalogue name, the manufacturer and the type. The <span class="btn">⚡ Electrical device</span> button (in the editor, next to <span class="btn">📐 Pick from the drawing</span>; while you write, the <span class="btn">⚡</span> next to the <span class="btn">📐</span>) opens a search: you type the tag, part of the name, what it is (“sensor”, “motor”) or part of the reference or of the manufacturer, and the matching elements appear. You can type more than one word.</p>
+<p><strong>By station.</strong> The schematic is divided into stations —“STATION 700: BOX FORMER”— and the search follows them. With nothing typed, the list of stations appears, with how many field elements each one has: tap one and you see its elements. You can also choose it in the drop-down below the search box. When you search the whole schematic, the results come grouped under the name of their station, with the cabinet at the end; within each station the field elements come first (sensors, solenoid valves, motors, safety devices, push-buttons, pilot lights) and then the rest.</p>
+<p>Each element appears only once, with its tag, what it is and the name of what it does as the schematic gives it, and below it the lines it has in the material list. You can do four things with it:</p>
+<ul>
+  <li><span class="btn">Into the text</span> writes the name and the tag into the description, where your cursor was and in quotation marks —<em>"PRODUCT AT INFEED - 540SB16"</em>— so that the translation does not change them. It works both for the entry you are writing and for the one you are editing.</li>
+  <li><span class="btn">Below</span> ties the element to the entry with the status <strong>Reference</strong>: it appears in the report below the entry, with its name and tag, but it does not go into the spare-part lists at the end and is not ordered. If the material list has a single line for that element, it takes the reference with it. The status is changed like that of any spare part, if it turns out you have replaced it.</li>
+  <li><span class="btn">Add</span>, on each line of the material list, puts that line in the entry as a spare part: the reference and the name with the manufacturer and the type. It appears in the report and in the machine history just like a spare part taken from a drawing, and you choose whether it is changed or recommended in the same way.</li>
+  <li><span class="btn">📐 Sheet</span> opens the sheet of the schematic where it is drawn, in the same viewer as the drawings. Next to it are the other sheets of the schematic where the same tag appears, each with its name.</li>
+</ul>
+<p>An element that has no name in the schematic uses the one from the material list, and if it has none there either, the tag alone. If you type the exact tag and press Enter, it is put below directly.</p>
+<p>The stations and the names are there when the manual has been read with a recent version of the splitter. With a manual read earlier, the search shows the material list line by line, as always, with <span class="btn">Into the text</span>, <span class="btn">Add</span> and <span class="btn">📐 Sheet</span>.</p>
+<p><strong>The viewer's index follows the same stations.</strong> With <span class="btn">☰ Index</span>, the electrical schematic comes divided into “Machine drawings”, “Cabinet”, each station with its name and, at the end, the material list. Each sheet appears with its number and name, and below it the tags drawn on it, first those of that sheet and the field ones. Tapping the name of a station takes you to its first sheet. With a manual read earlier, the schematic's index is the usual list of sheets.</p>
+<h3>Electrical devices carry their own notice</h3>
+<p>A device added with <span class="btn">⚡</span> is a spare part like any other in the report, but <strong>it does not come from the manual: it comes from the electrical schematic</strong>, which is a different document with its own version. Ordering a contactor from a schematic that is one version behind the panel is how the wrong contactor gets ordered, and so, when the visit has any device, a separate reminder appears at the end of the spare parts section saying which schematic they came from and telling you to check its version. An element put <span class="btn">Below</span> only to name it, with the Reference status, brings up neither this notice nor the manual's: nothing has been ordered.</p>
+<p>The name and the version of the schematic come from the manual's catalogue, and you can see them on the <strong>Manuals</strong> page, next to the devices. If the catalogue has none, the notice appears all the same, without the name: the check is worth doing whether or not we know what the schematic is called.</p>
+
+<h3>A whole assembly</h3>
+<p>Each drawing in the manual is an assembly with its own name and reference (for example <em>Motorización · ZO-266-00</em>). When you pick from the drawing, below the yellow notice there is <span class="btn">📦 Whole assembly: …</span> with the assembly of the page you have on screen and, if there is one, also the larger assembly it belongs to. When you tap it, it is added <strong>as a single line</strong>: quantity 1, the reference and the name, without the list of parts. You choose whether it is changed or recommended as with any spare part, and it appears the same way in the report, in the Excel and in the history. In the app you recognise it by the 📦 icon.</p>
+<p>When the visit orders a whole assembly, below the spare-part lists of the report the notice <em>“An assembly ordered as a whole includes items that are not shown on the drawing, such as fasteners.”</em> is added &mdash; what arrives is the assembly as the manufacturer builds it, and the fasteners and the seals that make it up have no number of their own on the drawing: reading the drawing is not reading what will be received. It appears in all four formats and, in the Excel, on the Session sheet. An assembly marked as for reference only does not bring it up, because it has not been ordered.</p>
+<p>With <span class="btn">📐 Insert a part from the drawing</span>, the same button writes the name and the reference of the assembly into the description.</p>
+<h3>What you have already taken from the sheet stays marked</h3>
+<p>Each number you tap is <strong>marked in green</strong> on the drawing, with a translucent box that lets you read the number underneath. With <span class="btn">📦 Whole assembly</span>, <strong>all</strong> the balloons on the page are marked, and also the name and the number in the title block, because ordering the assembly is ordering everything on the sheet.</p>
+<p>The <strong>printed list</strong> next to the title block is never marked: the same numbers are there in the position and quantity columns, and marking them would fill the sheet with green without saying anything. The app tells one from the other by shape: the figures of the list run in a straight column, one per row, while a balloon falls wherever the part is.</p>
+<p>The marks last <strong>while you have the entry open</strong>: you can close the drawings and come back without losing any. When you open another entry, the sheet starts clean again.</p>
+
+<h3>The marked drawing goes into the report</h3>
+<p>When you pick the first spare part from a drawing, <strong>the sheet is attached to the entry as one more photo</strong>, with the balloons marked. This is what lets whoever reads the report see which part was changed and <strong>where it is on the machine</strong>, without having to look for it in the manual.</p>
+<ul>
+  <li><strong>One per drawing.</strong> If you take more spare parts from the same sheet, the image is made again, so the report carries the latest state with all the balloons taken from it. The earlier version that had already been uploaded to Drive goes to the bin, so that the folder does not fill up with every step.</li>
+  <li><strong>At paper size</strong>, not a copy of what is on the screen: the sheet is drawn again separately, so it comes out just as clean whether or not you were reading it zoomed far in on the phone.</li>
+  <li>It is called <code>Dibuix &lt;reference&gt; &lt;assembly name&gt;.jpg</code>, or <code>Dibuix p. N.jpg</code> if the sheet has no assembly of its own, and you can rename or remove it like any other photo.</li>
+  <li><strong>It does not change the time of the entry.</strong> The time comes from the photos you took yourself; the moment you marked a drawing says nothing about when the work was done.</li>
+  <li>It is uploaded to Drive <strong>when you close the viewer</strong>, not at every tap. While the image is being made, the entry cannot be saved, so the sheet always gets there.</li>
+</ul>
+<p><strong>Drawing on the sheet.</strong> The viewer's bar has <span class="btn">✎ Draw</span>: it attaches the sheet you have on screen to the entry you are writing (or to the one you are editing) and opens the same tools on it as for a photo —arrow, circle, box, pencil and text—. It works for any sheet: a spare-part drawing or a sheet of the electrical schematic, even if you have not taken any part from it. If you cancel without having drawn anything, the sheet is not attached. And if you later take a spare part from the same sheet, what you had drawn on it by hand is kept on the new image.</p>
+
+<h3>Changed, recommended or for reference only</h3>
+<p>Each spare part has a status:</p>
+<ul>
+  <li><span class="btn">🔧 Changed</span>: you changed it on this visit.</li>
+  <li><span class="btn">⚠ Urgent</span>: you recommend it, and it should be changed soon.</li>
+  <li><span class="btn">📋 Preventive</span>: you recommend it as preventive, to keep in stock or to change at a planned stop.</li>
+  <li><span class="btn">💬 Quotation</span>: the client asks for its price. It is not a recommendation of yours: it goes separately.</li>
+  <li><span class="btn">ℹ Reference</span>: <strong>you are not ordering it from anyone</strong>. You only say which spare part you are talking about: that the pin that looks worn is this one, that the bearing you checked is that one. It stays inside the entry with its reference and the balloon is coloured on the drawing just like the others, but it does not go into any list of the report, any order sheet of the Excel or the machine history.</li>
+</ul>
+<p>When you pick from the drawing, these five buttons replace “Add”: a single tap adds it and says what it is. <span class="btn">ℹ Reference</span> comes <strong>last and apart</strong> from the other four, and is grey: the other four colours mean that someone has to act, and this one asks for nothing. The last one you used stays marked, and <kbd>Enter</kbd> repeats it. The <span class="btn">🔧 Add a part</span> form has the same selector, where it appears as “ℹ For reference only”. To change it later, edit the entry: each spare part has its selector next to it.</p>
+<p>The spare parts you already had from before count as changed.</p>
+<h3>Where they appear</h3>
+<ul>
+  <li><strong>In the report</strong> (PDF, Word and HTML): inside each entry, the spare-part table has the <em>Status</em> column, with the short name in colour (Replaced, Urgent, Preventive, Quotation, Reference) so that the name of the spare part fits in full. After the entries come the summaries added up by reference: <strong>Spare parts replaced</strong>, <strong>Recommended spare parts</strong> (with the priority, and the urgent ones first) and <strong>Quotation requested by the client</strong>. That way the client has a copy of the recommendations and of what they asked for. <strong>Reference parts do not appear in any of these three summaries</strong>: only inside their entry.</li>
+  <li><strong>In the spare parts Excel</strong>: the <em>Recommended</em> sheet (priority, quantity, reference and designation) is the one sent to the company for a quotation. The <em>Quotation</em> sheet has the spare parts the client has asked the price of. There is also the <em>Replaced</em> sheet, and <em>Detail</em> has the <em>Status</em> column. Reference parts are only in <em>Detail</em>, because the other sheets are order sheets.</li>
+  <li><strong>At the end of the lists</strong> come whichever reminders apply: the one for the <a href="#recanvis">whole assembly</a>; the manual's, which says which manual the spare parts were ordered from and that its latest updates should be checked; and, <strong>if the visit has any electrical device</strong>, the schematic's, which says which schematic they came from and that you should check that the schematic's version is the machine's before ordering them. The name of the manual and that of the schematic appear here and not in the report's header.</li>
+  <li><strong>In the machine history</strong>: see <a href="#historial">history</a>.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="carpeta">6. The visit's folder</h2>
+<p><span class="btn">⋮</span> › <span class="btn">Drive folder</span> shows what is in the visit's Drive folder: first what appears in the report, and then what is not linked to any entry.</p>
+<ul>
+  <li>Any file can be <strong>renamed</strong> or sent to the Drive bin.</li>
+  <li><span class="btn">↗</span> opens the file. The <code>.html</code> reports open in a new tab as a page, with the photos; the rest (PDF, Word, photos, videos), in the Drive viewer. Do not open the HTML from Drive with “Open with Google Docs”: you would only see its code and it would leave a <code>.gdoc</code> copy in the folder.</li>
+  <li>A loose photo can be <strong>linked</strong> to one in the report. It then takes that photo's name with a number (<code>IMG_0847.jpg</code> → <code>IMG_0847_02.jpg</code>), so that in Drive it is clear which one it belongs to.</li>
+  <li><span class="btn">＋ Add photos / videos</span> uploads files to the folder without tying them to any entry. <strong>Offline, or without having signed in to Google</strong>, the files are kept on the device and appear at the top of the window, under “⏳ Queued: they will upload by themselves once there is a connection”. They upload by themselves at the next sync, even if you have closed the app, and then move to the list. With the <strong>✕</strong> next to one you remove it from the queue before it uploads.</li>
+  <li><span class="btn">＋ Take some from Drive</span> opens the Google Drive picker so that you choose files that are already there. It is the way to make the app see a photo put there by hand from Drive.</li>
+</ul>
+<p>Everything in the folder travels inside the ZIPs, even if it does not appear in the report.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="informes">7. Reports</h2>
+<p>The <span class="btn">⬇</span> button at the top of the visit (or <span class="btn">⋮</span> › <span class="btn">Report and export</span>) opens the <strong>Report</strong> menu, with all the formats:</p>
+<div class="scroll"><table>
+  <tr><th>Option</th><th>What it does</th></tr>
+  <tr><td>PDF</td><td>The full report. In the Attachments column of each entry there is a short code per file (<code>F1</code>, <code>V1</code>, <code>A1</code>); the photos appear large in an annex at the end, each with its code.</td></tr>
+  <tr><td>Word (DOCX)</td><td>The same report, editable. It has the same layout as the PDF.</td></tr>
+  <tr><td>HTML</td><td>It can be opened in any browser. Like the PDF: one code per file in each entry and the photos large at the end.</td></tr>
+  <tr><td>Spare parts (Excel)</td><td>The visit's spare parts: a sheet of recommended ones for a quotation, one of replaced ones, the detail and the session data.</td></tr>
+  <tr><td>Timesheet…</td><td>Opens the timesheet for signing (see <a href="#hores">timesheet</a>). Only with the module in the licence.</td></tr>
+  <tr><td>Internal report (PDF)</td><td>The internal entries and the internal notes, in a separate PDF. <strong>It is not for the client.</strong> It only appears in the menu if the visit has something internal.</td></tr>
+  <tr><td>Project ZIP</td><td>Everything: all the reports, all the earlier revisions, the photos, the videos, the voice notes and the visit data. <strong>It is the only copy that can be imported again.</strong> Every photo, video or voice note of the visit goes in even if it is no longer in the folder (the app looks for it in Drive, in the bin too). If one is missing that can no longer be found, the app warns you with the name of the file: do not delete the visit until you have it.</td></tr>
+  <tr><td>ZIP Word + media</td><td>The Word report with all the files, to hand over. It cannot be imported again.</td></tr>
+</table></div>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/menu-informe-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/menu-informe-clar.webp" width="780" height="1560" loading="lazy" alt="The report menu, with the signature and revision status, the report language, the language it was written in and the list of formats">
+  </picture>
+  <figcaption>The <strong>Report</strong> menu. At the top, whether the report is signed and which revision it is at; then the report language; and below, the formats. “Internal report” only appears there if the visit has something internal.</figcaption>
+</figure>
+<p><strong>Choosing what goes into the project ZIP.</strong> When you export it from the menu, first a list appears for ticking what you want in it: PDF report, Word, HTML, spare parts Excel, validation report, internal report, machine history, timesheet, photos, videos and voice notes, expense receipts, earlier revisions and spare-part manual. The <strong>visit data</strong> (<code>session.json</code>) can also be left out: it is what allows the visit to be imported again, but whoever you send the ZIP to (the company, the client) does not need it. They come ticked by default, except the <strong>machine history</strong>, which is optional (see <a href="#historial">Machine history</a>). What the visit does not have appears in grey. The app remembers the last choice. If you leave out the visit data, the media, the expense receipts or the earlier revisions, the ZIP does not count as a complete copy for deleting the visit, because those cannot be made again (and without the data, moreover, it cannot be imported again). When you archive visits or make the ZIP from the delete window, it does not ask: the ZIP goes whole.</p>
+<p><strong>The order of the report</strong>, the same in the PDF, the Word and the HTML: the visit's details, the machine counters, the <strong>general notes</strong> (the summary of the visit, with one line per day if you use ✨ Summary by day), the issues, the log by day, the replaced and recommended spare parts, the production tests and the signatures. The large photos go at the end, as an annex, on a separate page.</p>
+<p><strong>Issues on this visit.</strong> Below the counters, a small table with all the problems and warnings of the visit: the severity, when, what it was and how it ended (“Resolved” with the date and time, or “Open”, with “spare part recommended” if there is one). The problems from earlier visits that were closed on this one appear there too. If the visit has neither problems nor warnings, the table does not appear.</p>
+<p><strong>In the log</strong>, the “Outcome” block of a resolved issue also says how long it took to resolve (“resolved in 2 h 28 min”). An entry that closes a problem from an earlier visit carries a grey box with that problem: the date and the project of the visit, the severity and the text as it was written (translated, if the report is in another language).</p>
+<p>The entries appear in <strong>a single table</strong>, with the header (Time, Severity, Tag, Description, Attachments) at the top and repeated only when the table runs onto a new page. Each day goes in a <strong>box of its own</strong>, separated from the others by a little space, with a band that says the day of the week, the date, how many entries there are and that day's problems, warnings, resolved and OK. Each entry carries only the time. If the visit lasts <strong>more than a week</strong>, each week starts with a coloured band (“Week 39 · 21/09/2026 – 27/09/2026 · 4 days · 4 entries”); in a visit of a single week, this band does not appear. A day band (or a week band) is never left alone at the foot of a page.</p>
+<p><strong>The look</strong>: the table headers are light grey with the text in small capitals, and each section title carries a coloured line on the left. The signatures go right after the last section, and the large photos come on a new page, as <strong>Annex · Photos</strong>, with the project, the revision and how many photos there are.</p>
+<p>In the <strong>Attachments</strong> column (PDF, Word and HTML) each file appears with a <strong>short code</strong>, without thumbnails or long names: <code>F1</code>, <code>F2</code>… the photos, <code>V1</code>… the videos and <code>A1</code>… the voice notes, three per line. They are numbered consecutively through the whole report, in the order of the log. Those of the resolution (“outcome”) are in <strong>green</strong>; the others, in blue. Just above the table, a small line says what each letter means. Of the videos, only those in the visit's folder appear (a video that could not be uploaded does not appear).</p>
+<p>The “Photos” section at the end has all the photos large, whole and undistorted, with the <strong>code</strong>, the time and the file name underneath: the full name of a photo is read there. In the HTML, in addition, hovering the mouse over a code shows the file name (and the duration, if it is a voice note). The name of a video or a voice note is not written in the PDF or the Word: the code opens the file.</p>
+<p>The codes belong to <strong>each document</strong>. If after making a report you add a photo in the middle of the visit, in the next revision the photos after it carry one number more: when you talk about a photo with the client, also say which revision it is from.</p>
+<h3>Opening the photos and the videos from the report</h3>
+<p>The codes in the Attachments column are links:</p>
+<ul>
+  <li>The code of a <strong>photo</strong> leads to its large photo, in the “Photos” section at the end. <strong>Clicking that photo</strong> (or the name below it) opens the original file.</li>
+  <li>The code of a <strong>video</strong> or a <strong>voice note</strong> opens the file directly.</li>
+</ul>
+<p>Where the file opens depends on where the report is:</p>
+<ul>
+  <li><strong>The reports you export from the app</strong> (the ones that go to the visit's folder): they open it in <strong>Drive</strong>, from anywhere (computer, phone, Drive on the web).</li>
+  <li><strong>The reports inside the project ZIP</strong>: they open it from <strong>the same folder</strong>, in <code>photos/</code>, <code>videos/</code> or <code>audio/</code>, next to the report. That way the archive can be reviewed <strong>offline</strong>, and it keeps working when the visit has already been deleted from Drive. Unzip the ZIP before opening the report. With the PDF, Adobe Acrobat Reader does it (and so do most desktop viewers), after asking you; the PDF viewer of Chrome and Edge does not open files from a PDF, and in that case the HTML or the Word is the better choice.</li>
+</ul>
+
+<h3 id="logo">The company logo on the documents</h3>
+<p>The documents can carry an image in the header, normally the <strong>company logo</strong>. You set it once, at Menu › <span class="btn">Logo on the documents</span> › <span class="btn">Pick an image…</span>, and from then on it appears <strong>at the top right</strong> of:</p>
+<ul>
+  <li>the visit's <strong>report</strong>, in PDF, Word and HTML (and also the production tests report and the internal report);</li>
+  <li>the <strong>timesheet</strong>, on every sheet;</li>
+  <li>the <strong>machine history</strong>.</li>
+</ul>
+<p>A PNG, a JPG or an SVG will do. The app keeps a copy of it prepared for paper: on a white background, without the empty margins around it (a logo saved with a lot of space around it would come out small) and at a size that does not make the documents heavy. On the documents it takes up at most 5 cm in width and 1.6 cm in height, keeping its proportions. If the image is <strong>completely white</strong> —the version of a logo made for dark backgrounds— the app does not accept it, because it would not be visible on paper: choose the version for a white background. The window shows the logo as it will appear, and <span class="btn">Remove it</span> removes it: the documents come out without one again.</p>
+<p>The logo is saved on that device. <strong>In a company</strong>, the administrator sets it in the <a href="#cfg-empresa">Company settings</a> and saves it: it reaches every device when they sync, and on a technician's device it can no longer be changed. The documents already made do not change; those made from then on carry it. It does not appear in the Excel files: the report's one is data, and the company's expense sheet already has its own.</p>
+
+<h3>The internal report</h3>
+<p>Report › <span class="btn">Internal report (PDF)</span> is a single PDF with <strong>all the entries marked as internal and the internal notes</strong>, to pass on to someone: the colleague who will go next time, the boss. It is made by the same builder as the client's report, with the internal entries inside and the internal notes acting as general notes. It leaves out the production tests, which are the client's business, and the signatures, because it is not a document that anyone signs. It only appears in the menu when the visit has an internal entry or an internal note.</p>
+<p><strong>It is never translated</strong>: it is in the language of the app. Nobody outside reads it, and that way no text travels to the translation model either.</p>
+<p>The only way this document can go wrong is by reaching the client, and so it says so three times: the file is called <code>INTERN_…</code>, the first page carries a red band <strong>“INTERNAL USE &mdash; DO NOT SEND TO THE CLIENT”</strong> and the same red line is repeated at the foot of every sheet.</p>
+<p>In the <strong>Project ZIP</strong> it is ticked by default, because the project ZIP is internal documentation. It does not go into the <strong>ZIP Word + media</strong>, which is the one that is handed over.</p>
+
+<h3>The file names</h3>
+<p>They carry the client, the project number and the machine, the revision and the language. For example:</p>
+<p><code>informe_CELLER_DE_L'ALBERA_P-2026-141_VLP-320-R_rev01_ca.pdf</code><br>
+<code>CELLER_DE_L'ALBERA_P-2026-141_VLP-320-R_projecte_rev01_ca.zip</code></p>
+<p>If a report already had Rev. 01 before this format, it keeps its old name so that all the revisions are named the same.</p>
+
+<h3>Where the file goes</h3>
+<p><strong>Reports are not downloaded.</strong> They go straight to the visit's folder on Drive (<code>Outputs</code>), a single file per format, which is replaced each time. At the bottom of the screen a note appears with the file name and <strong>Open in Drive</strong>; from Drive you can send it by email, WhatsApp or whatever app you like. This applies to the PDF, the Word, the HTML, the Excel, the timesheet, the validation report and the ZIP Word + media. The project ZIP goes to the <a href="#arxiu">archive folder</a>, as always.</p>
+<p><strong>Offline or without having signed in to Google</strong>, the report is generated all the same and two things happen: <strong>it is downloaded to the device</strong> (to Downloads, like any file), so that you can send it or show it from right there, and it is also kept in the app to be uploaded. The note tells you so (“⬇ … downloaded to this device; it will also go up to the project folder”), and in the Menu, on the account card, it shows how many reports are waiting to be uploaded. It uploads by itself to the visit's folder when you have a connection again. If you generate it again in the meantime, only the last one is uploaded. This applies to everything the app saves to the project folder: the reports in any format, the three documents of <strong>Review and sign</strong> (the report, the timesheet and the validation report, already signed), the internal report, the spare parts Excel and the expenses one, and the ZIP Word + media; the project ZIP has its own section at <a href="#arxiu">Archiving</a>.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="revisions">8. Revisions and signature</h2>
+<h3>Revisions</h3>
+<p>A report is delivered in revisions: Rev. 01, Rev. 02… The first export creates Rev. 01 without asking anything. If you then change the visit and export again, the app asks:</p>
+<ul>
+  <li><strong>New revision</strong>: next number, date (today by default) and a mandatory note of what has changed.</li>
+  <li><strong>Reissue the current one</strong>: same number; the files of that revision are replaced.</li>
+  <li>If the current revision <strong>is already signed</strong>, it cannot be reissued with different content: only the new revision is offered, and it comes out unsigned. What the client signed is not what is there now.</li>
+</ul>
+<p>Earlier revisions cannot be made again, because the app only has the data as it is now. That is why their files are kept on Drive and travel inside the project ZIP. The other ZIPs in the visit's folder (for example, the “Word + media” one) are not put in: they would duplicate the photos and the videos.</p>
+<p>In the Report menu, <span class="btn">Revisions…</span> has the list, and there you can correct the date and the note of the current revision.</p>
+
+<h3>Reviewing and signing the report or the timesheet</h3>
+<p><span class="btn">Review and sign</span> is the first option in the Report menu, and it is also in the <span class="btn">⋮</span> menu. If the visit has a timesheet, you first choose which document you want: <strong>📄 Report</strong> or <strong>🕓 Timesheet</strong> (next to each one it says whether it is already signed). If it has none, the report opens directly.</p>
+<ul>
+  <li><strong>Report:</strong> it appears in full on screen, in the client's language, just as they will receive it, so that you can show it and explain it to them. The names of the photos take you to the large photo at the end. If the visit has <a href="#registre">internal entries</a>, at the top it says how many are left out of this report and whether any of them carries spare parts, which go with it: before signing you have to know what is not there.</li>
+  <li><strong>Validation report:</strong> if the visit has production tests, it appears just as it will in PDF, with the full sheet of each test and the photos of the counter screen. <strong>Its signature is independent</strong> of the report's: signing it does not touch the report, and issuing a new revision of the report does not leave it unsigned again.</li>
+  <li><strong>Timesheet:</strong> it appears just as it will in PDF, with the signature date, which is set by itself on the day it is signed. The timesheet can still be signed from its own form as well, as always.</li>
+</ul>
+<p>At the end there are the two boxes for signing with a finger or the stylus: technician and client. The client's name is already filled in with the contact person, and you can change it. When you have finished:</p>
+<ul>
+  <li><span class="btn">✍ Save the signature</span> saves it and <strong>leaves the window open</strong>: the document is drawn again with the signature already written in its place, so that you see it where the client will read it. Close it yourself with <span class="btn">Close</span> when you are sure;</li>
+  <li><span class="btn">📄 Save and make the PDF</span> saves it and makes the PDF of that document, already signed.</li>
+</ul>
+<p>The signatures appear in the PDF, the Word and the HTML. <strong>Signing is not mandatory</strong>: the reports can be generated all the same from the menu, with the lines blank. If the visit was already signed, the earlier signature appears in the boxes; <span class="btn">Clear</span> removes it so that you can sign again.</p>
+<p>In every document (report, validation report and timesheet, in PDF, Word or HTML) the signature sits just above the line, without covering it. Below the line there is “Technician signature” or “Client / Recipient signature”, and on the next line the name in bold. On the timesheet, the date is below that too.</p>
+<p>While there is no signature, the document's signature block is not shown —it would be the same thing twice, right above the boxes for signing—; once saved, it appears there.</p>
+<p><strong>The report's signature belongs to the revision.</strong> If you issue a new revision, the boxes come out blank, because the client has not read the new text. If it is not signed, the report comes out with the lines blank to be signed on paper.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="idiomes">9. Languages and translation</h2>
+<p>The app runs in Catalan, Spanish or English, and it is taken for granted that you write the entries in the language you have the app in. Reports can come out in 29 languages. In the Report menu:</p>
+<ul>
+  <li><strong>Report language</strong>: CA, ES, EN, or another one from the drop-down. While you choose none, it is the app's; the one you choose stays with the visit. <strong>If it matches the app's language, nothing is sent for translation</strong>: the text comes out exactly as you wrote it.</li>
+</ul>
+<p>The descriptions, the resolutions and the general notes are translated. The client, the machine, the location, the tags, the spare-part names and whatever is in quotation marks are not translated. Each translation is kept: exporting again costs nothing and works offline.</p>
+<p>The first time you choose a language other than Catalan, Spanish or English, Gemini translates its fixed labels (titles, columns…). It is worth looking at them once at Report › <span class="btn">Review them…</span>: they can be corrected there by hand.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="hores">10. Timesheet</h2>
+<p>The timesheet is a <strong>module of the licence</strong>: if yours does not include it, it does not appear. The hours <strong>are saved with the visit</strong>, like everything else. Open it with <span class="btn">⋮</span> › <span class="btn">Timesheet</span>, from the Report menu or, on the computer, with “Timesheet” on the visit's bar.</p>
+<figure class="ample">
+  <picture>
+    <source srcset="manual-img/en/full-hores-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/full-hores-clar.webp" width="780" height="946" loading="lazy" alt="The timesheet: the period and the language, and the list of days with the hours of each one">
+  </picture>
+  <figcaption>The timesheet of a visit. The days marked <strong>Suggested</strong> come from that day's entries: check them.</figcaption>
+</figure>
+<ol>
+  <li><strong>Period and language.</strong> “From” and “To” open with the start date of the intervention and the date of the last entry; widen them by hand if you want travel days in it. The timesheet's language can be different from the report's.</li>
+  <li><strong>Days.</strong> Every day that has entries comes suggested, marked <strong>Suggested</strong>: the arrival is the time of that day's first entry and the end, that of the last. Tap a day to correct it: “The day's hours” opens, with <strong>Depart</strong> (from home or the hotel), <strong>On site</strong> at the plant, <strong>Off site</strong> on leaving it, <strong>Back</strong>, the <strong>Break</strong> in minutes and the destination or a note, and below them the travel hours, the work hours and the total that result. <span class="btn">+ Add a day</span> adds one that has no entries, such as a travel day. Each day's checkbox says whether it goes on the sheet; <span class="btn">All</span> and <span class="btn">None</span> tick or untick them all at once. Below the list are the totals.</li>
+  <li><strong>The sheet's columns.</strong> Choose what is printed. The date is always there. “Wk” adds the week number and a thicker rule between weeks. The choice is remembered for the next timesheet; <span class="btn">Reset</span> brings them all back. With a technician licence, if the company has fixed the columns, every new timesheet starts with the company's.</li>
+  <li><strong>Remarks</strong>, if needed: they are printed on the sheet.</li>
+  <li><strong>Signatures.</strong> Both of you sign in the boxes, with a finger or a stylus. The <strong>Date signed</strong> fills itself in with the day of signing, and it is the one printed on the sheet under each signature. You can change it by hand; if you change it, signing afterwards no longer touches it. If the sheet is signed on paper, leave the boxes blank: the empty lines are printed.</li>
+  <li><span class="btn">✓ Save</span> saves the timesheet; <span class="btn">📄 Save and PDF</span> also makes its PDF.</li>
+</ol>
+<p>The timesheet can also be shown and signed on screen, just as it will come out in the PDF: see <a href="#revisions">Reviewing and signing the report or the timesheet</a>.</p>
+<p><strong>A sheet holds up to 31 days</strong>, with the header, the remarks and the signatures. A longer visit starts a new sheet within the same PDF, with the same signature on both. When there are many days, the rows get a little narrower to make room; a sheet of few days comes out as always.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="proves">11. Production tests</h2>
+<p>A production test records how the line works over a period, in order to validate it: what was made, what was rejected and each stoppage with its cause. From this the app works out the OEE and says whether the test meets the agreed criteria.</p>
+<ul>
+  <li><strong>Within a visit:</strong> <span class="btn">⋮</span> › <span class="btn">Production tests</span>; on the computer, also “Tests” on the visit's bar, with <span class="btn">New test</span>. A visit can have as many as needed.</li>
+  <li><strong>On its own:</strong> create a visit of type <strong>Production test (PRD)</strong>. It opens straight on the first test.</li>
+</ul>
+<h3>Recording it live</h3>
+<ol>
+  <li>Fill in the name, the product or format and the <strong>nominal rate</strong>. Next to it you choose whether it is in <strong>u/h</strong> (units per hour) or in <strong>u/min</strong> (units per minute): that test's speeds are shown in this unit in the app, in the report, in the validation report and in the Excel. If you change the unit with the nominal rate already entered, it converts by itself (1,800 u/h becomes 30 u/min). Performance and OEE do not change. A new test starts with the last unit you used.</li>
+  <li><span class="btn">▶ Start the test now</span>: the clock starts.</li>
+  <li>At each stop: <span class="btn">⏸ Stopped</span> when it stops and <span class="btn">▶ Resume</span> when it runs again. The stoppage is noted down with its times; choose its type and write its cause.</li>
+  <li><span class="btn">■ Finish</span>: the clock stops and the cursor goes to the units.</li>
+  <li>Enter the counters (opening and closing) or the total units, and the rejected ones.</li>
+  <li><strong>Photograph the counter's screen</strong>, if the machine has one: under each counter there is <span class="btn">📷 Photo of the screen</span>, one for the start and one for the end. They are optional, and they go <strong>only in the validation report</strong>, side by side, with the time and the figure underneath. This is what turns a number written by hand into evidence: the machine's own screen saying it.</li>
+</ol>
+<p>Everything can also be filled in afterwards, by hand: the start and end times, the stoppages with <span class="btn">＋ Add a stoppage</span> and the counters. The times recorded live can be corrected too.</p>
+<h3>Types of stoppage</h3>
+<ul>
+  <li><strong>Machine</strong> and <strong>External</strong> (lack of material, of staff, of a utility…): they count as lost time and lower the availability.</li>
+  <li><strong>Planned</strong> (breakfast break, a scheduled format change, scheduled cleaning): it does not count, because production was not planned.</li>
+</ul>
+<h3>What it works out</h3>
+<div class="scroll"><table>
+  <tr><th>Indicator</th><th>How it is worked out</th></tr>
+  <tr><td>Planned time</td><td>From start to end, minus the planned stoppages</td></tr>
+  <tr><td>Run time</td><td>Planned time minus the machine and external stoppages</td></tr>
+  <tr><td>Availability</td><td>Run time ÷ planned time</td></tr>
+  <tr><td>Performance</td><td>Units made ÷ units the nominal rate allowed in the run time</td></tr>
+  <tr><td>Quality</td><td>Good units ÷ total units</td></tr>
+  <tr><td><strong>OEE</strong></td><td>Availability × performance × quality</td></tr>
+  <tr><td>Reject rate</td><td>Rejected units ÷ total units</td></tr>
+</table></div>
+<p>If there is an opening and a closing counter, the units come from the difference. If performance goes above 100%, the app warns you: it usually means that the nominal rate is not the right one.</p>
+<h3>Criteria and verdict</h3>
+<p>Enter the agreed targets: minimum OEE, minimum availability, minimum performance and maximum rejects. Those you leave blank are not checked. The app remembers the last ones you used. When the test has a start, an end and units, each indicator is marked <span class="sev-ok">✓</span> or <span class="sev-p">✗</span>, and the test comes out as <strong>PASSED</strong> or <strong>NOT PASSED</strong>.</p>
+<h3>In the documents</h3>
+<ul>
+  <li><strong>Inside the report</strong> of the visit (PDF, Word and HTML), a <strong>compact summary</strong>: one row per test with the product, the period, the units, the reject rate, the availability, the performance, the quality, the OEE and the result. In the Excel there is one sheet with a row per test and another with the stoppages.</li>
+  <li><strong>Validation report</strong> (PDF): Report › <span class="btn">Validation report</span>, or the button on the list of tests. It carries the visit's details, the full sheet of each test (data, indicators with targets, stoppages and remarks) and the signatures; the log of issues is not in it. It also goes inside the project ZIP.</li>
+</ul>
+<p>The names of the tests, the causes and the remarks come out as you write them: they are not translated.</p>
+<p><strong>The validation report is signed separately.</strong> It has its own signature, which is not that of the visit's report: another person can sign it, on another day, or it can go unsigned. Issuing a new revision of the report does not touch it, and signing the validation puts no ink on the report. It is done from <span class="btn">Review and sign</span> (see <a href="#revisions">revisions and signature</a>).</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="despeses">12. Expenses</h2>
+<p>The receipts and invoices of each visit's expenses: you photograph them the same day (thermal paper fades) and their image and details are kept to fill in the company's expense sheet. <strong>They do not replace the receipts</strong>: the paper has to be kept all the same.</p>
+<div class="warn"><p>Expenses are a <strong>module of the licence</strong>: if yours does not include it, they do not appear. If it does, they are switched on on each device with Menu › <span class="btn">Expenses</span>. If you hide them, the expenses already there are not deleted.</p></div>
+<ul>
+  <li><strong>Where it is:</strong> <span class="btn">⋮</span> › <span class="btn">Expenses</span>. On Home, “Expenses to check” says how many you have pending.</li>
+  <li><span class="btn">📷 Photograph the ticket</span> (on the phone and the tablet) opens the camera. <span class="btn">＋ Image or PDF</span> takes a photo you already have or a PDF, for example the hotel or flight invoice that reaches you by email.</li>
+  <li>With a single receipt, it opens at once for you to check it. If you choose several at once, they go to the list and you open them one by one.</li>
+</ul>
+<h3>The app reads the receipt</h3>
+<p>Each new receipt is read by Gemini, with the same key as the corrector (Menu › <span class="btn">Gemini key</span>): date, time, place, legal name, NIF or RFC, address, ticket number, item, category, amounts, currency and the card's digits. While it reads, the list shows <strong>READING…</strong>. With no connection or no key, the receipt waits and is read by itself later.</p>
+<ul>
+  <li>What it reads is left as <strong>TO CHECK</strong>. The fields it is not sure of are shown in <strong>orange</strong>. Check them and press <span class="btn">✓ Save</span>.</li>
+  <li>The date is the one printed on it, not that of the photo: an old receipt photographed today keeps its date.</li>
+  <li><strong>The amounts come from the card slip</strong>: the total is what was charged, and it is what goes on the expense sheet. The tip is not separated.</li>
+  <li>From the receipt, the app keeps everything it adds: legal name, NIF or RFC, address, ticket or docket number, the VAT breakdown, the <strong>item</strong> (what was bought) and <strong>Other details from the receipt</strong> (diners, nights, number plate, flight…).</li>
+  <li>A “$” sign does not necessarily mean dollars: the currency comes from the receipt's country (in Mexico, pesos).</li>
+  <li><span class="btn">✨ Read again</span> reads it again. What you have changed by hand stays as it is, unless you tell it to read that again too.</li>
+</ul>
+<h3>The receipt and the card slip</h3>
+<p><strong>Every expense carries at least two documents</strong>: the receipt for the expense (with the name, the RFC or NIF and what was bought) and the card slip (with the amount charged and the card's digits). If it is paid in cash, the receipt is enough.</p>
+<ul>
+  <li>While one is missing, the expense appears on the list with <strong>CARD SLIP MISSING</strong>, <strong>RECEIPT MISSING</strong> or, before Gemini has read it, <strong>A DOCUMENT IS MISSING</strong>. Inside, a red box says what is missing and has the buttons to photograph it or add it.</li>
+  <li>If you save it with a document missing (because you have lost it, for example), the app asks you first.</li>
+</ul>
+<ul>
+  <li>When the app finds a receipt and a card slip from the same day, a few minutes apart and with an amount that fits, at the top of the list it offers <span class="btn">Merge them</span>. The resulting expense has both photos, the amounts and the card from the slip, and the rest of the details from the receipt.</li>
+  <li>If you have photographed the same paper twice, it offers <span class="btn">Remove the duplicate</span>.</li>
+  <li><span class="btn">They are not</span> / <span class="btn">It is not</span>: it does not offer it again for those two.</li>
+  <li>Inside an expense you can also add another receipt (<span class="btn">📷 Another receipt</span> or <span class="btn">＋ Receipt (image or PDF)</span>). It is read again with all the receipts together. The thumbnails at the top switch photo. They always appear in this order: <strong>the card slip first</strong>, which is also the thumbnail on the list, <strong>then the receipt</strong>, and at the end the rest and the documentation photos. <span class="btn">✕ Remove this photo</span> removes one.</li>
+</ul>
+<h3>Documentation photos</h3>
+<p>To document an expense with other photos (the meal, the room, the car park sign, the material bought…), open it and press <span class="btn">📎 Documentation photos</span>. On the phone you can take them with the camera or choose them from the gallery, and you can add several at once.</p>
+<ul>
+  <li>They are kept with the expense and uploaded to the <code>tiquets/</code> folder in Drive with the name “Documentació…”.</li>
+  <li><strong>Gemini does not read them</strong>: adding them changes no detail of the expense, even if it has already been read.</li>
+  <li>On the thumbnails they carry a <strong>📎</strong>.</li>
+  <li>If you added one with the wrong button, <span class="btn">📎 Move it to documentation</span> or <span class="btn">🧾 It is a receipt: read it</span> moves it to the other group. Moving it to receipts has it read with the others.</li>
+</ul>
+<h3>Checking a receipt</h3>
+<ul>
+  <li><span class="btn">⟲ Rotate</span> and <span class="btn">Rotate ⟳</span> rotate the image. <span class="btn">✂ Crop</span> puts up a frame with four corners: drag them until only the receipt is left and press <span class="btn">✓ Apply the crop</span>. Tap the image to see it full size. A PDF is not rotated or cropped: <span class="btn">↗ Open the PDF</span> opens it whole. Gemini reads the whole PDF, every page, because the total of a hotel or flight invoice is often on the last one.</li>
+  <li>The details can be corrected or entered by hand: date, time, category, NIF / VAT / RFC, place, legal name, address, ticket number, net amount, VAT, total, currency, <strong>Paid with</strong>, item, other details and notes.</li>
+  <li><strong>The date</strong> is the receipt's. If it could not be read, the app puts the day of the photo; for a PDF, you have to enter it yourself.</li>
+  <li><strong>The currency</strong> is the one the receipt says; the app converts nothing. A new receipt starts with the last currency you used.</li>
+  <li><span class="btn">✓ Save</span> marks it as checked. Those not yet checked appear on the list with <strong>TO CHECK</strong>.</li>
+  <li><span class="btn">🗑 Delete</span> removes the expense; if the receipt was already in Drive, it goes to the Drive bin.</li>
+</ul>
+<h3>Card warning</h3>
+<p><strong>DIFFERENT CARD</strong>: the expense says “Company card”, but the digits on the receipt are not those of the company card. Check “Paid with”. It is only a warning: the expense can be saved all the same. On the expense's page it updates as you correct the digits or “Paid with”.</p>
+<p>Expenses belong to the visit (the project) where you add them. The app does not look at the calendar or the clock-ins to decide it.</p>
+<h3>Company card or personal card</h3>
+<p>Below the list, enter the last 4 digits of the <strong>company card</strong>. They are saved on that device only. After that, on each receipt, if you enter the digits of the card shown on it under <strong>Card ending in</strong>, the app chooses <strong>Paid with</strong> by itself: company card if they match, personal card if not. When Gemini reads the digits from the card slip, it does the same. What you choose by hand it does not change.</p>
+<p>At the top of the list is the <strong>summary</strong>, with one column per currency:</p>
+<ul>
+  <li><strong>By category</strong>: how much was spent on meals, hotel, taxi…, and in brackets how many expenses there are of each.</li>
+  <li><strong>Total</strong> of the visit.</li>
+  <li><strong>By payment method</strong>: company card, personal card and cash. The last two are shown as <strong>to be refunded</strong>.</li>
+</ul>
+<h3>The expenses Excel</h3>
+<p><span class="btn">📊 Excel</span>, below the list, makes an Excel of the visit's expenses, “P-2026-171 despeses.xlsx”. It is saved in the project folder in Drive, like the reports; with no connection, it waits on the device and uploads by itself. It also goes inside the project ZIP, with the receipts. Inside it is in the app's language (the headings, the categories and the two sheets, “Expenses” and “Summary”); the file's name is the same in all three languages, because a company's devices share the Drive folder.</p>
+<ul>
+  <li>Sheet <strong>Despeses</strong>: one row per expense, with all the details (number, date, time, category, place, legal name, NIF, address, ticket number, item, net amount, VAT, total, currency, paid with, card, other details, notes, the names of the documents and whether it has been checked). The dates and amounts are Excel dates and numbers: they can be sorted and added up.</li>
+  <li>Sheet <strong>Resum</strong>: the same summary as on the screen, by category, total and payment method, with one column per currency.</li>
+</ul>
+<p>This Excel is the numbered index of the expenses: one row per receipt. What is handed in to the company is its own sheet, which comes next.</p>
+<h3>The company's expense sheet</h3>
+<p><span class="btn">📄 Company sheet</span>, next to <span class="btn">📊 Excel</span>, fills in <strong>your company's expense sheet</strong> with the visit's expenses and saves it in the project folder. The first time it asks you for the empty sheet, in <code>.xlsx</code>, just as it was given to you: it is chosen once on each device and stays there (below the list it says which one it is, with <span class="btn">Change it</span> and <span class="btn">Remove it</span>). If the administrator has handed it out with the company settings, you already have it and it cannot be changed from a technician's device.</p>
+<ul>
+  <li>The sheet is filled in <strong>on the company's own file</strong>, without rebuilding it: the logo, the formats and the formulas stay as they were.</li>
+  <li><strong>All</strong> the visit's expenses go on it, whoever paid them, one row per day.</li>
+  <li><strong>Meals</strong> go under breakfast, lunch or dinner according to the time on the receipt; you can change it on the expense's page.</li>
+  <li><strong>One file per currency</strong>, and a second file if the visit runs past the days that fit on one sheet.</li>
+  <li>Who each expense is charged to is left blank: you mark it by hand.</li>
+</ul>
+<h3>If the app closes while you are adding a receipt</h3>
+<p>If the app closes just while it is preparing the photo of a receipt (a call, the battery), the next time you open it that half-made expense deletes itself, because it holds nothing. Photograph the receipt again. If you had already entered some detail in it, the expense stays and appears with <strong>A DOCUMENT IS MISSING</strong>.</p>
+<p>The app does not convert currencies: if the visit has expenses in euros and in pesos, each currency has its own column and its own sum. Expenses that have no amount yet are not counted, and the summary says how many there are.</p>
+<h3>The file names</h3>
+<p>Every expense has a number within the visit: the first one you save is <strong>(1)</strong>, the next <strong>(2)</strong>, and so on. The number appears on the list and in the title of the expense's page, and it no longer changes. If you delete an expense, its number is not used again.</p>
+<p>All the files of an expense carry the project number, the category, the expense's number and which paper they are:</p>
+<pre style="background:var(--bg2);border:1px solid var(--br);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;color:var(--tx)">P-2026-171 Àpat (1) comprovant.jpg
+P-2026-171 Àpat (1) rebut.jpg
+P-2026-171 Àpat (1) documentació 1.jpg
+P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
+<p>The names are set every time you save the expense, so if you change its category, the files are renamed too. In Drive they are renamed at once, or at the next sync if there is no connection. If the visit has no project number, the client's name goes there.</p>
+<h3>Where they are kept</h3>
+<p><strong>The full photos do not travel with the data.</strong> The visit carries only a thumbnail of each receipt, so that syncing is fast even with many expenses. The full photo stays on the device where you took it and in the <code>tiquets/</code> folder in Drive. On another device, the expense's page shows the thumbnail first and, in a moment, the full photo, which comes down from Drive. Until a receipt has been uploaded, from another device only its thumbnail is seen, and it cannot be read, rotated or cropped until it is uploaded.</p>
+<p><strong>Two devices at once.</strong> If you photograph a receipt on the phone while you check another on the computer, on syncing both are kept. Each expense is merged separately: the most recent change of each one stays, and an expense deleted on one device does not come back from the other. If both devices had given the same number to different expenses, the one that got it later moves to the next number and its files are renamed.</p>
+<p>Expenses go with the visit: they sync between devices and go to Drive inside the visit's data. Each receipt is uploaded to the visit's <code>tiquets/</code> folder, and the project ZIP carries this whole folder: the card slips, the receipts, the PDFs and the documentation photos, with their names. If a receipt is not in Drive yet, the ZIP takes it from the device. With no connection or without being signed in to Google, it stays on the device (<strong>⏳</strong>) and uploads by itself when it can; the Menu says how many receipts are queued. Adding or changing an expense does not make the service report show as modified: expenses do not appear in it.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="historial">13. Machine history</h2>
+<p>This is where <strong>all the machine's issues</strong> are seen, from every visit. You reach it from the visit, with the <strong>History</strong> tab of the visit overview or with <span class="btn">⋮</span> › <span class="btn">Machine history</span>, and from the <strong>Machines</strong> page, as long as the visit has the machine's name entered, even if it is the first. On <strong>Home</strong>, “What is still open” gives a preview of it: the problems and warnings not yet resolved, with how long they have been open. With a technician licence it has those of your visits and those of the machines where you have a visit, even if a colleague wrote them or they belong to an archived visit; those of other machines do not appear, and the Machines page does not show them either. With the administrator's they are all there, with the technician's name on each one. The history has:</p>
+<ul>
+  <li><strong>The summary at the top</strong>: how many visits there have been, how many issues are still open, how many have been resolved and how many urgent spare parts are still to be replaced.</li>
+  <li><strong>⚠ Still open</strong>: the problems and warnings from every visit (the current one too) that have not been resolved yet, from the oldest to the newest, with the date, the project and how long they have been open. If it is more than three months, it is shown in red.</li>
+  <li><strong>Visits</strong>: a timeline, from the newest to the oldest. The dot of the current visit is highlighted; that of the others is orange if they still have something open and grey if not. Each card has the dates, the type, the project and the revision and, below, that visit's issues with their status: <span class="sev-ok">✓ Resolved</span>, <span class="sev-ok">✓ Closed on…</span> (with the project of the visit that closed it) or <span class="sev-w">⚠ Open</span>. The problems from earlier visits that were closed on it appear there too. A visit with no issues says “✓ all OK”. Tapping a card opens that visit.</li>
+  <li><strong>Spare parts fitted</strong>: all the spare parts replaced on the machine, from the most recent to the oldest. Recommended ones do not appear here. Nor do quotation or reference ones: the history gathers what has been replaced and what has been recommended, and those two are neither one thing nor the other.</li>
+  <li><strong>Recommended spare parts</strong>: what has been recommended on any visit, first the pending urgent ones and then the preventive ones. When on a later visit you replace that reference, it appears with ✓ and “replaced on…”. The number in the heading says how many are still pending out of the total.</li>
+</ul>
+<p>The texts appear in full, never cut. The title uses the machine's and the client's names as you last wrote them.</p>
+<p>The <a href="#registre">internal entries</a> <strong>do</strong> appear in the history: the history is for you, not for the client, and it is precisely the place where the next visit has to find them.</p>
+<h3>Archived visits stay in it</h3>
+<p>There is no need to import the old reports again. Every visit leaves a small record in the history: the visit's details, the problems and warnings with how they ended, the spare parts and the counters. No photos or videos go in it. When you archive it and delete it from the app, the record stays, and the visit appears in the history with <strong>🗄 archived</strong>. Tapping it opens its ZIP in Drive. Its open problems can be closed from a new visit, and the report shows their text as always.</p>
+<p>If you delete a visit that has <em>not</em> been archived (a test one, for example), it also disappears from the history.</p>
+<p><strong>Removing a machine from the history.</strong> An archived visit cannot be deleted like the others, because it is no longer in the app. If the history has machines that should not be there — visits imported from another company, tests — the administrator opens that machine's history and presses <span class="btn">🗑 Delete from the history</span>: that machine's archived visits disappear from the history, from Machines and from “What is still open” on every device. There is no button to undo it. Visits that are still in the app are not touched (they are deleted from Visits), and neither are the ZIPs in the archive folder: if you do not want them, delete them in Drive.</p>
+<p>Visits that were already in the archive folder before this version are added by themselves the first time you open the app with a connection. The app reads only the data inside each ZIP, without downloading its photos or videos. To do it again: Menu › <span class="btn">Folders</span> › <span class="btn">↻ Rebuild the history from the archive</span>.</p>
+
+<h3>Machine counters</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Machine counters</span> (or <span class="btn">Counters</span>, on the Equipment tab of the visit overview) notes down the <strong>machine hours</strong> and the <strong>total output</strong> that the counters show, on <strong>arrival</strong> and on <strong>departure</strong>. The date and time of each reading come suggested as on the timesheet: the arrival with the start of the intervention and the departure with the last entry; you can change them, or go back to them with <span class="btn">Start</span> / <span class="btn">End</span>, or set the current moment with <span class="btn">Now</span>. A date you had already saved stays. Each reading can carry a <strong>photo of the screen</strong> of the counter, taken on the spot or chosen from the gallery.</p>
+<p>With the reading from the previous visit to the same machine (also if it is archived), the app works out at once how much it has worked in between: hours and units, over how many days, the hours per day and the output rate per machine hour, in units/h or in units/min as you choose under “Output rate in”. It also works out what was done during the visit. If a counter has gone down, it warns that it may have been replaced or reset.</p>
+<p>In the history, each visit shows its readings and, below, what the machine has worked since the previous visit. In the report (PDF, Word and HTML) the “Machine counters” section appears, and in the Excel, on the session's sheet.</p>
+
+<h3>Printing it or sending it</h3>
+<p><span class="btn">🖨 Print</span> opens the browser's print dialog. From there you can print it or <strong>save it as a PDF</strong> to send it. It comes out on a white background, with the print date and the technician's name.</p>
+<p>It is printed in <strong>the language of the open visit's report</strong>, and the button says which one it is when it is not Catalan (“🖨 Print · English”). The issues from every visit are translated with the same translation memory as the reports. On paper, the list of open items also includes the open visit.</p>
+<p><strong>Inside the project ZIP.</strong> The ZIP's list has <span class="btn">📜 Machine history (HTML)</span>, unticked the first time. If you tick it, the ZIP carries the history as an HTML page (<code>historial_de_la_maquina_&lt;màquina&gt;_&lt;client&gt;.html</code>), the same as what is printed: in the report's language, on a white background, with the date and the technician's name. It opens with any browser and can be printed or saved as a PDF. If a text cannot be translated (no Gemini key or no connection), it appears as you wrote it. When you archive visits, the history is not put in.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="tancar">14. Closing, reopening and deleting</h2>
+<ul>
+  <li><span class="btn">⋮</span> › <span class="btn">Close the visit</span> opens the <strong>Visit summary</strong>: what it holds (the issues and how many are still pending, the tests, the spare parts, the photos, the counters, the timesheet, the internal notes that are left out) and whether the client has signed, with the link to review the report as they will receive it. <span class="btn">Close visit</span> closes it: entries can no longer be added or edited. It can be exported just the same.</li>
+  <li><span class="btn">⋮</span> › <span class="btn">Reopen the visit</span>: opens it again.</li>
+  <li><strong>Deleting</strong>: the <span class="btn">✕</span> of the visit on the list, or <span class="btn">⋮</span> › <span class="btn">Delete the visit</span>. The window says whether there is a project ZIP made after the last change. If there is none, it offers <span class="btn">Export the ZIP first</span>. With a technician licence you cannot delete a colleague's visit.</li>
+</ul>
+<p>When a visit is deleted, its Drive folder goes to the Drive bin, from where it can be recovered for 30 days. If another visit uses the same folder, it is not sent there.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h3>Starting from zero</h3>
+<p>For when the app has been tried out with made-up visits and you want to start working for real without them getting mixed with the real ones. Only with an administrator licence: Menu › <span class="btn">Start from zero</span>. You need to be signed in with Google and have a connection.</p>
+<p>The window says how many visits it will delete and asks you to type a word to confirm it; then <span class="btn">Delete everything</span> removes <strong>every visit in the account and the whole machine history</strong>, from this device, from Drive and from all the other devices, which remove them the first time they sync. The visits' folders go to the Drive bin, from where they can be recovered for 30 days; from the app it cannot be undone.</p>
+<p>It does not touch the licence, the company settings, the list of users, the spare-part manuals or the ZIPs in the archive folder. Afterwards, open the app with a connection on each of the other devices so that they are left clean too. As with any deletion, a visit that was modified on another device after that moment comes back: if any reappears, delete it by hand.</p>
+
+<h2 id="arxiu">15. Archiving and loading again</h2>
+<p>The <strong>project ZIP</strong> is the complete copy of a visit. With it, a deleted visit can be loaded again whole, with photos and videos, in this account or in another.</p>
+
+<h3>Archiving several visits at once</h3>
+<p>On the computer, <strong>Archive</strong>, on the left-hand bar; on the phone, Menu › <span class="btn">Archive visits…</span>. Archiving is the administrator's job: with a technician licence it does not appear.</p>
+<ol>
+  <li>All the visits appear, from the oldest to the newest, with the project, the dates, the revision, whether it is open or closed, and whether its ZIP is already up to date.</li>
+  <li>Tick the finished ones (or <span class="btn">All</span> / <span class="btn">None</span>).</li>
+  <li>Leave <strong>“Delete them from the app once archived”</strong> ticked to take them out of the app, or untick it to make the ZIPs only.</li>
+  <li><span class="btn">🗄 Archive and delete N visits</span>.</li>
+</ol>
+<p>Each visit is saved as its project ZIP, in the language of its report. <strong>A visit is only deleted if its ZIP came out whole.</strong> If a visit has changed since the last revision, it asks about the revision as when you export it on its own. At the end a summary appears with the client and the project of each one.</p>
+<p>The ZIPs go where Menu › <a href="#ordinador">Folders</a> says: by default, to the archive folder of your <strong>Google Drive</strong>; or, if you choose so, to a folder on the computer.</p>
+<p><strong>With no connection</strong>, the project ZIP is made all the same with what is on the device: the reports, the visit's data, the photos and the voice notes, and the videos and receipts still in the queue. What is only in Drive does not go in (the videos already uploaded, the earlier revisions, the manual): the notice at the end tells you, file by file. It is downloaded to the device (or goes to the folder on the computer, if you have chosen one) and <strong>does not count as a complete copy</strong>: make it again with a connection before deleting the visit.</p>
+<div class="warn"><p><strong>A visit is only deleted if the app has seen its whole ZIP arrive</strong> in Drive or in the folder on the computer. If the ZIP goes to Downloads (without being signed in with Google, or if the upload fails), the summary says “Downloaded, but NOT deleted”: open the ZIP or look at its size, and then delete the visit from <span class="btn">⋮</span>.</p></div>
+<div class="tip"><p>Archiving the same visit again with the same revision <strong>replaces</strong> its ZIP; it does not create a <code>_2</code>. A <code>_2</code> is only added if the name matches the ZIP of another visit (same client, project and machine).</p></div>
+
+<h3>Loading again</h3>
+<ul>
+  <li>Menu › <span class="btn">Folders</span> › <span class="btn">⇩ Choose what to load…</span>, on any device: it lists the ZIPs in the archive folder, with size and date. None is ticked by default; tick the ones you want and <span class="btn">⬇ Load N</span>. In Drive only the ZIPs the app has saved there appear; the earlier ones, with <span class="btn">＋ Other ZIPs from Drive…</span>, which opens Google's picker.</li>
+  <li>Menu › <span class="btn">Import JSON or ZIP</span>: choose one or several ZIPs or JSONs at once from the device's file picker. On the phone and the tablet, in the picker, open the ☰ menu and choose <strong>Drive</strong>, and press and hold the first file to tick more.</li>
+</ul>
+<p>Visits that are already there are skipped by themselves, so nothing happens if you tick one that is repeated. The photos and videos in the ZIP are uploaded to Drive again. You need to be signed in to Google; otherwise the videos are not recovered.</p>
+<p><strong>Importing with no connection, or without being signed in to Google.</strong> The visit is imported all the same, and the photos, videos and voice notes the ZIP carries are kept on the device and stay in the queue with <strong>⏳</strong>: they upload by themselves to the visit's folder when the connection returns. The notice at the end says how many are queued. There is no need to import the ZIP again.</p>
+<p>If the ZIP lacks a video, the app looks for it in your Drive, <strong>the bin included</strong>, and if it finds it, uploads it again to the visit's folder. If an imported visit has videos that cannot be played (“This video is not in Drive…”), import the same ZIP again: the visit is not duplicated, only the missing videos are looked for again.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="ordinador">16. Folders</h2>
+<p>Menu › <span class="btn">Folders</span>. There are two things:</p>
+<h3>Where the project ZIP is saved</h3>
+<ul>
+  <li><strong>Google Drive</strong> (by default): the ZIP is uploaded straight to the Drive of the account you signed in with, on any device. If you sign in with another account, it goes to that account's Drive. The first time it asks you to point to the folder with Google's picker (for example <code>Field Service Log › Arxiu</code>), or you can create a new one with <span class="btn">＋ Create one</span>. The app checks that the ZIP has arrived whole; if not, it downloads it so that it is not lost.</li>
+  <li><strong>A folder on this computer</strong> (desktop Chrome and Edge only): in case you have to save it somewhere else. <span class="btn">🗄 Choose the folder…</span> chooses it, and <span class="btn">✕ Forget it</span> goes back to Drive.</li>
+</ul>
+<p><span class="btn">↻ Rebuild the history from the archive</span> reads the ZIPs in the archive folder again (from Drive and, on the computer, from the local folder) and adds to the history the visits missing from it. See <a href="#historial">history</a>.</p>
+<h3>Project folder (photos, on the computer)</h3>
+<p>Only in desktop Chrome and Edge, with Drive for desktop. Choose <code>G:\My Drive\Field Service Log\Outputs</code> and the dialog for adding photos will open straight in the visit's folder. The drive letter may be a different one, and “My Drive” may have another name in your language. Choose <strong>Outputs</strong> and not a visit's folder.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="drive">17. Drive and sync</h2>
+<p>At the top, the <strong>Drive</strong> indicator says whether you are up to date (“Drive · up to date”) or working only on this device (“No Drive”). The app syncs by itself every 30 seconds, and when you come back to the app after having it closed or in the background.</p>
+<p>Automatic sync <strong>does not move the screen</strong>: it shows no bar while it works, and if nothing new arrives from Drive, the screen is not touched. If changes arrive, the log stays at the same height where you had it (or at the end, if you were already there). The notices of the tasks you start yourself (archiving, importing…) appear in a floating label at the top that pushes nothing and lets taps through.</p>
+<ul>
+  <li>Tapping the Drive indicator, or <span class="btn">⋮</span> › <span class="btn">Sync now</span>: syncs now.</li>
+  <li><span class="btn">⋮</span> › <span class="btn">Save to Drive</span> (in the visit): creates this visit's Drive folders again and uploads the photos missing from them. It also puts back files that have been moved elsewhere.</li>
+  <li>Menu › <span class="btn">Sync</span>: the same for every visit.</li>
+  <li>Menu › <span class="btn">Sign out of Google</span>, at the very bottom: signs out of Google; the data on the device is kept.</li>
+</ul>
+<h3>How Drive is laid out</h3>
+<pre style="background:var(--bg2);border:1px solid var(--br);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;color:var(--tx)">Field Service Log/
+  field_service_log_data.json      ← the data of every visit
+  field_service_log_history.json   ← the machines' history (archived visits too)
+  field_service_log_empresa.json   ← the company settings
+  field_service_log_usuaris.json   ← the list of users
+  Manuals/                         ← the spare-part manuals
+  Outputs/
+    CUSTOMER_PROJECT_MACHINE/      ← one folder per visit
+      photos/  videos/  audio/  tiquets/
+      report_…_rev01_en.pdf …      ← the reports of each revision
+  Arxiu/                           ← the project ZIPs (through Drive for desktop)</pre>
+<p>Each visit has its own folder. If two visits have the same customer, project and machine, the second one is called <code>…_2</code>.</p>
+<h3>The Outputs folder decides</h3>
+<p>Every time the app syncs, it looks at which folders there are in <code>Outputs</code>:</p>
+<ul>
+  <li><strong>If you delete a visit on one device</strong>, its folder goes to Drive's bin, and the visit also disappears from the other devices at the next sync (half a minute, or on opening the app).</li>
+  <li><strong>If you restore a folder from Drive's bin</strong>, the visit appears again, with the data of the last time <span class="btn">Save to Drive</span> was pressed in that visit.</li>
+  <li>A visit deleted offline does not come back: when there is a connection again, its folder is sent to the bin.</li>
+  <li>Visits that have no folder yet (made offline or without having signed in with Google) are not touched.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="equip">18. Working as a team: roles, users and assignments</h2>
+<p>A company works with <strong>a single Google account</strong>: every device signs in with the same account and they share the visits. Who is who is told by two things on each device: the <strong>licence</strong>, which carries the role, and the <strong>name</strong> entered in Menu › <span class="btn">This device's technician</span>, which has to be the same one that appears on the visits.</p>
+<h3>Administrator and technician</h3>
+<div class="scroll"><table>
+  <tr><th></th><th>Technician</th><th>Administrator</th></tr>
+  <tr><td>Which visits they see</td><td>Those that carry their name</td><td>All of them, with the technician's name on each row</td></tr>
+  <tr><td>“What is still open”, on Home</td><td>That of their visits and that of the machines where they have a visit</td><td>That of all of them, with the technician's name</td></tr>
+  <tr><td>The Machines page</td><td>The machines where they have a visit</td><td>All of them</td></tr>
+  <tr><td>Closing a point from the office</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Removing a machine from the history</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Spare-part manuals</td><td>Uses the ones linked to the visit; can only link the one of their own machine number</td><td>Adds, archives and links them</td></tr>
+  <tr><td>Archiving visits</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Deleting a visit</td><td>Only their own</td><td>Any</td></tr>
+  <tr><td>Users, assignments and company settings</td><td>Only sees the saved settings</td><td>Yes</td></tr>
+</table></div>
+<p><strong>A visit with no technician is an unassigned visit</strong>: it is seen by the administrator, who has the “No technician” mark in the lists to find it, and by no technician until somebody enters the name. The only exception is the device where it was created, which keeps seeing it.</p>
+<p>A licence with no role counts as an administrator's. A technician's device with no name entered sees every visit.</p>
+<div class="warn"><p><strong>It is order, not a lock.</strong> Every device downloads every visit of the account, and the history of a machine where the technician has a visit shows everybody's. The role decides what is seen in the lists and what can be done from each device; it hides nothing from whoever has the account's password.</p></div>
+<h3 id="cfg-empresa">The company settings</h3>
+<p>Menu › <span class="btn">Company settings</span>, signed in with Google. On the administrator's device a window opens with everything that is handed out to every device, to see it and change it right there:</p>
+<ul>
+  <li><strong>Gemini key</strong>: it is typed in the box. Left empty, each device uses its own.</li>
+  <li><strong>Logo on the documents</strong>: the image that appears in the header of the reports, the timesheet and the machine history. <span class="btn">Pick it…</span> to set or change it, <span class="btn">Remove it</span> to remove it from every device. <a href="#logo">How it is used</a>.</li>
+  <li><strong>Timesheet columns</strong>: the ticked ones are the starting ones of each new timesheet. The date cannot be removed.</li>
+  <li><strong>Expenses on every device</strong>: ticked, the Expenses module is switched on on every device that has it in its licence, without each technician having to turn on the switch in their own Menu. On a technician's device, that switch disappears. Unticked, each device decides.</li>
+  <li><strong>The company's empty sheet</strong>, for the expenses: <span class="btn">Pick it…</span> to set or change it, <span class="btn">Remove it</span> to remove it.</li>
+  <li><strong>Archive folder on Drive</strong>, where the project ZIPs go: <span class="btn">Point to it in Drive…</span> or <span class="btn">Create one</span>.</li>
+  <li><strong>Acceptance criteria of the production tests</strong>: minimum OEE, availability and performance and maximum rejects, in per cent. They are the starting ones of each new test; one that is left blank is not required.</li>
+  <li><strong>Tags</strong>: the company's own list, one per line. Left blank, the “Tag” field suggests the app's generic ones.</li>
+  <li><strong>Technicians' licence</strong>: it says which one there is, and to change it you paste the new one in.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/configuracio-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/configuracio-clar.webp" width="780" height="3300" loading="lazy" alt="The Company settings window: the Gemini key, the logo on the documents, the timesheet columns, the expenses, the archive folder, the test criteria, the tags and the technicians' licence">
+  </picture>
+  <figcaption>The <strong>Company settings</strong>. Nothing changes until <strong>Save for every device</strong> is pressed.</figcaption>
+</figure>
+<p>Nothing changes until you press <span class="btn">Save for every device</span>: then the administrator's device takes these values and they are saved to Drive. Each device receives them when it syncs, and on a technician's device they can no longer be changed. From a technician's device, the same row of the Menu shows what the company has saved and when.</p>
+<p><strong>The archive folder and the test criteria.</strong> With the archive folder saved in the settings, every device keeps the project ZIPs in the same place, without each one having to choose it. With the criteria saved, every new production test starts with the company's thresholds (OEE, availability, performance and rejects); in a particular test they can still be changed, and on a technician's device that does not modify the starting ones. Both are chosen in the same settings window.</p>
+<p><strong>The company's tags.</strong> The app's six generic ones (Mechanical, Electrical…) are those of a machinery technician. A company that works differently, or that wants everybody to use the same words so that the machines' history matches up, writes its list in the settings window, one tag per line. Once it is saved, on every device the “Tag” field suggests <strong>this list instead of the generic ones</strong>. The tags appear as they were written, on the screen and in the reports, in any language of the app: they are not translated. The field remains free, so a technician can still type a tag that is not on the list. Entries already made do not change: they keep the tag they had. If the list is saved blank, the generic ones come back. Repeated lines are removed by themselves; it holds up to 60 tags of 40 characters.</p>
+<p><strong>The technicians' licence is handed out by itself.</strong> A company has two licences: the administrator's and one for all the technicians. The administrator pastes the technicians' one in the settings window (or in the Licence window of their own device, where it is kept to be handed out and is not installed) and saves the settings. The technicians' devices, and those that have no licence yet, receive it when they sync. When the company buys a module, it is enough to repeat this with the new licence: there is no need to touch each device.</p>
+<h3>Users</h3>
+<p>Menu › <span class="btn">Users</span>, for the administrator only. There are no user accounts: <strong>each device adds itself to the list</strong> when it syncs, with its name, the role, the app version and when it was last seen. The rows of the same name go together, with their open visits below.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/en/usuaris-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/en/usuaris-clar.webp" width="780" height="1280" loading="lazy" alt="The Users window: each person with their role, their devices and their open visits">
+  </picture>
+  <figcaption>The list of <strong>Users</strong>. At the top, the seats in use; for each person, the role, the device, when it was last seen and the open visits they have.</figcaption>
+</figure>
+<ul>
+  <li><span class="btn">+ Add a technician</span> enters the name of somebody who has not opened the app yet, so that visits can be assigned to them.</li>
+  <li><span class="btn">Remove from the list</span> removes a row. It deletes no visit and withdraws no licence, and a device that syncs again appears on it again.</li>
+  <li>A name that appears on open visits but has no device is shown with a warning: nobody will see those visits as their own. Check that the name on the visit and the one on the technician's device are the same.</li>
+</ul>
+<p id="places"><strong>The licence's seats.</strong> The licence says how many people it is for, and <strong>the administrator takes up a seat like a technician</strong>: a licence for 5 is the office and four technicians. At the top of the window is the count, “Seats in use: 3 of 5, counting the administrator”, and if there are more people than seats, a warning, which also appears on the <span class="btn">Users</span> row of the Menu. <strong>It blocks nothing</strong>: everybody keeps working. <strong>People</strong> are counted, not devices: the phone and the tablet of the same name are one seat. A device with no name counts as one more person; a name added by hand that has not opened the app yet takes up no seat. If somebody no longer uses the app, <span class="btn">Remove from the list</span> frees their seat; if there are more of you, the licence has to be extended.</p>
+<h3>Assigning a visit</h3>
+<p>The administrator creates the visit and sends it to a technician: from the list of users, with <span class="btn">Assign a visit</span>, or from <span class="btn">New visit</span>, choosing the name in the <strong>Technician</strong> field, which offers the ones on the list. In the <strong>Assignment</strong> section of the form are the <strong>planned dates</strong> and the <strong>instructions for the technician</strong>: the work to do, the trip, the hotel, who to report to. The assignment does not appear in any report.</p>
+<ul>
+  <li><strong>On the technician's phone</strong>, the visit appears on Home, at the very top, under “You have a visit assigned”, with the <strong>New</strong> mark. On opening it, the <strong>Assignment</strong> card on the visit overview says who sends it, the dates and the instructions, and the mark disappears.</li>
+  <li>If the administrator changes the instructions or the dates, the technician sees <strong>Changed</strong>. If the administrator changes the technician, the visit moves to the other device.</li>
+  <li>As long as nothing has been written in it, the visit appears with the planned dates and “Not started”.</li>
+  <li><strong>Nothing rings.</strong> The technician sees it on opening the app or coming back to it; there are no notifications.</li>
+</ul>
+<h3>Preparing it and sending it later</h3>
+<p>In the Assignment section, the <strong>“Keep it prepared”</strong> box saves the visit without any technician seeing it, with the technician already entered or without. The administrator has them on Home, under “Prepared, to be sent”, and in the lists they carry the <strong>Prepared</strong> mark. When the time comes, <span class="btn">Send to the technician</span>, on the visit's Assignment card, delivers it; if it has no technician yet, it asks for one first.</p>
+<p>A visit that already existed and had not been assigned to anybody is sent the same way: on its visit overview, <span class="btn">Send it to a technician</span>. A visit that already has entries written in it is never hidden, even if it is marked as prepared.</p>
+<h3>Closing a point from the office</h3>
+<p>A problem or a warning that has been resolved without going back to the machine —the customer confirms by phone that the part has been changed, it has been fixed remotely— is closed by the administrator with an <strong>office note</strong>. On Home, under “What is still open”, each point has the <span class="btn">✔ Close it</span> button (on the phone, just <span class="btn">✔</span>); it is also in the machine history, at the very top, under “From the office”, which has all of them.</p>
+<ul>
+  <li>You write <strong>how it ended</strong>, the date and who closes it.</li>
+  <li><strong>The report that was delivered is not touched</strong>: it asks for no new revision and no signature, and it works the same for an open, closed or archived visit.</li>
+  <li>The point stops appearing as open on every device, and the machine history says “Closed on… · from the office”, with the name and the note. In the visit's Issues tab it appears as “Closed from the office”.</li>
+  <li><span class="btn">Undo</span>, in the machine history, opens the point again.</li>
+</ul>
+<p>To send the customer a corrected report, the way is the other one: reopen the visit, add how it ended and issue the new revision.</p>
+<h3>Two people on the same visit</h3>
+<p>If two devices write to the same visit, on syncing <strong>the entries of both are kept</strong>, and for each detail of the visit the most recent change stays. Within one entry, or one field, the last one to have touched it wins entirely. If content arrives from another device after a revision has been issued, the next export asks for a new revision, as with any other change.</p>
+<h3>Moving the company to another Google account</h3>
+<p>Menu › <span class="btn">Change the Google account</span>, for the administrator only. You type the new account there and the device moves to it straight away; on all the others a red bar appears with the button to take the same step. The visits are copied to the new account with their photos, voice notes and videos, and then the rest of the folder: reports, expense sheets, receipts, spare-part manuals and the archive ZIPs.</p>
+<ul>
+  <li><strong>The old account is only read</strong>: nothing is deleted from it or moved.</li>
+  <li>The permission over the old account lasts <strong>one hour</strong>. If not everything has been copied, the message says so, and <span class="btn">Sync</span> resumes it while the permission lasts.</li>
+  <li>Each file is read whole before it is uploaded: it is better to do it from a computer than from a phone.</li>
+  <li>Google's own documents (a copy opened with Google Docs) cannot be copied: they stay in the old account and the message says how many there are.</li>
+  <li>Leaving the address blank cancels a change that has not been made yet.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="dispositius">19. Phone, tablet and computer</h2>
+<div class="scroll"><table>
+  <tr><th></th><th>Phone / tablet</th><th>Computer</th></tr>
+  <tr><td>Moving around the app</td><td>Four buttons at the bottom</td><td>Bar on the left, with Manuals and Archive</td></tr>
+  <tr><td>Photos and videos</td><td>Camera, video and gallery</td><td>The camera button opens a folder (on a Windows tablet, the app's camera)</td></tr>
+  <tr><td>Voice notes</td><td>Microphone</td><td>Microphone</td></tr>
+  <tr><td>Signing</td><td>With a finger</td><td>With the mouse or a stylus</td></tr>
+  <tr><td>Project ZIP</td><td>To Google Drive</td><td>To Google Drive, or to a folder on the computer</td></tr>
+  <tr><td>Project folder (photos)</td><td>No</td><td>Chrome and Edge</td></tr>
+  <tr><td>Loading ZIPs</td><td>Menu › Folders › Choose what to load…, or Menu › Import JSON or ZIP</td><td>The same, in Settings</td></tr>
+</table></div>
+<h3>The “Foto” shortcut, on Android</h3>
+<p>With the app installed, <strong>press and hold its icon</strong>: the <strong>Foto</strong> shortcut appears. You can tap it right there or drag it to the home screen, where it stays as an icon of its own, blue with a camera.</p>
+<p>When you tap it, the app opens with a single large button, <span class="btn">📷 Take the photo</span>, and the name of the visit it will go to: the open visit you have worked with most recently on that device. If more than one is open, you can change it in the list above the button. The button opens the phone's camera, and the photo is saved as a new entry of the visit, just as with the camera button of the log; afterwards you can add the description to it.</p>
+<p>If there is no open visit, it says so and offers to create one. The shortcuts are placed by Android, and after updating the app they can take a while to appear; if they have not appeared after a day, uninstall the app and install it again.</p>
+<h3>Sharing photos to the app, on Android</h3>
+<p>With the app installed, Field Service Log appears among the apps a photo or a video can be <strong>shared</strong> with. It is for photos taken with the phone's camera (the one that opens by pressing the power button twice) and for those already in the gallery: choose one or several, tap <strong>Share</strong> and choose Field Service Log.</p>
+<p>The app opens and says how many files it has received and which visit they will go to: the open visit you have worked with most recently, or the one you choose in the list if there is more than one. With a single file, <span class="btn">Add it to the visit</span>. With several, <span class="btn">One entry with all of them</span> makes a single entry with all the photos, and <span class="btn">One entry per file</span>, one entry for each. Each entry takes the time of its photo, and afterwards you can write the description in it.</p>
+<p><span class="btn">Later</span> leaves the files waiting: they will appear again the next time you open the app. <span class="btn">Discard them</span> removes them without adding them anywhere. If there is no open visit, they also stay waiting until you have one. It works with no coverage.</p>
+<p>If you had a half-written entry in that visit, it is not lost: the app opens it again with the text, and the shared files are added to it for you to finish it. Only the photos you had already attached to it without adding the entry are lost, because on sharing Android opens the app again.</p>
+<h3>The phone's back button</h3>
+<p>Android's back button (or gesture) retraces the path, one step at a time:</p>
+<ul>
+  <li><strong>An open window</strong> (editing an entry, new visit, counters, expenses, history, Review and sign, drawing viewer, the Report menu, the ⋮ menu…): it closes it, as if you tapped ✕ or Cancel. If there is one on top of another, it closes the top one first.</li>
+  <li><strong>A window opened from the visit's ⋮ menu</strong> (counters, expenses, general notes, history, the Report menu, the visit's details…): back closes it and <strong>returns to the ⋮ menu</strong>, to choose something else there; back once more closes the menu. If you close it with its own button (Save, Close, ✕), you stay in the visit.</li>
+  <li><strong>You have written or signed something in it without saving it</strong> (entry, new visit, expense, counters, timesheet, Review and sign, tags): first it asks whether you want to close it and lose the changes. If you say no, it stays open.</li>
+  <li><strong>Inside a visit, with nothing open</strong>: from the log it returns to the visit overview, and from the visit overview, to the page you came from.</li>
+  <li><strong>On Visits, Machines or Menu</strong>: it returns to Home. <strong>On Home</strong>: the notice “Press back again to exit” appears. If you press back again within 2 seconds, the app closes; if not, nothing happens.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="problemes">20. Common problems</h2>
+<h3>Something fails and I do not know what happened</h3>
+<p>Menu › <span class="btn">Diagnostics</span>. It has the state of the app on this device (the version, the licence, the browser, whether it is installed, whether it has the copy to work with no coverage, whether there is a connection and a Google session, how many visits there are and how much space they take up) and, below, the <strong>errors recorded</strong>: each with the day and the time, the app version and what it was doing. An error that repeats in a row appears only once, with the number of times. The Menu row already shows whether there are any.</p>
+<p>With <span class="btn">Copy</span> or <span class="btn">Save to a file</span> you take the text out to send it to whoever supports you. <strong>Nothing is sent by itself</strong>: the log is saved only on this device, and the text carries neither the Google address nor any key. The last 80 errors are kept; <span class="btn">Clear the log</span> deletes them.</p>
+<h3>Diagnostics shows “content policy”</h3>
+<p>The app tells the browser what it may load and where it may connect to: its own code, and Google for signing in, Drive and Gemini. Everything else the browser refuses, and each refusal is noted in <span class="btn">Diagnostics</span> with the name of what was stopped. In normal use there should be none. If one appears and something does not work (you cannot sign in with Google, a photo does not show, a Drive file cannot be picked), copy the diagnostics and send them to whoever supports you: they say exactly what still needs to be allowed.</p>
+<h3>A red bar says the app could not start</h3>
+<p>It appears when the page has arrived incomplete (a connection that dropped while it was loading) or when something failed on opening it. Press <span class="btn">Load again</span>. If it keeps appearing, look at the first point of this section and tell whoever supports you: the error is noted in <span class="btn">Diagnostics</span>.</p>
+<h3>Red bar: “This account's data was saved by a newer version of the app”</h3>
+<p>Another device of the account already has a version of the app that saves the data in a way this one does not understand yet. So as not to damage it, this device <strong>stops syncing</strong>: it writes nothing to Drive and does not mix in what it finds there, and everything you do stays saved on this device. Press <span class="btn">Update</span> on the bar: once the app has updated, it syncs again and uploads what was pending. If it says it finds no newer version, check the connection. The same happens on importing a JSON or a ZIP made with a newer version: those visits are not imported until you update.</p>
+<h3>I do not see the changes of a new version</h3>
+<p>An app that has been left open does not change version by itself. When there is a new one, a bar appears at the very top, <strong>“There is a new version of the app”</strong>, with the <span class="btn">Update</span> button: it saves whatever is pending, downloads the new version and reloads the page. It never does so without you asking, because you could be halfway through writing an entry; if you have a window open or a recording in progress, it asks you first. The <span class="btn">✕</span> hides the bar for four hours. The app checks on opening, on coming back to it and every half hour, and it needs a connection.</p>
+<p>If the bar does not appear and you think it should: on the computer, <code>Ctrl+Shift+R</code>; on the phone, close the app completely and open it again. If the installed app is slow to pick up the new version, uninstall it and install it again.</p>
+<h3>The connection with Google keeps itself alive</h3>
+<p>Google's permission lasts one hour. When it expires, the app <strong>does not disconnect</strong>: the <strong>● Drive</strong> dot turns orange, and at the next tap on the screen it renews it by itself (you may see a small Google window open and close). If fewer than five minutes are left, it also renews it at the first tap, so that while you are using the app it never gets to expire. If you open the app and the permission had already expired, it also stays connected and renews it at the first tap. Only <span class="btn">Sign out of Google</span>, in the Menu, disconnects it.</p>
+<h3>“Reconnect” in red</h3>
+<p>It only appears if the permission could not be renewed (for example, if you have signed out of Google in the browser). Press <span class="btn">Reconnect</span>; nothing is lost, because everything is saved on the device.</p>
+<h3>The storage is almost full</h3>
+<p>A bar appears with <span class="btn">⇩ Download a copy</span>. Archive and delete the finished visits (<a href="#arxiu">section 15</a>) to free up space.</p>
+<h3>Translating or correcting does not work</h3>
+<p>Check that the <a href="#comencar">Gemini key</a> is on this device and that there is a connection. A report can still be generated with the texts as you wrote them.</p>
+<h3>In the tablet's file picker the ZIPs are greyed out</h3>
+<p>Make sure you have the newest version of the app (see “I do not see the changes of a new version”, above). If it keeps happening, it has to be looked into in the app.</p>
+<h3>A folder stays in Outputs after deleting the visit</h3>
+<p>It happens when the folder contains a file the app did not make, above all the Google Docs copy (<code>.gdoc</code>) that is created when you open the Word report with Google Docs. The app can only touch the files it has made itself, and Drive does not let it send the whole folder to the bin. The app then bins everything that is its own (the visit's data, the reports, the photos, the videos and the voice notes), so that the visit does not come back, and the Menu shows <strong>“⚠ Delete by hand in Drive (Outputs): …”</strong> with the folder's name. Delete it in Drive; the warning goes away by itself at the next sync.</p>
+<p>To avoid it: if you open a Word report in Drive to look at it, do it with the preview, not with “Open with Google Docs”, or delete the <code>.gdoc</code> copy when you no longer need it.</p>
+<h3>A visit deleted on one device disappears from all of them</h3>
+<p>When you delete a visit, the deletion is noted in Drive's history file (<code>field_service_log_history.json</code>), which every device shares. Each device, on syncing, removes the visits that have been deleted there, <strong>including those that have no folder in <code>Outputs</code></strong> (for example, imported visits). Before, a device that still had the visit stored would upload it again. A visit that was archived and deleted still appears in the machine history.</p>
+<h3>Deleting a visit's folder in Drive</h3>
+<p>If you send a visit's folder (in <code>Outputs</code>) to Drive's bin, the visit is deleted from the app on every device, just as if you had deleted it from the app. If you recover it from the bin, or somebody modifies the visit later on another device, it comes back.</p>
+<h3>A visit deleted on one device and modified on another</h3>
+<p>If you delete (or archive and delete) a visit on one device but then keep modifying it on another, <strong>the newest change wins</strong>: the visit comes back on every device, and if the app had sent the contents of its folder to Drive's bin, it takes them out again. A copy that has not been touched since before it was deleted stays deleted.</p>
+
+<h3>A photo from Drive does not appear in the visit's folder</h3>
+<p>The app only sees the files it has uploaded itself. Add it from the app, or with <span class="btn">＋ Take some from Drive</span> in <span class="btn">⋮</span> › <span class="btn">Drive folder</span>.</p>
+
+<h3>I had the test version installed</h3>
+<p>Until 23 November 2026 the new design was being tested at a separate address, ending in <code>/nou/</code>. If you had it installed, on opening it now it jumps to the usual app: uninstall it and install the one at the main address. The licence, the device's name, the Gemini key, the language and the theme you had set there carry over by themselves.</p>
+
+<footer>
+  Field Service Log · User manual · <a href="./">Back to the app</a>
+</footer>
+
+</div>
+</body>
+</html>

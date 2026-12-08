@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-UycoNp7yA5EJf7IumXCa+Ls/8nJgDFr1lqUg5TeHC7I=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-0JqhyXS71sNKtPhqu03EBpVlAjZBAx/52sEK4iogidQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3795,6 +3795,8 @@ function focusField(el,select){
 }
 // "1 entrada" / "3 entrades" — a count glued to a plural reads wrong in Catalan
 function pl(n,one,many){return n+" "+uiT(n===1?one:many)}
+// the mark in front of a machine or drawing number: "Nº" reads as Catalan and Spanish, not as English
+function nNo(){return uiLang()==="en"?"No.":"Nº"}
 // Grows a textarea to fit its text. Two traps: a hidden element measures 0
 // (which used to collapse the box to 0px and clip the line), and with
 // box-sizing:border-box the borders sit inside the height, so scrollHeight
@@ -4012,7 +4014,7 @@ function fmtMax(list){var m=1;(list||[]).forEach(function(x){var n=fmtOf(x);if(n
 // the caller (true) to take nothing in and write nothing.
 function fmtMeet(n,where){
   if(!(n>DATA_FMT))return false;
-  if(!fmtAhead)errLog("dades d'una versi\u00f3 m\u00e9s nova de l'app",where+" \u00b7 "+n+" > "+DATA_FMT);
+  if(!fmtAhead)errLog("dades d'una versi\u00f3 m\u00e9s nova de l'app",uiT(where)+" \u00b7 "+n+" > "+DATA_FMT);
   if(n>fmtAhead)fmtAhead=n;
   try{fmtPaint()}catch(e){}
   return true;
@@ -5897,7 +5899,7 @@ function renderDevList(q){
 // schematic.
 function addDevicePart(d){
   var den=d.den+((d.fab||d.tipus)?" · "+[d.fab,d.tipus].filter(Boolean).join(" "):"");
-  var np={pos:d.tag,ref:d.ref,cant:d.cant||"1",denominacio:den,conjunt:"Esquema elèctric",grup:d.full?("Full "+d.full):"",page:d.page||d.srcPage||null,st:lastPartSt,dev:true};
+  var np={pos:d.tag,ref:d.ref,cant:d.cant||"1",denominacio:den,conjunt:nvT("Esquema elèctric"),grup:d.full?(uiT("Full")+" "+d.full):"",page:d.page||d.srcPage||null,st:lastPartSt,dev:true};
   if(d.man)np.man=d.man;
   if(devTarget==="pend"){pParts.push(np);rPParts()}
   else{eParts.push(np);rEParts()}
@@ -5919,7 +5921,7 @@ function devElName(d){
 // left alone: the next part picked off a drawing is not informative for this.
 function devAddElement(d){
   var m=d.mats&&d.mats.length===1?d.mats[0]:null;
-  var np={pos:d.tag,ref:m?m.ref:"",cant:"1",denominacio:devElName(d),conjunt:"Esquema elèctric",grup:d.full?("Full "+d.full):"",page:d.page||null,st:"inf",dev:true};
+  var np={pos:d.tag,ref:m?m.ref:"",cant:"1",denominacio:devElName(d),conjunt:nvT("Esquema elèctric"),grup:d.full?(uiT("Full")+" "+d.full):"",page:d.page||null,st:"inf",dev:true};
   if(d.man)np.man=d.man;
   if(devTarget==="pend"){pParts.push(np);rPParts()}
   else{eParts.push(np);rEParts()}
@@ -6059,9 +6061,9 @@ function buildViewerNav(cat,numPages){
           if(gLine)gUp=s.num;else if(!cUp)cUp=s.num;
           return;
         }
-        lines.push({label:s.name||s.num,sub:s.name&&s.num?"Nº "+s.num:"",page:s.at,lvl:gLine?2:1});
+        lines.push({label:s.name||s.num,sub:s.name&&s.num?nNo()+" "+s.num:"",page:s.at,lvl:gLine?2:1});
       });
-      if(gLine)cItems.push({label:gName,sub:gUp?"Nº "+gUp:"",page:full[0],lvl:1});
+      if(gLine)cItems.push({label:gName,sub:gUp?nNo()+" "+gUp:"",page:full[0],lvl:1});
       cItems=cItems.concat(lines);
     });
     cPages=uniq(cPages);if(!cPages.length)return;
@@ -6979,7 +6981,7 @@ function confirmAndAdd(r){
   box.innerHTML="";
   box.className="draw-pick";
   box.style.cssText="display:flex";
-  var ctx=(r.subgrup||r.grup||"")+(r.num?" · Nº "+r.num:"");
+  var ctx=(r.subgrup||r.grup||"")+(r.num?" · "+nNo()+" "+r.num:"");
   var head=document.createElement("div");head.className="hd";
   head.innerHTML="<span class=\"no\">"+(r.set?"&#128230;":esc(r.pos||"·"))+"</span>"
     +"<span class=\"tx\"><b>"+esc(r.denominacio||"—")+"</b>"
@@ -7099,7 +7101,7 @@ function showPickChoices(pos,rows,offPage){
   rows.forEach(function(r){
     var b=document.createElement("button");b.className="btn-sm";
     b.style.cssText="display:block;width:100%;text-align:left;margin-bottom:4px";
-    var ctx=(r.subgrup||r.grup||"")+(r.num?" · Nº "+r.num:"");
+    var ctx=(r.subgrup||r.grup||"")+(r.num?" · "+nNo()+" "+r.num:"");
     b.innerHTML="<strong>Pos "+esc(r.pos)+(r.ref?" · "+esc(r.ref):"")+"</strong> "+esc(r.denominacio||"")+" <span style=\"color:var(--tx3)\">"+uiT("(pàg.")+" "+esc(r.page)+(ctx?" · "+esc(ctx):"")+")</span>";
     b.addEventListener("click",function(){confirmAndAdd(r)}); // then confirm the quantity
     box.appendChild(b);
@@ -7744,7 +7746,7 @@ async function saveToDrive(){
       }
       if(r&&r.ok){isDirty=false;saveLocal();setSyncSt("ok",uiT("Desat ✓")+" "+fts(now()).slice(12));
         lastDriveCount=sessions.length;lastDriveAt=fts(now()).slice(-8,-3);refreshDriveInfo(null);histSchedule()}
-      else{errLog("desar a Drive","HTTP "+(r?r.status:"sense resposta"));saveLocal();setSyncSt("error","Error en desar")}
+      else{errLog("desar a Drive","HTTP "+(r?r.status:uiT("sense resposta")));saveLocal();setSyncSt("error","Error en desar")}
     }catch(e){errOnline("desar a Drive",e);saveLocal();setSyncSt("error","Sense connexió (desat localment)")}
   }finally{
     savingDrive=false;
@@ -8283,7 +8285,7 @@ function renderContent(){
     +"</div>"
     +"<div class=\"s-hdr-meta\">"
     +(active.project?"<span>&#128209; "+esc(active.project)+"</span>":"")
-    +(active.machine?"<span>🔧 "+esc(active.machine)+(active.machineNo?" · Nº "+esc(active.machineNo):"")+(active.year?" · "+esc(active.year):"")+"</span>":"")
+    +(active.machine?"<span>🔧 "+esc(active.machine)+(active.machineNo?" · "+nNo()+" "+esc(active.machineNo):"")+(active.year?" · "+esc(active.year):"")+"</span>":"")
     +(active.location?"<span>📍 "+esc(active.location)+"</span>":"")
     +(active.tech?"<span>👤 "+esc(active.tech)+"</span>":"")
     +(contactLine(active)?"<span>🤝 "+esc(contactLine(active))+"</span>":"")
@@ -8891,7 +8893,7 @@ async function fsaPick(s,audio){
   // Each file on its own, and none may keep the rest waiting for ever (see
   // pickMedia): one that cannot be read is written down and left out.
   var rs=await Promise.all(hs.map(function(h){
-    return Promise.race([h.getFile(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("el fitxer no ha respost en 20 s"))},20000)})])
+    return Promise.race([h.getFile(),new Promise(function(_,rej){setTimeout(function(){rej(new Error(uiT("el fitxer no ha respost en 20 s")))},20000)})])
       .then(function(f){return {f:f}},function(e){return {e:e,n:h&&h.name}});
   }));
   var bad=rs.filter(function(r){return r.e});
@@ -9739,7 +9741,7 @@ function addEntry(){
   var text=entIn.value.trim();
   if(!text&&!pImgs.length)return;
   var active=sessions.find(function(s){return s.id===aid});if(!active||active.status!=="open")return;
-  var captText=text||(pImgs.length?"[Multimèdia — afegeix-hi una descripció]":""),captSev=$$("sevSel").value,captTag=$$("tagIn").value.trim(),captInt=composeIntern,waited=0;
+  var captText=text||(pImgs.length?uiT("[Multimèdia — afegeix-hi una descripció]"):""),captSev=$$("sevSel").value,captTag=$$("tagIn").value.trim(),captInt=composeIntern,waited=0;
   function tryAdd(){
     if(pExif>0&&waited<3000){var b=$$("btnAdd");if(b){b.disabled=true;b.textContent="Processant…"}waited+=150;setTimeout(tryAdd,150);return}
     var b2=$$("btnAdd");if(b2){b2.disabled=false;b2.innerHTML="↵ Afegeix"}
@@ -9853,7 +9855,7 @@ function saveEdit(){
   if(!editingId)return;
   var entId=editingId,newSev=$$("eSev").value,newTag=$$("eTag").value.trim(),waited=0;
   var newInt=!!($$("eIntern")&&$$("eIntern").checked);
-  var captText=text||(eImgs.length?"[Multimèdia — afegeix-hi una descripció]":"");
+  var captText=text||(eImgs.length?uiT("[Multimèdia — afegeix-hi una descripció]"):"");
   // Only touch the timestamp if the field was actually changed: untouched, the
   // original keeps its seconds (the field only shows minutes). A hand-set time
   // is no longer the photo's, so the 📷 mark goes.
@@ -10350,7 +10352,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-06 · 5";
+var APP_VERSION="2026-12-08 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -10425,7 +10427,7 @@ function ptCalc(t,nowMs){
   if(r.complete&&r.checks.length)r.verdict=r.checks.every(function(k){return k.ok===true})?"pass":"fail";
   return r;
 }
-function ptLocale(lang){return lang==="ca"?"ca-ES":(lang||"ca")}
+function ptLocale(lang){lang=lang||uiLang();return lang==="ca"?"ca-ES":lang}
 function ptPct(v,lang){if(v==null)return "—";try{return new Intl.NumberFormat(ptLocale(lang),{minimumFractionDigits:1,maximumFractionDigits:1}).format(v*100)+" %"}catch(e){return (v*100).toFixed(1)+" %"}}
 function ptN(v,lang,d){if(v==null)return "—";try{return new Intl.NumberFormat(ptLocale(lang),{maximumFractionDigits:d||0}).format(v)}catch(e){return String(Math.round(v))}}
 function ptDur(min){if(min==null)return "—";var m=Math.round(min),h=Math.floor(m/60);return (h?h+" h ":"")+(m%60)+" min"}
@@ -10461,7 +10463,7 @@ function ctrChipHTML(s){
   var r=ctrLast(s);
   if(!r)return "<span id=\"ctrChip\" style=\"cursor:pointer;color:var(--tx3)\" title=\"Hores de màquina i producte total, a l'arribada i a la sortida\">&#9201; Comptadors</span>";
   return "<span id=\"ctrChip\" style=\"cursor:pointer\" title=\"Comptadors de la màquina\">&#9201; "
-    +(r.h!=null?ctrFmt(r.h,"ca",1)+" h":"")+(r.h!=null&&r.u!=null?" · ":"")+(r.u!=null?ctrFmt(r.u,"ca",0)+" u":"")+"</span>";
+    +(r.h!=null?ctrFmt(r.h,uiLang(),1)+" h":"")+(r.h!=null&&r.u!=null?" · ":"")+(r.u!=null?ctrFmt(r.u,uiLang(),0)+" u":"")+"</span>";
 }
 var ctrSessId=null,ctrWired=false;
 // The readings' own moments, suggested like the timesheet's dates
@@ -10649,11 +10651,11 @@ async function ctrShotTake(k,file){
 // The sums, live, as the numbers are typed.
 function ctrSum(){
   var a=sessions.find(function(x){return x.id===ctrSessId});if(!a)return;
-  var s=Object.assign({},a,{counters:ctrCollect()}),C=RPT.ca.ctr,out=[];
+  var s=Object.assign({},a,{counters:ctrCollect()}),C=(RPT[uiLang()]||RPT.ca).ctr,out=[];
   var pv=ctrPrev(s),first=ctrFirst(s),unit=s.counters.unit;
   if(pv){
     var d=first?ctrDelta(pv.r,first):null;
-    var prevLine=(pv.r.h!=null?ctrFmt(pv.r.h,"ca",1)+" h":"")+(pv.r.h!=null&&pv.r.u!=null?" · ":"")+(pv.r.u!=null?ctrFmt(pv.r.u,"ca",0)+" u":"");
+    var prevLine=(pv.r.h!=null?ctrFmt(pv.r.h,uiLang(),1)+" h":"")+(pv.r.h!=null&&pv.r.u!=null?" · ":"")+(pv.r.u!=null?ctrFmt(pv.r.u,uiLang(),0)+" u":"");
     if(d&&d.reset)out.push("<div class=\"ctr-warn\">"+esc(C.reset)+"</div>");
     if(d&&!d.reset&&(d.dh!=null||d.du!=null)){
       // (new design) what the machine has done since the last visit, as figures
@@ -10661,9 +10663,9 @@ function ctrSum(){
       out.push("<div class=\"ctr-navy\"><div class=\"hd\"><b>"+esc(C.since)+"</b><span>"
         +esc([pv.s.project,pv.r.at?mhDate(pv.r.at):"",dd?dd+" "+(dd===1?C.day1:C.days):""].filter(Boolean).join(" · "))+"</span></div>"
         +"<div class=\"g2\">"
-        +(d.dh!=null?"<div><small>"+esc(nvT("HORES"))+"</small><b>"+esc(ctrFmt(d.dh,"ca",1))+" h</b>"+(d.hpd!=null?"<span>"+esc(ctrFmt(d.hpd,"ca",1)+" "+C.perDay)+"</span>":"")+"</div>":"")
-        +(d.du!=null?"<div><small>"+esc(nvT("UNITATS"))+"</small><b>"+esc(ctrFmt(d.du,"ca",0))+"</b>"
-          +(d.uph!=null?"<span>"+esc(unit==="min"?ctrFmt(d.uph/60,"ca",1)+" "+(C.perMin||C.perHour):ctrFmt(d.uph,"ca",0)+" "+C.perHour)+"</span>":"")+"</div>":"")
+        +(d.dh!=null?"<div><small>"+esc(nvT("HORES"))+"</small><b>"+esc(ctrFmt(d.dh,uiLang(),1))+" h</b>"+(d.hpd!=null?"<span>"+esc(ctrFmt(d.hpd,uiLang(),1)+" "+C.perDay)+"</span>":"")+"</div>":"")
+        +(d.du!=null?"<div><small>"+esc(nvT("UNITATS"))+"</small><b>"+esc(ctrFmt(d.du,uiLang(),0))+"</b>"
+          +(d.uph!=null?"<span>"+esc(unit==="min"?ctrFmt(d.uph/60,uiLang(),1)+" "+(C.perMin||C.perHour):ctrFmt(d.uph,uiLang(),0)+" "+C.perHour)+"</span>":"")+"</div>":"")
         +"</div><div class=\"pv\">"+esc(nvT("Lectura anterior"))+": "+esc(prevLine)+"</div></div>");
     }else out.push("<div style=\"color:var(--tx3);font-size:12px\">"+uiT("Visita anterior amb lectura:")+" "+esc(pv.s.project||"")+(pv.r.at?" · "+mhDate(pv.r.at):"")+" · "+esc(prevLine)+"</div>");
   }else out.push("<div style=\"color:var(--tx3);font-size:12px\">Cap visita anterior d'aquesta màquina amb lectures: aquesta serà la primera.</div>");
@@ -10722,7 +10724,7 @@ function wirePd(){
 function ptNew(){
   var s=ptSess();if(!s)return;
   var k=(s.prodTests||[]).length+1,id=uid();
-  ptSetTests(function(l){return l.concat([{id:id,name:"Prova "+k,product:"",nominal:"",rateUnit:rateDefUnit(),start:"",end:"",running:false,
+  ptSetTests(function(l){return l.concat([{id:id,name:(RPT[uiLang()]||RPT.ca).pt.test+" "+k,product:"",nominal:"",rateUnit:rateDefUnit(),start:"",end:"",running:false,
     counterStart:"",counterEnd:"",total:"",rejects:"",stops:[],crit:ptCritDefaults(),notes:""}])});
   openProdTest(id);
 }
@@ -10767,7 +10769,7 @@ function ptCollect(){
   ptRenderLive();ptRenderRes();
 }
 function ptRenderStops(){
-  var t=ptTest();if(!t)return;var L=RPT.ca.pt;
+  var t=ptTest();if(!t)return;var L=(RPT[uiLang()]||RPT.ca).pt;
   $$("ptStops").innerHTML=(t.stops||[]).map(function(x,i){
     var open=!x.end;
     return "<div class=\"pt-stop\" data-i=\""+i+"\">"
@@ -10811,20 +10813,20 @@ function ptTick(){
   var cs=$$("ptClkStop");if(cs&&open)cs.textContent=nvHMS(Date.now()-ptMs(open.start));
   // the three figures under the clock, as of this second
   var r=ptCalc(t,Date.now()),e;
-  if((e=$$("ptKRun")))e.textContent=r.runMin!=null?ctrFmt(r.runMin,"ca",1):"—";
-  if((e=$$("ptKLost")))e.textContent=r.downMin!=null?ctrFmt(r.downMin,"ca",1):"—";
+  if((e=$$("ptKRun")))e.textContent=r.runMin!=null?ctrFmt(r.runMin,uiLang(),1):"—";
+  if((e=$$("ptKLost")))e.textContent=r.downMin!=null?ctrFmt(r.downMin,uiLang(),1):"—";
   if((e=$$("ptKAv")))e.textContent=r.avail!=null?Math.round(r.avail*100)+" %":"—";
   ptRenderRes();
 }
 function ptRenderRes(){
-  var t=ptTest();if(!t)return;var r=ptCalc(t),L=RPT.ca.pt;
+  var t=ptTest();if(!t)return;var r=ptCalc(t),L=(RPT[uiLang()]||RPT.ca).pt;
   function ck(key){return r.checks.filter(function(k){return k.key===key})[0]}
   function row(lbl,val,key){
     var c=key&&ck(key);
     return "<tr><td>"+esc(lbl)+"</td><td class=\"v\">"+val+"</td><td class=\"v\" style=\"color:var(--tx3)\">"
-      +(c?(c.min?"≥ ":"≤ ")+ptN(c.lim,"ca",1)+" %":"")+"</td><td>"+(c&&c.ok!=null?(c.ok?"<span class=\"ok\">✓</span>":"<span class=\"ko\">✗</span>"):"")+"</td></tr>";
+      +(c?(c.min?"≥ ":"≤ ")+ptN(c.lim,uiLang(),1)+" %":"")+"</td><td>"+(c&&c.ok!=null?(c.ok?"<span class=\"ok\">✓</span>":"<span class=\"ko\">✗</span>"):"")+"</td></tr>";
   }
-  var u=ptUnit(t),rl=function(v){return rateShow(v,u,"ca","u/h","u/min")};
+  var u=ptUnit(t),rl=function(v){return rateShow(v,u,uiLang(),L.uph||"u/h",L.upm||"u/min")};
   $$("ptRes").innerHTML="<table class=\"pt-res\">"
     +row(L.duration,ptDur(r.durMin))+row(L.plannedStops,ptDur(r.plannedStopMin))+row(L.downtime,ptDur(r.downMin))+row(L.run,ptDur(r.runMin))
     +row(L.total,ptN(r.total))+row(L.good,ptN(r.good))
@@ -11000,7 +11002,7 @@ function wirePt(){
 // still opens in a tab of its own, for reading it next to the app on a
 // computer.
 $$("btnHelp").addEventListener("click",function(e){
-  if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)){window.open("manual.html","_blank","noopener");return}
+  if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)){window.open(manUrl(),"_blank","noopener");return}
   manOpen();
 });
 $$("btnBulkArx").addEventListener("click",function(){if(mob())closeSide();if(nvWide())nvGo("arx");else openBulkArchive()});
@@ -13971,14 +13973,14 @@ en:{
   "On es desa el ZIP del projecte (Drive o una carpeta de l'ordinador), i on s'obre el diàleg de fotos":"Where the project ZIP is saved (Drive or a folder on the computer), and where the photo dialog opens",
   "Un PDF amb les dades de la visita, totes les proves, els indicadors, el veredicte i les signatures":"A PDF with the visit's details, every test, the indicators, the verdict and the signatures",
   "La llicència d'ús de l'aplicació: es desa només en aquest aparell i es comprova sense cobertura":"The app's licence: kept on this device only and checked with no connection",
-  "Tria les sessions acabades: cadascuna es desa com el seu ZIP del projecte i surt de l'aplicació":"Pick the finished sessions: each is saved as its project ZIP and leaves the app",
+  "Tria les sessions acabades: cadascuna es desa com el seu ZIP del projecte i surt de l'aplicació":"Pick the finished visits: each is saved as its project ZIP and leaves the app",
   "Cada foto feta amb 📷 també es desa a Baixades del telèfon, amb el client i el projecte al nom":"Every photo taken with 📷 is also saved to the phone's Downloads, with the client and the project in the name",
   "Puja fotos o vídeos a la carpeta com a material de complement, sense lligar-los a cap entrada":"Upload photos or videos to the folder as supporting material, without tying them to an entry",
   "Importa una sessió: un JSON, o un ZIP exportat per recuperar-ne també les fotos i els vídeos":"Import a session: a JSON, or an exported ZIP to recover its photos and videos too",
   "Els ZIP que no hi ha desat l'aplicació, com els d'abans: tria'ls al selector de Google":"ZIPs the app did not save, such as older ones: pick them in Google's picker",
   "signa amb el dit o amb un llapis tàctil — deixa-ho en blanc per imprimir línies buides":"sign with a finger or a stylus — leave it blank to print empty lines",
   "Corregeix ortografia i gramàtica. No toca el que va entre cometes ni les referències.":"Corrects spelling and grammar. It does not touch anything in quotes, or the references.",
-  "Recrea les carpetes de Drive i puja-hi les fotos que hi faltin, de totes les sessions":"Rebuilds the Drive folders and uploads any missing photos, for every session",
+  "Recrea les carpetes de Drive i puja-hi les fotos que hi faltin, de totes les sessions":"Rebuilds the Drive folders and uploads any missing photos, for every visit",
   "Toca un número de posició al dibuix per escriure'n el nom i la referència al text":"Tap a position number on the drawing to write its name and reference into the text",
   "⚠ La sessió de Drive ha caducat — els canvis només es desen en aquest dispositiu":"⚠ The Drive session has expired — changes are only saved on this device",
   "Un Excel amb una fila per despesa i un full de resum, a la carpeta del projecte":"An Excel with one row per expense and a summary sheet, in the project's folder",
@@ -14033,7 +14035,7 @@ en:{
   "Com fer servir l'aplicació":"How to use the app",
   "⏱ Comptadors de la màquina":"⏱ Machine counters",
   "■ Problema — segueix obert":"■ Problem — still open",
-  "Millora / Retrofit (RET)":"Improvement / Retrofit (RET)",
+  "Millora / Retrofit (RET)":"Upgrade / Retrofit (RET)",
   "Prova de producció (PRD)":"Production test (PRD)",
   "▲ Avís — resolt a mitges":"▲ Warning — partly resolved",
   "＋ Afegeix fotos / vídeos":"＋ Add photos / videos",
@@ -14072,7 +14074,7 @@ en:{
   "📚 Manuals de recanvis":"📚 Spare-part manuals",
   "CARPETA DEL PROJECTE":"PROJECT FOLDER",
   "Cerca dins la visita":"Search within the visit",
-  "Filtra les sessions…":"Filter the sessions…",
+  "Filtra les sessions…":"Filter the visits…",
   "si el rebut la porta":"if the receipt has it",
   "⇧ Importa JSON o ZIP":"⇧ Import JSON or ZIP",
   "⇩ Tria què carregar…":"⇩ Choose what to load…",
@@ -14086,7 +14088,7 @@ en:{
   "Proves de producció":"Production tests",
   "si el tiquet ho diu":"if the ticket says so",
   "✕ Treu aquesta foto":"✕ Remove this photo",
-  "🗄 Arxiva 0 sessions":"🗄 Archive 0 sessions",
+  "🗄 Arxiva 0 sessions":"🗄 Archive 0 visits",
   "Client / Empresa *":"Client / Company *",
   "Data de la revisió":"Revision date",
   "Número de projecte":"Project number",
@@ -14097,7 +14099,7 @@ en:{
   "＋ Agafa'n de Drive":"＋ Take some from Drive",
   "🎥 Afegeix un vídeo":"🎥 Add a video",
   "📁 Tria la carpeta…":"📁 Choose the folder…",
-  "🗄 Arxiva sessions…":"🗄 Archive sessions…",
+  "🗄 Arxiva sessions…":"🗄 Archive visits…",
   "🗄 Tria la carpeta…":"🗄 Choose the folder…",
   "Any de fabricació":"Year of manufacture",
   "Inici de la visita":"Start of the visit",
@@ -14115,7 +14117,7 @@ en:{
   "↗ Obre-la a Drive":"↗ Open it in Drive",
   "✎ Edita l'entrada":"✎ Edit the entry",
   "✓ Desa els canvis":"✓ Save the changes",
-  "🗄 Arxiva sessions":"🗄 Archive sessions",
+  "🗄 Arxiva sessions":"🗄 Archive visits",
   "🧪 Disseny nou: no":"🧪 New layout: no",
   "Disponibilitat ≥":"Availability ≥",
   "Entra amb Google":"Sign in with Google",
@@ -14396,9 +14398,9 @@ en:{
   "aquest manual":"this manual",
   "S'arxivaran ":"Will be archived: ",
   "Historial: ":"History: ",
-  " sessions":" sessions",
+  " sessions":" visits",
   "el fitxer":"the file",
-  "1 sessió":"1 session",
+  "1 sessió":"1 visit",
   "💶 Despeses: sí":"💶 Expenses: yes",
   "Sense entrar a Google: només aquest aparell":"Not signed in to Google: this device only",
   "Cap visita de servei activa":"No service visit open",
@@ -14503,7 +14505,7 @@ en:{
   "aquest manual":"this manual",
   "Llicència de {n}, fins al {x}.":"Licence for {n}, until {x}.",
   "S'arxivaran {x} i després s'esborraran d'aquesta aplicació.":"{x} will be archived and then deleted from this app.",
-  "1 sessió":"1 session",
+  "1 sessió":"1 visit",
   "Historial: {z} de l'arxiu ({on}), {v}.":"History: {z} from the archive ({on}), {v}.",
   "No hi ha cap ZIP ni cap JSON a {x}.":"There is no ZIP and no JSON in {x}.",
   "la carpeta d'arxiu":"the archive folder",
@@ -15014,7 +15016,7 @@ function licApply(){
 function licStamp(){
   var st=licState();
   if(st.kind==="off"||st.kind==="wait")return"";
-  return st.name||"Field Service Log \u00b7 prova";
+  return st.name||"Field Service Log \u00b7 "+({es:"prueba",en:"trial"}[uiLang()]||"prova");
 }
 function licWords(){
   var st=licState();
@@ -16475,7 +16477,7 @@ function openRevisions(){
   var cur=curRev(s);
   $$("revTitle").textContent="Revisions de l'informe";
   $$("revNote2").innerHTML=cur
-    ?"Vigent: <strong>"+revNo(cur.n)+"</strong> del "+dmy(cur.date)+uiT(". Pots corregir-ne la data o la nota, o emetre'n una de nova.")
+    ?uiT("Vigent: {r} del {d}").replace("{r}","<strong>"+revNo(cur.n)+"</strong>").replace("{d}",dmy(cur.date))+uiT(". Pots corregir-ne la data o la nota, o emetre'n una de nova.")
     :"Encara no n'hi ha cap: la primera surt sola quan exportis l'informe.";
   $$("revLog").innerHTML=revLogHTML(s);
   $$("revDate").value=(cur&&cur.date)||todayISO();
@@ -16524,7 +16526,7 @@ async function ensureRevision(s){
     // Nothing to compare with: the first issue is Rev. 01, no questions asked.
     var first=await nextRevNumber(s);
     freezeBaseName(s.id);
-    return pushRevision(s.id,first.n,todayISO(),"Primera emissió");
+    return pushRevision(s.id,first.n,todayISO(),uiT("Primera emissió"));
   }
   if(!changedSinceRev(s)){touchRevision(s.id);return curRev(sessions.find(function(x){return x.id===s.id})||s)}
   var next=await nextRevNumber(s);
@@ -20970,7 +20972,7 @@ function openZipPick(s){
   zpSess=s;
   var o=zpGet(),has={hist:machineSessions(s).length>0,val:!!(s.prodTests||[]).length,intern:hasIntern(s),ts:!!(s.timesheet&&s.timesheet.rows&&s.timesheet.rows.length),manual:sessManuals(s).some(function(r){return !!r.pdfId}),xlsx:!!collectSessionParts(s).length,exp:!!(s.expenses||[]).length};
   var row=function(k,l,on,dis,why){return "<label style=\"display:flex;align-items:center;gap:8px;font-size:13px"+(dis?";opacity:.5":"")+"\"><input type=\"checkbox\" data-zp=\""+k+"\""+(on?" checked":"")+(dis?" disabled":"")+">"+l+(why?" <span style=\"color:var(--tx3);font-size:11px\">("+why+")</span>":"")+"</label>"};
-  $$("zipPickList").innerHTML=ZP_ITEMS.map(function(it){var k=it[0],no=(k in has)&&!has[k];return row(k,it[1],o[k]&&!no,no,no?"no n'hi ha":"")}).join("");
+  $$("zipPickList").innerHTML=ZP_ITEMS.map(function(it){var k=it[0],no=(k in has)&&!has[k];return row(k,it[1],o[k]&&!no,no,no?uiT("no n'hi ha"):"")}).join("");
   function note(){
     var m=$$("zipPickList").querySelector("[data-zp=media]").checked,r=$$("zipPickList").querySelector("[data-zp=revs]").checked;
     var xb=$$("zipPickList").querySelector("[data-zp=exp]"),x=!xb||xb.disabled||xb.checked;
@@ -21518,7 +21520,7 @@ function exSummary(l){
     cats:EX_CATS.map(function(c){return c[0]}).concat([""]).filter(function(k){return cat[k]}),
     pays:["company","personal","cash",""].filter(function(k){return pay[k]})};
 }
-function exPayLabel(k){return (k?EX_PAY[k]:uiT("Sense dir com es va pagar"))+(k==="personal"||k==="cash"?" "+uiT("(a retornar)"):"")}
+function exPayLabel(k){return (k?uiT(EX_PAY[k]):uiT("Sense dir com es va pagar"))+(k==="personal"||k==="cash"?" "+uiT("(a retornar)"):"")}
 // ── the expenses as an Excel (version 2026-10-22 · 2) ────────────────────────
 // Until the company's template arrives: a sheet with one row per expense and
 // every field read or typed (dates as dates, amounts as numbers), and a
@@ -21535,12 +21537,17 @@ async function exBuildXlsx(s){
   // EMPTY in the user's viewer — Drive's preview, Google Sheets and mobile
   // Excel do not all take it. Counted in UTC, so no time zone moves the day.
   function dt(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):""}
+  // (2026-12-08 · 2) Inside, the workbook is in the app's language like the
+  // window it comes from: headings, categories, the summary and the two
+  // sheets' names. The FILE's name stays as it was — a company's devices
+  // share one Drive folder whatever language each of them is in.
+  var T=uiT;
   var rows=[["Núm.","Data","Hora","Categoria","Establiment","Raó social","NIF / VAT / RFC","Adreça","Núm. de tiquet / folio","Concepte",
-    "Base imposable","IVA (%)","Quota d'IVA","Total","Moneda","Pagat amb","Targeta acabada en","Altres dades del rebut","Notes","Documents","Revisat"]];
+    "Base imposable","IVA (%)","Quota d'IVA","Total","Moneda","Pagat amb","Targeta acabada en","Altres dades del rebut","Notes","Documents","Revisat"].map(function(h){return T(h)})];
   l.forEach(function(x){
-    rows.push([x.no||"",dt(x.date),x.time||"",exCatLabel(x.category),x.merchant||"",x.legalName||"",x.taxId||"",x.address||"",x.ticketNo||"",x.concept||"",
-      num(x.base),num(x.vatRate),num(x.vat),num(x.total),(x.currency||"EUR").toUpperCase(),x.pay?EX_PAY[x.pay]:"",x.last4||"",x.other||"",x.notes||"",
-      exShown(x).map(function(m){return m.name}).filter(Boolean).join("; "),x.checked?"Sí":"No"]);
+    rows.push([x.no||"",dt(x.date),x.time||"",T(exCatLabel(x.category)),x.merchant||"",x.legalName||"",x.taxId||"",x.address||"",x.ticketNo||"",x.concept||"",
+      num(x.base),num(x.vatRate),num(x.vat),num(x.total),(x.currency||"EUR").toUpperCase(),x.pay?T(EX_PAY[x.pay]):"",x.last4||"",x.other||"",x.notes||"",
+      exShown(x).map(function(m){return m.name}).filter(Boolean).join("; "),T(x.checked?"Sí":"No")]);
   });
   var ws=X.utils.aoa_to_sheet(rows);
   ws["!cols"]=autoCols(rows.map(function(r,ri){return r.map(function(v,ci){return ri&&ci===1&&v!==""?"00/00/0000":v})}),6,48);   // a day number is shorter than the date it shows
@@ -21550,19 +21557,19 @@ async function exBuildXlsx(s){
   }
   var S=exSummary(l),cs=S.cs;
   function vals(o){return cs.map(function(c){return o[c]!=null?Math.round(o[c]*100)/100:""})}
-  var sum=[["Despeses · "+(s.client||"")],["Projecte",s.project||""],["Màquina",s.machine||""],["Tècnic",s.tech||""],["Exportat",fts(now())],(licStamp()?["Llicència",licStamp()]:[]),
-    ["Cada moneda té la seva suma: no es converteix res."],[],
-    ["Per categoria"].concat(cs)];
-  S.cats.forEach(function(k){sum.push([(k?exCatLabel(k):"Sense categoria")+" ("+S.cat[k].n+")"].concat(vals(S.cat[k])))});
-  sum.push(["Total"].concat(vals(S.tot)),[],["Per forma de pagament"].concat(cs));
+  var sum=[[T("Despeses")+" · "+(s.client||"")],[T("Projecte"),s.project||""],[T("Màquina"),s.machine||""],[T("Tècnic"),s.tech||""],[T("Exportat"),fts(now())],(licStamp()?[T("Llicència"),licStamp()]:[]),
+    [T("Cada moneda té la seva suma: no es converteix res.")],[],
+    [T("Per categoria")].concat(cs)];
+  S.cats.forEach(function(k){sum.push([(k?T(exCatLabel(k)):T("Sense categoria"))+" ("+S.cat[k].n+")"].concat(vals(S.cat[k])))});
+  sum.push([T("Total")].concat(vals(S.tot)),[],[T("Per forma de pagament")].concat(cs));
   S.pays.forEach(function(k){sum.push([exPayLabel(k)].concat(vals(S.pay[k])))});
-  if(S.nNo)sum.push([],[pl(S.nNo,"despesa","despeses")+" encara sense import: no hi compten."]);
+  if(S.nNo)sum.push([],[pl(S.nNo,"despesa","despeses")+" "+T("encara sense import: no hi compten.")]);
   var wr=X.utils.aoa_to_sheet(sum);
   wr["!cols"]=[{wch:34}].concat(cs.map(function(){return {wch:14}}));
   for(var rr=0;rr<sum.length;rr++)for(var cc=1;cc<=cs.length;cc++){var b=wr[X.utils.encode_cell({r:rr,c:cc})];if(b&&b.t==="n")b.z="#,##0.00"}
   var wb=X.utils.book_new();
-  X.utils.book_append_sheet(wb,ws,"Despeses");
-  X.utils.book_append_sheet(wb,wr,"Resum");
+  X.utils.book_append_sheet(wb,ws,T("Despeses"));
+  X.utils.book_append_sheet(wb,wr,T("Resum"));
   return new Blob([X.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_MIME});
 }
 
@@ -23168,7 +23175,7 @@ function nvMachRender(mc){
     +(gs.length?gs.map(function(g,i){
         var r=g.rep;
         return "<button type=\"button\" class=\"nv-open\" data-g=\""+i+"\"><span style=\"color:var(--gold)\">"+nvI("hist",22)+"</span>"
-          +"<span style=\"min-width:0\"><span class=\"t\" style=\"display:block\">"+esc(r.machine+(r.machineNo?" · Nº "+r.machineNo:""))+"</span>"
+          +"<span style=\"min-width:0\"><span class=\"t\" style=\"display:block\">"+esc(r.machine+(r.machineNo?" · "+nNo()+" "+r.machineNo:""))+"</span>"
           +"<span class=\"s\" style=\"display:block\">"+esc([r.client,pl(g.all.length,"visita","visites"),nvT("última")+" "+dmy(sessionEndDate(g.all[0]))].filter(Boolean).join(" · "))+"</span></span>"
           +(g.open.length?"<span class=\"nv-pill o\">"+esc(nvPl(g.open.length,"obert","oberts"))+"</span>":"<span class=\"nv-pill g\">"+esc(nvT("Tot tancat"))+"</span>")
           +"</button>";
@@ -25121,7 +25128,7 @@ function usrKeep(u){try{localStorage.setItem(LSP+"usr",JSON.stringify(u))}catch(
 function usrPlat(){
   var a=navigator.userAgent||"";
   return (/Android/i.test(a)?"Android":/iPhone|iPad|iPod/i.test(a)?"iOS":/Windows/i.test(a)?"Windows":/Mac/i.test(a)?"Mac":/Linux/i.test(a)?"Linux":"")
-    +(PERFIL?" · perfil "+PERFIL:"");
+    +(PERFIL?" · "+uiT("perfil")+" "+PERFIL:"");
 }
 function usrMe(){return{name:meName(),role:lic?licRoleReal():"",at:now(),ver:APP_VERSION,plat:usrPlat()}}
 // Row by row, the later one; a row taken out stays out unless it was written
@@ -25553,7 +25560,7 @@ function nFromFill(){
   sel.innerHTML="<option value=\"\">"+esc(uiT("— Cap: visita en blanc —"))+"</option>"
     +nFromList.map(function(o,i){
       var x=o.x;
-      return "<option value=\""+i+"\">"+esc([x.client,[x.machine,x.machineNo?"Nº "+x.machineNo:""].filter(Boolean).join(" "),dmy(o.d)].filter(Boolean).join(" · "))+"</option>";
+      return "<option value=\""+i+"\">"+esc([x.client,[x.machine,x.machineNo?nNo()+" "+x.machineNo:""].filter(Boolean).join(" "),dmy(o.d)].filter(Boolean).join(" · "))+"</option>";
     }).join("");
   sel.value="";
   return nFromList.length;
@@ -25800,7 +25807,7 @@ function diagText(){
   var es=diagErrs();
   L.push("",uiT("Errors registrats")+": "+es.length);
   es.slice().reverse().forEach(function(r){
-    L.push("","["+diagWhen(r.t)+"] "+r.w+" \u00b7 v "+r.v+(r.p?" \u00b7 perfil "+r.p:"")+(r.n>1?" \u00b7 \u00d7"+r.n+" ("+uiT("l'última")+" "+diagWhen(r.t2)+")":""));
+    L.push("","["+diagWhen(r.t)+"] "+diagWhat(r.w)+" \u00b7 v "+r.v+(r.p?" \u00b7 "+uiT("perfil")+" "+r.p:"")+(r.n>1?" \u00b7 \u00d7"+r.n+" ("+uiT("l'última")+" "+diagWhen(r.t2)+")":""));
     L.push("  "+r.m);
     if(r.x)L.push("  "+r.x);
     if(r.s)String(r.s).split("\n").forEach(function(x){L.push("    "+x)});
@@ -25812,15 +25819,25 @@ function diagMenuPaint(){
   var es=diagErrs(),last=es[es.length-1];
   v.textContent=es.length?nvPl(es.length,"error registrat","errors registrats")+" \u00b7 "+nvT("l'últim")+" "+diagWhen(last.t2||last.t).slice(0,16):nvT("Cap error registrat");
 }
+// What was being done when an error was logged is written in Catalan, the
+// same on every device (two lines for the same thing must stay one line);
+// it is put in the app's language here, when it is read.
+function diagWhat(w){
+  w=String(w||"");var v=uiT(w);if(v!==w)return v;
+  var i=w.indexOf(": ");
+  if(i>0)return uiT(w.slice(0,i))+": "+uiT(w.slice(i+2));
+  if(w.indexOf("obrir ")===0)return uiT("obrir")+" "+w.slice(6);
+  return w;
+}
 function diagPaint(){
   $$("diagInfo").innerHTML=diagFacts().map(function(f){return "<div><span>"+esc(uiT(f[0]))+"</span><b>"+esc(f[1])+"</b></div>"}).join("");
   var es=diagErrs();
   $$("diagHd").textContent=uiT("Errors registrats")+" ("+es.length+")";
   $$("diagList").innerHTML=es.length?es.slice().reverse().map(function(r){
       var more=[r.x,r.s].filter(Boolean).join("\n");
-      return "<div class=\"diag-row\"><div class=\"hd\">"+esc(diagWhen(r.t))+" \u00b7 "+esc(r.w)+" \u00b7 v "+esc(r.v)
+      return "<div class=\"diag-row\"><div class=\"hd\">"+esc(diagWhen(r.t))+" \u00b7 "+esc(diagWhat(r.w))+" \u00b7 v "+esc(r.v)
         +(r.n>1?" \u00b7 <b>\u00d7"+r.n+"</b>":"")+"</div>"
-        +"<div class=\"ms\">"+esc(r.m)+"</div>"
+        +"<div class=\"ms\">"+esc(uiT(r.m))+"</div>"
         +(more?"<details><summary>"+esc(uiT("Detall"))+"</summary><pre>"+esc(more)+"</pre></details>":"")+"</div>";
     }).join("")
     :"<div class=\"diag-none\">"+esc(uiT("Cap error registrat en aquest aparell."))+"</div>";
@@ -26471,6 +26488,17 @@ function legalClose(){
 // frame's `color-scheme` down to that question (tried), so once the page is
 // in, those conditions are rewritten to "always" or "never" by the app's
 // theme. Only in this frame: the file is not touched.
+// THE MANUAL IN THE APP'S LANGUAGE (2026-12-08 · 1). The user: "han de ser en
+// el mateix idioma que l'aplicació". The manual is three files, one per
+// language of the interface — manual.html is the Catalan one and keeps its
+// name, so every link to it made before still works — and the app opens the
+// one of the language it is shown in. Each carries links to the other two at
+// its top; inside the app's frame those change the page IN the frame (see the
+// click handler below), without a step in the history.
+// A FOURTH LANGUAGE OF THE INTERFACE NEEDS ITS MANUAL: a file here, its
+// captures (tools/captures.py) and its place in sw.js's SHELL.
+var MAN_FILES={ca:"manual.html",es:"manual-es.html",en:"manual-en.html"};
+function manUrl(){return MAN_FILES[uiLang()]||MAN_FILES.ca}
 function manOpen(){
   legalClose();
   var view=$$("legalBack"),f=document.createElement("iframe");
@@ -26504,11 +26532,15 @@ function manOpen(){
           e.preventDefault();
           var t=null;try{t=h.length>1?d.getElementById(decodeURIComponent(h.slice(1))):null}catch(x){}
           if(t)t.scrollIntoView();else d.documentElement.scrollTop=d.body.scrollTop=0;
+        }else if(/^manual(-[a-z]{2})?\.html$/.test(h)){
+          // the same manual in another language: it takes this one's place
+          e.preventDefault();
+          try{f.contentWindow.location.replace(new URL(h,d.baseURI).href)}catch(x){}
         }else if(!/^mailto:|^tel:/i.test(h)){a.target="_blank";a.rel="noopener"}
       });
     }catch(x){errLog("obrir "+f.getAttribute("src"),x)}
   });
-  f.src="manual.html";
+  f.src=manUrl();
   view.classList.add("is-frame");
   view.insertBefore(f,$$("legalClose"));
   view.style.display="block";
@@ -26692,6 +26724,44 @@ async function legalOpen(url){
     "La llicència és per a {s} i a la llista n'hi ha {n}, comptant l'administrador.":"The licence is for {s} and the list has {n}, counting the administrator.",
     "Si algú ja no fa servir l'app, treu-lo de la llista. Si sou més, demaneu ampliar la llicència.":"If somebody no longer uses the app, take them off the list. If there are more of you, ask for the licence to be extended.",
     "més usuaris que places":"more users than seats"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+
+// the app complete in its three languages (2026-12-08 · 2): what a pass over
+// every screen and window still found in Catalan, the expenses workbook's own
+// words, and what the error register says it was doing
+(function(){
+  var es={"D'acord":"Aceptar","editat":"editado","Núm.":"Núm.","Revisat":"Revisado","Sí":"Sí","Exportat":"Exportado",
+    "Cada moneda té la seva suma: no es converteix res.":"Cada moneda tiene su suma: no se convierte nada.",
+    "[Multimèdia — afegeix-hi una descripció]":"[Multimedia — añade una descripción]","Primera emissió":"Primera emisión",
+    "Vigent: {r} del {d}":"Vigente: {r} del {d}",
+    "El corrector i la traducció dels informes van amb Gemini. La clau no viatja amb l'aplicació: es desa només en aquest navegador, i no va ni als ZIP ni a les còpies de seguretat. Només arriba als altres dispositius si l'administrador la desa a «Configuració de l'empresa»; si no, cal escriure-la un cop a cada un.":"El corrector y la traducción de los informes van con Gemini. La clave no viaja con la aplicación: se guarda solo en este navegador, y no va ni a los ZIP ni a las copias de seguridad. Solo llega a los demás dispositivos si el administrador la guarda en «Configuración de la empresa»; si no, hay que escribirla una vez en cada uno.",
+    "arrencada":"arranque","promesa":"promesa","(sense motiu)":"(sin motivo)","política de contingut":"política de contenido","obrir":"abrir",
+    "desar a l'aparell":"guardar en el aparato","desar a l'aparell (IndexedDB)":"guardar en el aparato (IndexedDB)",
+    "dades d'una versió més nova de l'app":"datos de una versión más nueva de la app",
+    "llegir Drive":"leer Drive","llegir Drive abans de desar":"leer Drive antes de guardar","desar a Drive":"guardar en Drive",
+    "sense resposta":"sin respuesta","el fitxer no ha respost en 20 s":"el archivo no ha respondido en 20 s",
+    "llegir un fitxer triat":"leer un archivo elegido","triar fitxers":"elegir archivos",
+    "desar la configuració de l'empresa":"guardar la configuración de la empresa","configuració de l'empresa":"configuración de la empresa",
+    "historial":"historial","començar de zero":"empezar de cero","llegir l'historial":"leer el historial","desar l'historial":"guardar el historial",
+    "la cua de pujades":"la cola de subidas","una visita":"una visita",
+    "llegir els fitxers compartits":"leer los archivos compartidos","desar els fitxers compartits":"guardar los archivos compartidos"};
+  var en={"D'acord":"OK","editat":"edited","Núm.":"No.","Revisat":"Checked","Sí":"Yes","Exportat":"Exported",
+    "Cada moneda té la seva suma: no es converteix res.":"Each currency has its own sum: nothing is converted.",
+    "[Multimèdia — afegeix-hi una descripció]":"[Media — add a description]","Primera emissió":"First issue",
+    "Vigent: {r} del {d}":"Current: {r}, dated {d}",
+    "El corrector i la traducció dels informes van amb Gemini. La clau no viatja amb l'aplicació: es desa només en aquest navegador, i no va ni als ZIP ni a les còpies de seguretat. Només arriba als altres dispositius si l'administrador la desa a «Configuració de l'empresa»; si no, cal escriure-la un cop a cada un.":"The corrector and the report translations run on Gemini. The key does not travel with the app: it is kept in this browser only, and goes neither into the ZIPs nor into the backups. It only reaches the other devices if the administrator saves it in “Company settings”; otherwise it has to be entered once on each of them.",
+    "arrencada":"start-up","promesa":"promise","(sense motiu)":"(no reason given)","política de contingut":"content policy","obrir":"opening",
+    "desar a l'aparell":"saving to the device","desar a l'aparell (IndexedDB)":"saving to the device (IndexedDB)",
+    "dades d'una versió més nova de l'app":"data from a newer version of the app",
+    "llegir Drive":"reading Drive","llegir Drive abans de desar":"reading Drive before saving","desar a Drive":"saving to Drive",
+    "sense resposta":"no response","el fitxer no ha respost en 20 s":"the file did not respond within 20 s",
+    "llegir un fitxer triat":"reading a picked file","triar fitxers":"picking files",
+    "desar la configuració de l'empresa":"saving the company settings","configuració de l'empresa":"company settings",
+    "historial":"history","començar de zero":"starting from zero","llegir l'historial":"reading the history","desar l'historial":"saving the history",
+    "la cua de pujades":"the upload queue","una visita":"a visit",
+    "llegir els fitxers compartits":"reading the shared files","desar els fitxers compartits":"saving the shared files"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

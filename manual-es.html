@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual de uso — Field Service Log</title>
+<style>
+  :root{
+    --bg:#ffffff;--bg2:#f3f4f6;--tx:#111827;--tx2:#374151;--tx3:#6b7280;--br:#e5e7eb;
+    --gold:#b45309;--goldbg:#fef3c7;--blue:#1d4ed8;--green:#047857;--greenbg:#ecfdf5;--red:#b91c1c;--orange:#c2410c;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#111827;--bg2:#1f2937;--tx:#f9fafb;--tx2:#d1d5db;--tx3:#9ca3af;--br:#374151;
+      --gold:#f59e0b;--goldbg:rgba(245,158,11,.12);--blue:#60a5fa;--green:#34d399;--greenbg:rgba(16,185,129,.12);--red:#f87171;--orange:#fb923c;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 16px 80px}
+  header{border-bottom:2px solid var(--br);padding-bottom:16px;margin-bottom:22px}
+  .logo{font-family:monospace;font-weight:700;color:var(--blue);font-size:13px;letter-spacing:.3px}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
+  .sub{color:var(--tx3);margin:0;font-size:14px}
+  .langs{color:var(--tx3);margin:8px 0 0;font-size:14px}
+  .langs b{color:var(--tx)}
+  h2{font-size:21px;margin:42px 0 10px;padding-top:6px;border-top:1px solid var(--br)}
+  h3{font-size:16.5px;margin:26px 0 6px}
+  p,li{color:var(--tx2)}
+  strong{color:var(--tx)}
+  a{color:var(--blue)}
+  code{background:var(--bg2);padding:1px 5px;border-radius:4px;font-size:13.5px;word-break:break-word}
+  ul,ol{padding-left:22px}
+  li{margin:3px 0}
+  .btn{display:inline-block;background:var(--bg2);border:1px solid var(--br);border-radius:6px;padding:0 6px;font-size:13.5px;white-space:nowrap;color:var(--tx)}
+  .tip,.warn{border-left:4px solid var(--green);background:var(--greenbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:14px 0}
+  .warn{border-left-color:var(--gold);background:var(--goldbg)}
+  .tip p,.warn p{margin:0}
+  nav.toc{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:14px 18px;margin:0 0 10px}
+  nav.toc b{display:block;margin-bottom:6px}
+  nav.toc ol{margin:0;columns:2;column-gap:28px}
+  @media (max-width:560px){nav.toc ol{columns:1}}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--br);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--tx)}
+  .scroll{overflow-x:auto}
+  /* Captures de pantalla. Es fan amb tools/captures.py i sempre van per
+     parelles, una de clara i una de fosca: aquesta pàgina segueix el tema del
+     sistema, i una captura fosca damunt d'un full blanc (o al revés) canta. */
+  figure{margin:18px 0;padding:0}
+  figure img{display:block;width:100%;max-width:340px;height:auto;border:1px solid var(--br);border-radius:10px}
+  figure.ample img{max-width:470px}
+  figcaption{color:var(--tx3);font-size:13px;margin-top:7px;max-width:470px}
+  .sev-i{color:var(--tx3)}.sev-ok{color:var(--green)}.sev-w{color:var(--orange)}.sev-p{color:var(--red)}
+  footer{margin-top:50px;color:var(--tx3);font-size:13px;border-top:1px solid var(--br);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">Field Service Log</div>
+  <h1>Manual de uso</h1>
+  <p class="sub">Cómo usar la aplicación, desde la primera entrada hasta el archivo. Actualizado el 8 de diciembre de 2026.</p>
+  <p class="langs"><a href="manual.html" lang="ca" hreflang="ca">Català</a> · <b>Castellano</b> · <a href="manual-en.html" lang="en" hreflang="en">English</a></p>
+</header>
+
+<nav class="toc">
+  <b>Contenidos</b>
+  <ol>
+    <li><a href="#comencar">Para empezar</a></li>
+    <li><a href="#visita">Crear una visita</a></li>
+    <li><a href="#registre">Escribir el registro</a></li>
+    <li><a href="#editar">Editar una entrada y cerrar problemas</a></li>
+    <li><a href="#recanvis">Manuales, dibujos y recambios</a></li>
+    <li><a href="#carpeta">La carpeta de la sesión</a></li>
+    <li><a href="#informes">Informes</a></li>
+    <li><a href="#revisions">Revisiones y firma</a></li>
+    <li><a href="#idiomes">Idiomas y traducción</a></li>
+    <li><a href="#hores">Hoja de horas</a></li>
+    <li><a href="#proves">Pruebas de producción</a></li>
+    <li><a href="#despeses">Gastos</a></li>
+    <li><a href="#historial">Historial de la máquina</a></li>
+    <li><a href="#tancar">Cerrar, reabrir y borrar</a></li>
+    <li><a href="#arxiu">Archivar y volver a cargar</a></li>
+    <li><a href="#ordinador">Carpetas</a></li>
+    <li><a href="#drive">Drive y sincronización</a></li>
+    <li><a href="#equip">Trabajar en equipo: roles, usuarios y encargos</a></li>
+    <li><a href="#dispositius">Móvil, tableta y ordenador</a></li>
+    <li><a href="#problemes">Problemas frecuentes</a></li>
+  </ol>
+</nav>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="comencar">1. Para empezar</h2>
+<p>La aplicación es una página web que funciona en el navegador del móvil, de la tableta y del ordenador:
+<a href="https://txals13.github.io/field-service-log/">txals13.github.io/field-service-log</a>.</p>
+
+<h3>Cómo es la aplicación</h3>
+<p>En el <strong>móvil</strong>, abajo hay cuatro botones: <strong>Inicio</strong>, <strong>Visitas</strong>, <strong>Máquinas</strong> y <strong>Menú</strong>. En el <strong>ordenador</strong> y en la tableta ancha están a la izquierda, con dos más, <strong>Manuales</strong> y <strong>Archivo</strong>, y el Menú se llama allí <strong>Configuración</strong>. En este manual, «Menú» quiere decir las dos cosas.</p>
+<ul>
+  <li><strong>Inicio</strong>: cuántas visitas tienes abiertas, cuántos problemas quedan abiertos, cuántos informes faltan por firmar, tus últimas visitas y <strong>qué queda abierto</strong> en las máquinas. Desde aquí se crea una visita nueva.</li>
+  <li><strong>Visitas</strong>: la lista de todas las visitas, con su buscador.</li>
+  <li><strong>Máquinas</strong>: una fila por máquina, con cuántas visitas tiene y cuántas incidencias le quedan abiertas. Al tocarla se abre su <a href="#historial">historial</a>.</li>
+  <li><strong>Menú</strong>: la cuenta de Google y la sincronización, y todo lo que no es de una visita: manuales de recambios, archivo, importar, carpetas, idioma, tema, licencia, clave de Gemini y este manual. Al pie, bajo la versión, <span class="btn">Privacidad</span> y <span class="btn">Condiciones</span> abren la política de privacidad y las condiciones de uso, en el idioma de la app. Las tres páginas se abren dentro de la misma app; el botón flotante <span class="btn">← Atrás</span>, abajo a la izquierda, vuelve al Menú. Cuando has bajado un poco, abajo a la derecha aparece además <span class="btn">↑ Al principio</span>, que te devuelve al comienzo del documento (en este manual, donde está el índice). En el ordenador, con Ctrl o Mayúsculas pulsado, el manual se abre en una pestaña aparte, para leerlo al lado de la app.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/inici-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/inici-clar.webp" width="780" height="1980" loading="lazy" alt="La página de Inicio: el saludo, los cuatro contadores, tus visitas, el botón Nueva visita y la lista de lo que queda abierto">
+  </picture>
+  <figcaption>La página de <strong>Inicio</strong>, en el móvil. Abajo, los cuatro botones para moverse por la aplicación.</figcaption>
+</figure>
+
+<h3>Instalarla</h3>
+<p>Cuando el navegador lo permite aparece una barra con <span class="btn">Instala</span>. Instalada, se abre como una app desde la pantalla de inicio y <strong>funciona sin conexión</strong>: lo que escribas se guarda en el dispositivo y se sube a Drive cuando vuelva la cobertura. Los informes (PDF, Word, Excel y ZIP) también se pueden generar sin conexión, siempre que la app se haya abierto al menos una vez con conexión: esa vez se guarda todo lo necesario para hacerlos. En el Menú, en la tarjeta de la cuenta, una línea dice si este aparato ya lo tiene todo (<strong>Informes sin conexión: todo listo en este dispositivo</strong>) o qué le falta, con el botón para descargarlo cuando tengas cobertura. Mírala antes de salir. La app se pone al día sola cuando la abres con conexión; sin cobertura usa la versión que ya tenía, y al pie del Menú dice cuál es.</p>
+
+<h3>Iniciar la sesión con Google</h3>
+<p>En Inicio, <span class="btn">Entra</span>; o en el Menú, <span class="btn">Entra con Google</span>. Con la sesión iniciada, las visitas se sincronizan entre todos los dispositivos que entran en ella y las fotos, los vídeos y los informes se guardan en Google Drive, en la carpeta <code>Field Service Log</code>.</p>
+<p>Sin entrar, la app funciona igual y todo queda solo en este dispositivo (Inicio te lo recuerda). Hay cosas que entonces no funcionan: los vídeos, los ZIP completos y la sincronización.</p>
+<div class="warn"><p>La aplicación solo ve los archivos que ha creado ella misma en Drive. Una foto que pongas a mano en la carpeta desde la web de Drive no la ve, si no se la das tú (véase <a href="#carpeta">la carpeta de la sesión</a>).</p></div>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/es/menu-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/menu-clar.webp" width="780" height="3060" loading="lazy" alt="La página del Menú: la cuenta de Google y los apartados Trabajo, Preferencias y Aplicación">
+  </picture>
+  <figcaption>El <strong>Menú</strong> (en el ordenador, <strong>Configuración</strong>). Arriba, la cuenta y la sincronización; después lo que se hace más a menudo (<em>Trabajo</em>), lo que se elige una vez en cada aparato (<em>Preferencias</em>) y lo que es de la aplicación (<em>Aplicación</em>).</figcaption>
+</figure>
+
+<h3>La clave de Gemini</h3>
+<p>El corrector (<span class="btn">✓</span>) y la traducción de los informes funcionan con Gemini, y necesitan una clave. En el Menú, <span class="btn">Clave de Gemini</span>: la escribes una vez en cada dispositivo y se queda solo en ese navegador. No viaja con las visitas, ni en los ZIP. Si la empresa la ha repartido con su configuración (véase <a href="#equip">trabajar en equipo</a>), no hace falta escribirla.</p>
+<p>Sin clave todo funciona igual, excepto corregir y traducir. Si un informe se tiene que traducir y no hay clave, la app te lo pregunta y lo puedes hacer con los textos tal como los escribiste.</p>
+
+<h3>El idioma de la aplicación</h3>
+<p>En el Menú, <span class="btn">Idioma de la app</span>: eliges el idioma en el que quieres ver la aplicación, catalán, castellano o inglés. Se recuerda en ese aparato y nada más, y al cambiarlo la página se vuelve a cargar. La primera vez que se abre en un aparato, la app sale en el idioma del navegador si es uno de estos tres, y en inglés si no lo es. Debajo está <span class="btn">Tema</span>, para elegirla clara u oscura.</p>
+<p>Este manual se abre en el mismo idioma que la app. Arriba del todo de la página están los otros dos, por si lo quieres leer en otro.</p>
+<p>No tiene nada que ver con el idioma de los informes, que se elige en cada visita desde el menú de informes (<span class="btn">⬇</span>) y puede ser cualquiera de los 29. El uno es para ti; el otro, para el cliente.</p>
+
+<h3>La licencia</h3>
+<p>En el Menú, <span class="btn">Licencia</span>: pegas la licencia que has recibido, entera, y pulsas <span class="btn">Guarda</span>. Se hace una vez en cada aparato y se queda solo en ese navegador — no va a los ZIP ni a las copias de seguridad. No necesita cobertura: se comprueba dentro de la misma aplicación, y por tanto va igual en una planta sin señal. El nombre del titular sale al pie de cada informe.</p>
+<p><strong>Sin licencia, 30 días de prueba.</strong> Un aparato que todavía no tiene licencia puede usar la app durante 30 días, contados desde el primer día que la abre; al pie del Menú dice cuántos quedan. La prueba es del aparato: no vuelve a empezar. Cuando se acaba pasa lo mismo que con una licencia caducada (véase más abajo).</p>
+<p><strong>La licencia dice también qué incluye.</strong> Los <a href="#despeses">Gastos</a>, la <a href="#hores">Hoja de horas</a> y los <a href="#recanvis">Manuales de recambios</a> son módulos: si tu licencia no los lleva, esas partes de la app no aparecen (lo que ya hubiera en una visita no se pierde). Y dice el <strong>rol</strong> del aparato, administrador o técnico: véase <a href="#equip">trabajar en equipo</a>.</p>
+<p>Al pie de cada hoja están, a la izquierda, <strong>el número de proyecto y la revisión</strong> («P-2614 · Rev. 01»); en el centro, el titular de la licencia; y a la derecha, la página. Vale para el informe, el informe de validación, el informe interno y el Word y el HTML. En la hoja de horas, que no tiene revisiones, solo sale el proyecto.</p>
+<p><strong>Todo lo que se puede descargar dice de quién es.</strong> Los dos Excel y el historial de la máquina no tienen pie de página, pero llevan lo mismo: el Excel de recambios termina la hoja «Sesión» con el titular de la licencia (el proyecto y la revisión ya estaban); el de gastos lo lleva arriba del «Resumen», bajo la fecha de exportación; y el historial, en la última línea, al lado del día y del técnico.</p>
+<p>Cuando caduca, las visitas que ya tienes siguen abiertas y se pueden terminar, exportar y archivar; solo no puedes estrenar nuevas hasta que escribas la renovada. Al pie del Menú, al lado de la versión, sale siempre de quién es la licencia y con qué rol; cuando falta menos de un mes, también cuándo caduca.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="visita">2. Crear una visita</h2>
+<p><span class="btn">Nueva visita</span>, en Inicio o en Visitas, abre el formulario. Los campos con asterisco son obligatorios. Está dividido en tres apartados, <strong>Cliente</strong>, <strong>Equipo</strong> y <strong>Visita</strong>, igual que la cabecera de los informes. Con licencia de administrador hay un cuarto, <strong>Encargo</strong>, para enviar la visita a un técnico (véase <a href="#equip">trabajar en equipo</a>).</p>
+<p><strong>Parte de una visita anterior.</strong> Si ya has ido a ese cliente, no hace falta volver a escribirlo: arriba del formulario, la lista «Parte de una visita anterior» tiene una línea por cliente y máquina, con la fecha de la última visita (también las archivadas). Al elegir una se rellenan el cliente, la persona de contacto, la ubicación y el equipo; el proyecto, el técnico, las fechas y el tipo quedan para la visita nueva. De las visitas archivadas antes del 23 de noviembre de 2026 no se puede copiar el contacto, porque el archivo no lo guardaba.</p>
+<div class="scroll"><table>
+  <tr><th>Campo</th><th>Para qué sirve</th></tr>
+  <tr><td><strong>Cliente / Empresa *</strong></td><td>Encabeza los informes. Junto con la máquina, identifica la máquina en el historial.</td></tr>
+  <tr><td><strong>Persona de contacto</strong> y <strong>cargo</strong></td><td>Salen en la cabecera de todos los informes y de la hoja de horas, y son el nombre propuesto en las firmas del cliente (se puede cambiar si firma otra persona).</td></tr>
+  <tr><td><strong>Teléfono</strong> y <strong>correo</strong> de contacto</td><td>Salen en la ficha de la visita, en «Ver más» (al tocarlos, llamas o escribes un correo), en el apartado Cliente de los informes y en el Excel. En el informe HTML también se pueden tocar.</td></tr>
+  <tr><td><strong>Número de proyecto</strong></td><td>Forma parte del nombre de la carpeta de Drive y de todos los archivos exportados.</td></tr>
+  <tr><td><strong>Máquina / Equipo *</strong></td><td>El nombre del equipo (modelo). Con el cliente, decide qué visitas son de la misma máquina.</td></tr>
+  <tr><td><strong>Núm. de máquina / equipo</strong></td><td>El número de serie o de máquina de este equipo en concreto. Sale en la ficha de la visita («Serie»), en los informes y en el historial de la máquina (N/S).</td></tr>
+  <tr><td><strong>Año de fabricación</strong></td><td>Sale en la ficha de la visita y en los informes.</td></tr>
+  <tr><td><strong>Ubicación</strong>, <strong>Técnico</strong></td><td>Informativos; salen en los informes.</td></tr>
+  <tr><td><strong>Inicio de la visita</strong></td><td>Cuándo llegaste. Déjalo en blanco y la app usa la hora de la primera entrada; rellénalo cuando crees la visita una vez que ya estás en el cliente o cuando ya has vuelto. Sale en la cabecera de los informes y marca el comienzo de la hoja de horas.</td></tr>
+  <tr><td><strong>Tipo</strong></td><td>Puesta en marcha (COM), Mantenimiento (MNT), Mejora / Retrofit (RET), Prueba de producción (PRD), Montaje (MUN), Puesta a punto y pruebas de formato (PAP), Aceptación en fábrica (FAT) o Instalación (INS).</td></tr>
+</table></div>
+<p>Los datos se pueden cambiar más tarde con el lápiz de la ficha, al lado del nombre del cliente, o con <span class="btn">⋮</span> › <span class="btn">Datos de la visita</span>.</p>
+<p>En la cabecera de los informes (PDF, Word y HTML) los datos salen en <strong>tres columnas</strong>: Cliente (cliente, persona de contacto, teléfono, correo, ubicación), Equipo (máquina / equipo, número, año de fabricación) y Visita (proyecto, técnico, inicio, estado). El teléfono, el correo, el número y el año solo salen si los hay. El Excel de recambios también los lleva.</p>
+<p>El <strong>manual de recambios</strong> no sale en la cabecera: el nombre del archivo es largo y le robaba una línea a la columna del equipo. Va al final del apartado de recambios, en el recordatorio que dice sobre qué manual se han pedido y que conviene revisar sus últimas actualizaciones.</p>
+<p>El <strong>inicio</strong> no es nunca la hora en la que creaste la visita en la app. Si has rellenado <strong>Inicio de la visita</strong> en el formulario, es esa, salvo que una entrada sea anterior (una foto antigua añadida después): entonces el inicio es el de esa entrada; si no, es la hora de la <strong>primera entrada</strong>, y si añades una entrada más antigua que las que había, el inicio la sigue, porque una visita no puede empezar después de su primera línea. Solo cuando no hay ni una cosa ni la otra sale la hora en la que la creaste. La ficha de la visita («Inicio») dice lo mismo, y se puede cambiar en cualquier momento con el lápiz.</p>
+<div class="tip"><p>Escribe el cliente y la máquina siempre igual. Las mayúsculas, los acentos, los espacios y los guiones no cuentan (<code>VLP-320-R</code> y <code>vlp 320 r</code> son la misma máquina), pero la forma jurídica sí: «X, S.L.» y «X, S.A.» son clientes distintos.</p></div>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/es/visita-nova-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/visita-nova-clar.webp" width="780" height="2900" loading="lazy" alt="El formulario de una visita nueva, con los apartados Cliente, Equipo y Visita">
+  </picture>
+  <figcaption>El formulario de <span class="btn">Nueva visita</span>. Los apartados son los mismos que encabezan los informes, y solo hay dos campos obligatorios: el cliente y la máquina.</figcaption>
+</figure>
+
+<h3>La lista de visitas</h3>
+<p>En <strong>Visitas</strong> están todas las visitas, <strong>de la más antigua a la más nueva</strong>, por la fecha que muestra cada una: una visita que todavía no ha empezado va por el primer día previsto («prevista 01/12»), y desde que empieza, por la fecha de inicio de su informe. Así las visitas preparadas para más adelante quedan al final, por orden de calendario. En <strong>Inicio</strong> hay cuatro visitas con el mismo orden: primero las abiertas y, si quedan menos de cuatro, las últimas cerradas. Cada una muestra el cliente, el proyecto, la máquina y el tipo, las fechas, cuántas entradas tiene, cuántos problemas y si está en curso o cerrada; con licencia de administrador, también el nombre del técnico. El cuadro «Filtra las sesiones…» busca por el cliente, la máquina, el proyecto, el técnico y la ubicación, y también dentro del texto de todas las entradas: las entradas que coinciden salen debajo de su visita y se puede ir a ellas directamente.</p>
+
+<h3>La ficha de la visita</h3>
+<p>Una visita se abre por su <strong>ficha</strong>: el cliente y la ubicación, la foto de la visita y los datos. Tiene tres pestañas: <strong>Detalles</strong>, <strong>Equipo</strong> (la máquina, con los botones del manual de recambios, los dibujos y los contadores) e <strong>Historial</strong>, que abre el <a href="#historial">historial de la máquina</a>. «Ver más» muestra el resto de datos y las notas generales. Si la máquina ya se había visitado, debajo sale la <strong>última intervención</strong> y si quedó algo abierto.</p>
+<p>La foto es la última que has hecho en la visita, o la que elijas tú con el botón de la imagen.</p>
+<p>Arriba de la visita hay siempre cuatro cosas: la flecha para volver atrás, el indicador de <strong>Drive</strong> (al tocarlo, sincroniza), <span class="btn">⬇</span>, que abre el menú de <a href="#informes">informes</a>, y <span class="btn">⋮</span>, que abre el menú de la visita. En este manual, <span class="btn">⋮</span> es siempre este botón.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/visita-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/visita-clar.webp" width="780" height="1688" loading="lazy" alt="La ficha de una visita en el móvil: el cliente, las pestañas Detalles, Equipo e Historial, la foto, los datos y el botón Registrar actividad">
+  </picture>
+  <figcaption>La ficha de una visita, en el móvil. <span class="btn">Registrar actividad</span> abre el registro.</figcaption>
+</figure>
+<p>El menú <span class="btn">⋮</span> está ordenado por el momento de la visita:</p>
+<ul>
+  <li><strong>Durante la visita</strong>: Contadores de la máquina, Pruebas de producción, Gastos, Notas generales y Busca en el registro.</li>
+  <li><strong>Consulta</strong>: Manual de recambios, Dibujos (si hay alguno vinculado), Historial de la máquina y Carpeta de Drive.</li>
+  <li><strong>Informe</strong>: Resumen de la visita, Revisa y firma, Informe y exportación, y Hoja de horas.</li>
+  <li><strong>Visita</strong>: Datos de la visita, Guarda en Drive, Sincroniza ahora y Cierra la visita (o Reabre la visita).</li>
+  <li>Abajo del todo, sola y en rojo, <strong>Elimina la visita</strong>.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/menu-visita-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/menu-visita-clar.webp" width="780" height="2370" loading="lazy" alt="El menú de la visita, con los grupos Durante la visita, Consulta, Informe y Visita">
+  </picture>
+  <figcaption>El menú <span class="btn">⋮</span> de una visita. Cada fila dice, debajo, cómo está eso ahora: «sin lecturas», «sin vincular», «ningún tique»…</figcaption>
+</figure>
+<p>En el <strong>ordenador</strong> la ficha y el registro se ven lado a lado, y debajo está el resto de la visita en tarjetas: las incidencias, las pruebas, los recambios, las fotos y el resumen. La barra de la izquierda lleva directamente a ellas: Visita, Cronología, Incidencias, Pruebas, Recambios, Evidencias, Contadores, Hoja de horas y Resumen.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="registre">3. Escribir el registro</h2>
+<p>En el móvil, desde la ficha, <span class="btn">Registrar actividad</span> abre el registro; en el ordenador lo tienes al lado de la ficha. <span class="btn">Añadir entrada</span> abre el cuadro <strong>Nueva entrada</strong>, y los dos botones de su lado hacen directamente una foto o una nota de voz.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/registre-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/registre-clar.webp" width="780" height="1688" loading="lazy" alt="El registro de una visita: las pestañas, las entradas del día con su gravedad y el botón Añadir entrada">
+  </picture>
+  <figcaption>El registro de una visita, en el móvil. Arriba, las pestañas <strong>Registro</strong>, <strong>Incidencias</strong>, <strong>Recambios</strong> e <strong>Historial</strong>; en el centro, las entradas por días, con el color de la gravedad; abajo, <span class="btn">Añadir entrada</span>, la cámara y el micrófono.</figcaption>
+</figure>
+<ol>
+  <li><strong>Gravedad</strong>:
+    <span class="sev-i">○ Info</span> ·
+    <span class="sev-ok">● OK</span> ·
+    <span class="sev-w">▲ Aviso</span> ·
+    <span class="sev-p">■ Problema</span>.</li>
+  <li><strong>Etiqueta</strong>: de qué va la entrada. <strong>El campo es libre</strong> &mdash; escribe lo que quieras, la parte de la máquina («Grupo de vacío», «Cinta de entrada»…). Al tocarlo te sugiere las <strong>genéricas</strong>: Mecánica, Eléctrica, Automatización / PLC, Hidráulica, Neumática y Seguridad. Si eliges una, en el campo queda el código corto (<code>MEC</code>, <code>ELEC</code>, <code>PLC</code>, <code>HID</code>, <code>NEU</code>, <code>SEG</code>), que es el que sale en el informe y el que une las visitas en el historial de la máquina: los nombres los lees en el idioma de la aplicación, pero el código es siempre el mismo, porque si no dos técnicos escribirían etiquetas distintas para la misma cosa. Si la visita tiene un <a href="#recanvis">manual vinculado</a>, al lado aparece además el desplegable de sus conjuntos. <strong>Si la empresa tiene su propia lista de etiquetas</strong> (se guarda en la <a href="#cfg-empresa">Configuración de la empresa</a>), el campo propone esa lista en lugar de las genéricas, y también la encuentras en el desplegable de al lado, que en el móvil es más cómodo. El campo sigue siendo libre: puedes escribir una etiqueta que no esté en la lista.</li>
+  <li><strong>Descripción</strong>. Opcional si hay una foto: puedes añadir la foto ahora y escribir más tarde.</li>
+  <li><span class="btn">Añade</span>, o <code>Ctrl+Intro</code> en el ordenador.</li>
+</ol>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/es/entrada-nova-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/entrada-nova-clar.webp" width="780" height="948" loading="lazy" alt="El cuadro de una entrada nueva: gravedad, etiqueta, descripción y los botones de foto, vídeo, galería, voz, corrector y entrada interna">
+  </picture>
+  <figcaption>El cuadro <strong>Nueva entrada</strong>. Los botones de abajo son, por orden: hacer una foto, elegir un vídeo, elegir una imagen de la galería, grabar una nota de voz, pasar el corrector y marcar la entrada como interna.</figcaption>
+</figure>
+
+<h3>Fotos, vídeos y notas de voz</h3>
+<p>Si una foto no es del día —la hiciste hace tres días y la añades ahora—, la miniatura lleva su fecha y, bajo las miniaturas, una línea amarilla te lo dice: <em>📷 Foto del 07/11/2026 (hace 3 días) — no es de hoy: la entrada tomará la fecha de la foto.</em> Es el recordatorio para las fotos que se añaden más tarde: la entrada irá al día de la foto, que es donde toca. Al editar una entrada, la fecha que se compara es la de la entrada, no la de hoy.</p>
+<ul>
+  <li><strong>En el móvil y en la tableta</strong>: el botón de la <strong>cámara</strong> abre la cámara, el del <strong>vídeo</strong> elige vídeos de la galería y el de la <strong>imagen</strong> elige fotos o vídeos que ya tienes en la galería.</li>
+  <li><strong>Los vídeos se graban con la cámara del móvil</strong>, no desde la app: así tienes la cámara lenta y todas las opciones de la cámara, y el vídeo queda guardado en la galería, que hace de copia si la subida falla. Después lo añades con el botón del vídeo. Los vídeos grandes se suben a trozos, y si la cobertura cae un momento la subida continúa desde donde se había quedado.</li>
+  <li><strong>Fotos sin conexión: también a la cola.</strong> Una foto hecha sin cobertura, o sin haber entrado en Google, se guarda <strong>entera</strong> en el aparato, a tamaño completo, y sale con <strong>⏳</strong>. Sube sola cuando vuelve la conexión, igual que los vídeos, aunque hayas cerrado la app. En la visita siempre hay, además, una copia reducida, que es la que se ve en todos los aparatos mientras el original no ha subido. Pasa lo mismo con la <strong>foto de la pantalla de los contadores</strong> (en la visita y en las pruebas de producción) y con la <strong>hoja del dibujo</strong> que se guarda al elegir en ella un recambio: sin conexión salen con ⏳ o «en cola», y suben solas.</li>
+  <li><strong>Notas de voz sin conexión: también a la cola.</strong> Una nota de voz grabada sin cobertura, o sin haber entrado en Google, queda dentro de la visita, entera, y sale con <strong>⏳</strong>. Su archivo sube solo a la carpeta <code>audio/</code> de Drive cuando vuelve la conexión, aunque hayas cerrado la app: ya no hace falta pulsar «Guarda en Drive».</li>
+  <li><strong>Vídeos sin conexión: la cola.</strong> Puedes añadir un vídeo aunque no tengas cobertura o no hayas entrado en Google. Se guarda en el aparato y sale con <strong>⏳</strong> (naranja). En el Menú, en la tarjeta de la cuenta, se ve cuántos hay en la cola. Se suben solos cuando vuelve la conexión, en cada sincronización y cuando abres la app, incluso si la has cerrado. Mientras tanto, al tocar la miniatura lo ves desde el aparato. En otro aparato, un vídeo que todavía está en la cola sale con ⏳ y avisa de que se subirá desde el aparato donde lo añadiste. Si quitas el vídeo antes de guardar la entrada, también sale de la cola.</li>
+  <li><strong>Ver un vídeo</strong>: toca su miniatura. La app lo descarga de Drive (ves el porcentaje) y lo reproduce; mientras la app está abierta, la segunda vez ya no lo vuelve a descargar. Debajo siempre está <span class="btn">↗ Ábrelo en Drive</span>: el reproductor de Drive muestra cualquier formato. Si el navegador no puede reproducir ese vídeo (pasa a menudo con el formato HEVC de la cámara lenta), lo dice y te lleva allí.</li>
+  <li><strong>En el ordenador</strong>: el botón de la cámara abre el diálogo de archivos. Si has elegido la <a href="#ordinador">carpeta del proyecto</a>, se abre directamente en la carpeta de la visita.</li>
+  <li><strong>En una tableta con Windows</strong> (una Surface, por ejemplo) la app abre su propia cámara, porque allí el navegador solo sabe abrir archivos: hace fotos y vídeos, empieza por la cámara trasera y se cierra sola después de cada foto.</li>
+  <li>El botón de los <strong>dibujos</strong> abre los dibujos del manual sin salir del cuadro: tocas una posición, el recambio entra en la entrada y la hoja marcada se adjunta como una foto más (véase <a href="#recanvis">recambios</a>). Solo aparece si la visita tiene un manual vinculado.</li>
+  <li>El botón del <strong>micrófono</strong> graba una nota de voz, en cualquier dispositivo. Se guarda en <code>.m4a</code>, que se abre con doble clic en cualquier ordenador o móvil (solo si el navegador no lo permite, en <code>.webm</code>).</li>
+</ul>
+<p><strong>Lo que escribes no se pierde si cierras la app.</strong> El texto de una entrada nueva, con la etiqueta, la gravedad y la marca de interna, se guarda en este aparato mientras lo escribes, para cada visita abierta. Si cierras la app, se recarga o cambias de visita, lo encuentras igual al volver a abrir «Añadir entrada». Se deja de guardar cuando añades la entrada o borras su texto. Las fotos, vídeos y notas de voz adjuntados sin haber añadido la entrada no se guardan.</p>
+<p>La entrada toma la hora de la foto, no la de cuando la escribes: una foto hecha a las 08:03 y descrita a las 11:00 queda a las 08:03. Las entradas siempre están por orden de hora.</p>
+<p>Las fotos y los vídeos se suben a la carpeta de Drive de la visita. En el dispositivo se queda una copia reducida de cada foto para verla sin conexión; en Drive está el original.</p>
+<p><strong>Los nombres salen de la descripción.</strong> Cuando añades la entrada, las fotos, los vídeos y las notas de voz que todavía tienen el nombre de la cámara (<code>IMG_20261014_091200.jpg</code>) pasan a llamarse como una descripción muy corta de la entrada: las primeras palabras que cuentan, numeradas si hay más de una. Por ejemplo, «Rodamiento del motor principal con juego y ruido» da <code>Rodamiento motor principal juego 1.jpg</code>. Las de <strong>«Cómo ha quedado» se llaman igual que las de la entrada con <code>_resuelto</code> al final</strong>, de manera que en la carpeta de Drive las dos fotos de un mismo problema quedan juntas y se leen como una pareja: <code>Rodamiento motor principal juego.jpg</code> y <code>Rodamiento motor principal juego_resuelto.jpg</code>. El texto que escribas en la resolución no cambia el nombre, y la marca va en el idioma en el que tienes la aplicación. En Drive se renombran igual. Estas <strong>se renombran siempre</strong>, se llame como se llame el archivo que viene del teléfono: una foto subida en el recuadro de la resolución es la foto de cómo ha quedado y no hay nada que adivinar. Si después cambias la descripción, los nombres la siguen. Lo único que se respeta es un nombre que hayas escrito tú en el recuadro de debajo de la miniatura.</p>
+<p><strong>El nombre se ve enseguida.</strong> En la ventana de editar la entrada, el recuadro de debajo de la miniatura ya muestra el nombre definitivo en el momento de añadir la foto, sin tener que guardar. Y si corriges la descripción o la etiqueta, al salir del campo los nombres la siguen solos. En el cuadro de entrada nueva, en cambio, el nombre se pone al pulsar <span class="btn">Añade</span>: allí todavía estás escribiendo la descripción mientras pones la foto.</p>
+<p>También cuentan como nombres de cámara los números largos que pone el selector de fotos de Android (<code>1792319410611143361690826977666.jpg</code>). Y cada vez que abres la app y sincroniza con Drive, los archivos de las <strong>visitas abiertas</strong> que todavía tienen nombre de cámara (añadidos antes de esta función o desde un aparato con una versión antigua) se renombran solos. Las visitas cerradas no se tocan, porque sus informes ya se han entregado con esos nombres.</p>
+<p><strong>Una copia de las fotos en el teléfono.</strong> Las fotos hechas con el botón de la cámara no quedan en la galería del móvil. Si las quieres allí, activa Menú › <span class="btn">Copia de las fotos en el teléfono</span>: cada foto se guardará también en <strong>Descargas</strong>, con el cliente y el proyecto al principio del nombre (<code>CAVES_MAS_DEL_PLA_P-2026-163_20261012_101530.jpg</code>), y en la galería saldrá en el álbum «Download». Un navegador no puede crear carpetas en Descargas ni escribir en la carpeta de la cámara; por eso la agrupación va en el nombre. Los vídeos no se copian.</p>
+
+<h3>Dibujar sobre una foto</h3>
+<p>Para señalar una zona o un detalle, abre la foto (toca su miniatura, en la entrada o mientras la escribes) y pulsa <span class="btn">✎ Dibuja</span>. Se abre la foto sola, con las herramientas:</p>
+<ul>
+  <li><strong>Cinco figuras</strong>: <span class="btn">Flecha</span>, <span class="btn">Círculo</span>, <span class="btn">Recuadro</span>, <span class="btn">Lápiz</span> (trazo libre) y <span class="btn">Texto</span>. Eliges la figura y <strong>arrastras sobre la foto</strong>; la flecha señala donde levantas el dedo. El texto se pone con un toque: aparece un campo para escribirlo, y queda donde has tocado.</li>
+  <li><strong>Cuatro colores</strong>: rojo, amarillo, blanco y azul. Cada figura lleva un borde del otro tono, de manera que se ve tanto sobre una foto oscura como sobre una clara.</li>
+  <li><strong>Corregir una figura hecha</strong>: tócala y queda seleccionada, con unos cuadraditos blancos. Arrastrándola la mueves; por los cuadraditos le cambias el tamaño (en la flecha, cada punta); tocando un color la cambias de color; con la papelera la quitas. Tocar un texto que ya está seleccionado lo vuelve a abrir para escribirlo de nuevo.</li>
+  <li><span class="btn">↶</span> deshace lo último que has hecho, tantas veces como haga falta.</li>
+  <li><span class="btn">Guarda</span> lo guarda; <span class="btn">Cancela</span> lo deja como estaba (si has cambiado algo, te lo pregunta antes).</li>
+</ul>
+<p><strong>El original no se toca.</strong> La foto que se hizo se guarda tal como era, en la app y en Drive. Con las marcas, la foto se abre con un botón más, <span class="btn">Original</span>, que la muestra sin nada encima. Y las marcas se pueden volver a abrir y corregir siempre que haga falta: no quedan pegadas a la foto.</p>
+<p><strong>Dónde sale la foto marcada.</strong> En todas partes donde salía la foto: en las miniaturas, en la ficha de la visita y en los informes. En la carpeta de la visita, en Drive, quedan las dos: el original y, al lado, una copia con las marcas que se llama igual con <code>_marcada</code> al final (<code>Fuga racor 1_marcada.jpg</code>), por si la quieres enviar sola. Esta copia se sube sola cuando hay conexión, se vuelve a hacer si cambias las marcas y se va a la papelera de Drive si las quitas todas.</p>
+<p>Dibujar sobre la foto de una entrada ya guardada es un cambio de la entrada: queda marcada como <em>editada</em> y, si el informe ya tenía una revisión hecha, la próxima vez que lo exportes la app te preguntará si quieres una nueva. En una visita cerrada no se puede dibujar; las marcas que ya había se siguen viendo. Sobre los vídeos no se dibuja.</p>
+
+<h3>Corregir el texto</h3>
+<p><span class="btn">✓</span> corrige la ortografía y la gramática de la descripción; volver a pulsarlo deshace la corrección. No toca lo que va entre comillas ni las referencias. Nunca se hace solo: solo cuando lo pulsas.</p>
+
+<h3>Entradas internas</h3>
+<p>El botón del <strong>candado</strong>, en la fila de botones del cuadro, marca la entrada que estás escribiendo como <strong>interna</strong>: se queda en la app, en el ZIP del proyecto y en el historial de la máquina, pero <strong>no sale en ninguna parte del informe del cliente</strong> &mdash; ni su fila, ni sus recambios, ni sus fotos, y no cuenta en los contadores de problemas, avisos, resueltos y OK de arriba.</p>
+<p>Es para lo que no se puede decir al cliente y la próxima visita tiene que saber: que la pieza la montó mal otro, que el cliente no quiere pagar la reparación de fondo, que la máquina trabaja fuera de especificación desde hace meses.</p>
+<p>Mientras está armado, el botón queda marcado y encima del cuadro aparece un aviso en amarillo, <strong>«🔒 Esta entrada no saldrá en el informe del cliente»</strong>. Se arma <strong>solo para la entrada siguiente</strong>: al añadirla se desarma solo. Es a propósito &mdash; un interruptor olvidado dejaría entradas fuera del informe sin que te dieras cuenta. En el registro, una entrada interna lleva la etiqueta <strong>🔒 No sale en el informe</strong>.</p>
+<h3>Notas generales</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Notas generales</span> (o <span class="btn">Edita</span>, al lado de «Notas generales» en la ficha) abre las notas generales de la visita, con su propio <span class="btn">✓ Corrige</span>. Salen en el informe.</p>
+<p>Debajo están las <strong>«🔒 Notas internas &mdash; no salen en el informe»</strong>, un campo aparte que ningún informe del cliente lee. Ahí va lo que antes o no se escribía, o se escribía suave en las notas generales, que las lee el cliente.</p>
+<p><span class="btn">✨ Resumen por días</span> propone un resumen de la visita con una línea para cada día, hecha a partir de las entradas de ese día (y de las pruebas de producción). Cada línea empieza con la fecha, por ejemplo <code>12/10/2026: Cambio del rodamiento del motor, probado y correcto.</code> Las líneas van arriba del todo de las notas y lo que ya habías escrito se queda debajo. Puedes retocar el texto como quieras. Volver a pulsarlo justo después deshace el resumen. Si lo vuelves a hacer más adelante, sustituye las líneas de los mismos días y no toca el resto. Usa la misma clave de Gemini que el corrector.</p>
+
+<h3>Buscar dentro de la visita</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Busca en el registro</span> (en el ordenador, la lupa de arriba del registro) abre el cuadro «Filtra el registro…», que muestra solo las entradas que contienen el texto: en la descripción y en la resolución, en la etiqueta, la gravedad y la hora, en los <strong>recambios</strong> de la entrada (posición, referencia, nombre, conjunto y si es cambiado o recomendado) y en los nombres de los archivos. Busca por palabras —«motor 5332» encuentra la entrada que habla de un motor y lleva la referencia 5332-0183— y no hace caso de mayúsculas ni de acentos. El botón <span class="btn">⚙</span> de al lado abre el resto de filtros: un <strong>rango de fechas</strong>, los <strong>días de la semana</strong> y la <strong>gravedad</strong> (problema, aviso, OK, info). Se combinan entre ellos y con el texto, el botón muestra cuántos hay activos, y <span class="btn">✕ Limpia los filtros</span> lo quita todo.</p>
+<p>El mismo filtro sirve para sacar un <strong>informe parcial</strong>: con el filtro puesto (texto, fechas, días o gravedad), abre el menú de informes (<span class="btn">⬇</span>) y marca <span class="btn">🔍 Solo las entradas del filtro</span>, que dice el filtro entero y cuántas entradas deja. El PDF, el Word, el HTML y el Excel salen solo con esas entradas, con los contadores y los resúmenes que les corresponden, y con una franja amarilla bajo el título que dice que es parcial y qué filtro se ha usado; el archivo lleva FILTRAT en el nombre. No pide ninguna revisión nueva ni toca la firma: el informe que se revisa y se firma es siempre el entero.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="editar">4. Editar una entrada y cerrar problemas</h2>
+<p>Cada entrada tiene el <span class="btn">✎</span> para editarla y la <span class="btn">✕</span> para borrarla (solo mientras la visita está abierta). En el editor puedes:</p>
+<ul>
+  <li>Cambiar la descripción, la gravedad y la etiqueta.</li>
+  <li><strong>Cambiar la fecha y la hora</strong>, y redondearlas con <span class="btn">:05</span>, <span class="btn">:15</span> o <span class="btn">:00</span> (a los 5 minutos, al cuarto o a la hora en punto más cercanos). Nunca se redondea solo. Una hora puesta a mano manda sobre la de la foto.</li>
+  <li>Añadir o quitar fotos, vídeos y notas de voz, y cambiarles el nombre. El nombre nuevo también se cambia en Drive. Un archivo quitado va a la papelera de Drive.</li>
+  <li>Añadir recambios (véase <a href="#recanvis">recambios</a>).</li>
+  <li><strong>Visibilidad</strong>: la casilla «🔒 Entrada interna» marca o desmarca una entrada ya escrita.</li>
+</ul>
+
+<figure>
+  <picture>
+    <source srcset="manual-img/es/entrada-editar-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/entrada-editar-clar.webp" width="780" height="1800" loading="lazy" alt="La ventana de editar una entrada, con la fecha y la hora, los botones de redondear, la gravedad, la etiqueta y la descripción">
+  </picture>
+  <figcaption>El editor de una entrada. Los botones <span class="btn">:05</span>, <span class="btn">:15</span> y <span class="btn">:00</span> redondean la hora; nunca se redondea sola.</figcaption>
+</figure>
+
+<h3>Cómo ha quedado: cerrar un problema</h3>
+<p>Un <span class="sev-p">■ Problema</span> o un <span class="sev-w">▲ Aviso</span> tiene el botón <span class="btn">✔ Añade cómo ha quedado</span>. Abre una resolución con su propia gravedad, su texto y sus archivos. La entrada original no se toca: en el informe salen las dos cosas en la misma fila, el problema y cómo acabó.</p>
+<p>Una resolución en <span class="sev-ok">OK</span> o <span class="sev-i">Info</span> cuenta como <strong>resuelto</strong>. Una resolución que todavía dice Aviso o Problema no cierra nada.</p>
+<p>La pestaña <strong>Incidencias</strong> de la visita tiene todos los problemas y avisos con su estado («Pendiente» o resuelto), y el mismo botón, <span class="btn">✔ Cómo ha quedado</span>, al lado de cada uno.</p>
+
+<h3>Cerrar un problema de una visita anterior</h3>
+<p>Si la máquina tiene visitas anteriores con problemas abiertos, el editor muestra <strong>«Cierra un problema de una visita anterior»</strong>. Eliges el problema de la lista y la entrada nueva lo cierra. El problema antiguo se cierra desde la visita nueva y no se modifica el antiguo, porque ese informe ya se entregó diciendo que estaba abierto.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="recanvis">5. Manuales, dibujos y recambios</h2>
+<div class="warn"><p>Los manuales de recambios son un <strong>módulo de la licencia</strong>: sin él no hay ni la página de Manuales, ni los dibujos, ni el buscador de dispositivos. Los recambios que ya haya en una visita no se pierden, y siempre se pueden añadir a mano desde el editor de una entrada.</p></div>
+<p><strong>Quién hace qué.</strong> Los manuales los añade, los archiva y los quita el <strong>administrador</strong>. Un <strong>técnico</strong> no tiene la página de Manuales: usa <strong>los manuales que el administrador ha vinculado a la visita</strong>, sean de la máquina que sean. Además, él mismo puede vincularle el manual archivado con el <strong>mismo número de máquina</strong> que lleva la visita, sin tener que esperar a la oficina. No puede vincular ningún otro, ni quitar de la visita un manual que ha puesto el administrador.</p>
+<h3>Subir un manual</h3>
+<p>Solo con licencia de administrador. En el ordenador, <strong>Manuales</strong>, en la barra de la izquierda; en el móvil, Menú › <span class="btn">Manuales de recambios</span>. Un manual son dos archivos: el PDF con los dibujos y el catálogo JSON con las posiciones. Se guardan en Drive y sirven para todas las visitas.</p>
+<h3>Vincularlo a una visita</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Manual de recambios</span> (mientras no tiene ninguno, debajo dice «sin vincular»). Una vez vinculado, <span class="btn">Dibujos</span> sale en el menú <span class="btn">⋮</span> y en la pestaña <strong>Equipo</strong> de la ficha, y al lado del campo <strong>Etiqueta</strong> hay un desplegable con los conjuntos del manual: elegir uno deja su número en el campo.</p>
+<p>Con licencia de técnico, en la ventana están los manuales que ya tiene la visita y, para vincular, solo los archivados con su número de máquina; no está el botón para ir a buscar uno a Drive. El administrador ve todos los manuales, en carpetas por cliente y número de máquina, y puede vincular más de uno: el manual de la máquina y sus anexos, aunque lleven otro número.</p>
+<h3>Añadir un recambio a una entrada</h3>
+<p>Se puede hacer por dos lados: <strong>mientras escribes la entrada</strong>, con el botón de los dibujos del cuadro «Nueva entrada», o <strong>editándola después</strong>, con los botones de debajo. En el cuadro de entrada nueva el botón solo sale si la visita tiene un manual vinculado, y el recambio elegido aparece encima de la descripción, como aparecen las fotos.</p>
+<ul>
+  <li><span class="btn">🔧 Añade un recambio</span>: escribes cantidad, referencia y nombre, y eliges si es cambiado o recomendado.</li>
+  <li><span class="btn">📐 Elige desde el dibujo</span>: tocas el número de posición en el dibujo, pones la cantidad y eliges qué es (véase más abajo).</li>
+  <li><span class="btn">📐 Inserta un recambio desde el dibujo</span> (debajo de la descripción): escribe el nombre y la referencia dentro del texto, entre comillas, para que la traducción no los cambie.</li>
+  <li><span class="btn">⚡ Dispositivo eléctrico</span>: buscas un elemento del esquema por la etiqueta o por el nombre, y lo pones dentro del texto, debajo de la entrada o como un recambio más (véase más abajo).</li>
+</ul>
+<h3>Un elemento del esquema eléctrico</h3>
+<p>Los componentes del cuadro y de la máquina llevan una etiqueta impresa —<em>520Q1</em>, <em>4040SB2</em>— y el esquema dice qué hace cada uno y en qué hoja está dibujado; la lista de materiales añade la referencia, el nombre de catálogo, el fabricante y el tipo. El botón <span class="btn">⚡ Dispositivo eléctrico</span> (en el editor, al lado de <span class="btn">📐 Elige desde el dibujo</span>; mientras escribes, el <span class="btn">⚡</span> de al lado del <span class="btn">📐</span>) abre un buscador: escribes la etiqueta, un trozo del nombre, qué es («sensor», «motor») o un trozo de la referencia o del fabricante, y salen los elementos que encajan. Puedes escribir más de una palabra.</p>
+<p><strong>Por estaciones.</strong> El esquema está partido en estaciones —«STATION 700: BOX FORMER»— y el buscador las sigue. Sin escribir nada sale la lista de estaciones, con cuántos elementos de campo tiene cada una: tocas una y ves sus elementos. También la puedes elegir en el desplegable de debajo del cuadro de búsqueda. Cuando buscas en todo el esquema, los resultados salen agrupados bajo el nombre de su estación, con el armario al final; dentro de cada estación van primero los elementos de campo (sensores, electroválvulas, motores, seguridades, pulsadores, pilotos) y después el resto.</p>
+<p>Cada elemento sale una sola vez, con la etiqueta, qué es y el nombre de lo que hace tal como lo dice el esquema, y debajo las líneas que tiene de él la lista de materiales. Se pueden hacer cuatro cosas con él:</p>
+<ul>
+  <li><span class="btn">Al texto</span> escribe el nombre y la etiqueta dentro de la descripción, donde tenías el cursor y entre comillas —<em>"PRODUCT AT INFEED - 540SB16"</em>— para que la traducción no los cambie. Vale tanto para la entrada que estás escribiendo como para la que editas.</li>
+  <li><span class="btn">Debajo</span> liga el elemento a la entrada con el estado <strong>Informativo</strong>: sale en el informe debajo de la entrada, con el nombre y la etiqueta, pero no entra en las listas de recambios del final ni se pide. Si la lista de materiales tiene una sola línea para ese elemento, se lleva la referencia. El estado se cambia como el de cualquier recambio, si resulta que lo has sustituido.</li>
+  <li><span class="btn">Añade</span>, en cada línea de la lista de materiales, la pone en la entrada como un recambio: la referencia y el nombre con el fabricante y el tipo. Sale en el informe y en el historial de la máquina igual que un recambio sacado de un dibujo, y eliges si es cambiado o recomendado de la misma manera.</li>
+  <li><span class="btn">📐 Hoja</span> abre la hoja del esquema donde está dibujado, en el mismo visor de los dibujos. Al lado están las otras hojas del esquema donde sale la misma etiqueta, cada una con su nombre.</li>
+</ul>
+<p>Un elemento que en el esquema no lleva nombre usa el de la lista de materiales, y si tampoco lo tiene, la etiqueta sola. Si escribes la etiqueta exacta y pulsas Intro, queda puesto debajo directamente.</p>
+<p>Las estaciones y los nombres están cuando el manual se ha leído con una versión reciente del splitter. Con un manual leído antes, el buscador muestra la lista de materiales línea por línea, como siempre, con <span class="btn">Al texto</span>, <span class="btn">Añade</span> y <span class="btn">📐 Hoja</span>.</p>
+<p><strong>El índice del visor sigue las mismas estaciones.</strong> Con <span class="btn">☰ Índice</span>, el esquema eléctrico sale partido en «Dibujos de la máquina», «Armario», cada estación con su nombre y, al final, la lista de materiales. Cada hoja sale con el número y el nombre, y debajo las etiquetas que tiene dibujadas, primero las de esa hoja y las de campo. Tocar el nombre de una estación te lleva a su primera hoja. Con un manual leído antes, el índice del esquema es la lista de hojas de siempre.</p>
+<h3>Los dispositivos eléctricos llevan su propio aviso</h3>
+<p>Un dispositivo añadido con <span class="btn">⚡</span> es un recambio como cualquier otro en el informe, pero <strong>no sale del manual: sale del esquema eléctrico</strong>, que es otro documento con su propia versión. Pedir un contactor sobre un esquema una versión atrasado respecto del cuadro es como se pide el contactor equivocado, y por eso, cuando la visita lleva algún dispositivo, al final del apartado de recambios sale un recordatorio aparte que dice de qué esquema han salido y que compruebes su versión. Un elemento puesto <span class="btn">Debajo</span> solo para nombrarlo, con el estado Informativo, no hace salir ni este aviso ni el del manual: no se ha pedido nada.</p>
+<p>El nombre y la versión del esquema vienen del catálogo del manual, y se ven en la página de <strong>Manuales</strong>, al lado de los dispositivos. Si el catálogo no los lleva, el aviso sale igualmente, sin el nombre: vale la pena hacer la comprobación tanto si sabemos cómo se llama el esquema como si no.</p>
+
+<h3>Un conjunto entero</h3>
+<p>Cada dibujo del manual es un conjunto con nombre y referencia propia (por ejemplo <em>Motorización · ZO-266-00</em>). Cuando eliges desde el dibujo, debajo del aviso amarillo está <span class="btn">📦 Conjunto entero: …</span> con el conjunto de la página que tienes en la pantalla, y, si lo tiene, también el conjunto grande al que pertenece. Al tocarlo, se añade <strong>como una sola línea</strong>: cantidad 1, la referencia y el nombre, sin la lista de piezas. Eliges si es cambiado o recomendado como con cualquier recambio, y sale igual en el informe, en el Excel y en el historial. En la app lo reconoces por el icono 📦.</p>
+<p>Cuando la visita pide algún conjunto entero, debajo de las listas de recambios del informe se añade el aviso <em>«Un conjunto pedido completo incluye elementos que no aparecen en el plano, como la tornillería.»</em> &mdash; lo que llega es el conjunto tal como lo monta el fabricante, y la tornillería y las juntas que lo forman no tienen número propio en el dibujo: leer el dibujo no es leer lo que se recibirá. Sale en los cuatro formatos y, en el Excel, en la hoja de la sesión. Un conjunto marcado como solo informativo no lo hace salir, porque no se ha pedido.</p>
+<p>Con <span class="btn">📐 Inserta un recambio desde el dibujo</span>, el mismo botón escribe el nombre y la referencia del conjunto en la descripción.</p>
+<h3>Lo que ya has sacado de la hoja queda marcado</h3>
+<p>Cada número que tocas queda <strong>marcado en verde</strong> sobre el dibujo, con un recuadro translúcido que deja leer el número de debajo. Con <span class="btn">📦 Conjunto entero</span> se marcan <strong>todos</strong> los globos de la página, y también el nombre y el número del cajetín de título, porque pedir el conjunto es pedir todo lo que hay en la hoja.</p>
+<p>La <strong>lista impresa</strong> al lado del cajetín de título no se marca nunca: tiene los mismos números en las columnas de posición y de cantidad, y marcarlos llenaría la hoja de verde sin decir nada. La app distingue una cosa de la otra por la forma: las cifras de la lista van en columna recta, una por fila, mientras que un globo cae allí donde está la pieza.</p>
+<p>Las marcas duran <strong>mientras tienes la entrada abierta</strong>: puedes cerrar los dibujos y volver sin perder ninguna. Cuando abres otra entrada, la hoja vuelve a empezar limpia.</p>
+
+<h3>El dibujo marcado va al informe</h3>
+<p>Al elegir el primer recambio de un dibujo, <strong>la hoja se adjunta a la entrada como una fotografía más</strong>, con los globos marcados. Es lo que hace que quien lee el informe vea qué pieza se ha cambiado y <strong>dónde está en la máquina</strong>, sin tener que buscarla en el manual.</p>
+<ul>
+  <li><strong>Uno por dibujo.</strong> Si sacas más recambios de la misma hoja, la imagen se rehace, de manera que al informe va el último estado con todos los globos que se han sacado de ella. La versión anterior que ya hubiera subido a Drive va a la papelera, para que la carpeta no se llene de todos los pasos.</li>
+  <li><strong>A tamaño de papel</strong>, no una copia de lo que se ve en la pantalla: la hoja se vuelve a dibujar aparte, y por tanto sale igual de limpia tanto si la estabas leyendo muy ampliada en el móvil como si no.</li>
+  <li>Se llama <code>Dibuix &lt;referencia&gt; &lt;nombre del conjunto&gt;.jpg</code>, o <code>Dibuix p. N.jpg</code> si la hoja no tiene conjunto propio, y lo puedes renombrar o quitar como cualquier otra foto.</li>
+  <li><strong>No cambia la hora de la entrada.</strong> La hora sale de las fotos que has hecho tú; el momento en que marcaste un dibujo no dice nada de cuándo se hizo el trabajo.</li>
+  <li>Se sube a Drive <strong>al cerrar el visor</strong>, no a cada toque. Mientras se está haciendo la imagen, la entrada no se puede guardar, y así la hoja llega siempre.</li>
+</ul>
+<p><strong>Dibujar sobre la hoja.</strong> En la barra del visor está <span class="btn">✎ Dibuja</span>: adjunta la hoja que tienes en la pantalla a la entrada que estás escribiendo (o a la que estás editando) y abre en ella las mismas herramientas que para una foto —flecha, círculo, recuadro, lápiz y texto—. Sirve para cualquier hoja: un dibujo de recambios o una hoja del esquema eléctrico, aunque no hayas sacado ninguna pieza de ella. Si lo cancelas sin haber dibujado nada, la hoja no se adjunta. Y si después sacas un recambio de la misma hoja, lo que habías dibujado a mano se conserva sobre la imagen nueva.</p>
+
+<h3>Cambiado, recomendado o solo informativo</h3>
+<p>Cada recambio tiene un estado:</p>
+<ul>
+  <li><span class="btn">🔧 Cambiado</span>: lo has cambiado en esta visita.</li>
+  <li><span class="btn">⚠ Urgente</span>: lo recomiendas, y conviene cambiarlo pronto.</li>
+  <li><span class="btn">📋 Preventivo</span>: lo recomiendas como preventivo, para tenerlo en stock o cambiarlo en una parada programada.</li>
+  <li><span class="btn">💬 Cotización</span>: el cliente pide su precio. No es una recomendación tuya: va aparte.</li>
+  <li><span class="btn">ℹ Informativo</span>: <strong>no se lo pides a nadie</strong>. Solo dices de qué recambio hablas: que el pasador que se ve gastado es este, que el rodamiento que has comprobado es aquel. Queda dentro de la entrada con su referencia y el globo se pinta en el dibujo igual que los otros, pero no entra en ninguna lista del informe, en ninguna hoja de pedido del Excel ni en el historial de la máquina.</li>
+</ul>
+<p>Cuando eliges desde el dibujo, estos cinco botones sustituyen a «Añade»: un solo toque lo añade y dice qué es. <span class="btn">ℹ Informativo</span> va <strong>el último y separado</strong> de los otros cuatro, y es gris: los otros cuatro colores quieren decir que alguien tiene que actuar, y este no pide nada. El último que has usado queda marcado, y <kbd>Enter</kbd> lo repite. En el formulario de <span class="btn">🔧 Añade un recambio</span> está el mismo selector, donde sale como «ℹ Solo informativo». Para cambiarlo después, edita la entrada: cada recambio tiene su selector al lado.</p>
+<p>Los recambios que ya tenías de antes cuentan como cambiados.</p>
+<h3>Dónde salen</h3>
+<ul>
+  <li><strong>En el informe</strong> (PDF, Word y HTML): dentro de cada entrada, la tabla de recambios tiene la columna <em>Estado</em>, con el nombre corto y en color (Cambiado, Urgente, Preventivo, Cotización, Informativo) para que el nombre del recambio quepa entero. Después de las entradas están los resúmenes sumados por referencia: <strong>Recambios cambiados</strong>, <strong>Recambios recomendados</strong> (con la prioridad y los urgentes primero) y <strong>Cotización solicitada por el cliente</strong>. El cliente tiene así la copia de las recomendaciones y de lo que ha pedido. <strong>Los informativos no salen en ninguno de estos tres resúmenes</strong>: solo dentro de su entrada.</li>
+  <li><strong>En el Excel de recambios</strong>: la hoja <em>Recomendados</em> (prioridad, cantidad, referencia y denominación) es la que se envía a la empresa para cotizar. La hoja <em>Cotización</em> tiene los recambios de los que el cliente ha pedido el precio. También está la hoja <em>Cambiados</em>, y la de <em>Detalle</em> tiene la columna <em>Estado</em>. Los informativos solo están en <em>Detalle</em>, porque las otras hojas son hojas de pedido.</li>
+  <li><strong>Al final de las listas</strong> van los recordatorios que toquen: el del <a href="#recanvis">conjunto entero</a>; el del manual, que dice sobre qué manual se han pedido los recambios y que conviene revisar sus últimas actualizaciones; y, <strong>si la visita lleva algún dispositivo eléctrico</strong>, el del esquema, que dice de qué esquema han salido y que conviene comprobar que la versión del esquema es la de la máquina antes de pedirlos. El nombre del manual y el del esquema salen aquí y no en la cabecera del informe.</li>
+  <li><strong>En el historial de la máquina</strong>: véase <a href="#historial">historial</a>.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="carpeta">6. La carpeta de la sesión</h2>
+<p><span class="btn">⋮</span> › <span class="btn">Carpeta de Drive</span> muestra qué hay en su carpeta de Drive: primero lo que sale en el informe, y después lo que no está vinculado a ninguna entrada.</p>
+<ul>
+  <li>Cualquier archivo se puede <strong>renombrar</strong> o enviar a la papelera de Drive.</li>
+  <li><span class="btn">↗</span> abre el archivo. Los informes <code>.html</code> se abren en una pestaña nueva como página, con las fotos; el resto (PDF, Word, fotos, vídeos), en el visor de Drive. No abras el HTML desde Drive con «Abrir con Documentos de Google»: solo verías su código y dejaría una copia <code>.gdoc</code> en la carpeta.</li>
+  <li>Una foto suelta se puede <strong>vincular</strong> a una del informe. Entonces toma su nombre con un número (<code>IMG_0847.jpg</code> → <code>IMG_0847_02.jpg</code>), para que en Drive se sepa a cuál pertenece.</li>
+  <li><span class="btn">＋ Añade fotos / vídeos</span> sube archivos a la carpeta sin ligarlos a ninguna entrada. <strong>Sin conexión, o sin haber entrado en Google</strong>, los archivos se guardan en el aparato y salen arriba en la ventana, bajo «⏳ En cola: se subirán solos cuando haya conexión». Suben solos en la sincronización siguiente, aunque hayas cerrado la app, y entonces pasan a la lista. Con la <strong>✕</strong> de al lado quitas uno de la cola antes de que suba.</li>
+  <li><span class="btn">＋ Cógelos de Drive</span> abre el selector de Google Drive para que elijas archivos que ya están allí. Es la manera de hacer ver a la app una foto puesta a mano desde Drive.</li>
+</ul>
+<p>Todo lo que hay en la carpeta viaja dentro de los ZIP, aunque no salga en el informe.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="informes">7. Informes</h2>
+<p>El botón <span class="btn">⬇</span> de arriba de la visita (o <span class="btn">⋮</span> › <span class="btn">Informe y exportación</span>) abre el menú <strong>Informe</strong>, con todos los formatos:</p>
+<div class="scroll"><table>
+  <tr><th>Opción</th><th>Qué hace</th></tr>
+  <tr><td>PDF</td><td>El informe completo. En la columna Adjuntos de cada entrada hay un código corto por archivo (<code>F1</code>, <code>V1</code>, <code>A1</code>); las fotos salen en grande en un anexo al final, cada una con su código.</td></tr>
+  <tr><td>Word (DOCX)</td><td>El mismo informe, editable. Tiene la misma forma que el PDF.</td></tr>
+  <tr><td>HTML</td><td>Se puede abrir en cualquier navegador. Como el PDF: un código por archivo en cada entrada y las fotos en grande al final.</td></tr>
+  <tr><td>Recambios (Excel)</td><td>Los recambios de la visita: una hoja de recomendados para cotizar, una de cambiados, el detalle y los datos de la sesión.</td></tr>
+  <tr><td>Hoja de horas…</td><td>Abre la hoja de horas para firmar (véase <a href="#hores">hoja de horas</a>). Solo con el módulo en la licencia.</td></tr>
+  <tr><td>Informe interno (PDF)</td><td>Las entradas internas y las notas internas, en un PDF aparte. <strong>No es para el cliente.</strong> Solo sale en el menú si la visita tiene algo interno.</td></tr>
+  <tr><td>ZIP del proyecto</td><td>Todo: todos los informes, todas las revisiones anteriores, las fotos, los vídeos, las notas de voz y los datos de la visita. <strong>Es la única copia que se puede volver a importar.</strong> Cada foto, vídeo o nota de voz de la visita entra aunque ya no esté en la carpeta (la app lo busca en Drive, también en la papelera). Si falta alguno que ya no se puede encontrar, la app avisa con el nombre del archivo: no borres la visita hasta que lo tengas.</td></tr>
+  <tr><td>ZIP Word + multimedia</td><td>El informe Word con todos los archivos, para entregar. No se puede volver a importar.</td></tr>
+</table></div>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/menu-informe-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/menu-informe-clar.webp" width="780" height="1560" loading="lazy" alt="El menú del informe, con el estado de firma y de revisión, el idioma del informe, el idioma en que se ha escrito y la lista de formatos">
+  </picture>
+  <figcaption>El menú <strong>Informe</strong>. Arriba, si el informe está firmado y por qué revisión va; después el idioma del informe; y debajo los formatos. «Informe interno» solo sale si la visita tiene algo interno.</figcaption>
+</figure>
+<p><strong>Elegir qué va al ZIP del proyecto.</strong> Cuando lo exportas desde el menú, primero sale una lista para marcar qué quieres en él: informe PDF, Word, HTML, Excel de recambios, informe de validación, informe interno, historial de la máquina, hoja de horas, fotos, vídeos y notas de voz, tiques de los gastos, revisiones anteriores y manual de recambios. Los <strong>datos de la visita</strong> (<code>session.json</code>) también se pueden quitar: es lo que permite volver a importar la visita, pero a quien le envías el ZIP (la empresa, el cliente) no le hace falta. Todo sale marcado por defecto, menos el <strong>historial de la máquina</strong>, que es opcional (véase <a href="#historial">Historial de la máquina</a>). Lo que la visita no tiene sale en gris. La app recuerda la última elección. Si quitas los datos de la visita, la multimedia, los tiques de los gastos o las revisiones anteriores, el ZIP no cuenta como copia completa para borrar la visita, porque eso no se puede rehacer (y sin los datos, además, no se puede volver a importar). Cuando archivas visitas o haces el ZIP desde la ventana de borrar, no pregunta: el ZIP va entero.</p>
+<p><strong>El orden del informe</strong>, igual en el PDF, en el Word y en el HTML: los datos de la visita, los contadores de la máquina, las <strong>notas generales</strong> (el resumen de la visita, con una línea por día si usas ✨ Resumen por días), las incidencias, el registro por días, los recambios cambiados y recomendados, las pruebas de producción y las firmas. Las fotos grandes van al final, como anexo, en una página aparte.</p>
+<p><strong>Incidencias de esta visita.</strong> Debajo de los contadores, una tabla pequeña con todos los problemas y avisos de la visita: la gravedad, cuándo, qué era y cómo ha quedado («Resuelto» con la fecha y la hora, o «Pendiente», con «recambio recomendado» si lo hay). También salen los problemas de visitas anteriores que se han cerrado en esta. Si la visita no tiene ni problemas ni avisos, la tabla no sale.</p>
+<p><strong>En el registro</strong>, el bloque «Cómo ha quedado» de una incidencia resuelta dice también cuánto tardó en resolverse («resuelto en 2 h 28 min»). Una entrada que cierra un problema de una visita anterior lleva un recuadro gris con aquel problema: la fecha y el proyecto de la visita, la gravedad y el texto como se escribió (traducido, si el informe va en otro idioma).</p>
+<p>Las entradas salen en <strong>una sola tabla</strong>, con la cabecera (Hora, Gravedad, Etiqueta, Descripción, Adjuntos) arriba y repetida solo cuando la tabla pasa a una página nueva. Cada día va en una <strong>caja propia</strong>, separada de las otras por un poco de aire, con una franja que dice el día de la semana, la fecha, cuántas entradas hay y los problemas, avisos, resueltos y OK de ese día. Cada entrada lleva solo la hora. Si la visita dura <strong>más de una semana</strong>, cada semana empieza con una franja de color («Semana 39 · 21/09/2026 – 27/09/2026 · 4 días · 4 entradas»); en una visita de una sola semana, esta franja no sale. Una franja de día (o de semana) nunca queda sola a pie de página.</p>
+<p><strong>El aspecto</strong>: las cabeceras de las tablas son gris claro con el texto en mayúsculas pequeñas, y cada título de apartado lleva una raya de color a la izquierda. Las firmas van justo después del último apartado, y las fotos grandes salen en una página nueva, como <strong>Anexo · Fotos</strong>, con el proyecto, la revisión y cuántas fotos hay.</p>
+<p>En la columna <strong>Adjuntos</strong> (PDF, Word y HTML) cada archivo sale con un <strong>código corto</strong>, sin miniaturas ni nombres largos: <code>F1</code>, <code>F2</code>… las fotos, <code>V1</code>… los vídeos y <code>A1</code>… las notas de voz, tres por línea. Se numeran seguidos por todo el informe, en el orden del registro. Los de la resolución («cómo ha quedado») van en <strong>verde</strong>; los otros, en azul. Justo encima de la tabla, una línea pequeña dice qué quiere decir cada letra. De los vídeos, solo salen los que están en la carpeta de la visita (un vídeo que no se ha podido subir no sale).</p>
+<p>El apartado «Fotos» del final tiene todas las fotos en grande, enteras y sin deformar, con el <strong>código</strong>, la hora y el nombre del archivo debajo: el nombre entero de una foto se lee allí. En el HTML, además, dejando el ratón sobre un código sale el nombre del archivo (y la duración, si es una nota de voz). El nombre de un vídeo o de una nota de voz no sale escrito en el PDF ni en el Word: el código abre el archivo.</p>
+<p>Los códigos son <strong>de cada documento</strong>. Si después de hacer un informe añades una foto en medio de la visita, en la revisión siguiente las fotos de detrás llevan un número más: cuando hables de una foto con el cliente, di también de qué revisión es.</p>
+<h3>Abrir las fotos y los vídeos desde el informe</h3>
+<p>Los códigos de la columna Adjuntos son enlaces:</p>
+<ul>
+  <li>El código de una <strong>foto</strong> lleva a su foto en grande, en el apartado «Fotos» del final. <strong>Haciendo clic en esa foto</strong> (o en el nombre que tiene debajo) se abre el archivo original.</li>
+  <li>El código de un <strong>vídeo</strong> o de una <strong>nota de voz</strong> abre el archivo directamente.</li>
+</ul>
+<p>Dónde se abre el archivo depende de dónde está el informe:</p>
+<ul>
+  <li><strong>Los informes que exportas desde la app</strong> (los que van a la carpeta de la visita): lo abren en <strong>Drive</strong>, desde cualquier sitio (ordenador, móvil, Drive en la web).</li>
+  <li><strong>Los informes de dentro del ZIP del proyecto</strong>: lo abren de <strong>la misma carpeta</strong>, en <code>photos/</code>, <code>videos/</code> o <code>audio/</code>, al lado del informe. Así el archivo se puede revisar <strong>sin conexión</strong>, y sigue funcionando cuando la visita ya se ha borrado de Drive. Descomprime el ZIP antes de abrir el informe. Con el PDF, lo hace Adobe Acrobat Reader (y la mayoría de visores de escritorio), después de preguntártelo; el visor de PDF de Chrome y Edge no abre archivos desde un PDF, y en ese caso es mejor el HTML o el Word.</li>
+</ul>
+
+<h3 id="logo">El logo de la empresa en los documentos</h3>
+<p>Los documentos pueden llevar una imagen en la cabecera, normalmente el <strong>logo de la empresa</strong>. Se pone una vez, en Menú › <span class="btn">Logo de los documentos</span> › <span class="btn">Elige una imagen…</span>, y desde ese momento sale <strong>arriba a la derecha</strong> de:</p>
+<ul>
+  <li>el <strong>informe</strong> de la visita, en PDF, Word y HTML (y también el informe de las pruebas de producción y el informe interno);</li>
+  <li>la <strong>hoja de horas</strong>, en cada hoja;</li>
+  <li>el <strong>historial de la máquina</strong>.</li>
+</ul>
+<p>Vale un PNG, un JPG o un SVG. La app guarda una copia preparada para el papel: sobre fondo blanco, sin los márgenes vacíos de alrededor (un logo guardado con mucho aire saldría pequeño) y a un tamaño que no hace pesar los documentos. En los documentos ocupa como mucho 5 cm de ancho y 1,6 cm de alto, con sus proporciones. Si la imagen es <strong>blanca del todo</strong> —la versión de un logo hecha para fondos oscuros— la app no la acepta, porque sobre el papel no se vería: elige la versión para fondo blanco. La ventana muestra el logo tal como saldrá, y <span class="btn">Quítala</span> lo quita: los documentos vuelven a salir sin él.</p>
+<p>El logo se guarda en ese aparato. <strong>En una empresa</strong>, el administrador lo pone en la <a href="#cfg-empresa">Configuración de la empresa</a> y lo guarda: llega a todos los aparatos cuando sincronizan, y en un aparato de técnico ya no se puede cambiar. Los documentos que ya se habían hecho no cambian; los que se hagan a partir de entonces lo llevan. No sale en los Excel: el del informe son datos, y la hoja de gastos de la empresa ya lleva el suyo.</p>
+
+<h3>El informe interno</h3>
+<p>Informe › <span class="btn">Informe interno (PDF)</span> es un solo PDF con <strong>todas las entradas marcadas como internas y las notas internas</strong>, para pasárselo a alguien: al compañero que irá la próxima vez, al jefe. Lo hace el mismo constructor que el informe del cliente, con las entradas internas dentro y las notas internas haciendo de notas generales. No van las pruebas de producción, que son cosa del cliente, ni las firmas, porque no es un documento que nadie firme. Solo sale en el menú cuando la visita tiene alguna entrada interna o alguna nota interna.</p>
+<p><strong>No se traduce nunca</strong>: va en el idioma de la app. No lo lee nadie de fuera, y así tampoco viaja ningún texto hacia el modelo de traducción.</p>
+<p>La única manera que tiene este documento de salir mal es llegar al cliente, y por eso lo dice tres veces: el archivo se llama <code>INTERN_…</code>, la primera página lleva una franja roja <strong>«USO INTERNO &mdash; NO ENVIAR AL CLIENTE»</strong> y la misma línea roja se repite al pie de cada hoja.</p>
+<p>En el <strong>ZIP del proyecto</strong> va marcado de serie, porque el ZIP del proyecto es documentación interna. En el <strong>ZIP Word + multimedia</strong>, que es el que se entrega, no entra.</p>
+
+<h3>Los nombres de los archivos</h3>
+<p>Llevan el cliente, el número de proyecto y la máquina, la revisión y el idioma. Por ejemplo:</p>
+<p><code>informe_CELLER_DE_L'ALBERA_P-2026-141_VLP-320-R_rev01_ca.pdf</code><br>
+<code>CELLER_DE_L'ALBERA_P-2026-141_VLP-320-R_projecte_rev01_ca.zip</code></p>
+<p>Si un informe ya tenía la Rev. 01 antes de este formato, conserva su nombre antiguo para que todas las revisiones se llamen igual.</p>
+
+<h3>Adónde va el archivo</h3>
+<p><strong>Los informes no se descargan.</strong> Van directamente a la carpeta de la visita en Drive (<code>Outputs</code>), un solo archivo por formato, que se sustituye cada vez. Abajo en la pantalla sale una nota con el nombre del archivo y <strong>Abre en Drive</strong>; desde Drive lo puedes enviar por correo, WhatsApp o la app que quieras. Vale para el PDF, el Word, el HTML, el Excel, la hoja de horas, el informe de validación y el ZIP Word + multimedia. El ZIP del proyecto va a la <a href="#arxiu">carpeta de archivo</a>, como siempre.</p>
+<p><strong>Sin conexión o sin haber entrado en Google</strong>, el informe se genera igual y pasan dos cosas: <strong>se descarga en el aparato</strong> (en Descargas, como cualquier archivo), para que lo puedas enviar o enseñar desde allí mismo, y además queda guardado en la app para subirlo. La nota te lo dice («⬇ … descargado en este dispositivo; se subirá también a la carpeta del proyecto»), y en el Menú, en la tarjeta de la cuenta, sale cuántos informes hay pendientes de subir. Se sube solo a la carpeta de la visita cuando vuelves a tener conexión. Si mientras tanto lo vuelves a generar, solo se sube el último. Vale para todo lo que la app guarda en la carpeta del proyecto: los informes en cualquier formato, los tres documentos de <strong>Revisa y firma</strong> (el informe, la hoja de horas y el informe de validación, ya firmados), el informe interno, el Excel de recambios y el de gastos y el ZIP Word + multimedia; el ZIP del proyecto tiene su apartado en <a href="#arxiu">Archivar</a>.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="revisions">8. Revisiones y firma</h2>
+<h3>Revisiones</h3>
+<p>Un informe se entrega en revisiones: Rev. 01, Rev. 02… La primera exportación crea la Rev. 01 sin preguntar nada. Si después cambias la visita y vuelves a exportar, la app pregunta:</p>
+<ul>
+  <li><strong>Revisión nueva</strong>: número siguiente, fecha (hoy por defecto) y una nota obligatoria de qué ha cambiado.</li>
+  <li><strong>Vuelve a emitir la vigente</strong>: mismo número; los archivos de esa revisión se sustituyen.</li>
+  <li>Si la revisión vigente <strong>ya está firmada</strong>, no se puede volver a emitir con un contenido distinto: solo se ofrece la revisión nueva, que sale sin firmar. Lo que el cliente firmó no es lo que hay ahora.</li>
+</ul>
+<p>Las revisiones anteriores no se pueden rehacer, porque la app solo tiene los datos de ahora. Por eso sus archivos se guardan en Drive y viajan dentro del ZIP del proyecto. Los otros ZIP que haya en la carpeta de la visita (por ejemplo, el «Word + multimedia») no se ponen en él: duplicarían las fotos y los vídeos.</p>
+<p>En el menú Informe, <span class="btn">Revisiones…</span> tiene la lista, y en ella se puede corregir la fecha y la nota de la revisión vigente.</p>
+
+<h3>Revisar y firmar el informe o la hoja de horas</h3>
+<p><span class="btn">Revisa y firma</span> es la primera opción del menú Informe, y también está en el menú <span class="btn">⋮</span>. Si la visita tiene hoja de horas, primero eliges qué documento quieres: <strong>📄 Informe</strong> o <strong>🕓 Hoja de horas</strong> (al lado de cada uno dice si ya está firmado). Si no la tiene, se abre directamente el informe.</p>
+<ul>
+  <li><strong>Informe:</strong> sale entero en pantalla, en el idioma del cliente, tal como lo recibirá, para enseñárselo y explicárselo. Los nombres de las fotos te llevan a la foto grande del final. Si la visita tiene <a href="#registre">entradas internas</a>, arriba dice cuántas quedan fuera de este informe y si alguna lleva recambios, que se van con ella: antes de firmar tienes que saber qué no hay.</li>
+  <li><strong>Informe de validación:</strong> si la visita tiene pruebas de producción, sale tal como saldrá en PDF, con la hoja completa de cada prueba y las fotos de la pantalla del contador. <strong>Su firma es independiente</strong> de la del informe: firmarlo no toca el informe, y emitir una revisión nueva del informe no lo vuelve a dejar sin firmar.</li>
+  <li><strong>Hoja de horas:</strong> sale tal como saldrá en PDF, con la fecha de firma, que se pone sola el día que se firma. La hoja se puede seguir firmando también desde su formulario, como siempre.</li>
+</ul>
+<p>Al final están los dos recuadros para firmar con el dedo o el lápiz: técnico y cliente. El nombre del cliente ya viene puesto con la persona de contacto, y lo puedes cambiar. Cuando acabéis:</p>
+<ul>
+  <li><span class="btn">✍ Guarda la firma</span> la guarda y <strong>deja la ventana abierta</strong>: el documento se vuelve a dibujar con la firma ya escrita en su sitio, para que la veas donde la leerá el cliente. Ciérrala tú con <span class="btn">Cierra</span> cuando estés seguro;</li>
+  <li><span class="btn">📄 Guarda y genera el PDF</span> la guarda y hace el PDF de ese documento ya firmado.</li>
+</ul>
+<p>Las firmas salen en el PDF, en el Word y en el HTML. <strong>Firmar no es obligatorio</strong>: los informes se pueden generar igualmente desde el menú, con las líneas en blanco. Si la visita ya estaba firmada, la firma anterior sale en los recuadros; <span class="btn">Borra</span> la quita para volver a firmar.</p>
+<p>En todos los documentos (informe, informe de validación y hoja de horas, en PDF, Word o HTML) la firma queda justo por encima de la línea, sin taparla. Debajo de la línea está «Firma del técnico» o «Firma del cliente», y en la línea siguiente el nombre en negrita. En la hoja de horas, debajo está también la fecha.</p>
+<p>Mientras no hay firma, el recuadro de firmas del documento no se muestra —sería lo mismo dos veces, justo encima de los recuadros para firmar—; una vez guardada, aparece.</p>
+<p><strong>La firma del informe es de la revisión.</strong> Si emites una revisión nueva, los recuadros salen en blanco, porque el cliente no ha leído el texto nuevo. Si no se firma, el informe sale con las líneas en blanco para firmarlo en papel.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="idiomes">9. Idiomas y traducción</h2>
+<p>La app va en catalán, castellano o inglés, y se da por hecho que escribes las entradas en el idioma en que tienes la app. Los informes pueden salir en 29 idiomas. En el menú Informe:</p>
+<ul>
+  <li><strong>Idioma del informe</strong>: CA, ES, EN, u otro del desplegable. Mientras no elijas ninguno, es el de la app; el que elijas se queda en la visita. <strong>Si coincide con el idioma de la app, no se envía nada a traducir</strong>: el texto sale exactamente como lo has escrito.</li>
+</ul>
+<p>Se traducen las descripciones, las resoluciones y las notas generales. No se traducen el cliente, la máquina, la ubicación, las etiquetas, los nombres de recambio ni lo que va entre comillas. Cada traducción se guarda: exportar otra vez no cuesta nada y funciona sin conexión.</p>
+<p>La primera vez que eliges un idioma que no sea catalán, castellano o inglés, Gemini traduce sus etiquetas fijas (títulos, columnas…). Conviene mirarlas una vez en Informe › <span class="btn">Revísalas…</span>: se pueden corregir a mano allí.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="hores">10. Hoja de horas</h2>
+<p>La hoja de horas es un <strong>módulo de la licencia</strong>: si la tuya no lo incluye, no sale. Las horas <strong>se guardan con la visita</strong>, como todo lo demás. Se abre con <span class="btn">⋮</span> › <span class="btn">Hoja de horas</span>, desde el menú Informe o, en el ordenador, con «Hoja de horas» en la barra de la visita.</p>
+<figure class="ample">
+  <picture>
+    <source srcset="manual-img/es/full-hores-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/full-hores-clar.webp" width="780" height="980" loading="lazy" alt="La hoja de horas: el periodo y el idioma, y la lista de días con las horas de cada uno">
+  </picture>
+  <figcaption>La hoja de horas de una visita. Los días marcados <strong>Propuesta</strong> salen de las entradas de ese día: revísalos.</figcaption>
+</figure>
+<ol>
+  <li><strong>Periodo e idioma.</strong> «Desde» y «Hasta» se abren con la fecha de inicio de la intervención y la de la última entrada; amplíalos a mano si quieres días de viaje. El idioma de la hoja puede ser distinto del del informe.</li>
+  <li><strong>Días.</strong> Cada día que tiene entradas sale propuesto, con la etiqueta <strong>Propuesta</strong>: la llegada es la hora de la primera entrada de ese día y el fin, la de la última. Toca un día para corregirlo: se abre «Horas del día», con la <strong>salida</strong> (de casa o del hotel), la <strong>llegada</strong> a la planta, el <strong>fin</strong> al salir de ella, el <strong>regreso</strong>, la <strong>pausa</strong> en minutos y el destino o una nota, y debajo las horas de viaje, de trabajo y el total que resultan. <span class="btn">+ Añade un día</span> añade uno que no tiene entradas, como un día de viaje. La casilla de cada día dice si sale en la hoja; <span class="btn">Todos</span> y <span class="btn">Ninguno</span> las marcan de golpe. Debajo de la lista están los totales.</li>
+  <li><strong>Columnas de la hoja.</strong> Elige qué sale impreso. La fecha está siempre. «Sem.» añade el número de la semana y una raya más gruesa entre semanas. La elección se recuerda para la hoja siguiente; <span class="btn">Restablece</span> las vuelve a poner todas. Con licencia de técnico, si la empresa ha fijado las columnas, cada hoja nueva empieza con las de la empresa.</li>
+  <li><strong>Observaciones</strong>, si hace falta: se imprimen en la hoja.</li>
+  <li><strong>Firmas.</strong> Firmad los dos en los recuadros, con el dedo o con un lápiz táctil. La <strong>Fecha de firma</strong> se pone sola con el día en que se firma, y es la que sale en la hoja debajo de cada firma. La puedes cambiar a mano; si la cambias, firmar después ya no la toca. Si la hoja se firma en papel, deja los recuadros en blanco: se imprimen las líneas vacías.</li>
+  <li><span class="btn">✓ Guarda</span> guarda la hoja; <span class="btn">📄 Guarda y PDF</span>, además, hace el PDF.</li>
+</ol>
+<p>La hoja también se puede enseñar y firmar en pantalla, tal como saldrá en PDF: véase <a href="#revisions">Revisar y firmar el informe o la hoja de horas</a>.</p>
+<p><strong>Una hoja lleva hasta 31 días</strong>, con la cabecera, las observaciones y las firmas. Una visita más larga empieza una hoja nueva dentro del mismo PDF, con la misma firma en las dos. Cuando hay muchos días, las filas se estrechan un poco para hacer sitio; una hoja de pocos días sale como siempre.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="proves">11. Pruebas de producción</h2>
+<p>Una prueba de producción registra cómo trabaja la línea durante un periodo, para validarla: qué se ha hecho, qué se ha rechazado y cada parada con su causa. A partir de eso la app calcula el OEE y dice si la prueba supera los criterios acordados.</p>
+<ul>
+  <li><strong>Dentro de una visita:</strong> <span class="btn">⋮</span> › <span class="btn">Pruebas de producción</span>; en el ordenador, también «Pruebas» en la barra de la visita, con <span class="btn">Nueva prueba</span>. Una visita puede tener tantas como haga falta.</li>
+  <li><strong>Por sí sola:</strong> crea una visita de tipo <strong>Prueba de producción (PRD)</strong>. Se abre directamente con la primera prueba.</li>
+</ul>
+<h3>Registrarla en directo</h3>
+<ol>
+  <li>Rellena el nombre, el producto o formato y la <strong>velocidad nominal</strong>. Al lado eliges si va en <strong>u/h</strong> (unidades por hora) o en <strong>u/min</strong> (unidades por minuto): las velocidades de esa prueba se muestran en esta unidad en la app, en el informe, en el informe de validación y en el Excel. Si cambias de unidad con la nominal ya escrita, se convierte sola (1.800 u/h pasa a 30 u/min). El rendimiento y el OEE no cambian. Una prueba nueva empieza con la última unidad que has usado.</li>
+  <li><span class="btn">▶ Inicia la prueba ahora</span>: empieza el reloj.</li>
+  <li>Cada parada: <span class="btn">⏸ Parada</span> cuando se para y <span class="btn">▶ Reanuda</span> cuando vuelve a funcionar. La parada queda apuntada con las horas; elige su tipo y escribe su causa.</li>
+  <li><span class="btn">■ Finaliza</span>: se para el reloj y el cursor va a las unidades.</li>
+  <li>Escribe los contadores (inicial y final) o las unidades totales, y las rechazadas.</li>
+  <li><strong>Fotografía la pantalla del contador</strong>, si la máquina la tiene: debajo de cada contador hay <span class="btn">📷 Foto de la pantalla</span>, una para el principio y otra para el final. Son opcionales, y van <strong>solo al informe de validación</strong>, una al lado de la otra, con la hora y la cifra debajo. Es lo que convierte un número escrito a mano en una prueba: la pantalla de la máquina diciéndolo.</li>
+</ol>
+<p>También se puede rellenar todo después, a mano: las horas de inicio y final, las paradas con <span class="btn">＋ Añade una parada</span> y los contadores. Las horas hechas en directo también se pueden corregir.</p>
+<h3>Tipos de parada</h3>
+<ul>
+  <li><strong>Máquina</strong> y <strong>Externa</strong> (falta de material, de personal, de servicio…): cuentan como tiempo perdido y bajan la disponibilidad.</li>
+  <li><strong>Planificada</strong> (desayuno, cambio de formato previsto, limpieza programada): no cuenta, porque no estaba previsto producir.</li>
+</ul>
+<h3>Qué calcula</h3>
+<div class="scroll"><table>
+  <tr><th>Indicador</th><th>Cómo se calcula</th></tr>
+  <tr><td>Tiempo planificado</td><td>Del principio al final, menos las paradas planificadas</td></tr>
+  <tr><td>Tiempo en marcha</td><td>Tiempo planificado menos las paradas de máquina y externas</td></tr>
+  <tr><td>Disponibilidad</td><td>Tiempo en marcha ÷ tiempo planificado</td></tr>
+  <tr><td>Rendimiento</td><td>Unidades hechas ÷ unidades que permitía la velocidad nominal en el tiempo en marcha</td></tr>
+  <tr><td>Calidad</td><td>Unidades buenas ÷ unidades totales</td></tr>
+  <tr><td><strong>OEE</strong></td><td>Disponibilidad × rendimiento × calidad</td></tr>
+  <tr><td>Rechazo</td><td>Unidades rechazadas ÷ unidades totales</td></tr>
+</table></div>
+<p>Si hay contador inicial y final, las unidades salen de la diferencia. Si el rendimiento pasa del 100 %, la app te avisa: normalmente quiere decir que la velocidad nominal no es la buena.</p>
+<h3>Criterios y veredicto</h3>
+<p>Pon los objetivos acordados: OEE mínimo, disponibilidad mínima, rendimiento mínimo y rechazo máximo. Los que dejes en blanco no se comprueban. La app recuerda los últimos que has usado. Cuando la prueba tiene inicio, final y unidades, cada indicador sale marcado <span class="sev-ok">✓</span> o <span class="sev-p">✗</span>, y la prueba sale como <strong>SUPERADA</strong> o <strong>NO SUPERADA</strong>.</p>
+<h3>En los documentos</h3>
+<ul>
+  <li><strong>Dentro del informe</strong> de la visita (PDF, Word y HTML), un <strong>resumen compacto</strong>: una fila por prueba con el producto, el periodo, las unidades, el rechazo, la disponibilidad, el rendimiento, la calidad, el OEE y el resultado. En el Excel hay una hoja con una fila por prueba y otra con las paradas.</li>
+  <li><strong>Informe de validación</strong> (PDF): Informe › <span class="btn">Informe de validación</span>, o el botón de la lista de pruebas. Lleva los datos de la visita, la hoja completa de cada prueba (datos, indicadores con objetivos, paradas y observaciones) y las firmas; no sale el registro de incidencias. También va dentro del ZIP del proyecto.</li>
+</ul>
+<p>El nombre de las pruebas, las causas y las observaciones salen tal como los escribes: no se traducen.</p>
+<p><strong>El informe de validación se firma aparte.</strong> Tiene su propia firma, que no es la del informe de la visita: lo puede firmar otra persona, otro día, o no firmarse. Emitir una revisión nueva del informe no la toca, y firmar la validación no pone tinta en el informe. Se hace desde <span class="btn">Revisa y firma</span> (véase <a href="#revisions">revisiones y firma</a>).</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="despeses">12. Gastos</h2>
+<p>Los tiques y las facturas de los gastos de cada visita: los fotografías el mismo día (el papel térmico se borra) y quedan la imagen y los datos para rellenar la hoja de gastos de la empresa. <strong>No sustituyen a los tiques</strong>: el papel hay que guardarlo igualmente.</p>
+<div class="warn"><p>Los gastos son un <strong>módulo de la licencia</strong>: si la tuya no lo incluye, no salen. Si lo incluye, se activan en cada aparato con Menú › <span class="btn">Gastos</span>. Si los escondes, los gastos que ya hay no se borran.</p></div>
+<ul>
+  <li><strong>Dónde está:</strong> <span class="btn">⋮</span> › <span class="btn">Gastos</span>. En Inicio, «Gastos por revisar» dice cuántos tienes pendientes.</li>
+  <li><span class="btn">📷 Fotografía el tique</span> (en el móvil y la tableta) abre la cámara. <span class="btn">＋ Imagen o PDF</span> coge una foto que ya tienes o un PDF, por ejemplo la factura del hotel o del vuelo que te llega por correo.</li>
+  <li>Con un solo tique, se abre enseguida para revisarlo. Si eliges varios de golpe, van a la lista y los abres de uno en uno.</li>
+</ul>
+<h3>La app lee el tique</h3>
+<p>Cada tique nuevo lo lee Gemini, con la misma clave que el corrector (Menú › <span class="btn">Clave de Gemini</span>): fecha, hora, establecimiento, razón social, NIF o RFC, dirección, número de tique, concepto, categoría, importes, moneda y las cifras de la tarjeta. Mientras lee, en la lista sale <strong>LEYENDO…</strong>. Sin conexión o sin clave, el tique espera y se lee solo más tarde.</p>
+<ul>
+  <li>Lo que lee queda <strong>POR REVISAR</strong>. Los campos de los que no está seguro salen en <strong>naranja</strong>. Revísalos y pulsa <span class="btn">✓ Guarda</span>.</li>
+  <li>La fecha es la que hay impresa, no la de la foto: un tique antiguo fotografiado hoy conserva su fecha.</li>
+  <li><strong>Las cantidades salen del comprobante de la tarjeta</strong>: el total es lo que se cobró, y es lo que va a la hoja de gastos. La propina no se separa.</li>
+  <li>Del recibo, la app guarda todo lo que añade: razón social, NIF o RFC, dirección, número de tique o folio, el desglose del IVA, el <strong>concepto</strong> (qué se compró) y <strong>Otros datos del recibo</strong> (comensales, noches, matrícula, vuelo…).</li>
+  <li>Un símbolo «$» no quiere decir por fuerza dólares: la moneda sale del país del tique (en México, pesos).</li>
+  <li><span class="btn">✨ Vuelve a leer</span> lo vuelve a leer. Lo que has cambiado a mano se queda como está, a no ser que le digas que también lo vuelva a leer.</li>
+</ul>
+<h3>El tique y el comprobante de la tarjeta</h3>
+<p><strong>Cada gasto lleva como mínimo dos documentos</strong>: el recibo del gasto (con el nombre, el RFC o NIF y lo que se ha comprado) y el comprobante de la tarjeta (con el importe cobrado y las cifras de la tarjeta). Si se paga en efectivo, basta con el recibo.</p>
+<ul>
+  <li>Mientras falte uno, el gasto sale en la lista con <strong>FALTA COMPROBANTE</strong>, <strong>FALTA RECIBO</strong> o, antes de que Gemini lo haya leído, <strong>FALTA UN DOCUMENTO</strong>. Dentro, un recuadro rojo dice qué falta y tiene los botones para fotografiarlo o añadirlo.</li>
+  <li>Si lo guardas con un documento que falta (por ejemplo, porque lo has perdido), la app te lo pregunta antes.</li>
+</ul>
+<ul>
+  <li>Cuando la app encuentra un tique y un comprobante del mismo día, a pocos minutos el uno del otro y con un importe que encaja, arriba de la lista propone <span class="btn">Únelos</span>. El gasto que resulta tiene las dos fotos, las cantidades y la tarjeta del comprobante, y el resto de datos del recibo.</li>
+  <li>Si has fotografiado el mismo papel dos veces, propone <span class="btn">Quita la repetida</span>.</li>
+  <li><span class="btn">No lo son</span> / <span class="btn">No lo es</span>: no lo vuelve a proponer para esos dos.</li>
+  <li>Dentro de un gasto también puedes añadir otro tique (<span class="btn">📷 Otro tique</span> o <span class="btn">＋ Tique (imagen o PDF)</span>). Se vuelve a leer con todos los tiques juntos. Las miniaturas de arriba cambian de foto. Siempre salen en este orden: <strong>primero el comprobante de la tarjeta</strong>, que también es la miniatura de la lista, <strong>después el recibo</strong>, y al final el resto y las fotos de documentación. <span class="btn">✕ Quita esta foto</span> quita una.</li>
+</ul>
+<h3>Fotos de documentación</h3>
+<p>Para documentar un gasto con otras fotos (la comida, la habitación, el cartel del aparcamiento, el material comprado…), ábrelo y pulsa <span class="btn">📎 Fotos de documentación</span>. En el móvil puedes hacerlas con la cámara o elegirlas de la galería, y puedes añadir varias de golpe.</p>
+<ul>
+  <li>Se guardan con el gasto y se suben a la carpeta <code>tiquets/</code> de Drive con el nombre «Documentació…».</li>
+  <li><strong>Gemini no las lee</strong>: añadirlas no cambia ningún dato del gasto, aunque ya se haya leído.</li>
+  <li>En las miniaturas llevan un <strong>📎</strong>.</li>
+  <li>Si has añadido una con el botón equivocado, <span class="btn">📎 Pásala a documentación</span> o <span class="btn">🧾 Es un tique: léela</span> la cambian de grupo. Pasarla a tique hace que se lea con los demás.</li>
+</ul>
+<h3>Revisar un tique</h3>
+<ul>
+  <li><span class="btn">⟲ Gira</span> y <span class="btn">Gira ⟳</span> giran la imagen. <span class="btn">✂ Recorta</span> pone un recuadro con cuatro esquinas: arrástralas hasta dejar solo el tique y pulsa <span class="btn">✓ Aplica el recorte</span>. Toca la imagen para verla a tamaño completo. Un PDF no se gira ni se recorta: <span class="btn">↗ Abre el PDF</span> lo abre entero. Gemini lee el PDF entero, todas las páginas, porque a menudo el total de una factura de hotel o de vuelo está en la última.</li>
+  <li>Los datos se pueden corregir o escribir a mano: fecha, hora, categoría, NIF / VAT / RFC, establecimiento, razón social, dirección, número de tique, base, IVA, total, moneda, <strong>Pagado con</strong>, concepto, otros datos y notas.</li>
+  <li><strong>La fecha</strong> es la del tique. Si no se ha podido leer, la app pone el día de la foto; la de un PDF, la tienes que poner tú.</li>
+  <li><strong>La moneda</strong> es la que dice el tique; la app no convierte nada. Un tique nuevo empieza con la última moneda que has usado.</li>
+  <li><span class="btn">✓ Guarda</span> lo marca como revisado. Los que todavía no lo están salen en la lista con <strong>POR REVISAR</strong>.</li>
+  <li><span class="btn">🗑 Elimina</span> quita el gasto; si el tique ya estaba en Drive, va a la papelera de Drive.</li>
+</ul>
+<h3>Aviso de tarjeta</h3>
+<p><strong>TARJETA DIFERENTE</strong>: el gasto dice «Tarjeta de empresa», pero las cifras del tique no son las de la tarjeta de empresa. Comprueba «Pagado con». Es solo un aviso: el gasto se puede guardar igualmente. En la ficha se actualiza mientras corriges las cifras o «Pagado con».</p>
+<p>Los gastos son de la visita (el proyecto) donde los añades. La app no mira el calendario ni los fichajes para decidirlo.</p>
+<h3>Tarjeta de empresa o personal</h3>
+<p>Debajo de la lista, escribe las 4 últimas cifras de la <strong>tarjeta de empresa</strong>. Se guardan solo en ese aparato. Después, en cada tique, si escribes las cifras de la tarjeta que salen en él en <strong>Tarjeta acabada en</strong>, la app elige sola <strong>Pagado con</strong>: tarjeta de empresa si coinciden, tarjeta personal si no. Cuando Gemini lee las cifras del comprobante, hace lo mismo. Lo que elijas tú a mano no lo cambia.</p>
+<p>Arriba de la lista está el <strong>resumen</strong>, con una columna por moneda:</p>
+<ul>
+  <li><strong>Por categoría</strong>: cuánto se ha gastado en comidas, hotel, taxi…, y entre paréntesis cuántos gastos hay de cada una.</li>
+  <li><strong>Total</strong> de la visita.</li>
+  <li><strong>Por forma de pago</strong>: tarjeta de empresa, tarjeta personal y efectivo. Las dos últimas salen como <strong>a devolver</strong>.</li>
+</ul>
+<h3>El Excel de los gastos</h3>
+<p><span class="btn">📊 Excel</span>, debajo de la lista, hace un Excel de los gastos de la visita, «P-2026-171 despeses.xlsx». Se guarda en la carpeta del proyecto en Drive, como los informes; sin conexión, espera en el aparato y se sube solo. También va dentro del ZIP del proyecto, con los tiques. Por dentro va en el idioma de la app (los encabezados, las categorías y las dos hojas, «Gastos» y «Resumen»); el nombre del archivo es el mismo en los tres idiomas, porque los aparatos de una empresa comparten la carpeta de Drive.</p>
+<ul>
+  <li>Hoja <strong>Despeses</strong>: una fila por gasto, con todos los datos (número, fecha, hora, categoría, establecimiento, razón social, NIF, dirección, número de tique, concepto, base, IVA, total, moneda, pagado con, tarjeta, otros datos, notas, los nombres de los documentos y si está revisado). Las fechas y los importes son fechas y números de Excel: se pueden ordenar y sumar.</li>
+  <li>Hoja <strong>Resum</strong>: el mismo resumen de la pantalla, por categoría, total y forma de pago, con una columna por moneda.</li>
+</ul>
+<p>Este Excel es el índice numerado de los gastos: una fila por tique. Lo que se entrega a la empresa es su propia hoja, que viene ahora.</p>
+<h3>La hoja de gastos de la empresa</h3>
+<p><span class="btn">📄 Hoja de la empresa</span>, al lado de <span class="btn">📊 Excel</span>, rellena <strong>la hoja de gastos de tu empresa</strong> con los gastos de la visita y la guarda en la carpeta del proyecto. La primera vez te pide la hoja vacía, en <code>.xlsx</code>, tal como te la dieron: se elige una vez en cada aparato y se queda (debajo de la lista dice cuál es, con <span class="btn">Cámbiala</span> y <span class="btn">Quítala</span>). Si el administrador la ha repartido con la configuración de la empresa, ya la tienes y no se puede cambiar desde un aparato de técnico.</p>
+<ul>
+  <li>La hoja se rellena <strong>sobre el archivo de la empresa</strong>, sin rehacerlo: el logotipo, los formatos y las fórmulas se quedan como estaban.</li>
+  <li>Van <strong>todos</strong> los gastos de la visita, los haya pagado quien los haya pagado, una fila por día.</li>
+  <li>Las <strong>comidas</strong> van a desayuno, comida o cena según la hora del tique; en la ficha del gasto lo puedes cambiar.</li>
+  <li><strong>Un archivo por moneda</strong>, y un segundo archivo si la visita pasa de los días que caben en una hoja.</li>
+  <li>A quién se imputa cada gasto se deja en blanco: lo marcas tú a mano.</li>
+</ul>
+<h3>Si la app se cierra mientras añades un tique</h3>
+<p>Si la app se cierra justo mientras prepara la foto de un tique (una llamada, la batería), la próxima vez que la abras ese gasto a medio hacer se borra solo, porque no tiene nada. Vuelve a fotografiar el tique. Si ya habías escrito algún dato, el gasto se queda y sale con <strong>FALTA UN DOCUMENTO</strong>.</p>
+<p>La app no convierte monedas: si la visita tiene gastos en euros y en pesos, cada moneda tiene su columna y su suma. Los gastos que todavía no tienen importe no cuentan, y el resumen dice cuántos hay.</p>
+<h3>Los nombres de los archivos</h3>
+<p>Cada gasto tiene un número dentro de la visita: el primero que guardas es el <strong>(1)</strong>, el siguiente el <strong>(2)</strong>, y así sucesivamente. El número sale en la lista y en el título de la ficha, y ya no cambia. Si borras un gasto, su número no se vuelve a usar.</p>
+<p>Todos los archivos de un gasto llevan el número de proyecto, la categoría, el número del gasto y qué papel son:</p>
+<pre style="background:var(--bg2);border:1px solid var(--br);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;color:var(--tx)">P-2026-171 Àpat (1) comprovant.jpg
+P-2026-171 Àpat (1) rebut.jpg
+P-2026-171 Àpat (1) documentació 1.jpg
+P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
+<p>Los nombres se ponen cada vez que guardas el gasto, de manera que si cambias su categoría, los archivos también cambian de nombre. En Drive se cambian enseguida, o en la sincronización siguiente si no hay conexión. Si la visita no tiene número de proyecto, va el nombre del cliente.</p>
+<h3>Dónde se guardan</h3>
+<p><strong>Las fotos enteras no viajan con los datos.</strong> La visita solo lleva una miniatura de cada tique, para que la sincronización sea rápida aunque haya muchos gastos. La foto entera se queda en el aparato donde la has hecho y en la carpeta <code>tiquets/</code> de Drive. En otro aparato, la ficha muestra primero la miniatura y, en un momento, la foto entera, que baja de Drive. Mientras un tique no se ha subido, desde otro aparato solo se ve su miniatura, y no se puede leer, girar ni recortar hasta que se suba.</p>
+<p><strong>Dos aparatos a la vez.</strong> Si fotografías un tique en el móvil mientras revisas otro en el ordenador, al sincronizar se conservan los dos. Cada gasto se combina por separado: el cambio más reciente de cada uno se queda, y un gasto borrado en un aparato no vuelve desde el otro. Si los dos aparatos habían dado el mismo número a gastos distintos, el que lo recibió más tarde pasa al número siguiente y sus archivos cambian de nombre.</p>
+<p>Los gastos van con la visita: se sincronizan entre los aparatos y van a Drive dentro de los datos de la visita. Cada tique se sube a la carpeta <code>tiquets/</code> de la visita, y el ZIP del proyecto lleva esta carpeta entera: los comprobantes, los recibos, los PDF y las fotos de documentación, con su nombre. Si un tique todavía no está en Drive, el ZIP lo coge del aparato. Sin conexión o sin haber entrado en Google, se queda en el aparato (<strong>⏳</strong>) y se sube solo cuando se puede; el Menú dice cuántos tiques hay en cola. Añadir o cambiar un gasto no hace que el informe de servicio se vea como modificado: los gastos no salen en él.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="historial">13. Historial de la máquina</h2>
+<p>Es donde se ven <strong>todas las incidencias de la máquina</strong>, de todas las visitas. Se llega desde la visita, con la pestaña <strong>Historial</strong> de la ficha o con <span class="btn">⋮</span> › <span class="btn">Historial de la máquina</span>, y desde la página <strong>Máquinas</strong>, siempre que la visita tenga puesto el nombre de la máquina, aunque sea la primera. En <strong>Inicio</strong>, «Qué queda abierto» da el avance: los problemas y avisos que todavía no se han resuelto, con cuánto hace que están abiertos. Con licencia de técnico están los de tus visitas y los de las máquinas donde tienes una visita, aunque los haya escrito un compañero o sean de una visita archivada; los de otras máquinas no salen, y la página Máquinas tampoco las enseña. Con la de administrador están todos, con el nombre del técnico en cada uno. El historial tiene:</p>
+<ul>
+  <li><strong>El resumen de arriba</strong>: cuántas visitas ha habido, cuántas incidencias quedan abiertas, cuántas se han resuelto y cuántos recambios urgentes faltan por cambiar.</li>
+  <li><strong>⚠ Qué queda abierto</strong>: los problemas y avisos de todas las visitas (también la actual) que todavía no se han resuelto, del más antiguo al más nuevo, con la fecha, el proyecto y cuánto hace que están abiertos. Si hace más de tres meses, sale en rojo.</li>
+  <li><strong>Visitas</strong>: una línea de tiempo, de la más nueva a la más antigua. El punto de la visita actual va destacado; el de las demás es naranja si todavía tienen algo abierto y gris si no. Cada ficha tiene las fechas, el tipo, el proyecto y la revisión y, debajo, las incidencias de esa visita con su estado: <span class="sev-ok">✓ Resuelto</span>, <span class="sev-ok">✓ Cerrado el…</span> (con el proyecto de la visita que lo cerró) o <span class="sev-w">⚠ Pendiente</span>. También salen los problemas de visitas anteriores que se cerraron en ella. Una visita sin incidencias dice «✓ todo OK». Tocar una ficha abre esa visita.</li>
+  <li><strong>Recambios montados</strong>: todos los recambios cambiados en la máquina, del más reciente al más antiguo. Los recomendados no salen. Tampoco los de cotización ni los informativos: el historial recoge lo que se ha cambiado y lo que se ha recomendado, y esos dos no son ni una cosa ni la otra.</li>
+  <li><strong>Recambios recomendados</strong>: lo que se ha recomendado en cualquier visita, primero los urgentes pendientes y después los preventivos. Cuando en una visita posterior cambias esa referencia, sale con ✓ y «cambiado el…». El número del título dice cuántos quedan pendientes sobre el total.</li>
+</ul>
+<p>Los textos salen enteros, nunca cortados. El título usa el nombre de la máquina y del cliente tal como los escribiste la última vez.</p>
+<p>Las <a href="#registre">entradas internas</a> <strong>sí</strong> salen en el historial: el historial es para ti, no para el cliente, y es justamente el lugar donde la próxima visita tiene que encontrarlas.</p>
+<h3>Las visitas archivadas siguen ahí</h3>
+<p>No hace falta volver a importar los informes antiguos. Cada visita deja un registro pequeño en el historial: los datos de la visita, los problemas y avisos con cómo quedaron, los recambios y los contadores. No van fotos ni vídeos. Cuando la archivas y la borras de la app, el registro se queda, y la visita sale en el historial con <strong>🗄 archivada</strong>. Tocarla abre su ZIP en Drive. Sus problemas abiertos se pueden cerrar desde una visita nueva, y el informe muestra su texto como siempre.</p>
+<p>Si borras una visita que <em>no</em> se ha archivado (una de prueba, por ejemplo), también desaparece del historial.</p>
+<p><strong>Quitar una máquina del historial.</strong> Una visita archivada no se puede borrar como las demás, porque ya no está en la app. Si en el historial hay máquinas que no tienen que estar —visitas importadas de otra empresa, pruebas—, el administrador abre el historial de esa máquina y pulsa <span class="btn">🗑 Elimina del historial</span>: las visitas archivadas de esa máquina desaparecen del historial, de Máquinas y de «Qué queda abierto» en todos los aparatos. No hay ningún botón para deshacerlo. Las visitas que todavía están en la app no se tocan (se borran desde Visitas), y los ZIP de la carpeta de archivo tampoco: si no los quieres, bórralos en Drive.</p>
+<p>Las visitas que ya estaban en la carpeta de archivo antes de esta versión se añaden solas la primera vez que abres la app con conexión. La app lee solo los datos de dentro de cada ZIP, sin bajar las fotos ni los vídeos. Para volver a hacerlo: Menú › <span class="btn">Carpetas</span> › <span class="btn">↻ Reconstruye el historial desde el archivo</span>.</p>
+
+<h3>Contadores de la máquina</h3>
+<p><span class="btn">⋮</span> › <span class="btn">Contadores de la máquina</span> (o <span class="btn">Contadores</span>, en la pestaña Equipo de la ficha) apunta las <strong>horas de máquina</strong> y el <strong>producto total</strong> que marcan los contadores, a la <strong>llegada</strong> y a la <strong>salida</strong>. La fecha y la hora de cada lectura salen propuestas como en la hoja de horas: la llegada con el inicio de la intervención y la salida con la última entrada; las puedes cambiar, o volver a ellas con <span class="btn">Inicio</span> / <span class="btn">Final</span>, o poner el momento actual con <span class="btn">Ahora</span>. Una fecha que ya tenías guardada se queda. Cada lectura puede llevar una <strong>foto de la pantalla</strong> del contador, hecha en el momento o elegida de la galería.</p>
+<p>Con la lectura de la visita anterior de la misma máquina (también si está archivada), la app calcula al momento cuánto ha trabajado entremedio: horas y unidades, en cuántos días, las horas por día y el ritmo de producción por hora de máquina, en unidades/h o en unidades/min según elijas en «Ritmo de producción en». También calcula lo que se ha hecho durante la visita. Si un contador ha bajado, avisa de que quizá se ha cambiado o reiniciado.</p>
+<p>En el historial, cada visita muestra sus lecturas y, debajo, lo que ha trabajado la máquina desde la visita anterior. En el informe (PDF, Word y HTML) sale el apartado «Contadores de la máquina», y en el Excel, en la hoja de la sesión.</p>
+
+<h3>Imprimirlo o enviarlo</h3>
+<p><span class="btn">🖨 Imprime</span> abre el diálogo de impresión del navegador. Desde allí lo puedes imprimir o <strong>guardar como PDF</strong> para enviarlo. Sale sobre fondo blanco, con la fecha de impresión y el nombre del técnico.</p>
+<p>Se imprime en <strong>el idioma del informe de la visita abierta</strong>, y el botón dice cuál es cuando no es catalán («🖨 Imprime · English»). Las incidencias de todas las visitas se traducen con la misma memoria de traducciones que los informes. En papel, la lista de pendientes incluye también la visita abierta.</p>
+<p><strong>Dentro del ZIP del proyecto.</strong> En la lista del ZIP está <span class="btn">📜 Historial de la máquina (HTML)</span>, sin marcar la primera vez. Si lo marcas, el ZIP lleva el historial como una página HTML (<code>historial_de_la_maquina_&lt;màquina&gt;_&lt;client&gt;.html</code>), igual que el que se imprime: en el idioma del informe, sobre fondo blanco, con la fecha y el nombre del técnico. Se abre con cualquier navegador y se puede imprimir o guardar como PDF. Si un texto no se puede traducir (sin clave de Gemini o sin conexión), sale tal como lo escribiste. Cuando archivas visitas, el historial no se pone.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="tancar">14. Cerrar, reabrir y borrar</h2>
+<ul>
+  <li><span class="btn">⋮</span> › <span class="btn">Cierra la visita</span> abre el <strong>Resumen de la visita</strong>: qué lleva (las incidencias y cuántas quedan pendientes, las pruebas, los recambios, las fotos, los contadores, la hoja de horas, las notas internas que quedan fuera) y si el cliente ha firmado, con el enlace para revisar el informe tal como lo recibirá. <span class="btn">Cerrar visita</span> la cierra: ya no se pueden añadir ni editar entradas. Se puede exportar igual.</li>
+  <li><span class="btn">⋮</span> › <span class="btn">Reabre la visita</span>: la vuelve a abrir.</li>
+  <li><strong>Borrar</strong>: la <span class="btn">✕</span> de la visita en la lista, o <span class="btn">⋮</span> › <span class="btn">Elimina la visita</span>. La ventana dice si hay un ZIP del proyecto hecho después del último cambio. Si no lo hay, ofrece <span class="btn">Primero exporta el ZIP</span>. Con licencia de técnico no se puede borrar la visita de un compañero.</li>
+</ul>
+<p>Al borrar una visita, su carpeta de Drive va a la papelera de Drive, de donde se puede recuperar durante 30 días. Si otra visita usa la misma carpeta, no se envía.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h3>Empezar de cero</h3>
+<p>Para cuando se ha probado la app con visitas inventadas y se quiere empezar a trabajar de verdad sin que se mezclen con las reales. Solo con licencia de administrador: Menú › <span class="btn">Empieza de cero</span>. Hay que haber entrado con Google y tener conexión.</p>
+<p>La ventana dice cuántas visitas borrará y pide escribir una palabra para confirmarlo; entonces <span class="btn">Bórralo todo</span> quita <strong>todas las visitas de la cuenta y todo el historial de las máquinas</strong>, de este aparato, de Drive y de todos los demás aparatos, que las quitan la primera vez que sincronizan. Las carpetas de las visitas van a la papelera de Drive, de donde se pueden recuperar durante 30 días; desde la app no se puede deshacer.</p>
+<p>No toca la licencia, la configuración de la empresa, la lista de usuarios, los manuales de recambios ni los ZIP de la carpeta de archivo. Después, abre la app con conexión en cada uno de los demás aparatos para que también queden limpios. Como con cualquier borrado, una visita que se haya modificado en otro aparato después de ese momento vuelve: si reaparece alguna, bórrala a mano.</p>
+
+<h2 id="arxiu">15. Archivar y volver a cargar</h2>
+<p>El <strong>ZIP del proyecto</strong> es la copia completa de una visita. Con él, una visita borrada se puede volver a cargar entera, con fotos y vídeos, en esta cuenta o en otra.</p>
+
+<h3>Archivar varias visitas de golpe</h3>
+<p>En el ordenador, <strong>Archivo</strong>, en la barra de la izquierda; en el móvil, Menú › <span class="btn">Archiva visitas…</span>. Archivar es trabajo del administrador: con licencia de técnico no sale.</p>
+<ol>
+  <li>Salen todas las visitas, de la más antigua a la más nueva, con el proyecto, las fechas, la revisión, si está abierta o cerrada, y si ya tiene el ZIP al día.</li>
+  <li>Marca las acabadas (o <span class="btn">Todas</span> / <span class="btn">Ninguno</span>).</li>
+  <li>Deja marcado <strong>«Bórralas de la aplicación una vez archivadas»</strong> para quitarlas de la app, o desmárcalo para hacer solo los ZIP.</li>
+  <li><span class="btn">🗄 Archiva y borra N sesiones</span>.</li>
+</ol>
+<p>Cada visita se guarda como su ZIP del proyecto, en el idioma de su informe. <strong>Solo se borra una visita si su ZIP ha salido bien.</strong> Si una visita ha cambiado desde la última revisión, pregunta por la revisión como cuando la exportas sola. Al final sale un resumen con el cliente y el proyecto de cada una.</p>
+<p>Los ZIP van adonde dice Menú › <a href="#ordinador">Carpetas</a>: por defecto, a la carpeta de archivo de tu <strong>Google Drive</strong>; o, si lo eliges, a una carpeta del ordenador.</p>
+<p><strong>Sin conexión</strong>, el ZIP del proyecto se hace igualmente con lo que hay en el aparato: los informes, los datos de la visita, las fotos y las notas de voz, y los vídeos y tiques que todavía están en cola. No entra lo que solo está en Drive (los vídeos ya subidos, las revisiones anteriores, el manual): el aviso del final te lo dice, archivo por archivo. Se descarga en el aparato (o va a la carpeta del ordenador, si la has elegido) y <strong>no cuenta como copia completa</strong>: vuelve a hacerlo con conexión antes de borrar la visita.</p>
+<div class="warn"><p><strong>Una visita solo se borra si la app ha visto llegar su ZIP entero</strong> a Drive o a la carpeta del ordenador. Si el ZIP va a Descargas (sin haber entrado con Google, o si la subida falla), el resumen dice «Descargadas, pero NO borradas»: abre el ZIP o mira su tamaño, y después borra la visita desde <span class="btn">⋮</span>.</p></div>
+<div class="tip"><p>Volver a archivar la misma visita con la misma revisión <strong>sustituye</strong> su ZIP, no crea un <code>_2</code>. Solo se añade <code>_2</code> si el nombre coincide con el ZIP de otra visita (mismo cliente, proyecto y máquina).</p></div>
+
+<h3>Volver a cargar</h3>
+<ul>
+  <li>Menú › <span class="btn">Carpetas</span> › <span class="btn">⇩ Elige qué cargar…</span>, en cualquier aparato: lista los ZIP de la carpeta de archivo, con tamaño y fecha. No hay ninguno marcado por defecto; marca los que quieras y <span class="btn">⬇ Carga N</span>. En Drive solo salen los ZIP que ha guardado la app; los de antes, con <span class="btn">＋ Otros ZIP de Drive…</span>, que abre el selector de Google.</li>
+  <li>Menú › <span class="btn">Importa JSON o ZIP</span>: elige uno o varios ZIP o JSON a la vez desde el selector de archivos del aparato. En el móvil y en la tableta, en el selector, abre el menú ☰ y elige <strong>Drive</strong>, y mantén pulsado el primer archivo para marcar más.</li>
+</ul>
+<p>Las visitas que ya están se saltan solas, o sea que no pasa nada si marcas alguna repetida. Las fotos y los vídeos del ZIP se vuelven a subir a Drive. Hay que tener la sesión de Google iniciada; si no, los vídeos no se recuperan.</p>
+<p><strong>Importar sin conexión, o sin haber entrado en Google.</strong> La visita se importa igualmente, y las fotos, vídeos y notas de voz que lleva el ZIP se guardan en el aparato y quedan en cola con <strong>⏳</strong>: suben solos a la carpeta de la visita cuando vuelve la conexión. El aviso del final dice cuántos hay en cola. No hace falta volver a importar el ZIP.</p>
+<p>Si el ZIP no lleva algún vídeo, la app lo busca en tu Drive, <strong>también en la papelera</strong>, y si lo encuentra lo vuelve a subir a la carpeta de la visita. Si una visita importada tiene vídeos que no se pueden reproducir («Este vídeo no está en Drive…»), vuelve a importar el mismo ZIP: la visita no se duplica, solo se buscan de nuevo los vídeos que faltan.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="ordinador">16. Carpetas</h2>
+<p>Menú › <span class="btn">Carpetas</span>. Hay dos cosas:</p>
+<h3>Dónde se guarda el ZIP del proyecto</h3>
+<ul>
+  <li><strong>Google Drive</strong> (por defecto): el ZIP se sube directamente al Drive de la cuenta con la que has entrado, en cualquier aparato. Si entras con otra cuenta, va al Drive de esa cuenta. La primera vez te pide que señales la carpeta con el selector de Google (por ejemplo <code>Field Service Log › Arxiu</code>), o puedes crear una nueva con <span class="btn">＋ Crea una</span>. La app comprueba que el ZIP ha llegado entero; si no, lo descarga para que no se pierda.</li>
+  <li><strong>Una carpeta de este ordenador</strong> (solo Chrome y Edge de ordenador): por si lo tienes que guardar en otro sitio. <span class="btn">🗄 Elige la carpeta…</span> la elige, y <span class="btn">✕ Olvídala</span> vuelve a Drive.</li>
+</ul>
+<p><span class="btn">↻ Reconstruye el historial desde el archivo</span> vuelve a leer los ZIP de la carpeta de archivo (de Drive y, en el ordenador, de la carpeta local) y añade al historial las visitas que falten. Véase <a href="#historial">historial</a>.</p>
+<h3>Carpeta del proyecto (fotos, en el ordenador)</h3>
+<p>Solo en Chrome y Edge de ordenador, con Drive para ordenadores. Elige <code>G:\My Drive\Field Service Log\Outputs</code> y el diálogo de añadir fotos se abrirá directamente en la carpeta de la visita. La letra de la unidad puede ser otra, y «My Drive» puede llamarse «Mi unidad». Elige <strong>Outputs</strong> y no la carpeta de una visita.</p>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="drive">17. Drive y sincronización</h2>
+<p>Arriba, el indicador de <strong>Drive</strong> dice si estás al día («Drive · al día») o trabajas solo en este aparato («Sin Drive»). La app sincroniza sola cada 30 segundos, y al volver a la app después de tenerla cerrada o en segundo plano.</p>
+<p>La sincronización automática <strong>no mueve la pantalla</strong>: no muestra ninguna barra mientras trabaja, y si de Drive no llega nada nuevo, la pantalla no se toca. Si llegan cambios, el registro se queda a la misma altura donde lo tenías (o al final, si ya estabas allí). Los avisos de las tareas que tú pones en marcha (archivar, importar…) salen en una etiqueta flotante arriba que no empuja nada y que deja pasar los toques.</p>
+<ul>
+  <li>Tocar el indicador de Drive, o <span class="btn">⋮</span> › <span class="btn">Sincroniza ahora</span>: sincroniza ahora.</li>
+  <li><span class="btn">⋮</span> › <span class="btn">Guarda en Drive</span> (en la visita): vuelve a crear las carpetas de Drive de esta visita y sube las fotos que falten. También vuelve a poner archivos que se hayan movido de ubicación.</li>
+  <li>Menú › <span class="btn">Sincroniza</span>: lo mismo para todas las visitas.</li>
+  <li>Menú › <span class="btn">Sal de Google</span>, abajo del todo: cierra la sesión de Google; los datos del dispositivo se conservan.</li>
+</ul>
+<h3>Cómo queda Drive</h3>
+<pre style="background:var(--bg2);border:1px solid var(--br);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;color:var(--tx)">Field Service Log/
+  field_service_log_data.json      ← los datos de todas las visitas
+  field_service_log_history.json   ← el historial de las máquinas (también las visitas archivadas)
+  field_service_log_empresa.json   ← la configuración de la empresa
+  field_service_log_usuaris.json   ← la lista de usuarios
+  Manuals/                         ← los manuales de recambios
+  Outputs/
+    CLIENTE_PROYECTO_MÁQUINA/      ← una carpeta por visita
+      photos/  videos/  audio/  tiquets/
+      informe_…_rev01_es.pdf …     ← los informes de cada revisión
+  Arxiu/                           ← los ZIP del proyecto (vía Drive para escritorio)</pre>
+<p>Cada visita tiene su propia carpeta. Si dos visitas tienen el mismo cliente, proyecto y máquina, la segunda se llama <code>…_2</code>.</p>
+<h3>La carpeta Outputs manda</h3>
+<p>Cada vez que la app sincroniza, mira qué carpetas hay en <code>Outputs</code>:</p>
+<ul>
+  <li><strong>Si borras una visita en un aparato</strong>, su carpeta va a la papelera de Drive, y la visita desaparece también de los demás aparatos en la próxima sincronización (medio minuto, o al abrir la app).</li>
+  <li><strong>Si restauras una carpeta de la papelera de Drive</strong>, la visita vuelve a aparecer, con los datos de la última vez que se pulsó <span class="btn">Guarda en Drive</span> en aquella visita.</li>
+  <li>Una visita borrada sin conexión no vuelve a salir: cuando vuelve a haber conexión, se envía su carpeta a la papelera.</li>
+  <li>Las visitas que todavía no tienen carpeta (hechas sin conexión o sin haber entrado con Google) no se tocan.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="equip">18. Trabajar en equipo: roles, usuarios y encargos</h2>
+<p>Una empresa trabaja con <strong>una sola cuenta de Google</strong>: todos los aparatos entran con la misma cuenta y comparten las visitas. Quién es quién lo dicen dos cosas de cada aparato: la <strong>licencia</strong>, que lleva el rol, y el <strong>nombre</strong> que tiene puesto en Menú › <span class="btn">Técnico de este aparato</span>, que debe ser el mismo que sale en las visitas.</p>
+<h3>Administrador y técnico</h3>
+<div class="scroll"><table>
+  <tr><th></th><th>Técnico</th><th>Administrador</th></tr>
+  <tr><td>Qué visitas ve</td><td>Las que llevan su nombre</td><td>Todas, con el nombre del técnico en cada fila</td></tr>
+  <tr><td>«Qué queda abierto», en Inicio</td><td>Lo de sus visitas y lo de las máquinas donde tiene una visita</td><td>Lo de todas, con el nombre del técnico</td></tr>
+  <tr><td>La página Máquinas</td><td>Las máquinas donde tiene una visita</td><td>Todas</td></tr>
+  <tr><td>Cerrar un punto desde la oficina</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Quitar una máquina del historial</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Manuales de recambios</td><td>Usa los vinculados a la visita; solo puede vincularle el de su número de máquina</td><td>Los añade, los archiva y los vincula</td></tr>
+  <tr><td>Archivar visitas</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Borrar una visita</td><td>Solo las suyas</td><td>Cualquiera</td></tr>
+  <tr><td>Usuarios, encargos y configuración de la empresa</td><td>Solo ve la configuración guardada</td><td>Sí</td></tr>
+</table></div>
+<p><strong>Una visita sin técnico es una visita sin asignar</strong>: la ve el administrador, que tiene en las listas la marca «Sin técnico» para encontrarla, y ningún técnico hasta que alguien le pone el nombre. La única excepción es el aparato donde se ha creado, que la sigue viendo.</p>
+<p>Una licencia sin rol cuenta como la de un administrador. Un aparato de técnico sin nombre puesto ve todas las visitas.</p>
+<div class="warn"><p><strong>Es orden, no un candado.</strong> Todos los aparatos bajan todas las visitas de la cuenta, y el historial de una máquina donde el técnico tiene una visita enseña las de todos. El rol decide qué se ve en las listas y qué se puede hacer desde cada aparato; no esconde nada a quien tiene la contraseña de la cuenta.</p></div>
+<h3 id="cfg-empresa">La configuración de la empresa</h3>
+<p>Menú › <span class="btn">Configuración de la empresa</span>, con sesión de Google. En el aparato del administrador se abre una ventana con todo lo que se reparte a todos los aparatos, para verlo y cambiarlo allí mismo:</p>
+<ul>
+  <li><strong>Clave de Gemini</strong>: se escribe en la casilla. Vacía, cada aparato usa la suya.</li>
+  <li><strong>Logo de los documentos</strong>: la imagen que sale en la cabecera de los informes, de la hoja de horas y del historial de la máquina. <span class="btn">Elígela…</span> para ponerla o cambiarla, <span class="btn">Quítala</span> para quitarla de todos los aparatos. <a href="#logo">Cómo se usa</a>.</li>
+  <li><strong>Columnas de la hoja de horas</strong>: las que salen marcadas son las de partida de cada hoja nueva. La fecha no se puede quitar.</li>
+  <li><strong>Gastos en todos los aparatos</strong>: marcado, el módulo de Gastos queda activado en todos los aparatos que lo tienen en la licencia, sin que cada técnico tenga que encender el interruptor de su Menú. En un aparato de técnico, ese interruptor desaparece. Sin marcar, cada aparato decide.</li>
+  <li><strong>Hoja vacía de la empresa</strong>, para los gastos: <span class="btn">Elígela…</span> para ponerla o cambiarla, <span class="btn">Quítala</span> para quitarla.</li>
+  <li><strong>Carpeta de archivo en Drive</strong>, donde van los ZIP del proyecto: <span class="btn">Señálala en Drive…</span> o <span class="btn">Crea una</span>.</li>
+  <li><strong>Criterios de aceptación de las pruebas de producción</strong>: OEE, disponibilidad y rendimiento mínimos y rechazo máximo, en tanto por ciento. Son los de partida de cada prueba nueva; uno que se deja en blanco no se pide.</li>
+  <li><strong>Etiquetas</strong>: la lista propia de la empresa, una por línea. En blanco, el campo «Etiqueta» propone las genéricas de la app.</li>
+  <li><strong>Licencia de los técnicos</strong>: dice cuál hay, y para cambiarla se pega la nueva.</li>
+</ul>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/configuracio-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/configuracio-clar.webp" width="780" height="3300" loading="lazy" alt="La ventana de Configuración de la empresa: la clave de Gemini, el logo de los documentos, las columnas de la hoja de horas, los gastos, la carpeta de archivo, los criterios de las pruebas, las etiquetas y la licencia de los técnicos">
+  </picture>
+  <figcaption>La <strong>Configuración de la empresa</strong>. Nada cambia hasta que se pulsa <strong>Guarda para todos los aparatos</strong>.</figcaption>
+</figure>
+<p>No cambia nada hasta que pulsas <span class="btn">Guarda para todos los aparatos</span>: entonces el aparato del administrador toma estos valores y se guardan en Drive. Cada aparato los recibe cuando sincroniza, y en un aparato de técnico ya no se pueden cambiar. Desde un aparato de técnico, la misma fila del Menú enseña qué ha guardado la empresa y cuándo.</p>
+<p><strong>La carpeta de archivo y los criterios de las pruebas.</strong> Con la carpeta de archivo guardada en la configuración, todos los aparatos guardan los ZIP del proyecto en el mismo sitio, sin que cada uno tenga que elegirla. Con los criterios guardados, cada prueba de producción nueva empieza con los umbrales de la empresa (OEE, disponibilidad, rendimiento y rechazo); en una prueba concreta se pueden cambiar igualmente, y en un aparato de técnico eso no modifica los de partida. Las dos cosas se eligen en la misma ventana de la configuración.</p>
+<p><strong>Las etiquetas de la empresa.</strong> Las seis genéricas de la app (Mecánica, Eléctrica…) son las de un técnico de maquinaria. Una empresa que trabaja de otra manera, o que quiere que todos usen las mismas palabras para que el historial de las máquinas cuadre, escribe su lista en la ventana de la configuración, una etiqueta por línea. Una vez guardada, en todos los aparatos el campo «Etiqueta» propone <strong>esta lista en lugar de las genéricas</strong>. Las etiquetas salen tal como se han escrito, en la pantalla y en los informes, en cualquier idioma de la aplicación: no se traducen. El campo sigue siendo libre, de modo que un técnico todavía puede escribir en él una etiqueta que no esté en la lista. Las entradas ya hechas no cambian: conservan la etiqueta que tenían. Si se guarda la lista en blanco, vuelven las genéricas. Las líneas repetidas se quitan solas; caben hasta 60 etiquetas de 40 letras.</p>
+<p><strong>La licencia de los técnicos se reparte sola.</strong> Una empresa tiene dos licencias: la del administrador y una para todos los técnicos. El administrador pega la de los técnicos en la ventana de la configuración (o en la de la Licencia de su aparato, donde se queda guardada para repartir y no se instala en él) y guarda la configuración. Los aparatos de los técnicos, y los que todavía no tienen ninguna licencia, la reciben al sincronizar. Cuando la empresa compra un módulo, basta con repetirlo con la licencia nueva: no hace falta tocar cada aparato.</p>
+<h3>Usuarios</h3>
+<p>Menú › <span class="btn">Usuarios</span>, solo para el administrador. No hay cuentas de usuario: <strong>cada aparato se apunta solo a la lista</strong> cuando sincroniza, con su nombre, el rol, la versión de la app y cuándo se ha visto por última vez. Las filas de un mismo nombre van juntas, con sus visitas abiertas debajo.</p>
+<figure>
+  <picture>
+    <source srcset="manual-img/es/usuaris-fosc.webp" media="(prefers-color-scheme:dark)">
+    <img src="manual-img/es/usuaris-clar.webp" width="780" height="1280" loading="lazy" alt="La ventana de Usuarios: cada persona con su rol, sus aparatos y sus visitas abiertas">
+  </picture>
+  <figcaption>La lista de <strong>Usuarios</strong>. Arriba, las plazas ocupadas; de cada persona, el rol, el aparato, cuándo se ha visto y las visitas abiertas que tiene.</figcaption>
+</figure>
+<ul>
+  <li><span class="btn">+ Añade un técnico</span> apunta el nombre de alguien que todavía no ha abierto la app, para poder encargarle visitas.</li>
+  <li><span class="btn">Quita de la lista</span> quita una fila. No borra ninguna visita ni retira ninguna licencia, y un aparato que vuelva a sincronizar vuelve a salir en ella.</li>
+  <li>Un nombre que sale en las visitas abiertas pero que no lleva ningún aparato sale con un aviso: esas visitas no las verá nadie como suyas. Comprueba que el nombre de la visita y el del aparato del técnico sean el mismo.</li>
+</ul>
+<p id="places"><strong>Las plazas de la licencia.</strong> La licencia dice para cuántas personas es, y <strong>el administrador ocupa plaza como un técnico</strong>: una licencia para 5 es la oficina y cuatro técnicos. Arriba de la ventana está el recuento, «Plazas ocupadas: 3 de 5, contando al administrador», y si hay más que plazas, un aviso, que también sale en la fila <span class="btn">Usuarios</span> del Menú. <strong>No bloquea nada</strong>: todos siguen trabajando. Se cuentan <strong>personas</strong>, no aparatos: el móvil y la tableta de un mismo nombre son una plaza. Un aparato sin nombre cuenta como una persona más; un nombre añadido a mano que todavía no ha abierto la app no ocupa plaza. Si alguien ya no usa la app, <span class="btn">Quita de la lista</span> libera su plaza; si sois más, hay que ampliar la licencia.</p>
+<h3>Encargar una visita</h3>
+<p>El administrador crea la visita y la envía a un técnico: desde la lista de usuarios, con <span class="btn">Encárgale una visita</span>, o desde <span class="btn">Nueva visita</span>, eligiendo el nombre en el campo <strong>Técnico</strong>, que ofrece los de la lista. En el apartado <strong>Encargo</strong> del formulario están las <strong>fechas previstas</strong> y las <strong>instrucciones para el técnico</strong>: el trabajo a hacer, el viaje, el hotel, a quién debe presentarse. El encargo no sale en ningún informe.</p>
+<ul>
+  <li><strong>En el móvil del técnico</strong>, la visita sale en Inicio, arriba del todo, en «Tienes una visita encargada», con la marca <strong>Nueva</strong>. Al abrirla, la tarjeta <strong>Encargo</strong> de la ficha dice quién la envía, las fechas y las instrucciones, y la marca desaparece.</li>
+  <li>Si el administrador cambia las instrucciones o las fechas, al técnico le sale <strong>Cambiada</strong>. Si le cambia el técnico, la visita pasa al otro aparato.</li>
+  <li>Mientras no se ha escrito nada en ella, la visita sale con las fechas previstas y «Por empezar».</li>
+  <li><strong>No suena nada.</strong> El técnico la ve cuando abre la app o vuelve a ella; no hay notificaciones.</li>
+</ul>
+<h3>Prepararla y enviarla más tarde</h3>
+<p>En el apartado Encargo, la casilla <strong>«Guárdala preparada»</strong> guarda la visita sin que ningún técnico la vea, con el técnico ya puesto o sin él. El administrador las tiene en Inicio, en «Preparadas, por enviar», y en las listas llevan la marca <strong>Preparada</strong>. Cuando toca, <span class="btn">Envía al técnico</span>, en la tarjeta Encargo de la visita, la hace llegar; si todavía no tiene técnico, primero lo pide.</p>
+<p>Una visita que ya existía y no se había encargado a nadie se envía igual: en su ficha, <span class="btn">Envíala a un técnico</span>. Una visita donde ya hay entradas escritas no se esconde nunca, aunque se marque como preparada.</p>
+<h3>Cerrar un punto desde la oficina</h3>
+<p>Un problema o un aviso que se ha resuelto sin volver a la máquina —el cliente confirma por teléfono que ha cambiado la pieza, se ha arreglado a distancia— lo cierra el administrador con una <strong>nota de oficina</strong>. En Inicio, en «Qué queda abierto», cada punto tiene el botón <span class="btn">✔ Ciérralo</span> (en el móvil, solo <span class="btn">✔</span>); también está en el historial de la máquina, arriba del todo, en «Desde la oficina», que los tiene todos.</p>
+<ul>
+  <li>Escribes <strong>cómo ha quedado</strong>, la fecha y quién lo cierra.</li>
+  <li><strong>El informe que se entregó no se toca</strong>: no pide ninguna revisión nueva ni ninguna firma, y vale igual para una visita abierta, cerrada o archivada.</li>
+  <li>El punto deja de salir como abierto en todos los aparatos, y en el historial de la máquina dice «Cerrado el… · desde la oficina», con el nombre y la nota. En la pestaña Incidencias de la visita sale como «Cerrada desde la oficina».</li>
+  <li><span class="btn">Deshaz</span>, en el historial de la máquina, vuelve a abrir el punto.</li>
+</ul>
+<p>Para enviar al cliente un informe corregido, el camino es el otro: reabrir la visita, añadir cómo ha quedado y emitir la revisión nueva.</p>
+<h3>Dos personas en la misma visita</h3>
+<p>Si dos aparatos escriben en la misma visita, al sincronizar <strong>se conservan las entradas de los dos</strong>, y de cada dato de la visita se queda el cambio más reciente. Dentro de una misma entrada, o de un mismo campo, gana entero el último que lo ha tocado. Si llega contenido de otro aparato después de haber emitido una revisión, la próxima exportación pide revisión nueva, como con cualquier otro cambio.</p>
+<h3>Pasar la empresa a otra cuenta de Google</h3>
+<p>Menú › <span class="btn">Cambia la cuenta de Google</span>, solo para el administrador. Escribes la cuenta nueva y el aparato se pasa a ella enseguida; a todos los demás les sale una barra roja con el botón para dar el mismo paso. Se copian a la cuenta nueva las visitas con las fotos, las notas de voz y los vídeos, y después el resto de la carpeta: informes, hojas de gastos, tiques, manuales de recambios y los ZIP del archivo.</p>
+<ul>
+  <li><strong>La cuenta antigua solo se lee</strong>: no se borra ni se mueve nada de ella.</li>
+  <li>El permiso sobre la cuenta antigua dura <strong>una hora</strong>. Si no se ha copiado todo, el mensaje lo dice, y <span class="btn">Sincroniza</span> lo retoma mientras el permiso dure.</li>
+  <li>Cada archivo se lee entero antes de subirlo: es mejor hacerlo desde un ordenador que desde un móvil.</li>
+  <li>Los documentos propios de Google (una copia abierta con Google Docs) no se pueden copiar: se quedan en la cuenta antigua y el mensaje dice cuántos son.</li>
+  <li>Dejar la dirección en blanco anula un cambio que todavía no se ha hecho.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="dispositius">19. Móvil, tableta y ordenador</h2>
+<div class="scroll"><table>
+  <tr><th></th><th>Móvil / tableta</th><th>Ordenador</th></tr>
+  <tr><td>Para moverse por la app</td><td>Cuatro botones abajo</td><td>Barra a la izquierda, con Manuales y Archivo</td></tr>
+  <tr><td>Fotos y vídeos</td><td>Cámara, vídeo y galería</td><td>El botón de la cámara abre una carpeta (en una tableta con Windows, la cámara de la app)</td></tr>
+  <tr><td>Notas de voz</td><td>Micrófono</td><td>Micrófono</td></tr>
+  <tr><td>Firmar</td><td>Con el dedo</td><td>Con el ratón o un lápiz</td></tr>
+  <tr><td>ZIP del proyecto</td><td>En Google Drive</td><td>En Google Drive, o en una carpeta del ordenador</td></tr>
+  <tr><td>Carpeta del proyecto (fotos)</td><td>No</td><td>Chrome y Edge</td></tr>
+  <tr><td>Cargar ZIP</td><td>Menú › Carpetas › Elige qué cargar…, o Menú › Importa JSON o ZIP</td><td>Lo mismo, en Configuración</td></tr>
+</table></div>
+<h3>El acceso directo «Foto», en Android</h3>
+<p>Con la app instalada, <strong>mantén pulsado su icono</strong>: sale el acceso directo <strong>Foto</strong>. Lo puedes tocar allí mismo o arrastrarlo a la pantalla de inicio, donde queda como un icono propio, azul con una cámara.</p>
+<p>Al tocarlo, la app se abre con un solo botón grande, <span class="btn">📷 Haz la foto</span>, y el nombre de la visita adonde irá: la visita abierta con la que has trabajado más recientemente en aquel aparato. Si hay más de una abierta, la puedes cambiar en la lista de encima del botón. El botón abre la cámara del teléfono, y la foto queda guardada como una entrada nueva de la visita, igual que con el botón de la cámara del registro; después puedes añadirle la descripción.</p>
+<p>Si no hay ninguna visita abierta, lo dice y ofrece crear una. Los accesos directos los pone Android, y después de actualizar la app pueden tardar en salir; si no salen al cabo de un día, desinstala la app y vuelve a instalarla.</p>
+<h3>Compartir fotos hacia la app, en Android</h3>
+<p>Con la app instalada, Field Service Log sale entre las aplicaciones con las que se puede <strong>compartir</strong> una foto o un vídeo. Sirve para las fotos hechas con la cámara del teléfono (la que se abre pulsando dos veces el botón de encendido) y para las que ya están en la galería: elige una o unas cuantas, toca <strong>Compartir</strong> y elige Field Service Log.</p>
+<p>La app se abre y dice cuántos archivos ha recibido y a qué visita irán: la visita abierta con la que has trabajado más recientemente, o la que elijas en la lista si hay más de una. Con un solo archivo, <span class="btn">Añádelo a la visita</span>. Con unos cuantos, <span class="btn">Una entrada con todos</span> hace una sola entrada con todas las fotos, y <span class="btn">Una entrada por archivo</span>, una entrada para cada una. Cada entrada toma la hora de su foto, y después puedes escribirle la descripción.</p>
+<p><span class="btn">Más tarde</span> deja los archivos esperando: volverán a salir la próxima vez que abras la app. <span class="btn">Descártalos</span> los quita sin añadirlos a ningún sitio. Si no hay ninguna visita abierta, también se quedan esperando hasta que tengas una. Funciona sin cobertura.</p>
+<p>Si tenías una entrada a medio escribir en aquella visita, no se pierde: la app la vuelve a abrir con el texto, y los archivos compartidos se añaden a ella para que la acabes tú. Solo se pierden las fotos que ya le habías adjuntado sin añadir la entrada, porque al compartir Android vuelve a abrir la app.</p>
+<h3>El botón atrás del móvil</h3>
+<p>El botón (o el gesto) atrás de Android deshace el camino, un paso cada vez:</p>
+<ul>
+  <li><strong>Una ventana abierta</strong> (editar una entrada, nueva visita, contadores, gastos, historial, Revisa y firma, visor de dibujos, el menú Informe, el menú ⋮…): la cierra, como si tocaras ✕ o Cancela. Si hay una encima de otra, primero cierra la de arriba.</li>
+  <li><strong>Una ventana abierta desde el menú ⋮ de la visita</strong> (contadores, gastos, notas generales, historial, el menú Informe, datos de la visita…): atrás la cierra y <strong>vuelve al menú ⋮</strong>, para elegir otra cosa; atrás otra vez cierra el menú. Si la cierras con su propio botón (Guarda, Cierra, ✕), te quedas en la visita.</li>
+  <li><strong>Has escrito o firmado algo sin guardarlo</strong> (entrada, nueva visita, gasto, contadores, hoja de horas, Revisa y firma, etiquetas): primero pregunta si la quieres cerrar y perder los cambios. Si dices que no, se queda abierta.</li>
+  <li><strong>Dentro de una visita, sin nada abierto</strong>: del registro vuelve a la ficha, y de la ficha, a la página de donde venías.</li>
+  <li><strong>En Visitas, Máquinas o Menú</strong>: vuelve a Inicio. <strong>En Inicio</strong>: sale el aviso «Pulsa atrás otra vez para salir». Si vuelves a pulsar atrás antes de 2 segundos, la app se cierra; si no, no pasa nada.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────── -->
+<h2 id="problemes">20. Problemas frecuentes</h2>
+<h3>Algo falla y no sé qué ha pasado</h3>
+<p>Menú › <span class="btn">Diagnóstico</span>. Ahí está el estado de la app en este aparato (la versión, la licencia, el navegador, si está instalada, si tiene la copia para trabajar sin cobertura, si hay conexión y sesión de Google, cuántas visitas hay y cuánto espacio ocupan) y, debajo, los <strong>errores registrados</strong>: cada uno con el día y la hora, la versión de la app y qué estaba haciendo. Un error que se repite seguido sale una sola vez, con el número de veces. En la fila del Menú ya se ve si hay alguno.</p>
+<p>Con <span class="btn">Copia</span> o <span class="btn">Guarda en un archivo</span> sacas el texto para enviarlo a quien te da soporte. <strong>No se envía nada solo</strong>: el registro se guarda solo en este aparato, y el texto no lleva la dirección de Google ni ninguna clave. Se guardan los últimos 80 errores; <span class="btn">Vacía el registro</span> los borra.</p>
+<h3>En Diagnóstico sale «política de contenido»</h3>
+<p>La app dice al navegador qué puede cargar y adónde se puede conectar: su propio código, y Google para el inicio de sesión, Drive y Gemini. Todo lo demás, el navegador lo rechaza, y cada rechazo queda apuntado en <span class="btn">Diagnóstico</span> con el nombre de lo que se ha detenido. En un uso normal no tiene que haber ninguno. Si sale alguno y algo no funciona (no puedes entrar con Google, no se ve una foto, no se puede elegir un archivo de Drive), copia el diagnóstico y envíalo a quien te da soporte: dice exactamente qué falta permitir.</p>
+<h3>Una barra roja dice que la aplicación no ha podido arrancar</h3>
+<p>Sale cuando la página ha llegado a medias (una conexión que se ha cortado mientras cargaba) o cuando algo ha fallado al abrirla. Pulsa <span class="btn">Volver a cargar</span>. Si sigue saliendo, mira el primer punto de este apartado y avisa a quien te da soporte: el error queda apuntado en <span class="btn">Diagnóstico</span>.</p>
+<h3>Barra roja: «Los datos de esta cuenta los ha guardado una versión más nueva de la app»</h3>
+<p>Otro aparato de la cuenta ya tiene una versión de la app que guarda los datos de una manera que este todavía no entiende. Para no estropearlos, este aparato <strong>deja de sincronizar</strong>: no escribe nada en Drive ni mezcla lo que encuentra allí, y todo lo que hagas se queda guardado en este aparato. Pulsa <span class="btn">Actualiza</span> en la barra: cuando la app se ha actualizado, vuelve a sincronizar y sube lo que había pendiente. Si dice que no encuentra ninguna versión más nueva, comprueba la conexión. Lo mismo pasa al importar un JSON o un ZIP hecho con una versión más nueva: esas visitas no se importan hasta que actualices.</p>
+<h3>No veo los cambios de una versión nueva</h3>
+<p>Una app que se ha quedado abierta no cambia de versión sola. Cuando hay una nueva, arriba del todo sale una barra, <strong>«Hay una versión nueva de la aplicación»</strong>, con el botón <span class="btn">Actualiza</span>: guarda lo que haya pendiente, baja la versión nueva y vuelve a cargar la página. No lo hace nunca sin que lo pidas, porque podrías estar a medio escribir una entrada; si tienes una ventana abierta o una grabación en marcha, primero te lo pregunta. La <span class="btn">✕</span> esconde la barra durante cuatro horas. La app lo mira al abrirse, al volver a ella y cada media hora, y necesita conexión.</p>
+<p>Si la barra no sale y crees que debería salir: en el ordenador, <code>Ctrl+Shift+R</code>; en el móvil, cierra la app del todo y vuelve a abrirla. Si la app instalada tarda en tomar la versión nueva, desinstálala y vuelve a instalarla.</p>
+<h3>La conexión con Google se mantiene sola</h3>
+<p>El permiso de Google dura una hora. Cuando caduca, la app <strong>no se desconecta</strong>: el punto <strong>● Drive</strong> se pone naranja, y al próximo toque en la pantalla lo renueva solo (quizá veas una ventanita de Google que se abre y se cierra). Si ya quedan menos de cinco minutos, también lo renueva al primer toque, de modo que mientras usas la app no llega a caducar. Si abres la app y el permiso ya había caducado, también sigue conectada y lo renueva al primer toque. Solo <span class="btn">Sal de Google</span>, en el Menú, la desconecta.</p>
+<h3>«Reconecta» en rojo</h3>
+<p>Solo sale si no se ha podido renovar el permiso (por ejemplo, si has cerrado la sesión de Google en el navegador). Pulsa <span class="btn">Reconecta</span>; no se pierde nada, porque todo está guardado en el dispositivo.</p>
+<h3>El almacenamiento está casi lleno</h3>
+<p>Sale una barra con <span class="btn">⇩ Descarga una copia</span>. Archiva y borra las visitas acabadas (<a href="#arxiu">apartado 15</a>) para liberar espacio.</p>
+<h3>No se puede traducir o corregir</h3>
+<p>Comprueba que esté la <a href="#comencar">clave de Gemini</a> en este dispositivo y que haya conexión. Un informe se puede generar igualmente con los textos tal como los escribiste.</p>
+<h3>En el selector de la tableta los ZIP salen grises</h3>
+<p>Asegúrate de que tienes la versión más nueva de la app (véase «No veo los cambios de una versión nueva», más arriba). Si sigue pasando, hay que revisarlo en la app.</p>
+<h3>Una carpeta queda en Outputs después de borrar la visita</h3>
+<p>Pasa cuando dentro de la carpeta hay un archivo que no ha hecho la app, sobre todo la copia en Google Docs (<code>.gdoc</code>) que se crea cuando abres el informe de Word con Google Docs. La app solo puede tocar los archivos que ha hecho ella, y Drive no la deja enviar la carpeta entera a la papelera. Entonces la app tira allí todo lo que es suyo (los datos de la visita, los informes, las fotos, los vídeos y las notas de voz), para que la visita no vuelva, y en el Menú sale <strong>«⚠ Borra a mano en Drive (Outputs): …»</strong> con el nombre de la carpeta. Bórrala en Drive; el aviso desaparece solo en la sincronización siguiente.</p>
+<p>Para evitarlo: si abres un informe de Word en Drive para mirarlo, hazlo con la vista previa, no con «Abrir con Documentos de Google», o borra la copia <code>.gdoc</code> cuando ya no la necesites.</p>
+<h3>Una visita borrada en un aparato desaparece de todos</h3>
+<p>Cuando borras una visita, el borrado se apunta en el archivo de historial de Drive (<code>field_service_log_history.json</code>), que comparten todos los aparatos. Cada aparato, al sincronizar, quita las visitas que se han borrado en él, <strong>también las que no tienen carpeta en <code>Outputs</code></strong> (por ejemplo, las visitas importadas). Antes, un aparato que todavía tenía la visita guardada la volvía a subir. Una visita archivada y borrada sigue saliendo en el historial de la máquina.</p>
+<h3>Borrar la carpeta de una visita en Drive</h3>
+<p>Si envías a la papelera de Drive la carpeta de una visita (en <code>Outputs</code>), la visita se borra de la app en todos los aparatos, igual que si la hubieras borrado desde la app. Si la recuperas de la papelera, o alguien modifica la visita más tarde en otro aparato, vuelve.</p>
+<h3>Una visita borrada en un aparato y modificada en otro</h3>
+<p>Si borras (o archivas y borras) una visita en un aparato pero después la sigues modificando en otro, <strong>gana el cambio más nuevo</strong>: la visita vuelve a todos los aparatos, y si la app había enviado el contenido de su carpeta a la papelera de Drive, lo vuelve a sacar. Una copia que no se ha tocado desde antes de borrarla sigue borrada.</p>
+
+<h3>Una foto de Drive no sale en la carpeta de la visita</h3>
+<p>La app solo ve los archivos que ha subido ella. Añádela desde la app, o con <span class="btn">＋ Cógelos de Drive</span> en <span class="btn">⋮</span> › <span class="btn">Carpeta de Drive</span>.</p>
+
+<h3>Tenía instalada la versión de pruebas</h3>
+<p>Hasta el 23 de noviembre de 2026 el diseño nuevo se probaba en una dirección aparte, acabada en <code>/nou/</code>. Si la tenías instalada, ahora al abrirla salta a la aplicación de siempre: desinstálala e instala la de la dirección principal. La licencia, el nombre del aparato, la clave de Gemini, el idioma y el tema que habías puesto en ella pasan solos.</p>
+
+<footer>
+  Field Service Log · Manual de uso · <a href="./">Vuelve a la aplicación</a>
+</footer>
+
+</div>
+</body>
+</html>

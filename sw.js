@@ -12,7 +12,11 @@
    Així sempre tens l'última versió quan hi ha cobertura, i l'app obre igual
    en un avió o en un client sense senyal. */
 const CACHE = "fsl-v2";
-const SHELL = ["./", "./index.html", "./manual.html", "./privacy.html", "./terms.html"];
+/* El manual es en tres idiomes des del 2026-12-08, els de l'app, un fitxer per
+   idioma (manual.html es el catala). Es desen tots tres: l'idioma de l'app es
+   tria a cada aparell i aquest worker no el sap. Les captures no es desen
+   aqui; cadascuna queda desada el primer cop que es mira, com sempre. */
+const SHELL = ["./", "./index.html", "./manual.html", "./manual-es.html", "./manual-en.html", "./privacy.html", "./terms.html"];
 
 /* DES DEL 2026-11-26 les llibreries i les fonts del PDF son a la carpeta lib/
    del mateix repositori (vegeu lib/README.md) i ja no es baixen de cap CDN: un
@@ -65,7 +69,10 @@ const CDN = /^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\/
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(SHELL.map(u => new Request(u, {cache:"no-store"}))))
+      /* Un per un i no amb addAll, que es tot o res: si un sol fitxer de la
+         llista falla (un manual que encara no s'ha publicat), els altres es
+         desen igualment. */
+      .then(c => Promise.all(SHELL.map(u => c.add(new Request(u, {cache:"no-store"})).catch(() => {}))))
       .catch(() => {})            /* si un recurs falla, no bloquegem la instal·lació */
       .then(() => self.skipWaiting())
   );

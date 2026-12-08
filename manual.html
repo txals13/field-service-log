@@ -24,6 +24,8 @@
   .logo{font-family:monospace;font-weight:700;color:var(--blue);font-size:13px;letter-spacing:.3px}
   h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
   .sub{color:var(--tx3);margin:0;font-size:14px}
+  .langs{color:var(--tx3);margin:8px 0 0;font-size:14px}
+  .langs b{color:var(--tx)}
   h2{font-size:21px;margin:42px 0 10px;padding-top:6px;border-top:1px solid var(--br)}
   h3{font-size:16.5px;margin:26px 0 6px}
   p,li{color:var(--tx2)}
@@ -61,7 +63,8 @@
 <header>
   <div class="logo">Field Service Log</div>
   <h1>Manual d'ús</h1>
-  <p class="sub">Com fer servir l'aplicació, de la primera entrada fins a l'arxiu. Actualitzat el 6 de desembre de 2026.</p>
+  <p class="sub">Com fer servir l'aplicació, de la primera entrada fins a l'arxiu. Actualitzat el 8 de desembre de 2026.</p>
+  <p class="langs"><b>Català</b> · <a href="manual-es.html" lang="es" hreflang="es">Castellano</a> · <a href="manual-en.html" lang="en" hreflang="en">English</a></p>
 </header>
 
 <nav class="toc">
@@ -133,6 +136,7 @@
 
 <h3>L'idioma de l'aplicació</h3>
 <p>Al Menú, <span class="btn">Idioma de l'app</span>: tries l'idioma en què vols veure l'aplicació, català, castellà o anglès. Es recorda en aquell aparell i prou, i en canviar-lo la pàgina es torna a carregar. El primer cop que s'obre en un aparell, l'app surt en l'idioma del navegador si és un d'aquests tres, i en anglès si no ho és. A sota hi ha <span class="btn">Tema</span>, per triar-la clara o fosca.</p>
+<p>Aquest manual s'obre en el mateix idioma que l'app. A dalt de tot de la pàgina hi ha els altres dos, per si el vols llegir en un altre.</p>
 <p>No té res a veure amb l'idioma dels informes, que es tria a cada visita des del menú d'informes (<span class="btn">⬇</span>) i pot ser qualsevol dels 29. L'un és per a tu; l'altre, per al client.</p>
 
 <h3>La llicència</h3>
@@ -478,7 +482,7 @@
 <p>Al menú Informe, <span class="btn">Revisions…</span> té la llista, i s'hi pot corregir la data i la nota de la revisió vigent.</p>
 
 <h3>Revisar i signar l'informe o el full d'hores</h3>
-<p><span class="btn">Revisa i signa</span> és la primera opció del menú Informe, i també és al menú <span class="btn">⋮</span>. Si la visita té full d'hores, primer tries quin document vols: <strong>📄 Informe</strong> o <strong>🕒 Full d'hores</strong> (al costat de cada un diu si ja està signat). Si no en té, s'obre directament l'informe.</p>
+<p><span class="btn">Revisa i signa</span> és la primera opció del menú Informe, i també és al menú <span class="btn">⋮</span>. Si la visita té full d'hores, primer tries quin document vols: <strong>📄 Informe</strong> o <strong>🕓 Full d'hores</strong> (al costat de cada un diu si ja està signat). Si no en té, s'obre directament l'informe.</p>
 <ul>
   <li><strong>Informe:</strong> surt sencer a pantalla, en l'idioma del client, tal com el rebrà, per ensenyar-l'hi i explicar-l'hi. Els noms de les fotos et porten a la foto gran del final. Si la visita té <a href="#registre">entrades internes</a>, a dalt diu quantes queden fora d'aquest informe i si alguna porta recanvis, que marxen amb ella: abans de signar has de saber què no hi ha.</li>
   <li><strong>Informe de validació:</strong> si la visita té proves de producció, surt tal com sortirà en PDF, amb el full complet de cada prova i les fotos de la pantalla del comptador. <strong>La seva signatura és independent</strong> de la de l'informe: signar-lo no toca l'informe, i emetre una revisió nova de l'informe no el torna a deixar sense signar.</li>
@@ -628,7 +632,7 @@
   <li><strong>Per forma de pagament</strong>: targeta d'empresa, targeta personal i efectiu. Les dues últimes surten com a <strong>a retornar</strong>.</li>
 </ul>
 <h3>L'Excel de les despeses</h3>
-<p><span class="btn">📊 Excel</span>, a sota de la llista, fa un Excel de les despeses de la visita, «P-2026-171 despeses.xlsx». Es desa a la carpeta del projecte a Drive, com els informes; sense connexió, espera a l'aparell i es puja sol. També va dins del ZIP del projecte, amb els tiquets.</p>
+<p><span class="btn">📊 Excel</span>, a sota de la llista, fa un Excel de les despeses de la visita, «P-2026-171 despeses.xlsx». Es desa a la carpeta del projecte a Drive, com els informes; sense connexió, espera a l'aparell i es puja sol. També va dins del ZIP del projecte, amb els tiquets. Per dins va en l'idioma de l'app (les capçaleres, les categories i els dos fulls, «Despeses» i «Resum»); el nom del fitxer és el mateix en tots tres idiomes, perquè els aparells d'una empresa comparteixen la carpeta de Drive.</p>
 <ul>
   <li>Full <strong>Despeses</strong>: una fila per despesa, amb totes les dades (número, data, hora, categoria, establiment, raó social, NIF, adreça, número de tiquet, concepte, base, IVA, total, moneda, pagat amb, targeta, altres dades, notes, els noms dels documents i si està revisada). Les dates i els imports són dates i números d'Excel: es poden ordenar i sumar.</li>
   <li>Full <strong>Resum</strong>: el mateix resum de la pantalla, per categoria, total i forma de pagament, amb una columna per moneda.</li>
@@ -916,7 +920,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <h3>No es pot traduir o corregir</h3>
 <p>Comprova que hi hagi la <a href="#comencar">clau de Gemini</a> en aquest dispositiu i que hi hagi connexió. Un informe es pot generar igualment amb els textos tal com els vas escriure.</p>
 <h3>Al selector de la tauleta els ZIP surten grisos</h3>
-<p>Assegura't que tens la versió més nova de l'app (vegeu el primer punt). Si continua passant, cal revisar-ho a l'app.</p>
+<p>Assegura't que tens la versió més nova de l'app (vegeu «No veig els canvis d'una versió nova», més amunt). Si continua passant, cal revisar-ho a l'app.</p>
 <h3>Una carpeta queda a Outputs després d'esborrar la visita</h3>
 <p>Passa quan dins la carpeta hi ha un fitxer que no ha fet l'app, sobretot la còpia en Google Docs (<code>.gdoc</code>) que es crea quan obres l'informe de Word amb Google Docs. L'app només pot tocar els fitxers que ha fet ella, i Drive no la deixa enviar la carpeta sencera a la paperera. Llavors l'app hi llença tot el que és seu (les dades de la visita, els informes, les fotos, els vídeos i les notes de veu), perquè la visita no torni, i al Menú surt <strong>«⚠ Esborra a mà a Drive (Outputs): …»</strong> amb el nom de la carpeta. Esborra-la a Drive; l'avís desapareix sol a la sincronització següent.</p>
 <p>Per evitar-ho: si obres un informe de Word a Drive per mirar-lo, fes-ho amb la vista prèvia, no amb «Obre amb Google Docs», o esborra la còpia <code>.gdoc</code> quan ja no la necessitis.</p>

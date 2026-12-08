@@ -490,6 +490,11 @@ purpose, not the interface's.
 - **Single HTML file** — all CSS, JS, and assets inline. No build step, no npm.
 - **`manual.html` — the user manual**, in Catalan, opened from the sidebar
   (📖 Manual d'ús, a new tab) and precached by `sw.js` so it reads offline.
+  **Since 2026-12-08 it is three files**, one per language of the interface
+  (`manual.html`, `manual-es.html`, `manual-en.html`), translated line for
+  line: a change to one is made on the same line of the other two, and
+  `python -X utf8 tools/manual_check.py` says whether they still agree (see
+  "The manual in the app's three languages").
   Written 2026-10-04 to cover the app as it stood that day. **When a feature
   changes what the user sees or does, update the manual in the same change**
   — button names in it are quoted exactly as the app shows them.
@@ -5484,6 +5489,93 @@ pointer. **Any new button on an always-dark surface needs its own `:hover` rule*
 one paints it with the theme's light grey. Checked in the preview on a white drawing and on a dark
 photo, desktop and phone size, with the pointer on it and after pressing it. Not checked on a real
 phone.
+
+**The manual in the app's three languages (version `2026-12-08 · 1`).** He was about to send the
+app to a friend and asked for the manual "en castellà i en anglès, de fet han de ser en el mateix
+idioma que l'aplicació". So the manual is now three files, one per language of the interface, and
+the app opens its own.
+- **The files.** `manual.html` is the Catalan one and keeps its name (every link made before still
+  works); `manual-es.html` and `manual-en.html` are new. Each has, under its title, a line with the
+  other two (`<p class="langs">`). Captures: `manual-img/` for Catalan as always, `manual-img/es/`
+  and `manual-img/en/` for the others, 24 files each.
+- **The translations are LINE FOR LINE.** Line k of `manual-es.html` and of `manual-en.html` is the
+  translation of line k of `manual.html`, with the same tags in the same order. That is what makes
+  them checkable without reading them, and it is the rule for every change from now on: **a change
+  to the Catalan manual is made on the same line of the other two, in the same turn**, and then
+  `python -X utf8 tools/manual_check.py` (lines, tags, images there and with their true width and
+  height, no line left in Catalan; `--fix` writes the sizes after new captures; `--labels` asks the
+  app itself, through headless Chrome and the static server on 8420, for the name of every
+  `<span class="btn">` in Spanish and English and refuses any other wording).
+- **The app's own words, never a translator's.** A button is named in the manual as the app shows
+  it in that language (`uiFind`, and `NV_T` for the new screens: five labels have two wordings in
+  the app, both accepted). Texts quoted from the reports come from the report tables. Two things
+  stay in Catalan in all three on purpose because the app shows them so: the Diagnòstic label
+  «política de contingut» (`log("política de contingut",…)`) and the Android shortcut «Foto»
+  (the manifest has one language).
+- **`tools/captures.py`** takes `--lang ca|es|en|all` (default all three). The app is put in the
+  language through its own setting (`#setlang=` writes `LS_UILANG` in a pass of its own, because
+  the page is translated before the driver runs), one Chrome per language (`--lang`), and the demo
+  data is translated in the driver (`TX`, keyed by the Catalan text; names of people and companies
+  stay). A capture that comes out in another language than asked stops the run.
+- **In the app** (`index.html`): `MAN_FILES` and `manUrl()` beside `manOpen` — `uiLang()` picks the
+  file, for the window inside the app and for the Ctrl/Shift tab. Inside the frame, a link to
+  another `manual(-xx).html` replaces the frame's page (`location.replace`: no step in the
+  history the back button counts); before, any link that was not an anchor left for a new tab.
+- **`sw.js`**: the two new files are in `SHELL`, and the shell is now cached file by file
+  (`c.add` each, not `addAll`, which is all or nothing: one missing manual would have left the
+  app itself out of the first cache). Captures are still cached when first looked at.
+- **A fourth language of the interface needs its manual**: the file, its captures, `MAN_FILES`,
+  `SHELL`, `FILES` in `tools/manual_check.py` and `LANGS` in `tools/captures.py`.
+- How it was translated: the body cut in four parts per language, each translated against a
+  glossary taken from the running app and checked line by line; then joined and checked whole.
+  Checked in the preview only (the manual opening in each language, the language links inside the
+  frame). Not checked: the published site, a phone, offline.
+
+**The app complete in its three languages (version `2026-12-08 · 2`).** His words: "l'app
+complerta en català, castellà i anglés". The translators of the manual had found texts the app
+still showed in Catalan; a pass over the whole app found the rest.
+- **How it was looked for** (worth repeating after a big change): a headless Chrome opens some
+  sixty screens and windows with the same made-up visit in Catalan, Spanish and English, reads
+  every text of the page (shown or hidden, plus `title`, `placeholder`, `aria-label` and what
+  `alert`/`confirm` said) and lists what reads the same as in Catalan, and Catalan words left
+  inside a translated text. It was a scratch script built on `tools/captures.py` (its `DRIVER`
+  and `Chrome`), not kept in the repository. `tools/i18n_check.py` only reads the script: it
+  cannot see a text written in the page's HTML whose wording changed after its translation was
+  written (the Gemini note), nor a label taken from `RPT.ca`.
+- **What was in Catalan and is not any more:** the performance-test window (the result table
+  and the kinds of stoppage read `RPT.ca.pt`; now `RPT[uiLang()]`, no new keys) and the counters
+  window (`RPT.ca.ctr`); the numbers of both, which were always written the Catalan way —
+  `ptLocale()` with no language now means the app's, so English shows `1,234.5` and not
+  `1.234,5`; a new test's name ("Prova 1" → the app's word); «(no n'hi ha)» in the ZIP picker;
+  «Vigent: … del …» in Revisions; «editat» in the log; «D'acord» in the photo-marking label box;
+  the note under the Gemini key; the "Nº" in front of a machine number (`nNo()`: "No." in
+  English); and the **error register of Diagnòstic**: what was being done is logged in Catalan on
+  purpose (two lines for the same thing stay one) and `diagWhat()` puts it in the app's language
+  when it is read, on screen and in the copied text.
+- **Written into the data in the writer's language** (it used to be Catalan whatever the app
+  said): the placeholder of an entry with only photos, the note of the first revision, and the
+  group and sheet of a part taken from the electrical schematic.
+- **The expenses workbook, inside** (`exBuildXlsx`): headings, categories, payment words, the
+  summary and the two sheets' names follow the app's language. Checked by building it in the
+  three languages and reading it back.
+- **English says "visit" everywhere** (seven values said "session"), and the type is
+  "Upgrade / Retrofit (RET)" on the form as in the report.
+- **What does NOT follow the language, on purpose — do not "fix" it:** every name in Drive (the
+  folders `tiquets/` and `Arxiu`, `… despeses.xlsx`, `… hoja de gastos.xlsx`, `comprovant` /
+  `rebut` / `documentació`, `Dibuix …`, `_marcada`, `FILTRAT`, `INTERN_`): a company's devices
+  share one Drive folder whatever language each is in, and two names for one thing would be two
+  files. The Android shortcut «Foto» (one manifest for everybody). The company's own expense
+  sheet (it is the company's document). The English form says "Customer" and the English report
+  "Client": the screen is consistent with itself (fourteen texts), and the report tables are not
+  touched for a synonym.
+- `tools/i18n_check.py`: the baseline is now **118** missing (it was 136: the error-register
+  labels have their translations). The six "començar de zero: …" labels still count as missing
+  because `diagWhat` translates the two halves.
+- The three manuals: the expenses Excel paragraph says what is in the app's language and why
+  the file name is not; "content policy" / «política de contenido» in the troubleshooting
+  heading; the English button "Archive and delete N visits". Captures redone for the version.
+- Not checked on a real device. A text that only appears with data the made-up visit does not
+  have can still be in Catalan: when one turns up, it is one line in the last translation block.
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

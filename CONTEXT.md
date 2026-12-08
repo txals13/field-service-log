@@ -3309,7 +3309,7 @@ puts the target back to "edit", so the two never cross.
 ## Electrical devices by tag (2026-11-09)
 
 The manual's JSON now carries the schematic's material list
-(`tables[kind=electrical]`: tag, PRODEC ref, designation, maker, type, sheet)
+(`tables[kind=electrical]`: tag, builder's ref, designation, maker, type, sheet)
 and the sheet → page map (`sheets[]`), both produced by the splitter's
 automatic reading. `buildDeviceIndex(cat)` joins them into a flat list of
 devices with the page of their sheet; `getDeviceIndex(ref)` caches it per

@@ -73,7 +73,7 @@ fer i cada quan.
 
 ## Lectura automàtica i índex del manual (`sections[]`)
 
-Un manual PRODEC és el mateix manual cada vegada: la mateixa capçalera a cada pàgina
+Un manual del fabricant és el mateix manual cada vegada: la mateixa capçalera a cada pàgina
 del cos, els mateixos encapçalaments numerats, la llista de recanvis sota els mateixos
 quatre ròtuls, el mateix caixetí EPLAN a cada esquema. El recanvis-splitter té un botó
 «⚡ Llegeix el manual» que fa una passada per totes les pàgines, reconstrueix l'índex

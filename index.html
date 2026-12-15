@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-oVzEG7+ZdDzyiABfHXyMhMGouqF4b/xHh+I8Tdv9QDs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-BsEb/2y1tK3D1ijaTUIn+7T+qZJb1LltX+812D20SKc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10609,7 +10609,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 8";
+var APP_VERSION="2026-12-15 · 9";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -17547,8 +17547,12 @@ async function histBackfill(ask){
   return added;
 }
 // An archived visit, touched in the history: its ZIP in Drive, if it is there.
+// Not for a technician (2026-12-15 · 9, his decision): that ZIP can carry a
+// colleague's internal notes and expenses. What the history itself shows —
+// problems, how they ended, parts, counters — is still everybody's.
 async function histOpenArchive(id){
   var rec=hist.visits[id],a=rec&&rec.arch;
+  if(!zipAdm()){alert(uiT("Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.").replace("{x}",a&&a.name?" ("+a.name+")":""));return}
   try{
     var token=isLoggedIn?await ensureToken():null;
     if(token){
@@ -17564,7 +17568,6 @@ async function histOpenArchive(id){
       if(fileId){window.open("https://drive.google.com/file/d/"+encodeURIComponent(fileId)+"/view","_blank","noopener");return}
     }
   }catch(e){}
-  if(!zipAdm()){alert(uiT("Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.").replace("{x}",a&&a.name?" ("+a.name+")":""));return}
   alert(uiT("Aquesta visita és a l'arxiu{x}, no a l'app.\n\nPer obrir-la sencera, importa'n el ZIP: Importa › tria el ZIP de la carpeta d'arxiu.").replace("{x}",a&&a.name?" ("+a.name+")":""));
 }
 // ── MACHINE COUNTERS (2026-10-17) ─────────────────────────────────────────────

@@ -435,6 +435,17 @@
       }finally{window.alert=al;window.__rol=real;window.__pick=pick;app("licRole=window.__rol");app("openZipPick=window.__pick")}
     });
 
+    prova("una visita arxivada no obre el seu ZIP a un tècnic, ni amb la sessió de Google oberta",function(){
+      var real=app("licRole"),tok=app("ensureToken"),log=app("isLoggedIn"),al=window.alert,n=0,demana=0;
+      window.alert=function(){n++};window.__rol=function(){return "tec"};window.__tok=function(){demana++;return Promise.resolve(null)};
+      app("licRole=window.__rol");app("ensureToken=window.__tok");app("isLoggedIn=true");
+      try{
+        app("histOpenArchive")("no-hi-es");igual([n,demana],[1,0],"el tècnic");
+        window.__rol=function(){return "adm"};app("licRole=window.__rol");
+        app("histOpenArchive")("no-hi-es");igual(demana,1,"l'administrador va a Drive");
+      }finally{window.alert=al;window.__rol=real;window.__tok=tok;window.__log=log;app("licRole=window.__rol");app("ensureToken=window.__tok");app("isLoggedIn=window.__log")}
+    });
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

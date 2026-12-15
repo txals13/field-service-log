@@ -5695,8 +5695,9 @@ which level the ZIP should be, and chose this. `zipAdm()` is the rule, `zipNo()`
   `exportRep` and `importFiles` refuse too, whatever the door.
 - A technician keeps: the "Word + media" ZIP, and the project ZIP the delete window offers for a
   visit of their own (it calls `exportSessionZip` directly, on purpose).
-- Still open to a technician: tapping an archived visit in the machine history opens its ZIP in
-  Drive (`histOpenArchive`). Asked, not decided.
+- Since `· 9` (his decision) a technician who taps an archived visit in the machine history no longer
+  gets its ZIP in Drive: `histOpenArchive` says it is in the archive and to ask the administrator,
+  before asking Drive for anything. The history itself is unchanged. One test more (71).
 - An administrator who types the Google password in person keeps the account closed everywhere else,
   but on that device the Google session usually stays open in the browser: order, not a lock.
 - One test more in `tools/proves.js` (70).

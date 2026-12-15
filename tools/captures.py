@@ -81,7 +81,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            780),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
-    ("configuracio",   "cfg",        "#cfgBack .modal",     1650),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     1900),
 ]
 
 
@@ -267,8 +267,7 @@ window.__SHOT=(function(){
         localStorage.setItem(LSP+"lictec","FSL1."+b64({n:tx("Indústries d'Exemple, S.L."),x:"2027-12-31",s:5,i:"2026-01-01",f:["exp","ts","man"],r:"tec"})+".AAAA");
         localStorage.setItem(LSP+"cfg",JSON.stringify({at:"2026-11-30T09:15:00.000Z",by:"Marc Soler",gem:true,
           tsCols:["wk","date","day","vi","i","f","vf","travel","work","total"],tpl:tx("Full de despeses.xlsx"),lic:true,
-          arx:tx("Field Service Log \u203a Arxiu"),ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true,
-          tags:["Omplidora","Etiquetadora","Fi de l\u00ednia","Climatitzaci\u00f3"].map(tx)}));
+          arx:tx("Field Service Log \u203a Arxiu"),ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true}));      /* sense etiquetes propies: s'hi veuen les sis de l'app */
       }catch(e){}
       exTplMem={name:tx("Full de despeses.xlsx"),at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
       /* el logo dels documents: un d'inventat, dibuixat aqui mateix */

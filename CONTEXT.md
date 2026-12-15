@@ -5622,6 +5622,21 @@ com a llista desplegable", with one suggestion over the keyboard, "(MEC, ELEC, P
 - Picking from the list now also counts as writing in the field: the draft keeps it, and the
   photos' names follow it in the edit window.
 
+**A tag has a description (version `2026-12-15 · 4`).** His words: "els tags han de ser tag i
+descripció, però a l'informe només el tag. Fes els 6 a mode d'exemple i es queden ja a la
+configuració d'empresa".
+- The company settings window has rows of two boxes (`cfgTagPaint` / `cfgTagRead`) instead of the
+  text box, already filled with the app's six. The tag's list shows "GB · Grup de buit"; the entry,
+  the report and the history keep holding the tag alone, as before.
+- Stored as `tags` (the tags, as always) plus `tagDesc` {tag: description}: an older app goes on
+  offering the tags. `DATA_FMT` not raised. `tagRows` reads, `tagPack` writes; `cfgPull` picks up
+  `tagDesc` on a device that had applied the same file with an older app.
+- The six left as they are are NOT stored, nor is the untouched description of one of them inside
+  a company's list: each device reads them in its own language.
+- A list from before, with no `tagDesc` and only the app's own tags (his: MEC, ELEC, PLC), is taken
+  for the copied example, so the six are back by themselves.
+- Three tests more in `tools/proves.js` (63). The settings capture shows the six.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

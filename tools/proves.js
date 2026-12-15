@@ -358,6 +358,22 @@
         igual(net(["Sensor (PNP, NPN)","Cargol 1,5 mm","Grup de buit (GB)","Automatització / PLC"]),
           ["Sensor (PNP, NPN)","Cargol 1,5 mm","Grup de buit (GB)","Automatització / PLC"]);
       });
+      var rows=app("tagRows"),pack=app("tagPack"),sis=app("tagOffer");
+      prova("les sis de l'app, sense tocar, no es desen: cada aparell les llegeix en el seu idioma",function(){
+        igual(pack(sis()),null);igual(pack([]),null);
+        igual(pack([{v:"MEC",d:"Mecánica"},{v:"ELEC",d:"Eléctrica"},{v:"PLC",d:"Automatización / PLC"},{v:"HID",d:"Hidráulica"},{v:"NEU",d:"Neumática"},{v:"SEG",d:"Seguridad"}]),null,"en castellà");
+      });
+      prova("una llista d'abans feta només amb les de l'app són les sis; una de pròpia es conserva",function(){
+        igual(rows({tags:["(MEC, ELEC, PLC)"]}),null);
+        igual(rows({tags:["MEC","GB"]}).map(function(r){return r.v}),["MEC","GB"]);
+        igual(rows({tags:["MEC","ELEC"],tagDesc:{}}).length,2,"desada ja amb descripcions: no en tornen quatre més");
+      });
+      prova("etiqueta i descripció: es desen i tornen igual, i desar-ho un altre cop no canvia res",function(){
+        var p1=pack([{v:"MEC",d:"Mecànica"},{v:"GB",d:"  Grup de   buit "},{v:"gb",d:"repetida"},{v:"CINTA",d:""},{v:"",d:""},{v:"SEG",d:"Resguards"}]);
+        igual(p1,{tags:["MEC","GB","CINTA","SEG"],tagDesc:{GB:"Grup de buit",SEG:"Resguards"}});
+        igual(pack(rows(p1)),p1);
+        igual(rows(p1)[1],{v:"GB",d:"Grup de buit"});igual(rows(p1)[2],{v:"CINTA",d:""});
+      });
     })();
 
     grup("Avís de versió nova");

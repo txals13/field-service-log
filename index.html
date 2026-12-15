@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-tzww5TERae8qfM1b5bjZihTJ/BR76Uhfd7rijxBuGJw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-K1kuTf3cnLPJ58HYr4Z0L12/rskUbNRRJN5UKAhmFgY=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -279,6 +279,7 @@ textarea{resize:none;line-height:1.4}
    and the arrow is a real <select>, laid over the right end. The browser's own
    arrow (the typing list's) goes: on Android it opens no list at all. */
 .tag-pick{position:relative;min-width:0}
+.tag-nm{font-size:12.5px;color:var(--tx3);line-height:1.35;margin-top:4px;min-width:0;overflow-wrap:anywhere}
 .tag-pick>input{width:100%!important;padding-right:48px!important}
 .tag-pick>input::-webkit-calendar-picker-indicator{display:none!important}
 .tag-pick>select{position:absolute;top:0;right:0;width:46px!important;height:100%;min-height:0!important;margin:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;cursor:pointer}
@@ -2009,7 +2010,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="field"><div class="cfg-tag cfg-tag-h"><span>Etiqueta</span><span>Descripció</span><span></span></div>
         <div id="cfgTags"></div>
         <button type="button" class="btn-sm" id="cfgTagAdd">Afegeix una etiqueta</button>
-        <div class="ts-note" style="margin-top:5px">A la llista del camp «Etiqueta» s'hi veuen totes dues; a l'entrada i als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.</div></div>
+        <div class="ts-note" style="margin-top:5px">A la llista del camp «Etiqueta» s'hi veuen totes dues; als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.</div></div>
       <div class="nv-sec">Llicència dels tècnics</div>
       <div class="field"><div class="cfg-val" id="cfgLicNow" style="margin-bottom:6px" data-noui></div>
         <textarea id="cfgLic" rows="2" spellcheck="false" autocomplete="off" placeholder="Per canviar-la, enganxa aquí la llicència nova dels tècnics"></textarea></div>
@@ -2728,6 +2729,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       </div>
       <div class="field"><label>Etiqueta (opcional)</label><div class="tag-pick"><input type="text" id="eTag" placeholder="p. ex. ELEC, MEC, PLC" list="tagOptions" autocomplete="off">
         <select id="eTagSel"></select></div>
+        <div id="eTagNm" class="tag-nm" data-noui style="display:none"></div>
       </div>
       <datalist id="tagOptions"></datalist>
       <div class="field"><label>Descripció</label><textarea id="eText" rows="4" style="resize:vertical"></textarea>
@@ -3275,7 +3277,7 @@ var logF={from:"",to:"",days:{},sev:{}},filtPanelOpen=false;
 function logFilterActive(){return !!(filterTxt.trim()||logF.from||logF.to||Object.keys(logF.days).length||Object.keys(logF.sev).length)}
 function isoDayOf(ts){var d=new Date(ts);function p(n){return("0"+n).slice(-2)}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function entryPasses(e){
-  if(filterTxt.trim()&&!entryMatches(e,filterTxt))return false;
+  if(filterTxt.trim()&&!entryMatches(e,filterTxt,tagWord(e.tag)))return false;
   if(logF.from&&isoDayOf(e.ts)<logF.from)return false;
   if(logF.to&&isoDayOf(e.ts)>logF.to)return false;
   if(Object.keys(logF.days).length&&!logF.days[new Date(e.ts).getDay()])return false;
@@ -3789,10 +3791,10 @@ function entryHaystack(e){
   ((e.fix&&e.fix.images)||[]).forEach(function(im){h.push(im&&im.name)});
   return devNorm(h.filter(Boolean).join(" \n "));
 }
-function entryMatches(e,rawQuery){
+function entryMatches(e,rawQuery,more){   // more: the tag's name, which the visit's screens show
   var words=devNorm(rawQuery||"").trim().split(/\s+/).filter(Boolean);
   if(!words.length)return true;
-  var hay=entryHaystack(e);
+  var hay=entryHaystack(e)+(more?" \n "+devNorm(more):"");
   return words.every(function(w){return hay.indexOf(w)>=0});
 }
 function $$(id){return document.getElementById(id)}
@@ -6574,12 +6576,67 @@ function cfgTags(){
 }
 // What is offered: the company's list, or the app's six.
 function tagOffer(){return cfgTags()||TAG_GEN.map(function(t){return {v:t.v,d:uiT(t.l)}})}
+// WHAT A TAG STANDS FOR, ON SCREEN (2026-12-15 · 5). "Si escric conjunt a
+// l'etiqueta no apareix el nom, només el codi". The entry keeps the tag alone
+// and so do the reports; the visit's own screens (the timeline, Incidències)
+// and the line under the Tag box say what it is: "125 · GRUPO TRAMPILLAS".
+// `tagMap` is {tag in small letters: name}, from the tags offered and the
+// linked manuals' conjunts. The manual is read after the screen is drawn, so
+// the names are put in where they go (tagPaint) with no redraw.
+var tagMap={};
+function tagWord(tag){
+  var t=String(tag||"").trim().toLowerCase();
+  var d=t&&Object.prototype.hasOwnProperty.call(tagMap,t)?tagMap[t]:"";
+  return d.toLowerCase()===t?"":d;
+}
+function tagShow(tag){var d=tagWord(tag);return String(tag||"")+(d?" \u00b7 "+d:"")}
+function tagCell(tag){return "<span data-noui data-tagn=\""+esc(tag)+"\">"+highlightText(tagShow(tag),filterTxt)+"</span>"}
+function tagHint(){
+  [["tagIn","tagNm"],["eTag","eTagNm"]].forEach(function(p){
+    var i=$$(p[0]),n=$$(p[1]);if(!i||!n)return;
+    var d=tagWord(i.value);n.textContent=d;n.style.display=d?"":"none";
+  });
+}
+function tagPaint(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tagn]"),function(x){
+    var w=tagShow(x.dataset.tagn);
+    if(x.textContent!==w)x.innerHTML=highlightText(w,filterTxt);
+  });
+  tagHint();
+}
+["input","change"].forEach(function(ev){
+  document.addEventListener(ev,function(e){var id=e.target&&e.target.id;if(id==="tagIn"||id==="eTag"||id==="tagSel"||id==="eTagSel")setTimeout(tagHint,0)});
+});
+// The conjunt's name without its own code, which is shown in front of it.
+function conjuntWord(label,num){
+  if(!label||label===num)return "";
+  return label.replace(new RegExp("\\s*\\("+String(num).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\)","i"),"").replace(/\s+/g," ").trim()||label;
+}
+// The catalogues of the manuals linked to the open visits, kept on this device
+// while there is a connection: a visit linked on another device and first
+// opened with no coverage had codes and no names. Only those not here yet.
+var catBusy=false;
+async function catAhead(){
+  if(catBusy||!idb)return;catBusy=true;
+  try{
+    var ids={};
+    sessions.forEach(function(x){if(x.status==="open")manFor(x).forEach(function(r){if(r.jsonId)ids[r.jsonId]=1})});
+    ids=Object.keys(ids);
+    for(var i=0;i<ids.length;i++){
+      try{if(!(await idbGet(idb,"cat_"+ids[i])))await getManualCatalog(ids[i])}catch(e){}
+    }
+  }catch(e){}
+  catBusy=false;
+}
 function fillTagTargets(){
   // The TEXT FIELD's own list: the company's tags when it has set them, the
   // generic ones otherwise. This is the box you type a tag into, so what it
   // offers has to be the handful worth typing again and again — not the
   // manual's conjunts, which are numbers and are what the dropdown is for.
   var ct=cfgTags(),offer=tagOffer();
+  tagMap={};
+  tagOpts.forEach(function(o){if(o.n)tagMap[o.v.toLowerCase()]=o.n});
+  offer.forEach(function(t){if(t.d)tagMap[t.v.toLowerCase()]=t.d});
   var dl=$$("tagOptions");
   if(dl)dl.innerHTML=offer.map(function(t){return "<option value=\""+esc(t.v)+"\">"+esc(t.d)+"</option>"}).join("");
   var et=$$("eTag");
@@ -6601,6 +6658,7 @@ function fillTagTargets(){
     sel.title=uiT("Etiquetes");sel.setAttribute("aria-label",uiT("Etiquetes"));
     sel.innerHTML="<option value=\"\">"+esc(uiT("Etiqueta"))+"…</option>"+list;
   });
+  tagPaint();
 }
 // "A1 .1 .- ZÓCALO (ZO). - (BASTIDOR)" -> "ZÓCALO (ZO) - (BASTIDOR)": the
 // manual's own numbering prefix is noise in a dropdown.
@@ -6614,7 +6672,9 @@ async function populateTagOptions(){
   var key=refs.length?(sess.id+":"+refs.map(function(r){return r.jsonId}).join(",")):null;
   if(key===tagOptKey)return;
   tagOptKey=key;
-  if(!refs.length){tagOpts=[];fillTagTargets();return}
+  // another visit's conjunts must not stay if this one's cannot be read
+  if(tagOpts.length){tagOpts=[];fillTagTargets()}
+  if(!refs.length)return;
   try{
     var opts=[],seen={},conjunts=[],got=0,lastErr=null;
     for(var ri=0;ri<refs.length;ri++){
@@ -6626,6 +6686,7 @@ async function populateTagOptions(){
         conjunts=conjunts.concat((cat&&cat.conjunts)||(cat&&cat.conjunt?[cat.conjunt]:[]));
       }catch(e){lastErr=e}
     }
+    if(tagOptKey!==key)return;              // another visit was opened meanwhile
     if(!got&&lastErr)throw lastErr;
     conjunts.forEach(function(c){
       var label=cleanConjuntName(c.name)||(c.num||"").trim();
@@ -6635,11 +6696,12 @@ async function populateTagOptions(){
       // most names already carry the code, e.g. "ZÓCALO (ZO) - (BASTIDOR)" —
       // only spell it out when it isn't in there already
       var shown=new RegExp("(^|[^A-Za-z0-9])"+value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^A-Za-z0-9]|$)","i").test(label);
-      opts.push({v:value,l:(!label||label===value)?value:(shown?label:label+"  ("+value+")")});
+      opts.push({v:value,n:conjuntWord(label,value),l:(!label||label===value)?value:(shown?label:label+"  ("+value+")")});
     });
     tagOpts=opts;
     fillTagTargets();
-  }catch(e){tagOptKey=null} // retry on a later render (e.g. once signed in)
+    if(lastErr)tagOptKey=null;              // one of the manuals is missing: again at a later render
+  }catch(e){if(tagOptKey===key)tagOptKey=null} // retry on a later render (e.g. once signed in)
 }
 // Build a flat row list plus per-SUBGRUP groups. Each subgrup is one drawing,
 // with its own Pos numbering. The manual lays each one out as: the drawing
@@ -7784,6 +7846,7 @@ async function loadFromDrive(){
     refreshDriveInfo(token);
     setSyncSt("ok","Sincronitzat ✓");
     histSchedule();
+    setTimeout(catAhead,0);
     setTimeout(renamePass,0);
     setTimeout(exMigrate,0);         // pictures another device still keeps inside the visit
     return true;
@@ -8257,7 +8320,7 @@ function renderLogArea(){
         +(e.editedAt?"<span class=\"log-edited\">editat</span>":"")
         +"</div>"
         +"<div class=\"log-text\">"+highlightText(e.text||"",filterTxt)+"</div>"
-        +(e.tag?"<div class=\"nv-sub\">"+highlightText(e.tag,filterTxt)+"</div>":"")
+        +(e.tag?"<div class=\"nv-sub\">"+tagCell(e.tag)+"</div>":"")
         +partsBlockHTML(e.parts)
         +imgs
         +logFixHTML(e)+"</div>"
@@ -8425,6 +8488,7 @@ function renderContent(){
         +"<label class=\"nv-lbl\" for=\"tagIn\">"+esc(nvT("Etiqueta"))+"</label>"
         +"<div class=\"tag-pick\"><input type=\"text\" id=\"tagIn\" placeholder=\"Etiqueta…\" class=\"inp-tag\" list=\"tagOptions\" autocomplete=\"off\">"
         +"<select id=\"tagSel\"></select></div>"
+        +"<div id=\"tagNm\" class=\"tag-nm\" data-noui style=\"display:none\"></div>"
         +"</div>"
         +"<div id=\"internBanner\" class=\"int-bar\" style=\"display:none\"><span>🔒</span> Aquesta entrada no sortirà a l'informe del client</div>"
         +"<label class=\"nv-lbl nv-lbl-d\" for=\"entIn\">"+esc(nvT("Descripció"))+"</label>"
@@ -9833,13 +9897,20 @@ function orderSessions(list){
     return (s&&s.entries&&s.entries.length>1)?Object.assign({},s,{entries:sortEntries(s.entries)}):s;
   });
 }
-function addEntry(){
+// On the phone's Incidències tab the three buttons at the bottom make a PROBLEM
+// (2026-12-15 · 5). Only "Nou problema" did: the camera and the microphone
+// beside it made an Info entry, which that tab does not show, so a photo taken
+// there seemed to have gone nowhere.
+function incTabOn(){return nvTab==="inc"&&!nvWide()}
+function sevProblem(){var b=document.querySelector("#m2Sev [data-sev=issue]");if(b)b.click()}
+var nvIncShow=null;      // the entry just added: the tab scrolls to its card
+function addEntry(sev){  // sev: only from the camera button; as a listener it gets the event
   if(mediaRec&&recBk==="pend"){alert(uiT("Atura la gravació de veu abans d'afegir l'entrada."));return}
   var entIn=$$("entIn");if(!entIn)return;
   var text=entIn.value.trim();
   if(!text&&!pImgs.length)return;
   var active=sessions.find(function(s){return s.id===aid});if(!active||active.status!=="open")return;
-  var captText=text||(pImgs.length?uiT("[Multimèdia — afegeix-hi una descripció]"):""),captSev=$$("sevSel").value,captTag=$$("tagIn").value.trim(),captInt=composeIntern,waited=0;
+  var captText=text||(pImgs.length?uiT("[Multimèdia — afegeix-hi una descripció]"):""),captSev=typeof sev==="string"?sev:$$("sevSel").value,captTag=$$("tagIn").value.trim(),captInt=composeIntern,waited=0;
   function tryAdd(){
     if(pExif>0&&waited<3000){var b=$$("btnAdd");if(b){b.disabled=true;b.textContent="Processant…"}waited+=150;setTimeout(tryAdd,150);return}
     var b2=$$("btnAdd");if(b2){b2.disabled=false;b2.innerHTML="↵ Afegeix"}
@@ -9857,7 +9928,9 @@ function addEntry(){
     pParts=[];viewerMarks=[];shotBase=null;drawTarget="edit";
     if(m2Sheet==="compose")m2Hide();
     logToBottom=true;   // the new entry is at the end: go and show it
+    nvIncShow=entry.id;
     scheduleSave();renderAll();
+    nvIncShow=null;
   }
   tryAdd();
 }
@@ -10358,17 +10431,20 @@ function m2Wire(active,isOpen){
   // somebody's half-written entry, so the photo joins it instead.
   $$("m2Foto").addEventListener("click",function(){
     var t=$$("entIn"),empty=!(t&&t.value.trim())&&!pImgs.length;
+    if(empty&&incTabOn())sevProblem();
     if(!camHere()){m2Show("compose");$$("btnPhoto").click();return}
-    var cam=$$("camIn");
+    var cam=$$("camIn"),asInc=incTabOn();
     if(empty){
       // camIn is rebuilt on every render, so a listener left by a cancelled
       // camera dies with it; and never auto-add while the composer is open.
-      var once=function(){cam.removeEventListener("change",once);setTimeout(function(){if(pImgs.length&&m2Sheet!=="compose")addEntry()},0)};
+      var once=function(){cam.removeEventListener("change",once);setTimeout(function(){if(pImgs.length&&m2Sheet!=="compose")addEntry(asInc?"issue":null)},0)};
       cam.addEventListener("change",once);
     }else m2Show("compose");
     cam.click();
   });
   $$("m2Veu").addEventListener("click",function(){
+    var t=$$("entIn");
+    if(incTabOn()&&!(t&&t.value.trim())&&!pImgs.length)sevProblem();
     m2Show("compose");
     if(!mediaRec)startRec("pend");
   });
@@ -10450,7 +10526,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 4";
+var APP_VERSION="2026-12-15 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23576,7 +23652,7 @@ function nvIncRender(a,box,isOpen,list){
     var t0=Date.parse(e.ts),t1=fx?Date.parse(fx.ts):NaN,dur=isResolved(e)&&!isNaN(t0)&&!isNaN(t1)?nvSpan(t0,t1):"";
     return "<div class=\"nv-card nv-inc\" data-e=\""+esc(e.id)+"\">"
       +"<div class=\"hd\">"+nvSevIcon(e.severity)+"<span class=\"nv-pill "+(issue?"r":"o")+"\">"+esc(uiT(issue?"Problema":"Avís"))+"</span>"
-        +(e.tag?"<span class=\"tg\">"+highlightText(e.tag,filterTxt)+"</span>":"")
+        +(e.tag?"<span class=\"tg\">"+tagCell(e.tag)+"</span>":"")
         +(isIntern(e)?"<span class=\"log-int\">🔒</span>":"")+"</div>"
       +"<div class=\"tt\">"+highlightText(e.text||"—",filterTxt)+"</div>"
       +"<div class=\"bd\"><div class=\"tx\">"
@@ -23597,13 +23673,18 @@ function nvIncRender(a,box,isOpen,list){
       return "<div class=\"nv-card nv-inc old\" data-o=\""+i+"\">"
         +"<div class=\"hd\">"+nvSevIcon(o.e.severity)+"<b>"+esc(String(o.e.text||o.e.tag||"—").split("\n")[0])+"</b>"
           +"<span class=\"nv-pill "+(old?"r":"o")+"\">"+esc(nvAgo(o.e.ts))+"</span></div>"
-        +"<div class=\"sb\">"+esc([o.s.project,dmy(String(o.e.ts).slice(0,10)),o.e.tag].filter(Boolean).join(" · "))+"</div>"
+        +"<div class=\"sb\">"+esc([o.s.project,dmy(String(o.e.ts).slice(0,10))].filter(Boolean).join(" · "))+(o.e.tag?" · "+tagCell(o.e.tag):"")+"</div>"
         +(isOpen?"<button type=\"button\" class=\"nv-soft\" data-close=\""+i+"\">"+esc(nvT("Tanca-la des d'aquesta visita"))+"</button>":"")
         +"</div>";
     }).join("");
   }
   box.innerHTML="<div class=\"nv-tabpage\">"+h+"</div>";
   box.scrollTop=0;
+  if(nvIncShow&&!nvWide()){
+    // the open ones go by time, so the new one can be below what is on screen
+    var nc=box.querySelector("[data-e=\""+nvIncShow+"\"]");
+    if(nc)box.scrollTop+=nc.getBoundingClientRect().top-box.getBoundingClientRect().top-12;
+  }
   box.firstChild.addEventListener("click",function(ev){
     var t=ev.target,b;
     if((b=t.closest("[data-fix]"))){
@@ -26742,13 +26823,13 @@ async function legalOpen(url){
 // the company's own tags (2026-12-04 · 1)
 (function(){
   var es={"Etiquetes":"Etiquetas",
-    "A la llista del camp «Etiqueta» s'hi veuen totes dues; a l'entrada i als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.":"En la lista del campo «Etiqueta» se ven las dos; en la entrada y en los informes solo va la etiqueta. Se pueden seguir escribiendo otras que no estén en la lista. Si las quitas todas, vuelven las seis de la app.",
+    "A la llista del camp «Etiqueta» s'hi veuen totes dues; als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.":"En la lista del campo «Etiqueta» se ven las dos; en los informes solo va la etiqueta. Se pueden seguir escribiendo otras que no estén en la lista. Si las quitas todas, vuelven las seis de la app.",
     "Afegeix una etiqueta":"Añade una etiqueta","Treu l'etiqueta":"Quita la etiqueta",
     "Hi ha una descripció sense etiqueta: escriu-la o treu la línia.":"Hay una descripción sin etiqueta: escríbela o quita la línea.",
     "Etiquetes de les entrades":"Etiquetas de las entradas","les de l'app":"las de la app","etiqueta":"etiqueta","etiquetes":"etiquetas",
     "Etiquetes de l'empresa":"Etiquetas de la empresa","Conjunts del manual":"Conjuntos del manual"};
   var en={"Etiquetes":"Tags",
-    "A la llista del camp «Etiqueta» s'hi veuen totes dues; a l'entrada i als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.":"The Tag box's list shows both; only the tag goes into the entry and the reports. Tags that are not on the list can still be typed. If you remove them all, the app's own six come back.",
+    "A la llista del camp «Etiqueta» s'hi veuen totes dues; als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.":"The Tag box's list shows both; only the tag goes into the reports. Tags that are not on the list can still be typed. If you remove them all, the app's own six come back.",
     "Afegeix una etiqueta":"Add a tag","Treu l'etiqueta":"Remove the tag",
     "Hi ha una descripció sense etiqueta: escriu-la o treu la línia.":"There is a description without a tag: write it or remove the line.",
     "Etiquetes de les entrades":"Entry tags","les de l'app":"the app's own","etiqueta":"tag","etiquetes":"tags",

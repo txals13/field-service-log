@@ -376,6 +376,17 @@
       });
     })();
 
+    grup("El nom d'un conjunt");
+    (function(){
+      var w=app("conjuntWord");
+      prova("el nom surt sense el codi, que ja va davant",function(){
+        igual(w("ZÓCALO (ZO) - (BASTIDOR)","ZO"),"ZÓCALO - (BASTIDOR)");
+        igual(w("GRUPO TRAMPILLAS L=600","125"),"GRUPO TRAMPILLAS L=600");
+        igual(w("125","125"),"");igual(w("","125"),"");
+        igual(w("CINTA (A.1+)","A.1+"),"CINTA");
+      });
+    })();
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

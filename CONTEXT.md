@@ -5637,6 +5637,24 @@ configuració d'empresa".
   for the copied example, so the six are back by themselves.
 - Three tests more in `tools/proves.js` (63). The settings capture shows the six.
 
+**The Incidències tab's camera, and the conjunt's name (version `2026-12-15 · 5`).** His words:
+"sense cobertura, no actualitza incidències a la pestanya i si escric conjunt a l'etiqueta no
+apareix el nom, només el codi".
+- Incidències: adding, solving, editing and closing with the network cut all redrew the tab
+  (headless, 390 and 1100 px, three sign-in states, and a network that never answers). What did
+  NOT show was an entry made with the camera or the microphone button of that tab: it was an Info.
+  It happened with coverage too. Those buttons now make a Problema there (`incTabOn`,
+  `sevProblem`, `addEntry("issue")`), and the tab scrolls to the card just added (`nvIncShow`).
+  Whether that was what he saw is for him to confirm.
+- The name: `tagMap` / `tagWord` / `tagShow` / `tagCell`. The log, Incidències and a line under the
+  Tag box (`tagNm`, `eTagNm`) show "125 · GRUPO…"; the entry and the reports keep the code. The
+  visit's text filter finds the name too. `tagPaint` writes the names in place once the manual's
+  catalogue has been read, with no redraw.
+- Offline the names need the catalogue on the device: `catAhead` fetches those of the open visits
+  after each good sync, only the ones missing.
+- Two faults found on the way: a visit whose catalogue could not be read kept the conjunts of the
+  visit opened before it, and a slow read could land in another visit (`populateTagOptions`).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

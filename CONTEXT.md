@@ -5607,6 +5607,21 @@ last. A sheet already signed comes out the new way when its PDF is made again; n
 changes. Checked by building PDFs of 5 to 73 days (with and without remarks, signatures and
 destination, three languages): the number of pages is the same as before in every case.
 
+**The tag field opens a list (version `2026-12-15 · 3`).** From his phone: "Etiquetes no surten
+com a llista desplegable", with one suggestion over the keyboard, "(MEC, ELEC, PLC)". Two causes.
+- The field's arrow was the browser's typing list (`<datalist>`), which Android shows only as a
+  hint over the keyboard; the real `<select>` existed only with company tags or a linked manual,
+  and sat under the field, behind the keyboard. Now `.tag-pick` holds both in one box: the input,
+  and the select laid over its right end (`tagSel` in the composer, `eTagSel` in the edit window).
+  It is always there: company tags or the six generic ones ("MEC · Mecànica"), then the manual's
+  conjunts under a second heading. The typing list stays, for the keyboard; its arrow is hidden.
+- The company's list held a single tag, "(MEC, ELEC, PLC)": the box's own example, copied on one
+  line. `tagSplit` now parts a line by commas and drops brackets round the whole; a comma inside
+  brackets or in a figure does not part. It is applied on reading, so the saved list comes right
+  without saving it again. Two tests in `tools/proves.js` (60).
+- Picking from the list now also counts as writing in the field: the draft keeps it, and the
+  photos' names follow it in the edit window.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

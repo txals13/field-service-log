@@ -347,6 +347,19 @@
     // ─────────────────────────────────────────────────────────────────────
     // An app left open is told about a NEWER version only (2026-12-01 · 9):
     // a version.json left behind must not make every device ask to update.
+    grup("Etiquetes de l'empresa");
+    (function(){
+      var net=app("tagClean");
+      prova("diverses etiquetes en una línia, amb parèntesis o sense, se separen",function(){
+        igual(net(["(MEC, ELEC, PLC)"]),["MEC","ELEC","PLC"]);
+        igual(net(["MEC,ELEC; PLC","mec","Cinta d'entrada"]),["MEC","ELEC","PLC","Cinta d'entrada"]);
+      });
+      prova("una coma dins d'uns parèntesis o d'una xifra no parteix l'etiqueta",function(){
+        igual(net(["Sensor (PNP, NPN)","Cargol 1,5 mm","Grup de buit (GB)","Automatització / PLC"]),
+          ["Sensor (PNP, NPN)","Cargol 1,5 mm","Grup de buit (GB)","Automatització / PLC"]);
+      });
+    })();
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

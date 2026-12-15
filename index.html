@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-ge6P0kJ0CTzrSjPAjHUgyg43kEjeVsc8yYDj0Os3LK0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-m4YzrrhwloMrxjqIgKewfG6vbrgS1Mi+cHn2/wsRpcc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -275,6 +275,16 @@ textarea{resize:none;line-height:1.4}
 .sel-sev{width:110px;font-size:12px;padding:6px 8px;cursor:pointer}
 .inp-tag{font-size:12px;padding:6px 8px;width:110px}
 .inp-notes{font-size:12px;padding:5px 9px;min-height:28px;resize:vertical}
+/* The tag field and its list in one box (2026-12-15 · 3): you type on the left
+   and the arrow is a real <select>, laid over the right end. The browser's own
+   arrow (the typing list's) goes: on Android it opens no list at all. */
+.tag-pick{position:relative;min-width:0}
+.tag-pick>input{width:100%!important;padding-right:48px!important}
+.tag-pick>input::-webkit-calendar-picker-indicator{display:none!important}
+.tag-pick>select{position:absolute;top:0;right:0;width:46px!important;height:100%;min-height:0!important;margin:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:transparent!important;cursor:pointer}
+.tag-pick>select:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+.tag-pick>select option,.tag-pick>select optgroup{color:var(--tx1);background:var(--bg1)}
+.tag-pick::after{content:"\25BE";position:absolute;top:0;right:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--tx2);pointer-events:none}
 /* modals */
 .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:100}
 #devBack{z-index:120}
@@ -1992,7 +2002,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <div><label for="cfgCRj">Rebuig màxim (%)</label><input type="text" id="cfgCRj" inputmode="decimal" autocomplete="off"></div>
         </div></div>
       <div class="nv-sec">Etiquetes</div>
-      <div class="field"><label for="cfgTags">Llista de l'empresa, una per línia</label>
+      <div class="field"><label for="cfgTags">Llista de l'empresa, una per línia o separades per comes</label>
         <textarea id="cfgTags" rows="4" spellcheck="false" autocomplete="off" placeholder="En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)"></textarea>
         <div class="ts-note" style="margin-top:5px">Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.</div></div>
       <div class="nv-sec">Llicència dels tècnics</div>
@@ -2711,8 +2721,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <label for="eIntern" style="font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx2);line-height:1.45"><span>&#128274;</span> Entrada interna &mdash; es queda a l'app i no surt a l'informe del client (ni els seus recanvis ni les seves fotos)</label>
         </div>
       </div>
-      <div class="field"><label>Etiqueta (opcional)</label><input type="text" id="eTag" placeholder="p. ex. ELEC, MEC, PLC" list="tagOptions" autocomplete="off">
-        <select id="eTagSel" style="margin-top:6px;display:none"></select>
+      <div class="field"><label>Etiqueta (opcional)</label><div class="tag-pick"><input type="text" id="eTag" placeholder="p. ex. ELEC, MEC, PLC" list="tagOptions" autocomplete="off">
+        <select id="eTagSel"></select></div>
       </div>
       <datalist id="tagOptions"></datalist>
       <div class="field"><label>Descripció</label><textarea id="eText" rows="4" style="resize:vertical"></textarea>
@@ -6485,11 +6495,21 @@ var tagOptKey=null, tagOpts=[];
 // REPLACES the app's; a tag that is not on the list can still be typed; and
 // the tags are in ONE language, as the administrator wrote them (they are
 // data, not interface: nothing translates them on screen).
+// One line may hold several, by commas (2026-12-15 · 3): the box's own example
+// reads "(MEC, ELEC, PLC…)", it was copied as it stands, and the company had a
+// single tag called "(MEC, ELEC, PLC)". A comma inside brackets ("Sensor (PNP,
+// NPN)") or in a figure ("1,5 mm") does not part. Read through tagClean every
+// time, so a list saved before comes right by itself.
+function tagSplit(t){
+  t=String(t==null?"":t).trim();
+  var m=/^\(([^()]*[,;][^()]*)\)$/.exec(t);
+  return (m?m[1]:t).split(/[,;](?!\d)(?![^()]*\))/);
+}
 // A list worth the name: trimmed, no repeats whatever the capitals, at most
 // 60 tags of 40 characters.
 function tagClean(list){
   var out=[],seen={};
-  (Array.isArray(list)?list:[]).forEach(function(t){
+  (Array.isArray(list)?list:[]).reduce(function(a,t){return a.concat(tagSplit(t))},[]).forEach(function(t){
     t=String(t==null?"":t).replace(/\s+/g," ").trim().slice(0,40);
     var k=t.toLowerCase();
     if(!t||seen[k]||out.length>=60)return;
@@ -6518,28 +6538,21 @@ function fillTagTargets(){
     if(ct){et.placeholder=ct.slice(0,3).join(", ");et.dataset.co="1"}
     else if(et.dataset.co){et.placeholder=uiT("p. ex. ELEC, MEC, PLC");delete et.dataset.co}
   }
-  // The DROPDOWNS: the company's tags (a typing list barely shows on a phone,
-  // so they are here too) and the linked manual's conjunts, each when there
-  // are any; under two headings when there are both.
-  var own=ct?ct.map(function(t){return "<option value=\""+esc(t)+"\">"+esc(t)+"</option>"}).join(""):"";
+  // The LIST under the field's arrow, always there (2026-12-15 · 3): a typing
+  // list is no list on a phone, where Android only hints at it over the
+  // keyboard. The company's tags, or the six generic ones, and then the linked
+  // manual's conjunts, under two headings when there are both.
+  var own=ct?ct.map(function(t){return "<option value=\""+esc(t)+"\">"+esc(t)+"</option>"}).join("")
+    :TAG_GEN.map(function(t){return "<option value=\""+esc(t.v)+"\">"+esc(t.v+" \u00b7 "+uiT(t.l))+"</option>"}).join("");
   var opts=tagOpts.map(function(o){return "<option value=\""+esc(o.v)+"\">"+esc(o.l)+"</option>"}).join("");
-  var list=own&&opts?"<optgroup label=\""+esc(uiT("Etiquetes de l'empresa"))+"\">"+own+"</optgroup>"
-    +"<optgroup label=\""+esc(uiT("Conjunts del manual"))+"\">"+opts+"</optgroup>":own+opts;
-  var first=own?"&#9662; "+esc(uiT("Etiqueta"))+"…":"";
-  // The composer's own select, rebuilt with the composer on every render.
-  var ts=$$("tagSel");
-  if(ts){
-    if(list){ts.style.display="";ts.title=uiT(own?"Etiquetes de l'empresa":"Els conjunts del manual vinculat");
-      ts.innerHTML="<option value=\"\">"+(first||"&#9662; Conjunt del manual…")+"</option>"+list}
-    else{ts.style.display="none";ts.innerHTML=""}
-  }
-  var sel=$$("eTagSel");
-  if(sel){
-    if(list){
-      sel.style.display="";
-      sel.innerHTML="<option value=\"\">"+(first||"&#9662; Tria un conjunt del manual…")+"</option>"+list;
-    }else{sel.style.display="none";sel.innerHTML=""}
-  }
+  var list=opts?"<optgroup label=\""+esc(uiT(ct?"Etiquetes de l'empresa":"Etiquetes"))+"\">"+own+"</optgroup>"
+    +"<optgroup label=\""+esc(uiT("Conjunts del manual"))+"\">"+opts+"</optgroup>":own;
+  // the composer's own is rebuilt with the composer on every render
+  ["tagSel","eTagSel"].forEach(function(id){
+    var sel=$$(id);if(!sel)return;
+    sel.title=uiT("Etiquetes");sel.setAttribute("aria-label",uiT("Etiquetes"));
+    sel.innerHTML="<option value=\"\">"+esc(uiT("Etiqueta"))+"…</option>"+list;
+  });
 }
 // "A1 .1 .- ZÓCALO (ZO). - (BASTIDOR)" -> "ZÓCALO (ZO) - (BASTIDOR)": the
 // manual's own numbering prefix is noise in a dropdown.
@@ -8362,8 +8375,8 @@ function renderContent(){
           +"<button data-sev=\"warning\" style=\"color:var(--orange)\">▲ Avís</button><button data-sev=\"issue\" style=\"color:var(--red)\">■ Problema</button></div>"
         +"<select id=\"sevSel\" class=\"sel-sev\"><option value=\"info\">○ Info</option><option value=\"ok\">● OK</option><option value=\"warning\">▲ Avís</option><option value=\"issue\">■ Problema</option></select>"
         +"<label class=\"nv-lbl\" for=\"tagIn\">"+esc(nvT("Etiqueta"))+"</label>"
-        +"<input type=\"text\" id=\"tagIn\" placeholder=\"Etiqueta…\" class=\"inp-tag\" list=\"tagOptions\" autocomplete=\"off\">"
-        +"<select id=\"tagSel\" class=\"inp-tag\" style=\"display:none\" title=\"Els conjunts del manual vinculat\"></select>"
+        +"<div class=\"tag-pick\"><input type=\"text\" id=\"tagIn\" placeholder=\"Etiqueta…\" class=\"inp-tag\" list=\"tagOptions\" autocomplete=\"off\">"
+        +"<select id=\"tagSel\"></select></div>"
         +"</div>"
         +"<div id=\"internBanner\" class=\"int-bar\" style=\"display:none\"><span>🔒</span> Aquesta entrada no sortirà a l'informe del client</div>"
         +"<label class=\"nv-lbl nv-lbl-d\" for=\"entIn\">"+esc(nvT("Descripció"))+"</label>"
@@ -8423,7 +8436,7 @@ function renderContent(){
   populateTagOptions(); // fill the Tag dropdown with the linked manual's grups
   fillTagTargets();     // the composer was just rebuilt: refill its select now
   var tsel=$$("tagSel");
-  if(tsel)tsel.addEventListener("change",function(){if(this.value){var ti=$$("tagIn");if(ti)ti.value=this.value}this.selectedIndex=0});
+  if(tsel)tsel.addEventListener("change",function(){if(this.value){var ti=$$("tagIn");if(ti){ti.value=this.value;ti.dispatchEvent(new Event("input",{bubbles:true}))}}this.selectedIndex=0});
 
   // Wire up controls
   var btnEd=$$("btnEditSess");if(btnEd)btnEd.addEventListener("click",function(){openNewModal(active)});
@@ -9987,7 +10000,7 @@ wireCapture("fVid","fVidIn","fix");
 showCaptureButtons();
 $$("fFileIn").addEventListener("change",function(e){handleFiles(e,"fix")});
 $$("fRec").addEventListener("click",function(){if(mediaRec&&recBk==="fix")stopRec();else if(!mediaRec)startRec("fix")});
-$$("eTagSel").addEventListener("change",function(){if(this.value)$$("eTag").value=this.value;this.selectedIndex=0});
+$$("eTagSel").addEventListener("change",function(){if(this.value){$$("eTag").value=this.value;nameEditMedia()}this.selectedIndex=0});
 $$("ePartAdd").addEventListener("click",function(){var f=$$("ePartForm");f.style.display="flex";$$("pfSt").value=lastPartSt;focusField($$("pfPos"))});
 $$("pfCancel").addEventListener("click",clearPartForm);
 $$("pfSave").addEventListener("click",function(){
@@ -10389,7 +10402,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 2";
+var APP_VERSION="2026-12-15 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -26651,12 +26664,12 @@ async function legalOpen(url){
 })();
 // the company's own tags (2026-12-04 · 1)
 (function(){
-  var es={"Etiquetes":"Etiquetas","Llista de l'empresa, una per línia":"Lista de la empresa, una por línea",
+  var es={"Etiquetes":"Etiquetas","Llista de l'empresa, una per línia o separades per comes":"Lista de la empresa, una por línea o separadas por comas",
     "En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)":"En blanco: las de la app (MEC, ELEC, PLC, HID, NEU, SEG)",
     "Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.":"Son las que el campo «Etiqueta» propone en todos los equipos, en lugar de las de la app. Se pueden seguir escribiendo etiquetas que no estén en la lista.",
     "Etiquetes de les entrades":"Etiquetas de las entradas","les de l'app":"las de la app","etiqueta":"etiqueta","etiquetes":"etiquetas",
     "Etiquetes de l'empresa":"Etiquetas de la empresa","Conjunts del manual":"Conjuntos del manual"};
-  var en={"Etiquetes":"Tags","Llista de l'empresa, una per línia":"The company's list, one per line",
+  var en={"Etiquetes":"Tags","Llista de l'empresa, una per línia o separades per comes":"The company's list, one per line or separated by commas",
     "En blanc: les de l'app (MEC, ELEC, PLC, HID, NEU, SEG)":"Blank: the app's own (MEC, ELEC, PLC, HID, NEU, SEG)",
     "Són les que el camp «Etiqueta» proposa a tots els aparells, en lloc de les de l'app. Es poden continuar escrivint etiquetes que no siguin a la llista.":"These are what the Tag box offers on every device, instead of the app's own. Tags that are not on the list can still be typed.",
     "Etiquetes de les entrades":"Entry tags","les de l'app":"the app's own","etiqueta":"tag","etiquetes":"tags",

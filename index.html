@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-EqWebBFBW4B3Ydz+d/XRr1UiVkjmqgIUGyvgpb10nSw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-ge6P0kJ0CTzrSjPAjHUgyg43kEjeVsc8yYDj0Os3LK0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10389,7 +10389,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 1";
+var APP_VERSION="2026-12-15 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -18950,9 +18950,11 @@ function tsCommit(){
 // the signatures fit on one sheet; a visit longer than a month starts a new
 // sheet, and the signature is the same on both"). TS_PER days go on one page
 // with the header, the totals, the remarks and the signatures; day 32 opens a
-// second sheet — its own header and period, its own totals, the same remarks
-// and the same two signatures — in the same PDF. The last sheet also carries
-// one line with the total of them all.
+// second sheet — its own header and period, its own totals — in the same PDF.
+// The last sheet also carries one line with the total of them all and, since
+// 2026-12-15 · 2, it is the only one with the remarks and the signatures (the
+// user, with a three-sheet PDF in hand: "només han de ser al final"); on the
+// others the rows spread over the room those used to take.
 var TS_PER=31;
 async function buildTimesheetBlob(s){
   var T=s&&s.timesheet;
@@ -19002,12 +19004,12 @@ async function buildTimesheetBlob(s){
   // keeps the usual spacing. Since 2026-11-20 the count is of LINES, not rows:
   // a destination or a note long enough to wrap used to push the last days,
   // and the signatures with them, onto a second page.
-  function fit(rows,y,extra){
-    var room=sigRest-16-remH-extra-y-HEADH,n=rows.length+1,destW=hasDest?CW-sumW-3.6:0,fs,padV,pass;   // +1: the totals row
+  function fit(rows,y,extra,signs){
+    var room=(signs?sigRest-16-remH:H-16)-extra-y-HEADH,n=rows.length+1,destW=hasDest?CW-sumW-3.6:0,fs,padV,pass;   // +1: the totals row
     // Twice: first with the signatures where they always sit, then — only if
     // no size fits — letting them slide down to the last place they still
     // clear the page number (the same H-10 the block is tested against below).
-    for(pass=0;pass<2;pass++){
+    for(pass=0;pass<(signs?2:1);pass++){
       if(pass)room+=(H-10-sigNeed-8)-(sigRest-16);
       for(fs=7.5;fs>=6;fs-=0.25){
         var lines=1;
@@ -19060,13 +19062,13 @@ async function buildTimesheetBlob(s){
               [t.meta[4],s.location||"—"],[t.meta[5],T.techName||s.tech||"—"],[t.meta[6],period]];
     y=pdfMetaBlock(doc,meta,M,CW,y,ar);
 
-    var F=fit(rows,y,many&&last?6:0);
+    var F=fit(rows,y,many&&last?6:0,last);
     // the first day of each week on this sheet: it carries the number, and
     // (but for the very first row) the rule above it
     var wkNo=rows.map(function(r){return tsWeekNo(r.date)});
     var wkFirst=wkNo.map(function(w,i){return !i||w!==wkNo[i-1]});
     doc.autoTable({
-      startY:y,margin:{left:M,right:M},
+      startY:y,margin:{left:M,right:M,bottom:12},
       head:[cols.map(function(k){return tsColLab(k,t,T.lang)})],
       body:rows.map(function(r,ri){return cols.map(function(k){return k==="wk"?(wkFirst[ri]?wkNo[ri]:""):tsCell(r,k,t)})}),foot:footOf(rows),
       styles:{fontSize:F.fs,cellPadding:{top:F.padV,bottom:F.padV,left:1.8,right:1.8},overflow:"linebreak",valign:"middle"},
@@ -19105,6 +19107,8 @@ async function buildTimesheetBlob(s){
       doc.setFont("helvetica","normal");y+=6;
     }
 
+    if(!last)return;                 // what follows closes the whole visit, not each sheet
+
     if(T.remarks){
       if(y>H-40){doc.addPage();y=M}
       doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(15,27,45);doc.text(t.rem,M,y);y+=4;
@@ -19115,8 +19119,8 @@ async function buildTimesheetBlob(s){
     }
 
     // signature boxes — the on-device signature if there is one, otherwise the
-    // same empty line the sheet has always had, for signing on paper. The SAME
-    // two on every sheet: a visit is signed once, however many sheets it takes.
+    // same empty line the sheet has always had, for signing on paper. On the
+    // LAST sheet only: a visit is signed once, at the end of its hours.
     // The block runs from y down to the date line at y+boxH+8, and has to stay
     // clear of the page number at H-6. Two separate numbers on purpose: `rest`
     // is where it sits when there is room, `need` is what it takes to fit at

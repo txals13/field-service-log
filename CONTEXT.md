@@ -5598,6 +5598,15 @@ one like it.
 - Checked in headless Chrome with a made-up Drive: eight situations, three languages, plus the
   real buttons. Not on a phone, nor with real Google.
 
+**The timesheet's remarks and signatures, on the last sheet only (version `2026-12-15 · 2`).** He sent a
+three-sheet PDF: "apareixen les signatures a cada pàgina, només han de ser al final", and then "també les observacions". It reverses
+his choice of 2026-11-20 (the same two on every sheet). `buildTimesheetBlob`: the other sheets end
+after their totals, and `fit(…,signs)` gives their rows the room those took.
+Still 31 days a sheet, each with its own period and totals, and the grand total on the
+last. A sheet already signed comes out the new way when its PDF is made again; nothing stored
+changes. Checked by building PDFs of 5 to 73 days (with and without remarks, signatures and
+destination, three languages): the number of pages is the same as before in every case.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon
@@ -7216,7 +7225,8 @@ the Surface.
 **A timesheet holds a month; a longer visit starts a new sheet (version `nou ·
 2026-11-20 · 2`).** The user asked to check that a whole month and the
 signatures fit on one sheet, and that a visit longer than a month starts a
-new sheet with the same signature on both. `buildTimesheetBlob` only.
+new sheet with the same signature on both. `buildTimesheetBlob` only. (Changed on 2026-12-15 · 2: the
+remarks and the signatures are on the last sheet only.)
 
 - **Checked first, as it was:** 31 days, two lines of remarks and both
   signatures were already one page (7.5 pt, the table ending at 206 mm of

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-0JqhyXS71sNKtPhqu03EBpVlAjZBAx/52sEK4iogidQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-EqWebBFBW4B3Ydz+d/XRr1UiVkjmqgIUGyvgpb10nSw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3921,6 +3921,13 @@ function errLog(where,e,extra){try{window.fslErr.log(where,e,extra)}catch(x){}}
 // Not while the app is off the screen either (2026-12-01 · 9): a request cut
 // when the phone puts the app to sleep is not an error worth a line.
 function errOnline(where,e){if(navigator.onLine!==false&&document.visibilityState!=="hidden")errLog(where,e)}
+// What the user is told of an error. A request that could not leave comes as
+// the browser's own words, in English and different in each one ("Failed to
+// fetch", "Load failed"…): it is said as what it is. The register keeps them.
+function errMsg(e){
+  var m=String((e&&e.message)||e);
+  return /failed to fetch|load failed|networkerror|network request failed|network error/i.test(m)?uiT("s'ha perdut la connexió"):m;
+}
 function saveLocalLS(){
   var str;try{str=JSON.stringify(sessions)}catch(e){str="[]"}
   try{
@@ -4046,7 +4053,7 @@ function exportAllBackup(){
   try{
     var str=JSON.stringify(sessions,null,2);
     dlBlob(new Blob([str],{type:"application/json;charset=utf-8"}),"field_service_log_backup_"+fnameStamp()+".json");
-  }catch(e){alert(uiT("No s'ha pogut crear la còpia: ")+((e&&e.message)||e))}
+  }catch(e){alert(uiT("No s'ha pogut crear la còpia: ")+errMsg(e))}
 }
 function saveTok(){try{localStorage.setItem(LS_TOKEN,JSON.stringify({accessToken,tokenExp,driveFileId,rootFolderId,email:driveEmail||""}))}catch(e){}}
 function loadTok(){try{var t=JSON.parse(localStorage.getItem(LS_TOKEN)||"null");if(!t)return false;accessToken=t.accessToken;tokenExp=t.tokenExp||0;driveFileId=t.driveFileId||null;rootFolderId=t.rootFolderId||null;if(t.email&&!driveEmail)driveEmail=t.email;return true}catch(e){return false}}
@@ -4206,7 +4213,9 @@ function renewToken(){
   }).then(function(t){
     renewing=null;tokCb=null;
     if(t){needRenew=false;hideAuthExpired();refreshSyncDot();if(!syncStarted)loadFromDrive().then(function(){renderAll();scheduleSync();flushTrash()});else syncTick(true)}
-    else{showAuthExpired();refreshSyncDot()}
+    // the red bar says the session has expired: only when it is that, and not
+    // that there is no way out. needRenew stays, and the next tap tries again.
+    else{needRenew=true;refreshSyncDot();netReach().then(function(ok){if(ok&&tokenStale()&&!renewing)showAuthExpired()})}
     return t;
   });
   return renewing;
@@ -4218,7 +4227,7 @@ function refreshSyncDot(){
 }
 // any tap: renew if the token has run out or is about to
 document.addEventListener("click",function(){
-  if(!isLoggedIn||renewing)return;
+  if(!isLoggedIn||renewing||navigator.onLine===false)return;   // no signal: the window would open on an error page
   if(tokenStale()||tokenExp-Date.now()<5*60000){loadGIS().then(function(){renewToken()})}
 },true);
 async function getToken(){
@@ -4291,12 +4300,14 @@ function projName(sess){
   return parts.length?parts.join("_"):"sessio";
 }
 function sessFolderName(sess){return projName(sess)}
-async function driveFileInfo(token,id){
+// null: Drive says it is not there. With `ask`, an answer that never came (no
+// signal, Drive busy) is told apart from that: {unknown:true} (2026-12-15 · 1).
+async function driveFileInfo(token,id,ask){
   try{
     var r=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?fields=id,name,trashed,parents",{headers:{Authorization:"Bearer "+token}});
-    if(!r.ok)return null;
+    if(!r.ok)return ask&&r.status!==404?{unknown:true}:null;
     return await r.json();
-  }catch(e){return null}
+  }catch(e){return ask?{unknown:true}:null}
 }
 async function drivePatch(token,id,body,params){
   try{
@@ -4387,8 +4398,9 @@ async function saveSessionJsonToDrive(token,sess,folderId){
   }
 }
 async function syncSessionToDrive(token,sess){
-  var res={uploaded:0,missingVideos:0,moved:0};
+  var res={uploaded:0,missingVideos:0,moved:0,failed:0};
   var folderId=await getSessionFolder(token,sess);
+  if(!folderId)res.noFolder=true;
   if(folderId){try{await driveFolder(token,"photos",folderId);await driveFolder(token,"videos",folderId)}catch(e){}}
   var kindIds={},strayParents={};
   async function kindFolder(kind){
@@ -4412,7 +4424,10 @@ async function syncSessionToDrive(token,sess){
       // folder was remembered left their photos behind in the old one, and a
       // re-upload can't bring back a video, only a move can.
       if(img.driveId){
-        var info=await driveFileInfo(token,img.driveId);
+        var info=await driveFileInfo(token,img.driveId,true);
+        // No answer: left as it is. Taken for "gone", a weak signal made the
+        // visit forget the full-size photo in Drive and send the reduced copy.
+        if(info&&info.unknown){res.failed++;continue}
         if(!info||info.trashed){
           if(img.type!=="video"&&img.data){
             img=Object.assign({},img);delete img.driveId;
@@ -4448,11 +4463,11 @@ async function syncSessionToDrive(token,sess){
       var blob=dataUrlToBlob(img.orig||img.data);if(!blob)continue;   // a marked photo: its original (see mkSet)
       var isAudio=img.type==="audio";
       var kind=isAudio?"audio":"photos";
-      var kindId=folderId?await driveFolder(token,kind,folderId):null;if(!kindId)continue;
+      var kindId=folderId?await driveFolder(token,kind,folderId):null;if(!kindId){res.failed++;continue}
       var defName=isAudio?("voice_"+uid()+".webm"):("photo_"+uid()+".jpg");
       var defMime=isAudio?(blob.type||"audio/webm"):(blob.type||"image/jpeg");
       var r=await driveUploadBlob(token,blob,img.name||defName,defMime,kindId);
-      if(r){imgs[k]=Object.assign({},img,{driveId:r.id,name:r.name,uploadStatus:"ok"});entryChanged=true;res.uploaded++}
+      if(r){imgs[k]=Object.assign({},img,{driveId:r.id,name:r.name,uploadStatus:"ok"});entryChanged=true;res.uploaded++}else res.failed++;
     }
     if(entryChanged){
       var up=Object.assign({},e,{images:imgs.slice(0,nOwn)});
@@ -4489,7 +4504,8 @@ async function syncSessionToDrive(token,sess){
   return res;
 }
 function syncSummary(res,n){
-  return res.uploaded+" "+uiT("fitxer(s) pujat(s) (fotos / notes de veu)")+(n?" a "+n+" "+uiT("sessió(ns)"):"")+"."
+  return res.uploaded+" "+uiT("fitxer(s) pujat(s) (fotos / notes de veu)")+(n?" · "+n+" "+uiT("sessió(ns)"):"")+"."
+    +(res.failed?"\n"+res.failed+" "+uiT("fitxer(s) no s'han pogut pujar o comprovar: torna-ho a provar amb més cobertura."):"")
     +(res.moved?"\n"+res.moved+" "+uiT("fitxer(s) que havien quedat en una altra carpeta s'han tornat a la d'aquesta sessió."):"")
     +(res.copied?"\n"+res.copied+" "+uiT("fitxer(s) copiat(s) del compte anterior."):"")
     +(res.missingVideos?"\n"+res.missingVideos+" "+uiT("vídeo(s) no s'han pogut recuperar (el fitxer original no es va guardar mai, només la miniatura)."):"");
@@ -4497,27 +4513,30 @@ function syncSummary(res,n){
 async function syncActiveSessionToDrive(){
   if(!isLoggedIn){alert(uiT("Primer inicia la sessió amb Google."));return}
   var sess=sessions.find(function(s){return s.id===aid});if(!sess)return;
-  var token=await ensureToken();if(!token){alert(uiT("No s'ha pogut autenticar amb Drive."));return}
+  if(!(await netReach())){await driveNo(true);return}
+  var token=await ensureToken();if(!token){await driveNo(true);return}
   var btn=$$("btnSessSync");if(btn){btn.disabled=true;btn.textContent="Desant…"}
   try{
     var res=await syncSessionToDrive(token,sess);
     saveLocal();
     if(res.uploaded>0){isDirty=true;await saveToDrive()}
     renderAll();
-    alert(uiT("Sessió desada a Drive.\n")+syncSummary(res));
-  }catch(e){alert(uiT("La sincronització ha fallat: ")+((e&&e.message)||e))}
+    if(res.noFolder)await driveNo(true);
+    else alert((res.failed?"":uiT("Sessió desada a Drive.\n"))+syncSummary(res));
+  }catch(e){alert(uiT("La sincronització ha fallat: ")+errMsg(e))}
   finally{var b2=$$("btnSessSync");if(b2){b2.disabled=false;b2.innerHTML="&#9729; Desa"}}
 }
 async function syncAllToDrive(){
   if(!isLoggedIn){alert(uiT("Primer inicia la sessió amb Google."));return}
-  var token=await ensureToken();if(!token){alert(uiT("No s'ha pogut autenticar amb Drive."));return}
+  if(!(await netReach())){await driveNo(true);return}
+  var token=await ensureToken();if(!token){await driveNo(true);return}
   var btn=$$("btnFullSync");if(btn){btn.disabled=true;btn.textContent="Sincronitzant…"}
-  var total={uploaded:0,missingVideos:0,moved:0};
+  var total={uploaded:0,missingVideos:0,moved:0,failed:0};
   try{
     await flushTrash(); // deletions made offline go through here too
     for(var i=0;i<sessions.length;i++){
       var res=await syncSessionToDrive(token,sessions[i]);
-      total.uploaded+=res.uploaded;total.missingVideos+=res.missingVideos;total.moved+=res.moved||0;
+      total.uploaded+=res.uploaded;total.missingVideos+=res.missingVideos;total.moved+=res.moved||0;total.failed+=res.failed||0;if(res.noFolder)total.noFolder=true;
       total.copied=(total.copied||0)+(res.copied||0);
     }
     // just after a move to another account: the rest of the old Drive too
@@ -4525,8 +4544,9 @@ async function syncAllToDrive(){
     saveLocal();
     if(total.uploaded>0||total.copied>0||(rest&&(rest.copied||rest.remapped))){isDirty=true;await saveToDrive()}
     renderAll();
-    alert(uiT("Sincronització completa.\n")+syncSummary(total,sessions.length)+acctRestWords(rest));
-  }catch(e){alert(uiT("La sincronització ha fallat: ")+((e&&e.message)||e))}
+    if(total.noFolder)await driveNo(true);
+    else alert((total.failed?"":uiT("Sincronització completa.\n"))+syncSummary(total,sessions.length)+acctRestWords(rest));
+  }catch(e){alert(uiT("La sincronització ha fallat: ")+errMsg(e))}
   finally{var b2=$$("btnFullSync");if(b2){b2.disabled=false;b2.innerHTML="&#9729; Sincronitza"}}
 }
 $$("btnFullSync").addEventListener("click",syncAllToDrive);
@@ -4622,6 +4642,23 @@ async function netReach(){
     clearTimeout(tm);ok=true;
   }catch(e){}
   netAt=Date.now();netOk=ok;return ok;
+}
+// WHY DRIVE CANNOT BE REACHED, SAID ONCE (2026-12-15 · 1). Saving to Drive in a
+// plant with no signal answered "No s'ha pogut autenticar amb Drive": true for
+// the code (no token) and no use to the person, who read that something was
+// wrong with the account. Every button that needs Drive ends here now, and the
+// buttons that said nothing at all too. `kept`: what was asked was to send the
+// visits, so it also says that they are safe and go up by themselves.
+// Signed out: googleLogin has already said its own, nothing is added.
+async function driveNo(kept){
+  if(!isLoggedIn)return;
+  var safe=uiT("No s'ha perdut res: tot és desat en aquest aparell."),m;
+  if(!(await netReach()))m=uiT("Ara no hi ha connexió a internet.")+"\n\n"
+    +(kept?safe+" "+uiT("Pujarà sol quan torni la connexió i tinguis l'app oberta."):uiT("Això només es pot fer amb connexió. Torna-ho a provar quan en tinguis."));
+  else if(tokenStale())m=uiT("No s'ha pogut renovar l'accés a Google Drive.")+(kept?" "+safe:"")+"\n\n"
+    +uiT("Torna-ho a provar. Si a dalt surt la barra vermella, prem «Reconnecta».");
+  else m=uiT("Google Drive no ha respost.")+(kept?" "+safe:"")+"\n\n"+uiT("Torna-ho a provar d'aquí a una estona.");
+  alert(m);
 }
 async function pendLoad(){
   if(pendReps)return pendReps;
@@ -5144,7 +5181,7 @@ function onJsonPick(file){
 async function uploadManual(){
   if(isTec()||!modOn("man"))return;
   if(!mfPdfFile||!mfJsonFile||!mfParsed)return;
-  var token=await ensureToken();if(!token){alert(uiT("No s'ha pogut autenticar amb Drive."));return}
+  var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
   var btn=$$("mfUpload"),lbl=btn.innerHTML;btn.disabled=true;btn.textContent="Pujant…";
   try{
     var mac=mfParsed.machine||{};
@@ -5198,7 +5235,7 @@ async function uploadManual(){
     mfOpen["c:"+mfKey(cli)]=true;mfOpen["m:"+mfKey(cli)+"|"+mfKey(ser)]=true;   // show where it went
     renderManualsList();mfRefresh();
     $$("mfInfo").textContent="✓ "+base+(jsonUpdated?" actualitzat.":" desat.")+(pdfReused?" "+uiT("(el PDF ja era a Drive — s'ha reaprofitat.)"):"");
-  }catch(e){alert(uiT("No s'ha pogut pujar: ")+((e&&e.message)||e))}
+  }catch(e){alert(uiT("No s'ha pogut pujar: ")+errMsg(e))}
   finally{btn.innerHTML=lbl;btn.disabled=!(mfPdfFile&&mfJsonFile&&mfParsed)}
 }
 async function deleteManual(idx){
@@ -5349,7 +5386,7 @@ async function linkStartFolder(token){
 async function linkPickFromDrive(){
   if(isTec()||!modOn("man"))return;
   if(!isLoggedIn){alert(uiT("Inicia la sessió amb Google per fer servir els manuals de recanvis."));return}
-  var token=await ensureToken();if(!token)return;
+  var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
   linkNote(uiT("Obrint el selector de Drive…"));
   var P=await loadPicker();
   if(!P){linkNote("");alert(uiT("No s'ha pogut carregar el selector de Google. Comprova la connexió."));return}
@@ -5364,11 +5401,11 @@ async function linkPickFromDrive(){
         if(d.action===P.Action.PICKED)linkAdopt((d[P.Response.DOCUMENTS]||[]).map(function(x){return {id:x.id,name:x.name||"",mimeType:x.mimeType||"",parentId:x.parentId||""}}));
         else if(d.action===P.Action.CANCEL)linkNote("");
       }).build().setVisible(true);
-  }catch(e){linkNote("");alert(uiT("El selector de Google ha fallat: ")+((e&&e.message)||e))}
+  }catch(e){linkNote("");alert(uiT("El selector de Google ha fallat: ")+errMsg(e))}
 }
 async function linkAdopt(docs){
   try{
-    var token=await ensureToken();if(!token)throw new Error(uiT("sense accés a Drive"));
+    var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense accés a Drive"));
     linkNote(uiT("Llegint el manual…"));
     var files=[],folderPicked="";
     for(var i=0;i<docs.length;i++){
@@ -5408,7 +5445,7 @@ async function linkAdopt(docs){
     await saveManualsIndex(token);
     linkNote("");
     linkSessionManual(entry);   // added to the visit's manuals, not put in place of them
-  }catch(e){linkNote("");alert(uiT("No s'ha pogut afegir el manual:")+" "+((e&&e.message)||e))}
+  }catch(e){linkNote("");alert(uiT("No s'ha pogut afegir el manual:")+" "+errMsg(e))}
 }
 function closeLinkModal(){$$("linkBack").style.display="none"}
 function renderLinkList(){
@@ -5587,7 +5624,7 @@ function drawFail(e,ref){
   else if(c==="offline")m=t("No hi ha connexió i el manual {m} encara no és en aquest aparell.")+"\n\n"+t("Obre'l un cop amb connexió i es quedarà guardat per a quan no n'hi hagi.");
   else if(c==="nologin")m=uiT("Inicia la sessió amb Google per obrir els dibuixos.");
   else if(c==="lib")m=t("No s'ha pogut carregar el visor de PDF.")+"\n\n"+t("Cal connexió el primer cop que s'obre un dibuix.");
-  else m=t("No s'han pogut obrir els dibuixos del manual {m}.")+"\n\n"+((e&&e.message)||e);
+  else m=t("No s'han pogut obrir els dibuixos del manual {m}.")+"\n\n"+errMsg(e);
   setTimeout(function(){
     var covered=Array.prototype.some.call(document.querySelectorAll(".modal-back"),function(b){return b.style.display&&b.style.display!=="none"});
     if(ask&&!covered){if(confirm(m+"\n\n"+uiT("Vols triar el manual ara?")))openLinkModal()}
@@ -5776,7 +5813,7 @@ async function openDeviceSearch(target){
       : uiT("Aquest manual no porta la llista de materials elèctrica.");
     renderDevList("");
     try{q.focus()}catch(e){}
-  }catch(e){$$("devStatus").textContent=uiT("No s'ha pogut carregar el catàleg: ")+((e&&e.message)||e)}
+  }catch(e){$$("devStatus").textContent=uiT("No s'ha pogut carregar el catàleg: ")+errMsg(e)}
 }
 function closeDeviceSearch(){
   $$("devBack").style.display="none";
@@ -7619,7 +7656,7 @@ async function refreshDriveInfo(token){
 }
 // Resolves true when Drive was read (or there was nothing there to read).
 async function loadFromDrive(){
-  var token=await ensureToken();if(!token){setSyncSt("error","No autenticat");return false}
+  var token=await ensureToken();if(!token){setSyncSt("error",navigator.onLine===false?"Sense connexió (dades locals)":"No autenticat");return false}
   setSyncSt("loading","Carregant de Google Drive…");
   try{
     var files=await listDataFiles(token);
@@ -8437,7 +8474,7 @@ function renderContent(){
       var fb=e.target.closest?e.target.closest("[data-fmt]"):null,f=fb&&fb.dataset.fmt;if(f){$$("expMenu").style.display="none";exportRep(active,f,"menu")}
     });
   }
-  var btnSy=$$("btnSync");if(btnSy)btnSy.addEventListener("click",function(){loadFromDrive().then(renderAll);flushTrash()});
+  var btnSy=$$("btnSync");if(btnSy)btnSy.addEventListener("click",function(){loadFromDrive().then(function(ok){renderAll();if(!ok&&!fmtAhead)driveNo(true)});flushTrash()});
   var btnSS=$$("btnSessSync");if(btnSS)btnSS.addEventListener("click",syncActiveSessionToDrive);
   // THE FILTER IS ON FOR THE REPORTS AS SOON AS IT IS SET (nou · 2026-11-15 · 28).
   // "Al generar els reports, no respecta el filtre": it only narrowed a report
@@ -9144,7 +9181,7 @@ async function pickMedia(inputId,handler,audio){
       fsaOff=true;
       var live=false;try{live=!!(navigator.userActivation&&navigator.userActivation.isActive)}catch(x){}
       if(live){$$(inputId).click();return}
-      alert(uiT("No s'han pogut llegir els fitxers triats.")+" "+uiT("Torna a tocar el botó: s'obrirà el selector de sempre.")+"\n\n("+((e&&e.message)||e)+")");
+      alert(uiT("No s'han pogut llegir els fitxers triats.")+" "+uiT("Torna a tocar el botó: s'obrirà el selector de sempre.")+"\n\n("+errMsg(e)+")");
       return;
     }
     if(files===null)return;
@@ -9164,7 +9201,7 @@ function wireFsa(){
     try{
       var h=await window.showDirectoryPicker({id:"fslOutputs",mode:"read"});
       await outDirSave(h);openFsa();
-    }catch(e){if(e&&e.name!=="AbortError")alert(uiT("No s'ha pogut obrir la carpeta: ")+((e&&e.message)||e))}
+    }catch(e){if(e&&e.name!=="AbortError")alert(uiT("No s'ha pogut obrir la carpeta: ")+errMsg(e))}
   });
   $$("fsaArxClear").addEventListener("click",async function(){await arxDirSave(null);arxModeSet("drive");openFsa()});
   Array.prototype.forEach.call(document.querySelectorAll("input[name=arxMode]"),function(r){
@@ -9177,14 +9214,14 @@ function wireFsa(){
   });
   $$("arxDrivePick").addEventListener("click",async function(){
     if(!isLoggedIn){alert(uiT("Primer entra amb Google."));return}
-    var token=await ensureToken();if(!token)return;
+    var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
     var got=await pickDriveArxFolder(token);
     if(got){arxDriveSet(got);arxModeSet("drive")}
     openFsa();
   });
   $$("arxDriveNew").addEventListener("click",async function(){
     if(!isLoggedIn){alert(uiT("Primer entra amb Google."));return}
-    var token=await ensureToken();if(!token)return;
+    var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
     var made=await makeDriveArxFolder(token);
     if(!made)alert(uiT("No s'ha pogut crear la carpeta a Drive."));else arxModeSet("drive");
     openFsa();
@@ -9207,13 +9244,13 @@ function wireFsa(){
     if(arxMode()==="drive"){
       var bd=$$("fsaArxLoad");bd.disabled=true;
       try{
-        var token=await ensureToken();if(!token)return;
+        var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
         var fid=await driveArxFolder(token,false);
         if(!fid){alert(uiT("Primer assenyala la carpeta d'arxiu a Drive."));return}
         var list=await listDriveArxiu(token,fid);
         $$("fsaBack").style.display="none";
         openArxPicker(list,(arxDriveGet()||{}).name||"Drive",fid);
-      }catch(e){alert(uiT("No s'ha pogut llegir la carpeta d'arxiu de Drive: ")+((e&&e.message)||e))}
+      }catch(e){alert(uiT("No s'ha pogut llegir la carpeta d'arxiu de Drive: ")+errMsg(e))}
       finally{bd.disabled=false}
       return;
     }
@@ -9237,7 +9274,7 @@ function wireFsa(){
       found.sort(function(x,y){return x.name.localeCompare(y.name)});
       $$("fsaBack").style.display="none";
       openArxPicker(found);
-    }catch(e){alert(uiT("No s'ha pogut llegir la carpeta d'arxiu: ")+((e&&e.message)||e))}
+    }catch(e){alert(uiT("No s'ha pogut llegir la carpeta d'arxiu: ")+errMsg(e))}
     finally{b.disabled=false}
   });
   $$("fsaArxPick").addEventListener("click",async function(){
@@ -9246,7 +9283,7 @@ function wireFsa(){
       // click in hand, and not in the middle of an export.
       var h=await window.showDirectoryPicker({id:"fslArxiu",mode:"readwrite"});
       await arxDirSave(h);openFsa();
-    }catch(e){if(e&&e.name!=="AbortError")alert(uiT("No s'ha pogut obrir la carpeta: ")+((e&&e.message)||e))}
+    }catch(e){if(e&&e.name!=="AbortError")alert(uiT("No s'ha pogut obrir la carpeta: ")+errMsg(e))}
   });
 }
 var arxFiles=[],arxWired=false;
@@ -9268,7 +9305,7 @@ function wireArx(){
   $$("arxNone").addEventListener("click",function(){setAll(false)});
   $$("arxList").addEventListener("change",arxCount);
   $$("arxMore").addEventListener("click",async function(){
-    var token=await ensureToken();if(!token)return;
+    var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
     var picked=await pickDriveZips(token,arxDriveFolder);
     if(!picked.length)return;
     close();
@@ -9371,7 +9408,7 @@ async function pickDriveArxFolder(token){
             res(x?{id:x.id,name:x.name||"Arxiu"}:null);
           }else if(d.action===P.Action.CANCEL)res(null);
         }).build().setVisible(true);
-    }catch(e){alert(uiT("El selector de Google ha fallat: ")+((e&&e.message)||e));res(null)}
+    }catch(e){alert(uiT("El selector de Google ha fallat: ")+errMsg(e));res(null)}
   });
 }
 // Resumable upload in 8 MB pieces, so a 300 MB project on a phone connection
@@ -9460,7 +9497,7 @@ async function listDriveArxiu(token,folderId){
 }
 // A stand-in becomes a real File only when importFiles reaches it.
 async function driveStandInToFile(f){
-  var token=await ensureToken();if(!token)throw new Error(uiT("sense sessió de Google"));
+  var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense sessió de Google"));
   var r=await fetch("https://www.googleapis.com/drive/v3/files/"+f._drive+"?alt=media",{headers:{Authorization:"Bearer "+token}});
   if(!r.ok)throw new Error(uiT("Drive ha respost")+" "+r.status);
   var b=await r.blob();
@@ -9483,7 +9520,7 @@ async function pickDriveZips(token,folderId){
             .map(function(x){return {name:x.name,size:+x.sizeBytes||0,lastModified:+x.lastEditedUtc||0,_drive:x.id}}));
           else if(d.action===P.Action.CANCEL)res([]);
         }).build().setVisible(true);
-    }catch(e){alert(uiT("El selector de Google ha fallat: ")+((e&&e.message)||e));res([])}
+    }catch(e){alert(uiT("El selector de Google ha fallat: ")+errMsg(e));res([])}
   });
 }
 function openFsa(){
@@ -10352,7 +10389,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-08 · 2";
+var APP_VERSION="2026-12-15 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -11304,7 +11341,7 @@ async function openDriveVideo(id,name){
   if(vidCache.has(id)){mv.src=vidCache.get(id);mv.style.display="block";say("");return}
   say("Carregant el vídeo…");
   try{
-    var token=await ensureToken();if(!token)throw new Error(uiT("sense sessió de Google"));
+    var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense sessió de Google"));
     vidAbort=new AbortController();
     var r=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?alt=media",{headers:{Authorization:"Bearer "+token},signal:vidAbort.signal});
     if(!r.ok)throw new Error(uiT("Drive ha respost")+" "+r.status);
@@ -11320,7 +11357,7 @@ async function openDriveVideo(id,name){
     mv.src=url;mv.style.display="block";say("");
   }catch(e){
     if(e&&e.name==="AbortError")return;
-    say(uiT("No s'ha pogut carregar el vídeo (")+((e&&e.message)||e)+uiT("). Obre'l a Drive."));
+    say(uiT("No s'ha pogut carregar el vídeo (")+errMsg(e)+uiT("). Obre'l a Drive."));
   }
 }
 $$("mediaVid").addEventListener("error",function(){
@@ -15152,7 +15189,7 @@ function wireCorrect(btnId,fieldId,compact){
       var m=(e&&e.message)||String(e);
       // Missing key isn't a breakdown to explain, it's a field to fill in.
       if(m===GEM_NOKEY){rest();openGemKey("Per corregir el text cal la clau de Gemini. Escriu-la aquí i torna-ho a provar.");return}
-      alert(uiT("No s'ha pogut corregir el text: ")+m+gemHint());
+      alert(uiT("No s'ha pogut corregir el text: ")+errMsg(e)+gemHint());
     }
     rest();
   });
@@ -15313,7 +15350,7 @@ function wireDaySummary(btnId,fieldId){
     }catch(e){
       var m=(e&&e.message)||String(e);
       if(m===GEM_NOKEY){rest();openGemKey("Per resumir els dies cal la clau de Gemini. Escriu-la aquí i torna-ho a provar.");return}
-      alert(uiT("No s'ha pogut fer el resum: ")+m+gemHint());
+      alert(uiT("No s'ha pogut fer el resum: ")+errMsg(e)+gemHint());
     }
     rest();
   });
@@ -18103,7 +18140,7 @@ function openFolder(){
       mqDrop(q).then(folQueuePaint);
     });
     $$("folOpenDrive").addEventListener("click",async function(){
-      var t=await ensureToken();if(!t)return;
+      var t=await ensureToken();if(!t||!(await netReach())){await driveNo();return}
       var sx=sessions.find(function(x){return x.id===aid});if(!sx)return;
       var id=await getSessionFolder(t,sx);
       if(id)window.open("https://drive.google.com/drive/folders/"+id,"_blank");
@@ -18135,7 +18172,7 @@ async function loadFolder(force){
   if(folBusy)return;
   folBusy=true;folNote("<span class=\"spinner\"></span> Llegint la carpeta…");
   try{
-    var token=await ensureToken();if(!token)throw new Error(uiT("sense accés a Drive"));
+    var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense accés a Drive"));
     var folderId=await getSessionFolder(token,s);
     if(!folderId)throw new Error(uiT("aquesta sessió encara no té carpeta a Drive"));
     var all=await sessionFolderFiles(token,s,folderId);
@@ -18145,7 +18182,7 @@ async function loadFolder(force){
     // apart and labelled instead of hidden.
     folFiles=all.map(function(f){return Object.assign({},f,{media:isSessionMedia(f)})});
     renderFolder();
-  }catch(e){folNote(uiT("No s'ha pogut llegir la carpeta:")+" "+((e&&e.message)||e));$$("folList").innerHTML=""}
+  }catch(e){folNote(uiT("No s'ha pogut llegir la carpeta:")+" "+errMsg(e));$$("folList").innerHTML=""}
   finally{folBusy=false}
 }
 // ── Complementary media, added from the app ──────────────────────────────────
@@ -18228,7 +18265,7 @@ function pickerViews(P,viewId,folderId,label,tune){
 async function folPickFromDrive(){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
   if(!isLoggedIn){alert(uiT("Inicia la sessió amb Google per triar fitxers de Drive."));return}
-  var token=await ensureToken();if(!token)return;
+  var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
   folNote("<span class=\"spinner\"></span> Obrint el selector de Drive…");
   var P=await loadPicker();
   if(!P){folNote("No s'ha pogut carregar el selector de Google. Comprova la connexió.");return}
@@ -18245,7 +18282,7 @@ async function folPickFromDrive(){
         else if(d.action===P.Action.CANCEL)renderFolder();
       }).build();
     picker.setVisible(true);
-  }catch(e){folNote(uiT("El selector de Google ha fallat:")+" "+((e&&e.message)||e))}
+  }catch(e){folNote(uiT("El selector de Google ha fallat:")+" "+errMsg(e))}
 }
 function folAdopt(ids){
   ids=(ids||[]).filter(Boolean);
@@ -18275,7 +18312,7 @@ function openDriveFile(id,name){
   if(w){try{w.document.write("<p style=\"font:14px sans-serif;padding:20px;color:#555\">"+uiT("Obrint")+" "+esc(name||"")+"…</p>")}catch(e){}}
   (async function(){
     try{
-      var token=await ensureToken();if(!token)throw new Error(uiT("sense sessió de Google"));
+      var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense sessió de Google"));
       var r=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?alt=media",{headers:{Authorization:"Bearer "+token}});
       if(!r.ok)throw new Error(uiT("Drive ha respost")+" "+r.status);
       var html=await r.text();
@@ -18283,7 +18320,7 @@ function openDriveFile(id,name){
       w.document.open();w.document.write(html);w.document.close();
     }catch(e){
       try{if(w)w.close()}catch(e2){}
-      alert(uiT("No s'ha pogut obrir ")+(name||uiT("el fitxer"))+": "+((e&&e.message)||e));
+      alert(uiT("No s'ha pogut obrir ")+(name||uiT("el fitxer"))+": "+errMsg(e));
     }
   })();
 }
@@ -19380,7 +19417,7 @@ async function ensureLabels(lang){
     RPT[lang]=got.rpt;TSL[lang]=got.tsl;
     await labelsSave();
   }catch(e){
-    alert(uiT("No s'han pogut preparar les etiquetes en {l}: ").replace("{l}",t)+((e&&e.message)||e)
+    alert(uiT("No s'han pogut preparar les etiquetes en {l}: ").replace("{l}",t)+errMsg(e)
       +uiT("\n\nL'informe no s'ha generat. Torna-ho a provar, o tria un altre idioma."));
     return false;
   }finally{expBusy("")}
@@ -19450,7 +19487,7 @@ function wireLbl(){
       RPT[lang]=got.rpt;TSL[lang]=got.tsl;
       await labelsSave();
       $$("lblList").innerHTML=lblRowsHTML(lang);
-    }catch(e){alert(uiT("No s'han pogut tornar a traduir: ")+((e&&e.message)||e))}
+    }catch(e){alert(uiT("No s'han pogut tornar a traduir: ")+errMsg(e))}
     b.disabled=false;b.innerHTML="&#8635; Torna-les a traduir";
   });
 }
@@ -21010,7 +21047,7 @@ async function exportSessionZip(s,kind,pick){
   var offline=!(await netReach()),token=null;
   if(!offline){
     if(!isLoggedIn){alert(uiT("Primer inicia la sessió amb Google: s'exporten els fitxers guardats a la carpeta de Drive de la sessió."));return}
-    token=await ensureToken();if(!token){alert(uiT("No s'ha pogut autenticar amb Drive."));return}
+    token=await ensureToken();if(!token){await driveNo();return}
   }
   if(!await ensureLabels(reportLang(s)))return;   // same gate as a single report
   // While the click is still counted as a gesture: after this comes a minute
@@ -21247,7 +21284,7 @@ async function exportSessionZip(s,kind,pick){
     }
     else if(lostMedia.length)alert(uiT("Atenció: el ZIP no porta {n} fitxer(s) que la visita té però que ja no són a Drive:").replace("{n}",lostMedia.length)+"\n· "+lostMedia.join("\n· ")
       +uiT("\n\nSi els tens en algun altre lloc, afegeix-los a la carpeta de la visita i torna a fer el ZIP abans d'esborrar la visita."));
-  }catch(e){alert(uiT("No s'ha pogut exportar el ZIP: ")+((e&&e.message)||e))}
+  }catch(e){alert(uiT("No s'ha pogut exportar el ZIP: ")+errMsg(e))}
   finally{expBusy("");if(window.JSZip&&JSZip.defaults)JSZip.defaults.date=null}
   // Says WHICH file, because a suffix means the folder now holds more than one
   // go at this revision and that is worth noticing when it happens.
@@ -24614,13 +24651,13 @@ $$("cfgTplIn").addEventListener("change",async function(e){
 $$("cfgTplDrop").addEventListener("click",function(){if(!cfgW)return;cfgW.tpl=null;cfgW.tplCh=true;cfgWinPaint()});
 $$("cfgArxPick").addEventListener("click",async function(){
   if(!cfgW)return;
-  var token=await ensureToken();if(!token)return;
+  var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
   var got=await pickDriveArxFolder(token);
   if(got&&cfgW){cfgW.arx=got;cfgWinPaint()}
 });
 $$("cfgArxNew").addEventListener("click",async function(){
   if(!cfgW)return;
-  var token=await ensureToken();if(!token)return;
+  var token=await ensureToken();if(!token||!(await netReach())){await driveNo();return}
   var made=await makeDriveArxFolder(token);
   if(!made){cfgWinMsg(uiT("No s'ha pogut crear la carpeta a Drive."));return}
   if(cfgW){cfgW.arx=made;cfgWinMsg("");cfgWinPaint()}
@@ -25866,7 +25903,7 @@ $$("diagCopy").addEventListener("click",function(){
 });
 $$("diagSave").addEventListener("click",function(){
   try{dlBlob(new Blob([diagText()],{type:"text/plain;charset=utf-8"}),"field_service_log_diagnostic_"+fnameStamp()+".txt")}
-  catch(e){alert(uiT("No s'ha pogut desar el fitxer: ")+((e&&e.message)||e))}
+  catch(e){alert(uiT("No s'ha pogut desar el fitxer: ")+errMsg(e))}
 });
 $$("diagClear").addEventListener("click",function(){
   if(!confirm(uiT("Vols buidar el registre d'errors d'aquest aparell?")))return;
@@ -26762,6 +26799,30 @@ async function legalOpen(url){
     "historial":"history","començar de zero":"starting from zero","llegir l'historial":"reading the history","desar l'historial":"saving the history",
     "la cua de pujades":"the upload queue","una visita":"a visit",
     "llegir els fitxers compartits":"reading the shared files","desar els fitxers compartits":"saving the shared files"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+
+// no connection, said as it is (2026-12-15 · 1): see driveNo and errMsg
+(function(){
+  var es={"Ara no hi ha connexió a internet.":"Ahora no hay conexión a internet.",
+    "No s'ha perdut res: tot és desat en aquest aparell.":"No se ha perdido nada: todo está guardado en este dispositivo.",
+    "Pujarà sol quan torni la connexió i tinguis l'app oberta.":"Se subirá solo cuando vuelva la conexión y tengas la app abierta.",
+    "Això només es pot fer amb connexió. Torna-ho a provar quan en tinguis.":"Esto solo se puede hacer con conexión. Vuelve a intentarlo cuando tengas.",
+    "No s'ha pogut renovar l'accés a Google Drive.":"No se ha podido renovar el acceso a Google Drive.",
+    "Torna-ho a provar. Si a dalt surt la barra vermella, prem «Reconnecta».":"Vuelve a intentarlo. Si arriba sale la barra roja, pulsa «Reconecta».",
+    "Google Drive no ha respost.":"Google Drive no ha respondido.","Torna-ho a provar d'aquí a una estona.":"Vuelve a intentarlo dentro de un rato.",
+    "fitxer(s) no s'han pogut pujar o comprovar: torna-ho a provar amb més cobertura.":"archivo(s) no se han podido subir o comprobar: vuelve a intentarlo con más cobertura.",
+    "s'ha perdut la connexió":"se ha perdido la conexión","no hi ha connexió":"no hay conexión"};
+  var en={"Ara no hi ha connexió a internet.":"There is no internet connection right now.",
+    "No s'ha perdut res: tot és desat en aquest aparell.":"Nothing has been lost: everything is saved on this device.",
+    "Pujarà sol quan torni la connexió i tinguis l'app oberta.":"It will upload by itself when the connection is back and the app is open.",
+    "Això només es pot fer amb connexió. Torna-ho a provar quan en tinguis.":"This can only be done with a connection. Try again when you have one.",
+    "No s'ha pogut renovar l'accés a Google Drive.":"Access to Google Drive could not be renewed.",
+    "Torna-ho a provar. Si a dalt surt la barra vermella, prem «Reconnecta».":"Try again. If the red bar appears at the top, press “Reconnect”.",
+    "Google Drive no ha respost.":"Google Drive did not answer.","Torna-ho a provar d'aquí a una estona.":"Try again in a while.",
+    "fitxer(s) no s'han pogut pujar o comprovar: torna-ho a provar amb més cobertura.":"file(s) could not be uploaded or checked: try again with a better signal.",
+    "s'ha perdut la connexió":"the connection was lost","no hi ha connexió":"there is no connection"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

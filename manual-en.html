@@ -750,7 +750,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>Automatic sync <strong>does not move the screen</strong>: it shows no bar while it works, and if nothing new arrives from Drive, the screen is not touched. If changes arrive, the log stays at the same height where you had it (or at the end, if you were already there). The notices of the tasks you start yourself (archiving, importing…) appear in a floating label at the top that pushes nothing and lets taps through.</p>
 <ul>
   <li>Tapping the Drive indicator, or <span class="btn">⋮</span> › <span class="btn">Sync now</span>: syncs now.</li>
-  <li><span class="btn">⋮</span> › <span class="btn">Save to Drive</span> (in the visit): creates this visit's Drive folders again and uploads the photos missing from them. It also puts back files that have been moved elsewhere.</li>
+  <li><span class="btn">⋮</span> › <span class="btn">Save to Drive</span> (in the visit): creates this visit's Drive folders again and uploads the photos missing from them. It also puts back files that have been moved elsewhere. If any file could not be uploaded or checked, for example with a weak signal, the message at the end says how many: try again later.</li>
   <li>Menu › <span class="btn">Sync</span>: the same for every visit.</li>
   <li>Menu › <span class="btn">Sign out of Google</span>, at the very bottom: signs out of Google; the data on the device is kept.</li>
 </ul>
@@ -913,6 +913,8 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>If the bar does not appear and you think it should: on the computer, <code>Ctrl+Shift+R</code>; on the phone, close the app completely and open it again. If the installed app is slow to pick up the new version, uninstall it and install it again.</p>
 <h3>The connection with Google keeps itself alive</h3>
 <p>Google's permission lasts one hour. When it expires, the app <strong>does not disconnect</strong>: the <strong>● Drive</strong> dot turns orange, and at the next tap on the screen it renews it by itself (you may see a small Google window open and close). If fewer than five minutes are left, it also renews it at the first tap, so that while you are using the app it never gets to expire. If you open the app and the permission had already expired, it also stays connected and renews it at the first tap. Only <span class="btn">Sign out of Google</span>, in the Menu, disconnects it.</p>
+<h3>“There is no internet connection right now”</h3>
+<p>It appears when you press a button that needs Drive and there is no coverage, or when the Wi-Fi is there but gives no internet. If you wanted to save or sync, <strong>nothing has been lost</strong>: everything is saved on the device and uploads by itself when the connection is back, with the app open. The other Drive tasks (picking a file, uploading a spare parts manual…) have to be tried again with coverage. If there is internet and something else is failing, the message says so: that access to Google Drive could not be renewed, or that Google Drive did not answer.</p>
 <h3>“Reconnect” in red</h3>
 <p>It only appears if the permission could not be renewed (for example, if you have signed out of Google in the browser). Press <span class="btn">Reconnect</span>; nothing is lost, because everything is saved on the device.</p>
 <h3>The storage is almost full</h3>

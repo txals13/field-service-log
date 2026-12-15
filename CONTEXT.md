@@ -5577,6 +5577,27 @@ still showed in Catalan; a pass over the whole app found the rest.
 - Not checked on a real device. A text that only appears with data the made-up visit does not
   have can still be in Catalan: when one turns up, it is one line in the last translation block.
 
+**No connection, said as it is (version `2026-12-15 · 1`).** He pressed "Desa a Drive" in a
+place with no signal and read "No s'ha pogut autenticar amb Drive". Asked to improve it and every
+one like it.
+- `driveNo(kept)` is the only answer of a button that needs Drive and cannot reach it. It tells
+  apart no internet (`netReach()`, so a Wi-Fi with no way out counts), access not renewed, and
+  Drive not answering. `kept` = the visits were being sent: it adds that nothing is lost and that
+  it goes up by itself. A new button that needs Drive ends here: never `if(!token)return` alone.
+  The buttons that used to stop without a word (Drive pickers, archive folder, "Obre a Drive",
+  "Sincronitza ara") now go through it.
+- `errMsg(e)` is what goes after "No s'ha pogut …:". It puts the browser's "Failed to fetch" into
+  plain words; the error register still keeps the original.
+- With no signal a tap no longer asks Google to renew, and a renewal that fails only brings the
+  red "Reconnecta" bar when there is internet.
+- **A bug found on the way.** `syncSessionToDrive` took "no answer" for "the file is gone"
+  (`driveFileInfo` gave null for both): with a weak signal, or Drive answering 503, the visit
+  forgot its photo in Drive, sent the reduced copy as a new one, and still said "Sessió desada".
+  Now `driveFileInfo(token,id,true)` returns `{unknown:true}` for that, the photo is left as it is,
+  and the summary counts `failed`. Only a 404 (or the bin) is "gone".
+- Checked in headless Chrome with a made-up Drive: eight situations, three languages, plus the
+  real buttons. Not on a phone, nor with real Google.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

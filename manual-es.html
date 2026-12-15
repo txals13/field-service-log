@@ -412,7 +412,7 @@
   <tr><td>Recambios (Excel)</td><td>Los recambios de la visita: una hoja de recomendados para cotizar, una de cambiados, el detalle y los datos de la sesión.</td></tr>
   <tr><td>Hoja de horas…</td><td>Abre la hoja de horas para firmar (véase <a href="#hores">hoja de horas</a>). Solo con el módulo en la licencia.</td></tr>
   <tr><td>Informe interno (PDF)</td><td>Las entradas internas y las notas internas, en un PDF aparte. <strong>No es para el cliente.</strong> Solo sale en el menú si la visita tiene algo interno.</td></tr>
-  <tr><td>ZIP del proyecto</td><td>Todo: todos los informes, todas las revisiones anteriores, las fotos, los vídeos, las notas de voz y los datos de la visita. <strong>Es la única copia que se puede volver a importar.</strong> Cada foto, vídeo o nota de voz de la visita entra aunque ya no esté en la carpeta (la app lo busca en Drive, también en la papelera). Si falta alguno que ya no se puede encontrar, la app avisa con el nombre del archivo: no borres la visita hasta que lo tengas.</td></tr>
+  <tr><td>ZIP del proyecto</td><td>Todo: todos los informes, todas las revisiones anteriores, las fotos, los vídeos, las notas de voz y los datos de la visita. <strong>Es la única copia que se puede volver a importar.</strong> Cada foto, vídeo o nota de voz de la visita entra aunque ya no esté en la carpeta (la app lo busca en Drive, también en la papelera). Si falta alguno que ya no se puede encontrar, la app avisa con el nombre del archivo: no borres la visita hasta que lo tengas. <strong>Solo con licencia de administrador.</strong></td></tr>
   <tr><td>ZIP Word + multimedia</td><td>El informe Word con todos los archivos, para entregar. No se puede volver a importar.</td></tr>
 </table></div>
 <figure>
@@ -708,7 +708,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>No toca la licencia, la configuración de la empresa, la lista de usuarios, los manuales de recambios ni los ZIP de la carpeta de archivo. Después, abre la app con conexión en cada uno de los demás aparatos para que también queden limpios. Como con cualquier borrado, una visita que se haya modificado en otro aparato después de ese momento vuelve: si reaparece alguna, bórrala a mano.</p>
 
 <h2 id="arxiu">15. Archivar y volver a cargar</h2>
-<p>El <strong>ZIP del proyecto</strong> es la copia completa de una visita. Con él, una visita borrada se puede volver a cargar entera, con fotos y vídeos, en esta cuenta o en otra.</p>
+<p>El <strong>ZIP del proyecto</strong> es la copia completa de una visita. Con él, una visita borrada se puede volver a cargar entera, con fotos y vídeos, en esta cuenta o en otra. <strong>Es la copia de la oficina</strong>: puede llevar las notas internas, los gastos y el manual de recambios, y por eso la hace el administrador. Con licencia de técnico no sale en el menú Informe; lo que se entrega al cliente es el <strong>ZIP Word + multimedia</strong>, que todos pueden hacer. La única excepción es al borrar una visita suya: la ventana ofrece hacer antes el ZIP.</p>
 
 <h3>Archivar varias visitas de golpe</h3>
 <p>En el ordenador, <strong>Archivo</strong>, en la barra de la izquierda; en el móvil, Menú › <span class="btn">Archiva visitas…</span>. Archivar es trabajo del administrador: con licencia de técnico no sale.</p>
@@ -725,6 +725,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <div class="tip"><p>Volver a archivar la misma visita con la misma revisión <strong>sustituye</strong> su ZIP, no crea un <code>_2</code>. Solo se añade <code>_2</code> si el nombre coincide con el ZIP de otra visita (mismo cliente, proyecto y máquina).</p></div>
 
 <h3>Volver a cargar</h3>
+<p>Importar visitas, por cualquiera de los dos caminos, es tarea del <strong>administrador</strong>: con licencia de técnico no salen.</p>
 <ul>
   <li>Menú › <span class="btn">Carpetas</span> › <span class="btn">⇩ Elige qué cargar…</span>, en cualquier aparato: lista los ZIP de la carpeta de archivo, con tamaño y fecha. No hay ninguno marcado por defecto; marca los que quieras y <span class="btn">⬇ Carga N</span>. En Drive solo salen los ZIP que ha guardado la app; los de antes, con <span class="btn">＋ Otros ZIP de Drive…</span>, que abre el selector de Google.</li>
   <li>Menú › <span class="btn">Importa JSON o ZIP</span>: elige uno o varios ZIP o JSON a la vez desde el selector de archivos del aparato. En el móvil y en la tableta, en el selector, abre el menú ☰ y elige <strong>Drive</strong>, y mantén pulsado el primer archivo para marcar más.</li>
@@ -790,12 +791,13 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
   <tr><td>Quitar una máquina del historial</td><td>No</td><td>Sí</td></tr>
   <tr><td>Manuales de recambios</td><td>Usa los vinculados a la visita; solo puede vincularle el de su número de máquina</td><td>Los añade, los archiva y los vincula</td></tr>
   <tr><td>Archivar visitas</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Hacer el ZIP del proyecto e importar visitas</td><td>No; solo el ZIP de una visita suya antes de borrarla</td><td>Sí</td></tr>
   <tr><td>Borrar una visita</td><td>Solo las suyas</td><td>Cualquiera</td></tr>
   <tr><td>Usuarios, encargos y configuración de la empresa</td><td>Solo ve la configuración guardada</td><td>Sí</td></tr>
 </table></div>
 <p><strong>Una visita sin técnico es una visita sin asignar</strong>: la ve el administrador, que tiene en las listas la marca «Sin técnico» para encontrarla, y ningún técnico hasta que alguien le pone el nombre. La única excepción es el aparato donde se ha creado, que la sigue viendo.</p>
 <p>Una licencia sin rol cuenta como la de un administrador. Un aparato de técnico sin nombre puesto ve todas las visitas.</p>
-<div class="warn"><p><strong>Es orden, no un candado.</strong> Todos los aparatos bajan todas las visitas de la cuenta, y el historial de una máquina donde el técnico tiene una visita enseña las de todos. El rol decide qué se ve en las listas y qué se puede hacer desde cada aparato; no esconde nada a quien tiene la contraseña de la cuenta.</p></div>
+<div class="warn"><p><strong>Es orden, no un candado.</strong> Todos los aparatos bajan todas las visitas de la cuenta, y el historial de una máquina donde el técnico tiene una visita enseña las de todos. El rol decide qué se ve en las listas y qué se puede hacer desde cada aparato; no esconde nada a quien tiene la contraseña de la cuenta.</p><p><strong>Si el administrador no da la contraseña</strong> y entra él mismo con Google en cada aparato, nadie puede abrir la cuenta desde otro sitio. Pero en ese aparato la cuenta suele quedar abierta en el navegador, y desde ahí se puede llegar a Google Drive sin volver a escribir la contraseña.</p></div>
 <h3 id="cfg-empresa">La configuración de la empresa</h3>
 <p>Menú › <span class="btn">Configuración de la empresa</span>, con sesión de Google. En el aparato del administrador se abre una ventana con todo lo que se reparte a todos los aparatos, para verlo y cambiarlo allí mismo:</p>
 <ul>

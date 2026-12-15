@@ -423,6 +423,18 @@
       window.__tr=abans;app("sessions=window.__tr");seen();
     })();
 
+    grup("El ZIP del projecte i la importació");
+    prova("un tècnic no importa ni fa el ZIP del projecte; un administrador sí",function(){
+      var real=app("licRole"),al=window.alert,n=0,obert=0,pick=app("openZipPick"),rol="tec";
+      window.alert=function(){n++};window.__rol=function(){return rol};window.__pick=function(){obert++};
+      app("licRole=window.__rol");app("openZipPick=window.__pick");
+      try{
+        app("importFiles")([{name:"x.json"}]);igual(n,1,"la importació avisa");
+        app("exportRep")({id:"z1",entries:[]},"zip");igual([n,obert],[2,0],"el ZIP avisa i no s'obre");
+        rol="adm";app("exportRep")({id:"z1",entries:[]},"zip");igual([n,obert],[2,1],"l'administrador l'obre");
+      }finally{window.alert=al;window.__rol=real;window.__pick=pick;app("licRole=window.__rol");app("openZipPick=window.__pick")}
+    });
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

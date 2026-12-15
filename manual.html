@@ -412,7 +412,7 @@
   <tr><td>Recanvis (Excel)</td><td>Els recanvis de la visita: un full de recomanats per cotitzar, un de canviats, el detall i les dades de la sessió.</td></tr>
   <tr><td>Full d'hores…</td><td>Obre el full d'hores per signar (vegeu <a href="#hores">full d'hores</a>). Només amb el mòdul a la llicència.</td></tr>
   <tr><td>Informe intern (PDF)</td><td>Les entrades internes i les notes internes, en un PDF a part. <strong>No és per al client.</strong> Només surt al menú si la visita té alguna cosa interna.</td></tr>
-  <tr><td>ZIP del projecte</td><td>Tot: tots els informes, totes les revisions anteriors, les fotos, els vídeos, les notes de veu i les dades de la visita. <strong>És l'única còpia que es pot tornar a importar.</strong> Cada foto, vídeo o nota de veu de la visita hi entra encara que ja no sigui a la carpeta (l'app el busca a Drive, també a la paperera). Si en falta algun que ja no es pot trobar, l'app avisa amb el nom del fitxer: no esborris la visita fins que el tinguis.</td></tr>
+  <tr><td>ZIP del projecte</td><td>Tot: tots els informes, totes les revisions anteriors, les fotos, els vídeos, les notes de veu i les dades de la visita. <strong>És l'única còpia que es pot tornar a importar.</strong> Cada foto, vídeo o nota de veu de la visita hi entra encara que ja no sigui a la carpeta (l'app el busca a Drive, també a la paperera). Si en falta algun que ja no es pot trobar, l'app avisa amb el nom del fitxer: no esborris la visita fins que el tinguis. <strong>Només amb llicència d'administrador.</strong></td></tr>
   <tr><td>ZIP Word + multimèdia</td><td>L'informe Word amb tots els fitxers, per lliurar. No es pot tornar a importar.</td></tr>
 </table></div>
 <figure>
@@ -708,7 +708,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>No toca la llicència, la configuració de l'empresa, la llista d'usuaris, els manuals de recanvis ni els ZIP de la carpeta d'arxiu. Després, obre l'app amb connexió a cada un dels altres aparells perquè també quedin nets. Com amb qualsevol esborrat, una visita que s'hagi modificat en un altre aparell després d'aquell moment torna: si en reapareix alguna, esborra-la a mà.</p>
 
 <h2 id="arxiu">15. Arxivar i tornar a carregar</h2>
-<p>El <strong>ZIP del projecte</strong> és la còpia completa d'una visita. Amb ell, una visita esborrada es pot tornar a carregar sencera, amb fotos i vídeos, en aquest compte o en un altre.</p>
+<p>El <strong>ZIP del projecte</strong> és la còpia completa d'una visita. Amb ell, una visita esborrada es pot tornar a carregar sencera, amb fotos i vídeos, en aquest compte o en un altre. <strong>És la còpia de l'oficina</strong>: pot portar les notes internes, les despeses i el manual de recanvis, i per això el fa l'administrador. Amb llicència de tècnic no surt al menú Informe; el que s'entrega al client és el <strong>ZIP Word + multimèdia</strong>, que tothom pot fer. L'única excepció és en esborrar una visita seva: la finestra ofereix fer-ne abans el ZIP.</p>
 
 <h3>Arxivar diverses visites de cop</h3>
 <p>A l'ordinador, <strong>Arxiu</strong>, a la barra de l'esquerra; al mòbil, Menú › <span class="btn">Arxiva visites…</span>. Arxivar és feina de l'administrador: amb llicència de tècnic no hi surt.</p>
@@ -725,6 +725,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <div class="tip"><p>Tornar a arxivar la mateixa visita amb la mateixa revisió <strong>substitueix</strong> el seu ZIP, no en crea un <code>_2</code>. Només s'afegeix <code>_2</code> si el nom coincideix amb el ZIP d'una altra visita (mateix client, projecte i màquina).</p></div>
 
 <h3>Tornar a carregar</h3>
+<p>Importar visites, per qualsevol dels dos camins, és feina de l'<strong>administrador</strong>: amb llicència de tècnic no hi surten.</p>
 <ul>
   <li>Menú › <span class="btn">Carpetes</span> › <span class="btn">⇩ Tria què carregar…</span>, a qualsevol aparell: llista els ZIP de la carpeta d'arxiu, amb mida i data. No n'hi ha cap marcat per defecte; marca els que vulguis i <span class="btn">⬇ Carrega'n N</span>. A Drive només hi surten els ZIP que hi ha desat l'app; els d'abans, amb <span class="btn">＋ Altres ZIP de Drive…</span>, que obre el selector de Google.</li>
   <li>Menú › <span class="btn">Importa JSON o ZIP</span>: tria un o diversos ZIP o JSON alhora des del selector de fitxers de l'aparell. Al mòbil i a la tauleta, al selector, obre el menú ☰ i tria <strong>Drive</strong>, i mantén premut el primer fitxer per marcar-ne més.</li>
@@ -790,12 +791,13 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
   <tr><td>Treure una màquina de l'historial</td><td>No</td><td>Sí</td></tr>
   <tr><td>Manuals de recanvis</td><td>Fa servir els vinculats a la visita; només hi pot vincular el del seu número de màquina</td><td>Els afegeix, els arxiva i els vincula</td></tr>
   <tr><td>Arxivar visites</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Fer el ZIP del projecte i importar visites</td><td>No; només el ZIP d'una visita seva abans d'esborrar-la</td><td>Sí</td></tr>
   <tr><td>Esborrar una visita</td><td>Només les seves</td><td>Qualsevol</td></tr>
   <tr><td>Usuaris, encàrrecs i configuració de l'empresa</td><td>Només hi veu la configuració desada</td><td>Sí</td></tr>
 </table></div>
 <p><strong>Una visita sense tècnic és una visita sense assignar</strong>: la veu l'administrador, que té a les llistes la marca «Sense tècnic» per trobar-la, i cap tècnic fins que algú hi posa el nom. L'única excepció és l'aparell on s'ha creat, que la segueix veient.</p>
 <p>Una llicència sense rol compta com la d'un administrador. Un aparell de tècnic sense nom posat veu totes les visites.</p>
-<div class="warn"><p><strong>És ordre, no un pany.</strong> Tots els aparells baixen totes les visites del compte, i l'historial d'una màquina on el tècnic té una visita ensenya les de tothom. El rol decideix què es veu a les llistes i què es pot fer des de cada aparell; no amaga res a qui té la contrasenya del compte.</p></div>
+<div class="warn"><p><strong>És ordre, no un pany.</strong> Tots els aparells baixen totes les visites del compte, i l'historial d'una màquina on el tècnic té una visita ensenya les de tothom. El rol decideix què es veu a les llistes i què es pot fer des de cada aparell; no amaga res a qui té la contrasenya del compte.</p><p><strong>Si l'administrador no dona la contrasenya</strong> i entra ell mateix amb Google a cada aparell, ningú no pot obrir el compte des d'un altre lloc. Però en aquell aparell el compte sol quedar obert al navegador, i des d'allà es pot arribar a Google Drive sense tornar a escriure la contrasenya.</p></div>
 <h3 id="cfg-empresa">La configuració de l'empresa</h3>
 <p>Menú › <span class="btn">Configuració de l'empresa</span>, amb sessió de Google. A l'aparell de l'administrador s'obre una finestra amb tot el que es reparteix a tots els aparells, per veure-ho i canviar-ho allà mateix:</p>
 <ul>

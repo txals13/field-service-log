@@ -5688,6 +5688,21 @@ cobertura". With no connection nothing new can be translated, but the app made i
   English, a Catalan text going out in English is not translated and nothing is said.
 - Two tests more in `tools/proves.js` (69).
 
+**The project ZIP and the import are the administrator's (version `2026-12-15 · 8`).** He asked at
+which level the ZIP should be, and chose this. `zipAdm()` is the rule, `zipNo()` the message.
+- A technician no longer has: "ZIP del projecte" in the Report menu and in the closed visit's
+  summary, "Importa JSON o ZIP" (Menu, top bar, empty Home) nor "Tria què carregar…" in Folders.
+  `exportRep` and `importFiles` refuse too, whatever the door.
+- A technician keeps: the "Word + media" ZIP, and the project ZIP the delete window offers for a
+  visit of their own (it calls `exportSessionZip` directly, on purpose).
+- Still open to a technician: tapping an archived visit in the machine history opens its ZIP in
+  Drive (`histOpenArchive`). Asked, not decided.
+- An administrator who types the Google password in person keeps the account closed everywhere else,
+  but on that device the Google session usually stays open in the browser: order, not a lock.
+- One test more in `tools/proves.js` (70).
+- `privacy.html` (three languages) and the product page now say that, with a report language chosen,
+  the texts go to Gemini without pressing anything: true since `· 7` and missed there.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

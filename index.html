@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-gJK31YjSK8VCIL63fD4Q0P83TumlkpSyA0n89DXc5Us=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-oVzEG7+ZdDzyiABfHXyMhMGouqF4b/xHh+I8Tdv9QDs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8326,6 +8326,7 @@ function openAttachment(img){
       return;
     }
     if(!img.driveId||!accessToken){alert(img.uploadStatus==="err"?uiT("No s'ha pogut pujar el vídeo. Toca la marca ! per tornar-ho a provar.")
+      :!img.driveId&&isLoggedIn&&!zipAdm()?uiT("Aquest vídeo no és a Drive. Demana a l'administrador que torni a importar el ZIP de la visita: si el vídeo encara és a Drive, també a la paperera, l'app el recupera.")
       :!img.driveId&&isLoggedIn?uiT("Aquest vídeo no és a Drive: la visita es va importar d'un ZIP que no el portava. Torna a importar el ZIP de la visita (⇧ Importa): si el vídeo encara és a Drive, també a la paperera, l'app el recupera.")
       :uiT("El vídeo és a Drive. Inicia la sessió per reproduir-lo."));return}
     openDriveVideo(img.driveId,img.name);
@@ -8519,7 +8520,7 @@ function renderContent(){
     +(modOn("ts")?nvRepBtn("timesheet","sign","Full d'hores…",nvT("Les hores fitxades, per signar")):"")
     +((active.prodTests||[]).length?nvRepBtn("valpdf","trend","Informe de validació (PDF)",nvPl(active.prodTests.length,"prova","proves")+" · "+nvT("amb signatures")):"")
     +(hasIntern(active)?nvRepBtn("internpdf","lock","Informe intern (PDF)",nvT("No és per al client"),"Les entrades internes i les notes internes, en un PDF a part. No és per al client.","int"):"")
-    +nvRepBtn("zip","box","ZIP del projecte",nvT("Tot · es pot reimportar"),"Tot: tots els informes, els fitxers multimèdia i session.json — la còpia que es pot tornar a importar")
+    +(zipAdm()?nvRepBtn("zip","box","ZIP del projecte",nvT("Tot · es pot reimportar"),"Tot: tots els informes, els fitxers multimèdia i session.json — la còpia que es pot tornar a importar"):"")
     +nvRepBtn("zipdocx","box","ZIP Word + multimèdia",nvT("Per lliurar · sense intern"),"L'informe Word amb totes les fotos, vídeos i notes de veu — per lliurar. No es pot tornar a importar.")
     +"</div></div>"
     +"<button class=\"btn-sm m2-dk\" id=\"btnM2More2\" title=\"Historial, carpeta, manual, full d'hores, dades de la visita…\">&#8942; Més</button>"
@@ -9756,7 +9757,7 @@ function openFsa(){
     :(mode==="drive"?"Ara: a <strong>Google Drive</strong>. Funciona igual al mòbil, a la tauleta i a l'ordinador."
       :"Ara: a <strong>"+esc(arxDir.name)+"</strong>, en aquest ordinador.")
      +(pref==="local"&&mode!=="local"?" <span style=\"color:var(--orange)\">La carpeta de l'ordinador no està disponible, o sigui que va a Drive.</span>":"");
-  $$("fsaArxLoad").style.display=((mode==="drive"&&isLoggedIn&&dv)||(mode==="local"))?"":"none";
+  $$("fsaArxLoad").style.display=zipAdm()&&((mode==="drive"&&isLoggedIn&&dv)||(mode==="local"))?"":"none";
   $$("fsaBack").style.display="flex";
 }
 function handleFiles(e,bk){
@@ -10608,7 +10609,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 7";
+var APP_VERSION="2026-12-15 · 8";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -12373,6 +12374,7 @@ $$("importFile").addEventListener("change",async function(e){
 // One loop for both doors into the app: the file picker and the archive folder.
 async function importFiles(files){
   if(!files||!files.length)return;
+  if(!zipAdm()){zipNo();return}
   var sum={added:0,skipped:0,restored:0,failed:0,noLogin:0,queued:0},bad=[];
   for(var i=0;i<files.length;i++){
     var f=files[i];
@@ -15182,6 +15184,15 @@ function licRole(){
   return r;
 }
 function isTec(){return licRole()==="tec"}
+// THE PROJECT ZIP IS THE OFFICE'S COPY (2026-12-15 · 8, his decision): it can
+// carry the internal notes, the expenses, the earlier revisions and the whole
+// parts manual, and importing one can bring back a visit the office had
+// already archived. So making it and importing are the administrator's. Two
+// things stay with the technician: the "Word + media" ZIP, which is what is
+// handed over, and the project ZIP the delete window offers for a visit of
+// their own, which is the copy kept before losing it.
+function zipAdm(){return !isTec()}
+function zipNo(){alert(uiT("El ZIP del projecte i la importació de visites són feina de l'administrador."))}
 function licRoleWord(){
   var r=licRole();
   return uiT(LIC_ROLES[r])+(r!==licRoleReal()?" ("+uiT("vista de prova")+")":"");
@@ -15234,6 +15245,7 @@ function sessShown(){return isTec()?sessions.filter(function(x){return (sessMine
 function roleApply(){
   var tec=isTec(),b;
   b=$$("btnBulkArx");if(b)b.style.display=tec?"none":"";
+  ["btnImport","m2Imp"].forEach(function(k){var x=$$(k);if(x)x.style.display=tec?"none":""});
   b=$$("btnViewAs");if(b)b.style.display=licRoleReal()==="own"?"":"none";
   b=$$("nmViewVal");if(b)b.textContent=uiT(LIC_ROLES[licRole()]);
   b=$$("nmMeVal");if(b)b.textContent=meName()||uiT(tec?"Sense nom: es veuen totes les visites":"Sense nom");
@@ -17552,6 +17564,7 @@ async function histOpenArchive(id){
       if(fileId){window.open("https://drive.google.com/file/d/"+encodeURIComponent(fileId)+"/view","_blank","noopener");return}
     }
   }catch(e){}
+  if(!zipAdm()){alert(uiT("Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.").replace("{x}",a&&a.name?" ("+a.name+")":""));return}
   alert(uiT("Aquesta visita és a l'arxiu{x}, no a l'app.\n\nPer obrir-la sencera, importa'n el ZIP: Importa › tria el ZIP de la carpeta d'arxiu.").replace("{x}",a&&a.name?" ("+a.name+")":""));
 }
 // ── MACHINE COUNTERS (2026-10-17) ─────────────────────────────────────────────
@@ -18122,7 +18135,7 @@ async function exportRep(s,fmt,how){
     }finally{expBusy("")}
     return;
   }
-  if(fmt==="zip"){openZipPick(s);return}
+  if(fmt==="zip"){if(zipAdm())openZipPick(s);else zipNo();return}
   if(fmt==="zipdocx"){exportSessionZip(s,"docx");return}
   if(fmt==="xlsx"&&!collectSessionParts(s).length){alert(uiT("Aquesta sessió encara no té recanvis.\n\nTria els recanvis d'un dibuix o afegeix-los a mà en una entrada."));return}
   // A language the app has no labels for yet has to get them before anything
@@ -23435,9 +23448,9 @@ function nvHomeRender(mc){
     +"<section class=\"nv-card nv-sect\"><div class=\"hd\"><h2>"+esc(nvT("Les teves visites"))+"</h2>"
         +(S.length?"<button type=\"button\" class=\"nv-link\" id=\"nvAll\">"+esc(nvT("Totes les visites →"))+"</button>":"")+"</div>"
       +(S.length?"<div class=\"nv-list\" id=\"nvHomeList\"></div>"
-        :"<div class=\"nv-none\">"+esc(nvT("Encara no hi ha cap visita. Crea'n una de nova o importa'n una."))+"</div>")
+        :"<div class=\"nv-none\">"+esc(nvT(zipAdm()?"Encara no hi ha cap visita. Crea'n una de nova o importa'n una.":"Encara no hi ha cap visita. Crea'n una de nova."))+"</div>")
       +"<button type=\"button\" class=\"btn-gold nv-big\" id=\"nvNewV\" style=\"margin:14px 0 6px\">"+nvI("plus",20,2.4)+"<span>"+esc(nvT("Nova visita"))+"</span></button>"
-      +(S.length?"":"<button type=\"button\" class=\"nv-big\" id=\"nvImp\" style=\"margin:0 0 6px\">"+esc(nvT("Importa JSON o ZIP"))+"</button>")
+      +(S.length||!zipAdm()?"":"<button type=\"button\" class=\"nv-big\" id=\"nvImp\" style=\"margin:0 0 6px\">"+esc(nvT("Importa JSON o ZIP"))+"</button>")
     +"</section>"
     +"<section class=\"nv-card nv-sect\" id=\"nvOpenSec\"><div class=\"hd\"><h2>"+esc(nvT("Què queda obert"))+"</h2></div>"
       +(probs.length?probs.slice(0,5).map(function(p,i){
@@ -24123,7 +24136,7 @@ function nvSumPaint(bodyEl,actsEl){
       +(hasIntern(a)?doc("internpdf","lock","y","Informe intern (PDF)",[nvT("No és per al client")]):"")
       +"</section>"+sig
       +"<button type=\"button\" class=\"nv-cta\" data-k=\"reopen\">"+esc(nvT("Reobre la visita"))+"</button>";
-    acts.innerHTML="<button type=\"button\" data-k=\"zip\">"+nvI("box",18)+" "+esc(nvT("ZIP del projecte"))+"</button>"
+    acts.innerHTML=(zipAdm()?"<button type=\"button\" data-k=\"zip\">"+nvI("box",18)+" "+esc(nvT("ZIP del projecte"))+"</button>":"")
       +"<button type=\"button\" class=\"btn-gold\" data-k=\"home\">"+nvI("home",18,2.4)+" "+esc(nvT("Tornar a l'inici"))+"</button>"
       +"<button type=\"button\" id=\"nvSumClose\" style=\"display:none\"></button>";
   }
@@ -27173,6 +27186,19 @@ async function legalOpen(url){
     "Accepta per fer-lo ara: aquests textos sortiran tal com els vas escriure.":"Press OK to make it now: those texts will come out as you wrote them.",
     "Cancel·la per esperar: amb connexió, torna a exportar-lo i sortirà traduït.":"Cancel to wait: once connected, export it again and it will come out translated.",
     "el traductor no respon":"the translator does not answer"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the project ZIP and the import, the administrator's (2026-12-15 · 8)
+(function(){
+  var es={"El ZIP del projecte i la importació de visites són feina de l'administrador.":"El ZIP del proyecto y la importación de visitas son tarea del administrador.",
+    "Encara no hi ha cap visita. Crea'n una de nova.":"Todavía no hay ninguna visita. Crea una nueva.",
+    "Aquest vídeo no és a Drive. Demana a l'administrador que torni a importar el ZIP de la visita: si el vídeo encara és a Drive, també a la paperera, l'app el recupera.":"Este vídeo no está en Drive. Pide al administrador que vuelva a importar el ZIP de la visita: si el vídeo todavía está en Drive, aunque sea en la papelera, la app lo recupera.",
+    "Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.":"Esta visita está en el archivo{x}, no en la app.\n\nSi la necesitas, pídesela al administrador."};
+  var en={"El ZIP del projecte i la importació de visites són feina de l'administrador.":"The project ZIP and importing visits are the administrator's job.",
+    "Encara no hi ha cap visita. Crea'n una de nova.":"No visits yet. Create a new one.",
+    "Aquest vídeo no és a Drive. Demana a l'administrador que torni a importar el ZIP de la visita: si el vídeo encara és a Drive, també a la paperera, l'app el recupera.":"This video is not in Drive. Ask the administrator to import the visit's ZIP again: if the video is still in Drive, the bin included, the app will recover it.",
+    "Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.":"This visit is in the archive{x}, not in the app.\n\nIf you need it, ask the administrator for it."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

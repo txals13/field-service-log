@@ -412,7 +412,7 @@
   <tr><td>Spare parts (Excel)</td><td>The visit's spare parts: a sheet of recommended ones for a quotation, one of replaced ones, the detail and the session data.</td></tr>
   <tr><td>Timesheet…</td><td>Opens the timesheet for signing (see <a href="#hores">timesheet</a>). Only with the module in the licence.</td></tr>
   <tr><td>Internal report (PDF)</td><td>The internal entries and the internal notes, in a separate PDF. <strong>It is not for the client.</strong> It only appears in the menu if the visit has something internal.</td></tr>
-  <tr><td>Project ZIP</td><td>Everything: all the reports, all the earlier revisions, the photos, the videos, the voice notes and the visit data. <strong>It is the only copy that can be imported again.</strong> Every photo, video or voice note of the visit goes in even if it is no longer in the folder (the app looks for it in Drive, in the bin too). If one is missing that can no longer be found, the app warns you with the name of the file: do not delete the visit until you have it.</td></tr>
+  <tr><td>Project ZIP</td><td>Everything: all the reports, all the earlier revisions, the photos, the videos, the voice notes and the visit data. <strong>It is the only copy that can be imported again.</strong> Every photo, video or voice note of the visit goes in even if it is no longer in the folder (the app looks for it in Drive, in the bin too). If one is missing that can no longer be found, the app warns you with the name of the file: do not delete the visit until you have it. <strong>Only with an administrator licence.</strong></td></tr>
   <tr><td>ZIP Word + media</td><td>The Word report with all the files, to hand over. It cannot be imported again.</td></tr>
 </table></div>
 <figure>
@@ -708,7 +708,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <p>It does not touch the licence, the company settings, the list of users, the spare-part manuals or the ZIPs in the archive folder. Afterwards, open the app with a connection on each of the other devices so that they are left clean too. As with any deletion, a visit that was modified on another device after that moment comes back: if any reappears, delete it by hand.</p>
 
 <h2 id="arxiu">15. Archiving and loading again</h2>
-<p>The <strong>project ZIP</strong> is the complete copy of a visit. With it, a deleted visit can be loaded again whole, with photos and videos, in this account or in another.</p>
+<p>The <strong>project ZIP</strong> is the complete copy of a visit. With it, a deleted visit can be loaded again whole, with photos and videos, in this account or in another. <strong>It is the office's copy</strong>: it can carry the internal notes, the expenses and the parts manual, so the administrator makes it. With a technician licence it is not in the Report menu; what is handed to the customer is the <strong>ZIP Word + media</strong>, which everybody can make. The only exception is when deleting a visit of their own: the window offers to make its ZIP first.</p>
 
 <h3>Archiving several visits at once</h3>
 <p>On the computer, <strong>Archive</strong>, on the left-hand bar; on the phone, Menu › <span class="btn">Archive visits…</span>. Archiving is the administrator's job: with a technician licence it does not appear.</p>
@@ -725,6 +725,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <div class="tip"><p>Archiving the same visit again with the same revision <strong>replaces</strong> its ZIP; it does not create a <code>_2</code>. A <code>_2</code> is only added if the name matches the ZIP of another visit (same client, project and machine).</p></div>
 
 <h3>Loading again</h3>
+<p>Importing visits, either way, is the <strong>administrator</strong>'s job: with a technician licence these are not shown.</p>
 <ul>
   <li>Menu › <span class="btn">Folders</span> › <span class="btn">⇩ Choose what to load…</span>, on any device: it lists the ZIPs in the archive folder, with size and date. None is ticked by default; tick the ones you want and <span class="btn">⬇ Load N</span>. In Drive only the ZIPs the app has saved there appear; the earlier ones, with <span class="btn">＋ Other ZIPs from Drive…</span>, which opens Google's picker.</li>
   <li>Menu › <span class="btn">Import JSON or ZIP</span>: choose one or several ZIPs or JSONs at once from the device's file picker. On the phone and the tablet, in the picker, open the ☰ menu and choose <strong>Drive</strong>, and press and hold the first file to tick more.</li>
@@ -790,12 +791,13 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
   <tr><td>Removing a machine from the history</td><td>No</td><td>Yes</td></tr>
   <tr><td>Spare-part manuals</td><td>Uses the ones linked to the visit; can only link the one of their own machine number</td><td>Adds, archives and links them</td></tr>
   <tr><td>Archiving visits</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Making the project ZIP and importing visits</td><td>No; only the ZIP of a visit of their own before deleting it</td><td>Yes</td></tr>
   <tr><td>Deleting a visit</td><td>Only their own</td><td>Any</td></tr>
   <tr><td>Users, assignments and company settings</td><td>Only sees the saved settings</td><td>Yes</td></tr>
 </table></div>
 <p><strong>A visit with no technician is an unassigned visit</strong>: it is seen by the administrator, who has the “No technician” mark in the lists to find it, and by no technician until somebody enters the name. The only exception is the device where it was created, which keeps seeing it.</p>
 <p>A licence with no role counts as an administrator's. A technician's device with no name entered sees every visit.</p>
-<div class="warn"><p><strong>It is order, not a lock.</strong> Every device downloads every visit of the account, and the history of a machine where the technician has a visit shows everybody's. The role decides what is seen in the lists and what can be done from each device; it hides nothing from whoever has the account's password.</p></div>
+<div class="warn"><p><strong>It is order, not a lock.</strong> Every device downloads every visit of the account, and the history of a machine where the technician has a visit shows everybody's. The role decides what is seen in the lists and what can be done from each device; it hides nothing from whoever has the account's password.</p><p><strong>If the administrator does not give out the password</strong> and signs in to Google on each device in person, nobody can open the account from anywhere else. But on that device the account usually stays open in the browser, and from there Google Drive can be reached without typing the password again.</p></div>
 <h3 id="cfg-empresa">The company settings</h3>
 <p>Menu › <span class="btn">Company settings</span>, signed in with Google. On the administrator's device a window opens with everything that is handed out to every device, to see it and change it right there:</p>
 <ul>

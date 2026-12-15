@@ -387,6 +387,19 @@
       });
     })();
 
+    grup("Suggeriments de l'etiqueta");
+    (function(){
+      var f=app("tagFind"),emp=[{v:"GB",d:"Grup de buit"},{v:"MEC",d:"Mecànica"},{v:"CINTA",d:""}],man=[{v:"125",n:"GRUPO TRAMPILLAS L=600"},{v:"1250",n:"BASTIDOR"},{v:"mec",n:"REPETIT"}];
+      function codis(q,m){return f(q,emp,m||man).map(function(t){return t.v})}
+      prova("troba pel codi i pel nom, sense accents ni majúscules",function(){
+        igual(codis("125"),["125","1250"]);igual(codis("tramp"),["125"]);igual(codis("mecan"),["MEC"]);igual(codis("buit gr"),["GB"]);
+      });
+      prova("sense manual, hi ha les de l'empresa i prou; res escrit, res suggerit",function(){
+        igual(codis("g",[]),["GB"]);igual(codis("cin",[]),["CINTA"]);igual(codis("125",[]),[]);igual(codis("  "),[]);
+      });
+      prova("una etiqueta que és a tots dos llocs surt un sol cop, la de l'empresa",function(){igual(f("mec",emp,man),[{v:"MEC",n:"Mecànica",r:0,i:0}])});
+    })();
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

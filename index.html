@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-K1kuTf3cnLPJ58HYr4Z0L12/rskUbNRRJN5UKAhmFgY=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-AyjkbH8ap4aVc1ZhpWpznqliTUbJCudmZiDR/hpKWUk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -279,6 +279,11 @@ textarea{resize:none;line-height:1.4}
    and the arrow is a real <select>, laid over the right end. The browser's own
    arrow (the typing list's) goes: on Android it opens no list at all. */
 .tag-pick{position:relative;min-width:0}
+#tagSug{position:fixed;z-index:340;display:none;overflow-y:auto;overscroll-behavior:contain;background:var(--bg1);border:1px solid var(--br2);border-radius:10px;box-shadow:0 8px 28px rgba(11,31,58,.28)}
+#tagSug button{display:block;width:100%;min-height:44px;padding:9px 12px;border:0;border-bottom:1px solid var(--br);border-radius:0;background:transparent;color:var(--tx1);font-size:14px;font-weight:400;line-height:1.35;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#tagSug button:last-child{border-bottom:0}
+#tagSug button.on,#tagSug button:hover{background:var(--bg2)}
+#tagSug mark{background:transparent;color:inherit;font-weight:700}
 .tag-nm{font-size:12.5px;color:var(--tx3);line-height:1.35;margin-top:4px;min-width:0;overflow-wrap:anywhere}
 .tag-pick>input{width:100%!important;padding-right:48px!important}
 .tag-pick>input::-webkit-calendar-picker-indicator{display:none!important}
@@ -2727,11 +2732,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <label for="eIntern" style="font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--tx2);line-height:1.45"><span>&#128274;</span> Entrada interna &mdash; es queda a l'app i no surt a l'informe del client (ni els seus recanvis ni les seves fotos)</label>
         </div>
       </div>
-      <div class="field"><label>Etiqueta (opcional)</label><div class="tag-pick"><input type="text" id="eTag" placeholder="p. ex. ELEC, MEC, PLC" list="tagOptions" autocomplete="off">
+      <div class="field"><label>Etiqueta (opcional)</label><div class="tag-pick"><input type="text" id="eTag" placeholder="p. ex. ELEC, MEC, PLC" autocomplete="off" autocapitalize="none" spellcheck="false">
         <select id="eTagSel"></select></div>
         <div id="eTagNm" class="tag-nm" data-noui style="display:none"></div>
       </div>
-      <datalist id="tagOptions"></datalist>
       <div class="field"><label>Descripció</label><textarea id="eText" rows="4" style="resize:vertical"></textarea>
         <button class="btn-sm" id="eCorr" style="margin-top:6px" title="Corregeix ortografia i gramàtica. No toca el que va entre cometes ni les referències.">&#10003; Corregeix</button>
         <button class="btn-sm" id="eTextPickDraw" style="margin-top:6px;display:none" title="Toca un número de posició al dibuix per escriure'n el nom i la referència al text">&#128208; Insereix un recanvi des del dibuix</button>
@@ -6607,6 +6611,88 @@ function tagPaint(){
 ["input","change"].forEach(function(ev){
   document.addEventListener(ev,function(e){var id=e.target&&e.target.id;if(id==="tagIn"||id==="eTag"||id==="tagSel"||id==="eTagSel")setTimeout(tagHint,0)});
 });
+// ── SUGGESTIONS WHILE THE TAG IS BEING TYPED (2026-12-15 · 6) ─────────────────
+// "Vull que mentre vagi escrivint el tag ja vagi suggerint". The browser's own
+// typing list (datalist) was there, but Android barely shows it and it did not
+// have the conjunts. This one is the app's: the tags offered (the company's, or
+// the six) and then the conjunts of the linked manuals, found by the code or
+// by any word of the name. With no manual, or one that cannot be read, there
+// are just the first ones: `tagOpts` is empty and nothing else changes.
+// It hangs from <body>, fixed by the box: inside the composer's sheet or the
+// edit window it would be cut off, and on a phone it has to go above the box
+// when the keyboard leaves no room under it.
+var sugFor=null,sugAt=-1;       // the box being typed in, and the row picked with the arrows
+function tagFind(q,offer,conj){
+  var ws=devNorm(q).trim().split(/\s+/).filter(Boolean),out=[],seen={};
+  if(!ws.length)return [];
+  var full=ws.join(" ");
+  offer.map(function(t){return {v:t.v,n:t.d}}).concat(conj).forEach(function(t){
+    var v=devNorm(t.v),h=v+" "+devNorm(t.n||"");
+    if(seen[v]||!ws.every(function(w){return h.indexOf(w)>=0}))return;
+    seen[v]=1;
+    out.push({v:t.v,n:t.n||"",r:v===full?0:v.indexOf(full)===0?1:(" "+h.replace(/[^a-z0-9]+/g," ")).indexOf(" "+ws[0])>=0?2:3,i:out.length});
+  });
+  return out.sort(function(a,b){return a.r-b.r||a.i-b.i}).slice(0,40);
+}
+function tagSugBox(){
+  var b=$$("tagSug");
+  if(!b){
+    b=document.createElement("div");b.id="tagSug";b.setAttribute("data-noui","");b.setAttribute("role","listbox");
+    document.body.appendChild(b);
+    // the press must not take the keyboard away from the box, nor reach the window under it
+    b.addEventListener("mousedown",function(e){e.preventDefault()});
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      var r=e.target.closest?e.target.closest("[data-v]"):null;if(r)tagSugPick(r.dataset.v);
+    });
+  }
+  return b;
+}
+function tagSugHide(){sugFor=null;sugAt=-1;var b=$$("tagSug");if(b){b.style.display="none";b.innerHTML=""}}
+function tagSugPick(v){
+  var i=sugFor;tagSugHide();if(!i)return;
+  i.value=v;
+  i.dispatchEvent(new Event("change",{bubbles:true}));   // the draft, the photos' names and the line under the box
+}
+function tagSugShow(){
+  var i=sugFor;
+  if(!i||!i.isConnected||document.activeElement!==i){tagSugHide();return}
+  var l=tagFind(i.value,tagOffer(),tagOpts),b=tagSugBox();
+  if(!l.length||(l.length===1&&l[0].v===i.value.trim())){b.style.display="none";b.innerHTML="";sugAt=-1;return}
+  if(sugAt>=l.length)sugAt=-1;
+  b.innerHTML=l.map(function(t,k){
+    return "<button type=\"button\" tabindex=\"-1\" role=\"option\" data-v=\""+esc(t.v)+"\""+(k===sugAt?" class=\"on\"":"")+">"+highlightText(t.v+(t.n?" \u00b7 "+t.n:""),i.value)+"</button>";
+  }).join("");
+  b.style.display="block";tagSugPlace();
+}
+function tagSugPlace(){
+  var i=sugFor,b=$$("tagSug");if(!i||!b||b.style.display!=="block")return;
+  var r=i.getBoundingClientRect(),w=window.visualViewport,top=w?w.offsetTop:0,bot=top+(w?w.height:window.innerHeight);
+  var under=bot-r.bottom-10,over=r.top-top-10,down=under>=Math.min(220,b.scrollHeight)||under>=over;
+  b.style.left=r.left+"px";b.style.width=r.width+"px";
+  b.style.maxHeight=Math.max(60,Math.min(264,down?under:over))+"px";
+  b.style.top=(down?r.bottom+4:Math.max(top+4,r.top-4-b.offsetHeight))+"px";
+}
+document.addEventListener("input",function(e){
+  var t=e.target;if(!t||(t.id!=="tagIn"&&t.id!=="eTag"))return;
+  if(document.activeElement!==t)return;      // filled in by the list under the arrow, not typed
+  sugFor=t;sugAt=-1;tagSugShow();
+});
+document.addEventListener("focusout",function(e){if(sugFor&&e.target===sugFor)tagSugHide()});
+document.addEventListener("keydown",function(e){
+  if(!sugFor||e.target!==sugFor||e.isComposing)return;
+  var rows=$$("tagSug")?$$("tagSug").children:[];if(!rows.length)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();
+    sugAt=e.key==="ArrowDown"?(sugAt+1)%rows.length:(sugAt<=0?rows.length:sugAt)-1;
+    Array.prototype.forEach.call(rows,function(x,k){x.classList.toggle("on",k===sugAt)});
+    rows[sugAt].scrollIntoView({block:"nearest"});
+  }else if(e.key==="Enter"&&sugAt>=0){e.preventDefault();e.stopPropagation();tagSugPick(rows[sugAt].dataset.v)}
+  else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();tagSugHide()}
+},true);
+window.addEventListener("resize",tagSugPlace);
+document.addEventListener("scroll",function(e){if(sugFor&&!(e.target&&e.target.id==="tagSug"))tagSugPlace()},true);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",tagSugPlace);
 // The conjunt's name without its own code, which is shown in front of it.
 function conjuntWord(label,num){
   if(!label||label===num)return "";
@@ -6629,16 +6715,10 @@ async function catAhead(){
   catBusy=false;
 }
 function fillTagTargets(){
-  // The TEXT FIELD's own list: the company's tags when it has set them, the
-  // generic ones otherwise. This is the box you type a tag into, so what it
-  // offers has to be the handful worth typing again and again — not the
-  // manual's conjunts, which are numbers and are what the dropdown is for.
   var ct=cfgTags(),offer=tagOffer();
   tagMap={};
   tagOpts.forEach(function(o){if(o.n)tagMap[o.v.toLowerCase()]=o.n});
   offer.forEach(function(t){if(t.d)tagMap[t.v.toLowerCase()]=t.d});
-  var dl=$$("tagOptions");
-  if(dl)dl.innerHTML=offer.map(function(t){return "<option value=\""+esc(t.v)+"\">"+esc(t.d)+"</option>"}).join("");
   var et=$$("eTag");
   if(et){
     if(ct){et.placeholder=ct.slice(0,3).map(function(t){return t.v}).join(", ");et.dataset.co="1"}
@@ -6659,6 +6739,7 @@ function fillTagTargets(){
     sel.innerHTML="<option value=\"\">"+esc(uiT("Etiqueta"))+"…</option>"+list;
   });
   tagPaint();
+  if(sugFor)tagSugShow();        // the manual's conjunts have arrived while typing
 }
 // "A1 .1 .- ZÓCALO (ZO). - (BASTIDOR)" -> "ZÓCALO (ZO) - (BASTIDOR)": the
 // manual's own numbering prefix is noise in a dropdown.
@@ -6689,8 +6770,9 @@ async function populateTagOptions(){
     if(tagOptKey!==key)return;              // another visit was opened meanwhile
     if(!got&&lastErr)throw lastErr;
     conjunts.forEach(function(c){
-      var label=cleanConjuntName(c.name)||(c.num||"").trim();
-      var value=(c.num||"").trim()||label; // no number in the catalog: tag by name
+      if(!c)return;
+      var num=String(c.num==null?"":c.num).trim(),label=cleanConjuntName(String(c.name||""))||num;
+      var value=num||label; // no number in the catalog: tag by name
       if(!value||seen[value])return;
       seen[value]=1;
       // most names already carry the code, e.g. "ZÓCALO (ZO) - (BASTIDOR)" —
@@ -8486,7 +8568,7 @@ function renderContent(){
           +"<button data-sev=\"warning\" style=\"color:var(--orange)\">▲ Avís</button><button data-sev=\"issue\" style=\"color:var(--red)\">■ Problema</button></div>"
         +"<select id=\"sevSel\" class=\"sel-sev\"><option value=\"info\">○ Info</option><option value=\"ok\">● OK</option><option value=\"warning\">▲ Avís</option><option value=\"issue\">■ Problema</option></select>"
         +"<label class=\"nv-lbl\" for=\"tagIn\">"+esc(nvT("Etiqueta"))+"</label>"
-        +"<div class=\"tag-pick\"><input type=\"text\" id=\"tagIn\" placeholder=\"Etiqueta…\" class=\"inp-tag\" list=\"tagOptions\" autocomplete=\"off\">"
+        +"<div class=\"tag-pick\"><input type=\"text\" id=\"tagIn\" placeholder=\"Etiqueta…\" class=\"inp-tag\" autocomplete=\"off\" autocapitalize=\"none\" spellcheck=\"false\">"
         +"<select id=\"tagSel\"></select></div>"
         +"<div id=\"tagNm\" class=\"tag-nm\" data-noui style=\"display:none\"></div>"
         +"</div>"
@@ -10526,7 +10608,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 5";
+var APP_VERSION="2026-12-15 · 6";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;

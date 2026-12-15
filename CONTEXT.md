@@ -5645,7 +5645,7 @@ apareix el nom, només el codi".
   NOT show was an entry made with the camera or the microphone button of that tab: it was an Info.
   It happened with coverage too. Those buttons now make a Problema there (`incTabOn`,
   `sevProblem`, `addEntry("issue")`), and the tab scrolls to the card just added (`nvIncShow`).
-  Whether that was what he saw is for him to confirm.
+  He confirmed that this was what he had seen.
 - The name: `tagMap` / `tagWord` / `tagShow` / `tagCell`. The log, Incidències and a line under the
   Tag box (`tagNm`, `eTagNm`) show "125 · GRUPO…"; the entry and the reports keep the code. The
   visit's text filter finds the name too. `tagPaint` writes the names in place once the manual's
@@ -5654,6 +5654,20 @@ apareix el nom, només el codi".
   after each good sync, only the ones missing.
 - Two faults found on the way: a visit whose catalogue could not be read kept the conjunts of the
   visit opened before it, and a slow read could land in another visit (`populateTagOptions`).
+
+**Suggestions while the tag is typed (version `2026-12-15 · 6`).** His words: "vull que mentre vagi
+escrivint el tag ja vagi suggerint; si no hi ha manual assegura't que no dona error i que encara
+apareixen els tags de la llista d'empresa".
+- The browser's `datalist` is gone (Android barely shows it, and it had no conjunts). The app's own
+  list is `#tagSug`, one for both boxes (`tagIn`, `eTag`), hung from `<body>` and placed by
+  `tagSugPlace`, above the box when the keyboard leaves no room under it.
+- `tagFind(q, offer, conj)`: by the code or any words of the name, no accents; the tags offered
+  first, then the conjunts; a tag in both comes out once. The ▾ list stays as it was.
+- Tap, or arrows and Enter; Esc or leaving the box closes it. Free text is kept as typed.
+- No manual, a manual with no catalogue, one not on the device with no connection, no company list:
+  tried one by one with real key events, 390 and 1100 px, no errors. A catalogue with an empty
+  conjunt or a number for a code used to lose every conjunt (`populateTagOptions`): no longer.
+- Three tests more in `tools/proves.js` (67).
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

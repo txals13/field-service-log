@@ -5669,6 +5669,25 @@ apareixen els tags de la llista d'empresa".
   conjunt or a number for a code used to lose every conjunt (`populateTagOptions`): no longer.
 - Three tests more in `tools/proves.js` (67).
 
+**A report exported with no coverage came out untranslated (version `2026-12-15 · 7`).** His words:
+"els textos estaven escrits en català, i no els ha traduït a l'exportar en anglès, estava sense
+cobertura". With no connection nothing new can be translated, but the app made it worse:
+- ONE text without its translation sent out the whole report as written, the translated ones
+  included (reproduced: 0 of 6), and a connection lost half way threw away the batches received.
+  `localizeSession` is now `trMissing` (what is missing), `trKeep` (stores each batch as it comes)
+  and `trCopy` (the copy with all there is). The question says how many are missing and out of how
+  many, and, offline, that it is the connection, not "Failed to fetch". The history and its ZIP page
+  use `trCopy` too.
+- `trAhead`: a visit with a report language CHOSEN, other than the app's, is translated while there
+  is a connection, one visit a minute, a minute after the last change. Only visits of whoever uses
+  the device, open or closed in the last 30 days. It sends the same texts the export would.
+- A translation no longer counts as an edit (`trSeen`: no `mAt`; `notesTr` in `FLD_QUIET`). Before,
+  an entry translated on one device beat a correction made just before on another.
+- A translation batch that takes over a minute is a failure.
+- Still so, by his own decision (2026-11-10): the language written in is the app's. With the app in
+  English, a Catalan text going out in English is not translated and nothing is said.
+- Two tests more in `tools/proves.js` (69).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

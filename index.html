@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-AyjkbH8ap4aVc1ZhpWpznqliTUbJCudmZiDR/hpKWUk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-gJK31YjSK8VCIL63fD4Q0P83TumlkpSyA0n89DXc5Us=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7783,7 +7783,7 @@ function fldMergeVisit(w,o){
 // It errs towards asking. An unneeded "this visit has changed" costs one tap
 // on "re-issue the same"; a missed one sends out, under the old number and
 // the client's signature, a report that is not the one they signed.
-var FLD_QUIET={reportLang:1,writeLang:1,baseName:1,folderId:1,order:1};
+var FLD_QUIET={reportLang:1,writeLang:1,notesTr:1,baseName:1,folderId:1,order:1};
 function visitAhead(w,o){
   var oe={},of=o.fAt||{},wf=w.fAt||{},k;
   (o.entries||[]).forEach(function(e){if(e&&e.id)oe[e.id]=e});
@@ -10608,7 +10608,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 6";
+var APP_VERSION="2026-12-15 · 7";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -16622,8 +16622,8 @@ async function printMachineHistory(){
     loc=[];
     for(var i=0;i<all.length;i++)loc.push(await localizeSession(all[i],lang));
   }catch(e){
-    loc=all;done();
-    var m=(e&&e.message)||String(e);
+    loc=all.map(function(x){return trCopy(x,lang)});done();
+    var m=errMsg(e);
     if(m===GEM_NOKEY){
       if(confirm(uiT("L'historial s'ha de traduir {l}, i en aquest navegador no hi ha cap clau de Gemini.").replace("{l}",langIntoUI(lang))
         +uiT("\n\nAccepta per escriure-la ara, o cancel·la per imprimir-lo amb els textos tal com els vas escriure."))){
@@ -16649,7 +16649,7 @@ async function printMachineHistory(){
 async function buildHistoryHTML(cur,lang){
   var all=machineSessions(cur);if(!all.length)return null;
   var loc=[];
-  for(var i=0;i<all.length;i++){try{loc.push(await localizeSession(all[i],lang))}catch(e){loc.push(all[i])}}
+  for(var i=0;i<all.length;i++){try{loc.push(await localizeSession(all[i],lang))}catch(e){loc.push(trCopy(all[i],lang))}}
   var L=RPT[lang]||RPT.en,v=mhRender(cur,loc,L,true),newest=all[0]||cur;
   var html="<!DOCTYPE html><html lang=\""+esc(lang)+"\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
     +"<title>"+esc(L.h.title)+" - "+esc(v.title)+"</title><style>"
@@ -16797,6 +16797,7 @@ async function ensureRevision(s){
 function setReportLang(id,lang){
   sessions=sessions.map(function(x){return x.id===id?Object.assign({},x,{reportLang:lang}):x});
   saveLocal();isDirty=true;if(isLoggedIn)saveToDrive();
+  trAt[id]=1;setTimeout(trAhead,5000);      // the language has just been picked: do not wait the minute
 }
 // The language the entries were TYPED in, which is a different question from
 // the one the report goes out in. Nothing can tell a Catalan entry from a
@@ -16971,19 +16972,23 @@ async function txBatch(batch,target){
     +"4. Si un text ja està escrit en "+lang+", torna'l EXACTAMENT igual.\n"
     +"5. Conserva els salts de línia de cada text.\n"
     +"FORMAT: reps un JSON array de textos. Respon NOMÉS amb un JSON array de la MATEIXA llargada i el MATEIX ordre, amb les traduccions com a cadenes.";
-  var arr=txParseArray(await gemAsk(sys,JSON.stringify(batch),true));
+  // with a weak signal the call can hang for minutes: after one, it is a failure like any other
+  var late=new Promise(function(_,no){setTimeout(function(){no(new Error(uiT("el traductor no respon")))},60000)});
+  var arr=txParseArray(await Promise.race([gemAsk(sys,JSON.stringify(batch),true),late]));
   if(!arr||arr.length!==batch.length||!arr.every(function(x){return typeof x==="string"}))
     throw new Error("el traductor ha tornat "+(arr?arr.length:"res")+" textos de "+batch.length);
   return arr;
 }
-async function gTranslate(texts,target){
+async function gTranslate(texts,target,onBatch){   // onBatch(first, translations): each batch as it arrives
   var out=[],i=0;
   while(i<texts.length){
     // Smaller batches than the old API took: one call that comes back the wrong
     // length costs every text in it, so don't put the whole report in one.
     var batch=[],chars=0;
     while(i<texts.length&&batch.length<25&&(!batch.length||chars+texts[i].length<8000)){batch.push(texts[i]);chars+=texts[i].length;i++}
-    out=out.concat(await txBatch(batch,target));
+    var got=await txBatch(batch,target);
+    if(onBatch)onBatch(out.length,got);
+    out=out.concat(got);
   }
   if(out.length!==texts.length)throw new Error(uiT("resposta incompleta del traductor"));
   return out;
@@ -16999,7 +17004,25 @@ async function gTranslate(texts,target){
 // language, so a corrected entry is still the language the session declares.
 // Only the free text is skipped — the labels, the severities and the dates
 // come from RPT[lang] and are in the report's language regardless.
+//
+// WHAT IS ALREADY TRANSLATED IS NEVER THROWN AWAY (2026-12-15 · 7). The user
+// exported in English with no coverage and the whole report came out in
+// Catalan: one text without its translation made the app fall back to the
+// visit as written, the forty-seven already translated included; and a
+// connection lost half way threw away what had been paid for. Now trMissing
+// says what is missing, trKeep stores each batch as it arrives, and trCopy
+// gives the copy with everything there is, the rest as written.
 async function localizeSession(s,lang){
+  var M=trMissing(s,lang),jobs=M.jobs;
+  if(jobs.length){
+    try{
+      if(navigator.onLine===false)throw new Error("Failed to fetch");
+      await gTranslate(jobs.map(function(j){return j.src}),lang,function(at,got){trKeep(s,lang,jobs.slice(at,at+got.length),got)});
+    }finally{if(isDirty&&isLoggedIn)saveToDrive()}
+  }
+  return trCopy(s,lang);
+}
+function trMissing(s,lang){
   // The earlier visits' problems that this one closes are quoted in the
   // report, so they are translated too, cached on THEIR entries — even when
   // this visit is already written in the report's language.
@@ -17012,23 +17035,30 @@ async function localizeSession(s,lang){
     if(src&&needsTranslation(src)&&!(r.tr&&r.tr[lang]&&r.tr[lang].h===txHash(src))&&!jobs.some(function(j){return j.ref&&j.ref.s===x.id&&j.ref.e===r.id}))
       jobs.push({ref:{s:x.id,e:r.id},src:src});
   });
-  if(same&&!jobs.length)return s;
+  var all=jobs.length;
   if(!same)(s.entries||[]).forEach(function(e){
     var src=(e.text||"").trim();
     if(src&&needsTranslation(src)){
+      all++;
       var c=e.tr&&e.tr[lang];
       if(!(c&&c.h===txHash(src)))jobs.push({id:e.id,src:src});
     }
     var fsrc=((e.fix&&e.fix.text)||"").trim();
     if(fsrc&&needsTranslation(fsrc)){
+      all++;
       var fc=e.trF&&e.trF[lang];
       if(!(fc&&fc.h===txHash(fsrc)))jobs.push({id:e.id,fix:true,src:fsrc});
     }
   });
   var nsrc=(s.notes||"").trim();
-  if(!same&&nsrc&&needsTranslation(nsrc)){var nc=s.notesTr&&s.notesTr[lang];if(!(nc&&nc.h===txHash(nsrc)))jobs.push({id:null,src:nsrc})}
-  if(jobs.length){
-    var got=await gTranslate(jobs.map(function(j){return j.src}),lang);
+  if(!same&&nsrc&&needsTranslation(nsrc)){all++;var nc=s.notesTr&&s.notesTr[lang];if(!(nc&&nc.h===txHash(nsrc)))jobs.push({id:null,src:nsrc})}
+  return {jobs:jobs,all:all};
+}
+// A translation is not an edit: the entry that gets one is marked as seen, so
+// it takes no `mAt`. With one, a text corrected meanwhile on another device
+// would have lost to the old text, which looked newer for having been
+// translated; and the other device would have asked for a new revision.
+function trKeep(s,lang,jobs,got){
     var byId={},byFix={},notesT=null,byRef={};
     jobs.forEach(function(j,k){var v={h:txHash(j.src),t:got[k]};
       if(j.ref)byRef[j.ref.s+"|"+j.ref.e]=v;else if(!j.id)notesT=v;else if(j.fix)byFix[j.id]=v;else byId[j.id]=v;});
@@ -17046,7 +17076,6 @@ async function localizeSession(s,lang){
       });
       if(hit){hist.visits[hid]=Object.assign({},rec,{entries:ents});histSaveLocal();histSchedule()}
     });
-    if(s._hist)s=histSession(hist.visits[s.id])||s;
     // written without touching updatedAt, like the language choice
     sessions=sessions.map(function(x){
       if(x.id!==s.id){
@@ -17054,7 +17083,7 @@ async function localizeSession(s,lang){
         if(!hit)return x;
         return Object.assign({},x,{entries:(x.entries||[]).map(function(e){
           var v=byRef[x.id+"|"+e.id];if(!v)return e;
-          var tr=Object.assign({},e.tr||{});tr[lang]=v;return Object.assign({},e,{tr:tr});
+          var tr=Object.assign({},e.tr||{});tr[lang]=v;return trSeen(e,Object.assign({},e,{tr:tr}));
         })});
       }
       var o=Object.assign({},x);
@@ -17064,15 +17093,18 @@ async function localizeSession(s,lang){
         var ne=Object.assign({},e);
         if(v){var tr=Object.assign({},e.tr||{});tr[lang]=v;ne.tr=tr}
         if(fv){var tf=Object.assign({},e.trF||{});tf[lang]=fv;ne.trF=tf}
-        return ne;
+        return trSeen(e,ne);
       });
       if(notesT){var nt=Object.assign({},x.notesTr||{});nt[lang]=notesT;o.notesTr=nt}
       return o;
     });
-    s=sessions.find(function(x){return x.id===s.id})||s;
-    saveLocal();isDirty=true;if(isLoggedIn)saveToDrive();
-  }
-  if(same)return s;
+    saveLocal();isDirty=true;
+}
+// only if the entry it comes from was itself already noted down
+function trSeen(e,ne){if(seenEnt.has(e))seenEnt.add(ne);return ne}
+function trCopy(s,lang){
+  s=(s._hist?histSession(hist.visits[s.id]):sessions.find(function(x){return x.id===s.id}))||s;
+  if(lang===writeLang(s))return s;
   function pick(src,c){src=(src||"").trim();return (src&&needsTranslation(src)&&c&&c.h===txHash(src))?c.t:null}
   return Object.assign({},s,{
     entries:(s.entries||[]).map(function(e){
@@ -17093,18 +17125,61 @@ async function reportSession(s){
   var lang=reportLang(s);
   try{return {s:await localizeSession(s,lang),lang:lang}}
   catch(e){
-    var m=(e&&e.message)||String(e);
+    var m=(e&&e.message)||String(e),M=trMissing(trStored(s),lang),net=errMsg(e)!==m;
+    var count=uiT("Textos sense traduir: {n} de {t}.").replace("{n}",M.jobs.length).replace("{t}",M.all);
     if(m===GEM_NOKEY){
       if(!confirm(uiT("Aquest informe s'ha de traduir {l}, i en aquest navegador no hi ha cap clau de Gemini.").replace("{l}",langIntoUI(lang))
-        +uiT("\n\nAccepta per escriure-la ara, o cancel·la per generar-lo amb els textos tal com els vas escriure.")))return {s:s,lang:lang};
+        +"\n\n"+count
+        +uiT("\n\nAccepta per escriure-la ara, o cancel·la per generar-lo amb els textos tal com els vas escriure.")))return {s:trCopy(s,lang),lang:lang};
       openGemKey(uiT("L'informe s'ha de traduir")+" "+langIntoUI(lang)+uiT(". Escriu la clau i torna a exportar-lo."));
       return null;
     }
-    if(!confirm(uiT("No s'han pogut traduir els textos {l}:").replace("{l}",langIntoUI(lang))+"\n"+m
-      +uiT("\n\nVols generar l'informe igualment, amb els textos tal com els vas escriure?")))return null;
-    return {s:s,lang:lang};
+    if(!confirm((net?uiT("Sense connexió no es pot traduir l'informe {l}.").replace("{l}",langIntoUI(lang))
+        :uiT("No s'han pogut traduir els textos {l}:").replace("{l}",langIntoUI(lang))+"\n"+m)
+      +"\n\n"+count
+      +"\n\n"+uiT("Accepta per fer-lo ara: aquests textos sortiran tal com els vas escriure.")
+      +"\n"+uiT("Cancel·la per esperar: amb connexió, torna a exportar-lo i sortirà traduït.")))return null;
+    return {s:trCopy(s,lang),lang:lang};
   }
 }
+// the visit as stored, with only the entries of the copy given (a filtered report)
+function trStored(s){
+  var x=(s._hist?histSession(hist.visits[s.id]):sessions.find(function(v){return v.id===s.id}))||s,ids={};
+  (s.entries||[]).forEach(function(e){ids[e.id]=1});
+  return Object.assign({},x,{entries:(x.entries||[]).filter(function(e){return ids[e.id]})});
+}
+// ── TRANSLATED AHEAD, WHILE THERE IS A CONNECTION (2026-12-15 · 7) ────────────
+// A report is often made at the client's, with no coverage, and then nothing
+// new can be translated. So a visit that has been given a report language other
+// than the app's is translated as it is written: once a minute, one visit,
+// with the same call and the same store as the export. Only:
+//   · a language CHOSEN on the visit (with none, the report goes out as typed);
+//   · visits still open, or closed in the last thirty days;
+//   · visits of whoever uses this device: on a colleague's, with the app in
+//     another language, it would send texts that are already in it;
+//   · texts left alone for a minute, and never while something is being typed
+//     or the app is off the screen.
+// After a failure it waits ten minutes. It asks nothing and says nothing.
+var trBusy=false,trWait=0,trAt={};
+async function trAhead(){
+  if(trBusy||Date.now()<trWait||navigator.onLine===false||document.visibilityState==="hidden")return;
+  if(!(gemKey()||wkCan())||hasUnsaved()||fmtAhead)return;
+  var me=meName(),s=null,lang="";
+  sessions.some(function(x){
+    if(!x.reportLang||!RPT[x.reportLang]||x.reportLang===writeLang(x))return false;
+    if(x.tech&&me&&!nameLoose(x.tech,me))return false;
+    if(x.status!=="open"&&!(Date.now()-Date.parse(x.closedAt||sStamp(x))<30*86400000))return false;
+    if(Date.now()-Date.parse(sStamp(x)||0)<60000&&!trAt[x.id])return false;
+    if(!trMissing(x,x.reportLang).jobs.length)return false;
+    s=x;lang=x.reportLang;return true;
+  });
+  if(!s)return;
+  trBusy=true;
+  try{await localizeSession(s,lang);delete trAt[s.id]}catch(e){trWait=Date.now()+600000}
+  trBusy=false;
+}
+setInterval(trAhead,60000);
+window.addEventListener("online",function(){trWait=0;setTimeout(trAhead,3000)});
 function expBusy(t){var b=$$("btnExp");if(b){b.disabled=!!t;b.innerHTML=t?esc(t):"&#8595; Informe &#9662;"}}
 
 // The outcome, inside the same row as the problem it closes.
@@ -19408,7 +19483,7 @@ async function localizeTimesheet(s,lang){
     expBusy("Traduint…");
     got=await gTranslate(jobs,lang);
   }catch(e){
-    var m=(e&&e.message)||String(e);
+    var m=errMsg(e);
     if(m===GEM_NOKEY){
       if(!confirm(uiT("El full d'hores va")+" "+langIntoUI(lang)+uiT(", i en aquest navegador no hi ha cap clau de Gemini.")
         +"\n\n"+uiT("Accepta per escriure-la ara, o cancel·la per generar-lo amb els textos tal com els vas escriure.")))return T;
@@ -27086,6 +27161,21 @@ async function legalOpen(url){
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();
 
+// the report that could not be translated whole (2026-12-15 · 7)
+(function(){
+  var es={"Textos sense traduir: {n} de {t}.":"Textos sin traducir: {n} de {t}.",
+    "Sense connexió no es pot traduir l'informe {l}.":"Sin conexión no se puede traducir el informe {l}.",
+    "Accepta per fer-lo ara: aquests textos sortiran tal com els vas escriure.":"Acepta para hacerlo ahora: esos textos saldrán tal como los escribiste.",
+    "Cancel·la per esperar: amb connexió, torna a exportar-lo i sortirà traduït.":"Cancela para esperar: con conexión, vuelve a exportarlo y saldrá traducido.",
+    "el traductor no respon":"el traductor no responde"};
+  var en={"Textos sense traduir: {n} de {t}.":"Texts not translated: {n} of {t}.",
+    "Sense connexió no es pot traduir l'informe {l}.":"With no connection the report cannot be translated {l}.",
+    "Accepta per fer-lo ara: aquests textos sortiran tal com els vas escriure.":"Press OK to make it now: those texts will come out as you wrote them.",
+    "Cancel·la per esperar: amb connexió, torna a exportar-lo i sortirà traduït.":"Cancel to wait: once connected, export it again and it will come out translated.",
+    "el traductor no respon":"the translator does not answer"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── A PRESS THAT BEGAN INSIDE A WINDOW DOES NOT CLOSE IT (2026-12-01 · 4) ─────
 // The user, with a screenshot of "Edita la visita": "when I mark the texts to
 // erase them, if I go outside the balloon the pop-up closes". Selecting text

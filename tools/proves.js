@@ -400,6 +400,29 @@
       prova("una etiqueta que és a tots dos llocs surt un sol cop, la de l'empresa",function(){igual(f("mec",emp,man),[{v:"MEC",n:"Mecànica",r:0,i:0}])});
     })();
 
+    grup("Traduccions desades");
+    (function(){
+      var miss=app("trMissing"),keep=app("trKeep"),copy=app("trCopy"),stamp=app("stampChanged"),seen=app("markSeen");
+      var wl=app("writeLang")({}),altre=wl==="en"?"es":"en",abans=app("sessions");
+      function posa(){window.__tr=[{id:"tr1",client:"C",machine:"",reportLang:altre,updatedAt:"2026-01-01T00:00:00Z",notes:"",entries:[
+        {id:"a",ts:"2026-01-01T08:00:00Z",text:"Primer text",severity:"info",mAt:"2026-01-01T08:00:00Z"},
+        {id:"b",ts:"2026-01-01T09:00:00Z",text:"Segon text",severity:"info",mAt:"2026-01-01T09:00:00Z"}]}];app("sessions=window.__tr");seen()}
+      function ara(){return app("sessions")[0]}
+      prova("amb un text per traduir, els que ja ho estan surten traduïts",function(){
+        posa();var M=miss(ara(),altre);igual([M.jobs.length,M.all],[2,2]);
+        keep(ara(),altre,M.jobs.slice(0,1),["T1"]);
+        igual(copy(ara(),altre).entries.map(function(e){return e.text}),["T1","Segon text"]);
+        igual(miss(ara(),altre).jobs.length,1);igual(ara().entries[0].text,"Primer text","l'original no es toca");
+      });
+      prova("traduir no compta com editar: no guanya a una correcció feta en un altre aparell",function(){
+        posa();var M=miss(ara(),altre);keep(ara(),altre,M.jobs,["T1","T2"]);stamp();
+        igual(ara().entries.map(function(e){return e.mAt}),["2026-01-01T08:00:00Z","2026-01-01T09:00:00Z"]);
+        var o=JSON.parse(JSON.stringify(ara()));o.modAt="2026-01-01T10:00:00Z";o.entries[0].text="Corregit";o.entries[0].mAt="2026-01-01T10:00:00Z";
+        igual(app("mergeSessionLists")([o],[ara()])[0].entries[0].text,"Corregit");
+      });
+      window.__tr=abans;app("sessions=window.__tr");seen();
+    })();
+
     grup("Avís de versió nova");
     (function(){
       var newer=app("verNewer");

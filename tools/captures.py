@@ -75,7 +75,7 @@ SHOTS = [
     ("visita-nova",    "visitanova", "#newBack .modal",     1450),
     ("visita",         "fitxa",      "",                    0),
     ("menu-visita",    "mes",        "#m2MoreBack .modal",  1500),
-    ("registre",       "registre",   "",                    0),
+    ("registre",       "registre",   "",                    1110),
     ("entrada-nova",   "compose",    ".input-bar",          0),
     ("entrada-editar", "editar",     "#editBack .modal",    900),
     ("menu-informe",   "informe",    "#expMenu",            780),
@@ -248,7 +248,18 @@ window.__SHOT=(function(){
     fitxa:function(){base();nvOpen("demo1","fitxa")},
     /* El registre s'obre per baix, a l'ultima entrada; per al manual interessa
        veure'l pel principi, que es per on es llegeix. */
-    registre:function(){base();nvOpen("demo1","log");top()},
+    registre:function(){
+      base();
+      /* Nomes per a aquesta: els dies es pleguen i l'ultim es l'obert. El dia
+         que ensenya mes coses es el 10, aixi que les dues entrades de l'11
+         passen a ser d'un dia abans, plegat, amb una cosa resolta. */
+      sessions[0].entries.forEach(function(e){
+        if(e.id!=="e6"&&e.id!=="e7")return;
+        e.ts=iso(9,e.id==="e6"?8:13,e.id==="e6"?5:10);
+        if(e.id==="e6"){e.severity="warning";e.fix={severity:"ok",text:"",images:[],ts:iso(9,9,0)}}
+      });
+      sessions[0].entries.sort(function(a,b){return a.ts<b.ts?-1:1});
+      nvOpen("demo1","log");top()},
     compose:function(){base();nvOpen("demo1","log");top();m2Show("compose")},
     editar:function(){base();nvOpen("demo1","log");openEdit("e2")},
     mes:function(){base();nvOpen("demo1","fitxa");openM2More()},

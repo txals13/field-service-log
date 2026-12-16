@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-BsEb/2y1tK3D1ijaTUIn+7T+qZJb1LltX+812D20SKc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-frSANiMKRvh4lj4fCkbeZ/xS2CQVfh3Qd1tS5ImiWpw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1120,6 +1120,25 @@ body.m2 .sv .log-area{padding:0 14px 14px}
 .log-day b{font-size:17px;font-weight:800;color:var(--tx1)}
 .log-day>span{font-size:13px;color:var(--tx3)}
 .nv-day{background:var(--bg1);border:1px solid var(--br);border-radius:14px;box-shadow:var(--sh);padding:16px 14px 0}
+/* the days that fold (2026-12-16 · 1): one card each, the heading is the button
+   and stays at the top while its entries go by */
+.log-all{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 4px;font-size:13px;color:var(--tx3)}
+.log-all button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--gold);font-size:14px;font-weight:600;white-space:nowrap}
+.log-all button:hover{background:none;text-decoration:underline}
+.log-card{background:var(--bg1);border:1px solid var(--br);border-radius:14px;box-shadow:var(--sh);margin-bottom:8px}
+.log-card:last-child{margin-bottom:0}
+.log-dh{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:10px;width:100%;min-height:46px;box-sizing:border-box;margin:0;padding:11px 12px 11px 14px;border:0;border-bottom:1px solid var(--br);border-radius:13px 13px 0 0;background:var(--bg1);color:var(--tx1);text-align:left;font-weight:400;white-space:normal}
+.log-card.shut .log-dh{border-bottom-color:transparent;border-radius:13px;position:static}
+.log-dh:hover{background:var(--bg2)}
+.log-dh:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.log-dh .tx{flex:1;min-width:0}
+.log-dh .tt{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}
+.log-dh b{font-size:17px;font-weight:800}
+.log-dh .ct{font-size:13px;color:var(--tx3)}
+.log-dh .ps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.log-dh .ch{flex:none;display:flex;margin-top:1px;color:var(--tx3);transform:rotate(-90deg)}
+.log-card.shut .log-dh .ch{transform:rotate(90deg)}
+.log-card .nv-day{background:none;border:0;border-radius:0;box-shadow:none;padding:14px 14px 0}
 body.m2 .sv .log-entry{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:14px;align-items:stretch;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;cursor:pointer}
 body.m2 .sv .log-entry:hover{box-shadow:none}
 body.m2 .sv .log-entry .log-body{padding-bottom:16px}
@@ -8352,6 +8371,56 @@ function logFixHTML(e){
     +logThumbsHTML(fx.images,true)
     +"</div>";
 }
+// THE DAYS OF THE LOG FOLD (2026-12-16 · 1). A three-week visit was 27 phone
+// screens long. Each day is a card with a heading to tap, and what a folded day
+// must not hide is in the heading: what is still open in it. Only the last day
+// opens by itself, so today is always at hand and yesterday folds when today's
+// first entry is written. What was opened or folded by hand is kept while the
+// visit is on screen and nowhere else: it is a way of looking, not data.
+// With a filter on, every day with a result is open; that choice is kept apart,
+// so clearing the filter leaves the days as they were.
+var logFoldN={k:"",m:{}},logFoldF={k:"",m:{}},logSeek=null;
+function logDayKey(ts){
+  var d=new Date(ts);if(isNaN(d.getTime()))return "";
+  function p2(x){return ("0"+x).slice(-2)}
+  return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+}
+function logFoldMap(){
+  var f=logFilterActive(),st=f?logFoldF:logFoldN,k=aid+(f?"|"+JSON.stringify([filterTxt.trim(),logF]):"");
+  if(st.k!==k){st.k=k;st.m={}}
+  return st.m;
+}
+function logDayOpen(dk,last){
+  var m=logFoldMap();
+  return Object.prototype.hasOwnProperty.call(m,dk)?m[dk]:(logFilterActive()||dk===last);
+}
+// the day an entry was just put in: never behind a folded heading
+function logDayShow(ts){logFoldMap()[logDayKey(ts)]=true}
+// What a day's heading says: how many are still open and how many are settled,
+// by the same rule as the Incidents tab (an entry of a later visit, or a note
+// from the office, settles a problem too).
+function logDayState(list,closed,sid){
+  var o={issue:0,warning:0,done:0};
+  (list||[]).forEach(function(e){
+    if(!e||(e.severity!=="issue"&&e.severity!=="warning"))return;
+    if(isResolved(e)||(closed&&closed[sid+"|"+e.id]))o.done++;else o[e.severity]++;
+  });
+  return o;
+}
+// Folds or unfolds without moving the page under the finger: the card stays
+// where it was, or goes to the top when its heading was pinned there.
+function logFold(dk,on){
+  var la=$$("logArea"),q="[data-day=\""+dk+"\"]",c=la&&la.querySelector(q);
+  var off=c?Math.max(0,c.getBoundingClientRect().top-la.getBoundingClientRect().top):0;
+  logFoldMap()[dk]=on;
+  logSeek={q:q,off:off};renderLogArea();
+  var b=la&&la.querySelector(q+" .log-dh");if(b)b.focus({preventScroll:true});
+}
+function logFoldAll(keys,on){
+  var m=logFoldMap();keys.forEach(function(k){m[k]=on});
+  logSeek={q:".log-all",off:0};renderLogArea();
+  var b=$$("logAllBtn");if(b)b.focus({preventScroll:true});
+}
 function renderLogArea(){
   var active=sessions.find(function(s){return s.id===aid});if(!active)return;
   var entries=active.entries||[];
@@ -8362,6 +8431,7 @@ function renderLogArea(){
   if(logArea.childNodes.length)logCapture();
   var keepTop=(logPos&&logPos.aid===aid&&!logPos.atBottom&&!logToBottom)?logPos.top:null;
   logPos=null;logToBottom=false;logAid=aid;
+  var seek=logSeek;logSeek=null;
   logArea.innerHTML="";
   // (new design) the other two tabs are pages of their own, over the same entries
   if(nvTab==="inc"){nvIncRender(active,logArea,isOpen,filtered);return}
@@ -8372,9 +8442,21 @@ function renderLogArea(){
     // own counters, and each entry shows only its time — the same information
     // as before, laid out as a work diary. The heading sticks to the top while
     // its day scrolls past.
-    var dayOf=function(e){var d=new Date(e.ts);if(isNaN(d.getTime()))return "";function p2(x){return ("0"+x).slice(-2)}return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
+    var dayOf=function(e){return logDayKey(e.ts)};
     var byDay={};filtered.forEach(function(e){var k=dayOf(e);(byDay[k]=byDay[k]||[]).push(e)});
     var lastDay=null,dayBox=null;   // dayBox: the card that holds one day's entries
+    // a visit of a single day has nothing to fold and looks as it always did
+    var allDays={};entries.forEach(function(e){allDays[dayOf(e)]=1});
+    var foldable=Object.keys(allDays).length>1,lastKey=Object.keys(allDays).sort().pop(),shut=false;
+    var closedBy=foldable?closedRefs(machineSessions(active)):null;
+    if(foldable){
+      var dks=Object.keys(byDay),every=dks.every(function(k){return logDayOpen(k,lastKey)});
+      var bar=document.createElement("div");bar.className="log-all";
+      bar.innerHTML="<span>"+esc(nvPl(dks.length,"dia","dies"))+" · "+(logFilterActive()?filtered.length+"/":"")+esc(pl(entries.length,"entrada","entrades"))+"</span>"
+        +"<button type=\"button\" id=\"logAllBtn\">"+esc(nvT(every?"Plega-ho tot":"Obre-ho tot"))+"</button>";
+      bar.lastChild.addEventListener("click",function(){logFoldAll(dks,!every)});
+      logArea.appendChild(bar);
+    }
     filtered.forEach(function(e){
       var dk=dayOf(e);
       if(dk!==lastDay){
@@ -8386,13 +8468,31 @@ function renderLogArea(){
           var dd=new Date(dk+"T12:00:00"),wd=dd.toLocaleDateString(uiLang()==="ca"?"ca-ES":uiLang(),{weekday:"long"});
           title=wd.charAt(0).toUpperCase()+wd.slice(1)+" "+dd.getDate()+"/"+(dd.getMonth()+1);
         }
-        hd.innerHTML="<b>"+esc(title)+"</b><span>"+pl(list.length,"entrada","entrades")
-          +(c.resolved?" · "+pl(c.resolved,"resolt","resolts"):"")+"</span>";
-        logArea.appendChild(hd);
-        dayBox=document.createElement("div");dayBox.className="nv-day";logArea.appendChild(dayBox);
+        if(foldable){
+          shut=!logDayOpen(dk,lastKey);
+          var st=logDayState(list,closedBy,active.id),t0=nvHM(list[0].ts),t1=nvHM(list[list.length-1].ts);
+          var pills=(st.issue?"<span class=\"nv-pill r\">"+esc(nvPl(st.issue,"problema obert","problemes oberts"))+"</span>":"")
+            +(st.warning?"<span class=\"nv-pill o\">"+esc(nvPl(st.warning,"avís obert","avisos oberts"))+"</span>":"")
+            +(st.done?"<span class=\"nv-pill g\">"+esc(pl(st.done,"resolt","resolts"))+"</span>":"");
+          var card=document.createElement("div");card.className="log-card"+(shut?" shut":"");card.dataset.day=dk;
+          card.innerHTML="<button type=\"button\" class=\"log-dh\" aria-expanded=\""+(!shut)+"\">"
+            +"<span class=\"tx\"><span class=\"tt\"><b>"+esc(title)+"</b><span class=\"ct\">"+esc(pl(list.length,"entrada","entrades"))
+              +(t0?" · "+t0+(t1&&t1!==t0?"–"+t1:""):"")+"</span></span>"
+            +(pills?"<span class=\"ps\">"+pills+"</span>":"")+"</span>"
+            +"<span class=\"ch\">"+nvI("right",20,2.4)+"</span></button>";
+          card.firstChild.addEventListener("click",function(){logFold(dk,!logDayOpen(dk,lastKey))});
+          logArea.appendChild(card);
+          if(!shut){dayBox=document.createElement("div");dayBox.className="nv-day";card.appendChild(dayBox)}
+        }else{
+          hd.innerHTML="<b>"+esc(title)+"</b><span>"+pl(list.length,"entrada","entrades")
+            +(c.resolved?" · "+pl(c.resolved,"resolt","resolts"):"")+"</span>";
+          logArea.appendChild(hd);
+          dayBox=document.createElement("div");dayBox.className="nv-day";logArea.appendChild(dayBox);
+        }
       }
+      if(shut)return;   // a folded day is only its heading
       var sm=SM[e.severity]||SM.info;
-      var div=document.createElement("div");div.className="log-entry sev-"+e.severity+(isIntern(e)?" intern":"");
+      var div=document.createElement("div");div.className="log-entry sev-"+e.severity+(isIntern(e)?" intern":"");div.dataset.ent=e.id;
       var imgs=logThumbsHTML(e.images,false);
       div.innerHTML="<span class=\"log-dot\" style=\"color:"+sm.dc+"\">"+sm.dot+"</span>"
         +"<div class=\"log-body\" style=\"flex:1;min-width:0\">"
@@ -8448,7 +8548,11 @@ function renderLogArea(){
     // Right away — a second redraw straight after this one (saving an edit
     // does two) must read the restored position, not a fresh 0 — and again
     // once pictures have laid out. rAF alone never runs in a background tab.
-    var toPos=function(){logArea.scrollTop=keepTop==null?logArea.scrollHeight:keepTop};
+    var toPos=function(){
+      var el=seek&&logArea.querySelector(seek.q);
+      if(el)logArea.scrollTop+=el.getBoundingClientRect().top-logArea.getBoundingClientRect().top-seek.off;
+      else logArea.scrollTop=keepTop==null?logArea.scrollHeight:keepTop;
+    };
     toPos();requestAnimationFrame(toPos);
   }
 }
@@ -10010,7 +10114,12 @@ function addEntry(sev){  // sev: only from the camera button; as a listener it g
     // in the edit modal do (see openEdit): the next entry starts on a clean one.
     pParts=[];viewerMarks=[];shotBase=null;drawTarget="edit";
     if(m2Sheet==="compose")m2Hide();
-    logToBottom=true;   // the new entry is at the end: go and show it
+    // The new entry is at the end: go and show it. One whose photo is from an
+    // earlier day goes to that day instead, which may be folded.
+    logDayShow(entry.ts);
+    var inS=sessions.find(function(s){return s.id===aid}),es=(inS&&inS.entries)||[];
+    if(!es.length||es[es.length-1].id===entry.id)logToBottom=true;
+    else logSeek={q:"[data-ent=\""+entry.id+"\"]",off:90};
     nvIncShow=entry.id;
     scheduleSave();renderAll();
     nvIncShow=null;
@@ -10158,6 +10267,9 @@ function saveEdit(){
       autoNameMedia(up.images,sd);
       if(up.fix)autoNameMedia(up.fix.images,fixNameBase(text,newTag),true);
       return up;}))})});
+    // a corrected date can take the entry to another day, which may be folded
+    var sv=nvActive(),se=sv&&(sv.entries||[]).find(function(x){return x.id===entId});
+    if(se&&entry0&&logDayKey(se.ts)!==logDayKey(entry0.ts)){logDayShow(se.ts);logSeek={q:"[data-ent=\""+entId+"\"]",off:90}}
     closeEdit();scheduleSave();renderAll();
   }tryS();
 }
@@ -10609,7 +10721,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-15 · 9";
+var APP_VERSION="2026-12-16 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23195,6 +23307,7 @@ function nvModalPage(mc,backId,title){
 function nvFilterReset(){logF={from:"",to:"",days:{},sev:{}};expFilterOn=false;filtPanelOpen=false}
 function nvOpen(id,sub){
   if(aid!==id){stopCurAudio();nvFilterReset()}
+  logFoldN.k="";   // a visit opens with its last day unfolded, whatever was left open before
   aid=id;nvSub=sub||"fitxa";nvSubAid=id;nvTab="reg";nvFx="det";nvFxMore=false;filterTxt="";
   renderAll();
 }
@@ -23880,6 +23993,7 @@ function nvCloseFrom(a,o){
   if(!confirm(nvT("Vols tancar aquest problema des d'aquesta visita?")+"\n\n«"+t+"»\n\n"+nvT("S'afegirà una entrada OK al registre; la pots editar per explicar com ha quedat.")))return;
   var en={id:uid(),ts:now(),text:nvT("Tancat")+": "+t,severity:"ok",tag:o.e.tag||"",images:[],closes:{s:o.s.id,e:o.e.id}};
   sessions=sessions.map(function(s){return s.id===a.id?Object.assign({},s,{entries:sortEntries((s.entries||[]).concat([en]))}):s});
+  logDayShow(en.ts);
   scheduleSave();renderAll();
   openEdit(en.id);
 }
@@ -27202,6 +27316,15 @@ async function legalOpen(url){
     "Encara no hi ha cap visita. Crea'n una de nova.":"No visits yet. Create a new one.",
     "Aquest vídeo no és a Drive. Demana a l'administrador que torni a importar el ZIP de la visita: si el vídeo encara és a Drive, també a la paperera, l'app el recupera.":"This video is not in Drive. Ask the administrator to import the visit's ZIP again: if the video is still in Drive, the bin included, the app will recover it.",
     "Aquesta visita és a l'arxiu{x}, no a l'app.\n\nSi la necessites, demana-la a l'administrador.":"This visit is in the archive{x}, not in the app.\n\nIf you need it, ask the administrator for it."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the days of the log fold (2026-12-16 · 1)
+(function(){
+  var es={"Obre-ho tot":"Abrir todo","Plega-ho tot":"Plegar todo","problema obert":"problema abierto","problemes oberts":"problemas abiertos",
+    "avís obert":"aviso abierto","avisos oberts":"avisos abiertos"};
+  var en={"Obre-ho tot":"Open all","Plega-ho tot":"Fold all","problema obert":"open problem","problemes oberts":"open problems",
+    "avís obert":"open warning","avisos oberts":"open warnings"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

@@ -633,6 +633,60 @@
         setS([]);
       });
     })();
+
+    // ─────────────────────────────────────────────────────────────────────
+    // The days of the log fold (2026-12-16 · 1). What is tested is that folding
+    // hides nothing that matters: an open problem is said in the heading, and
+    // an entry just written is never behind a folded day.
+    grup("Els dies del registre es pleguen");
+    (function(){
+      var state=app("logDayState"),open=app("logDayOpen"),show=app("logDayShow"),map=app("logFoldMap"),key=app("logDayKey");
+      var DAY=1440,k=function(n){return key(at(n*DAY))};
+      prova("la capçalera diu què queda obert, amb la mateixa regla que Incidències",function(){
+        var l=[ent("a",0,"",{severity:"issue"}),ent("b",1,"",{severity:"warning"}),
+          ent("c",2,"",{severity:"issue",fix:{severity:"ok",text:"fet"}}),
+          ent("d",3,"",{severity:"issue",fix:{severity:"warning",text:"a mitges"}}),
+          ent("e",4,"",{severity:"issue"}),ent("f",5),ent("g",6,"",{severity:"ok"})];
+        igual(state(l,{"v1|e":{}},"v1"),{issue:2,warning:1,done:2},"un de resolt i un de tancat per una visita posterior");
+        igual(state(l,{"v2|e":{}},"v1"),{issue:3,warning:1,done:1},"el tancament d'una altra visita no compta");
+        igual(state([],null,"v1"),{issue:0,warning:0,done:0},"un dia sense res");
+      });
+      prova("només s'obre l'últim dia; el que s'obre a mà es queda, i cercar no ho desfà",function(){
+        app("aid='v1'");app("filterTxt=''");app("logFoldN.k=''");
+        cert(!open(k(0),k(1))&&open(k(1),k(1)),"d'entrada, només l'últim");
+        cert(!open(k(1),k(2)),"l'endemà, el dia abans es plega sol");
+        map()[k(0)]=true;map()[k(2)]=false;
+        cert(open(k(0),k(2))&&!open(k(2),k(2)),"mana el que s'ha tocat");
+        app("filterTxt='motor'");
+        cert(open(k(1),k(2))&&open(k(2),k(2)),"cercant, tots els dies amb resultats");
+        map()[k(1)]=false;cert(!open(k(1),k(2)),"i també es poden plegar");
+        app("filterTxt='cinta'");cert(open(k(1),k(2)),"una altra cerca torna a començar");
+        app("filterTxt=''");
+        cert(open(k(0),k(2))&&!open(k(1),k(2))&&!open(k(2),k(2)),"sense cerca, com estava");
+        app("aid='v2'");cert(!open(k(0),k(2))&&open(k(2),k(2)),"una altra visita no hereta res");
+        app("aid=null");
+      });
+      prova("una entrada acabada d'escriure no queda mai darrere d'un dia plegat",function(){
+        app("aid='v1'");app("logFoldN.k=''");
+        show(at(0));cert(open(k(0),k(2)),"la d'un dia anterior, per l'hora de la foto");
+        map()[k(2)]=false;show(at(2*DAY));cert(open(k(2),k(2)),"la d'avui, encara que l'hagis plegat");
+        app("aid=null");app("logFoldN.k=''");
+      });
+      prova("els dies plegats no porten entrades a la pantalla, i una visita d'un sol dia no es plega",function(){
+        function look(){var d=document;return {dies:d.querySelectorAll("#logArea .log-card").length,oberts:d.querySelectorAll("#logArea .log-card:not(.shut)").length,
+          entrades:d.querySelectorAll("#logArea .log-entry").length,sols:d.querySelectorAll("#logArea .log-day").length}}
+        setS([visit({entries:[ent("a",0),ent("b",1),ent("c",DAY),ent("d",2*DAY)]})]);
+        app("nvOpen")("v1","log");
+        igual(look(),{dies:3,oberts:1,entrades:1,sols:0},"tres dies");
+        app("logFoldAll")([k(0),k(1),k(2)],true);
+        igual(look(),{dies:3,oberts:3,entrades:4,sols:0},"tots oberts");
+        app("logFold")(k(0),false);
+        igual(look(),{dies:3,oberts:2,entrades:2,sols:0},"un de plegat");
+        setS([visit({entries:[ent("a",0),ent("b",1)]})]);app("nvOpen")("v1","log");
+        igual(look(),{dies:0,oberts:0,entrades:2,sols:1},"un sol dia, com sempre");
+        app("nvGo")("home");setS([]);
+      });
+    })();
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

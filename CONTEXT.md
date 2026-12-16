@@ -5704,6 +5704,25 @@ which level the ZIP should be, and chose this. `zipAdm()` is the rule, `zipNo()`
 - `privacy.html` (three languages) and the product page now say that, with a report language chosen,
   the texts go to Gemini without pressing anything: true since `· 7` and missed there.
 
+**The days of the log fold (version `2026-12-16 · 1`).** A three-week visit was 27 phone screens of
+log; it is about 4 now. He chose board B of three: a folded day says what is still open in it.
+- `renderLogArea`: with more than one day, each is a `.log-card` whose heading (`.log-dh`, a real
+  button, sticky while its entries go by) folds it. A folded day draws no entries at all. A visit of
+  a single day keeps the old loose heading (`.log-day` + `.nv-day`).
+- Only the last day opens by itself (`logDayOpen`), so yesterday folds when today's first entry is
+  written. What is touched by hand is kept in `logFoldN`, in memory, for the visit on screen:
+  `nvOpen` clears it. Nothing is saved in the visit, so nothing syncs and `DATA_FMT` is the same.
+- With a filter every day with a result is open; what is folded then lives apart (`logFoldF`, by the
+  filter itself), so clearing the filter leaves the days as they were.
+- The heading's pills (`logDayState`) follow the Incidents tab's rule: an outcome, a later visit's
+  entry or a note from the office settles a problem.
+- **Whatever puts an entry in a day calls `logDayShow(ts)`**, or the entry can land behind a folded
+  heading: `addEntry` (a photo from an earlier day goes to that day and the log scrolls to it),
+  `saveEdit` when the date moves it to another day, `nvCloseFrom`. A new door must do the same.
+- `logSeek={q,off}` is the place the next redraw goes to; folding from the middle of a day uses it
+  so the card stays where it was under the finger.
+- The reports do not change: every day, in full. Four tests more in `tools/proves.js` (75).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

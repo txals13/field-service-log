@@ -1,0 +1,25 @@
+# L'app del Field Service Log a Cloudflare: els fitxers que es serveixen.
+# (El Worker de Gemini es un altre, amb la seva configuracio a worker/.)
+#
+# A Cloudflare, en connectar el repositori (Workers & Pages → Create → Import a
+# repository), els tres camps son:
+#   Root directory:  /
+#   Build command:   python3 tools/publica.py
+#   Deploy command:  npx wrangler deploy
+# A cada push, Cloudflare passa tools/publica.py, que fa _site/ amb el que es
+# publica i res mes, i serveix aquella carpeta. Si el guio troba res malament
+# (les empremtes, un fitxer que falta), no es publica i segueix la versio d'abans.
+#
+# EL NOM ES L'ADRECA de prova: https://<name>.<subdomini>.workers.dev. L'adreca
+# de debo es el domini propi, que es posa al tauler (Settings → Domains & Routes).
+name = "fsl-app"
+main = "tools/lloc.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./_site"
+binding = "ASSETS"
+# Cada fitxer a la seva adreca, tal com es: res de treure el ".html" ni de
+# redirigir. tools/lloc.js explica per que, i posa index.html a l'arrel.
+html_handling = "none"
+not_found_handling = "none"

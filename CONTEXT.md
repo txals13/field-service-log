@@ -7947,3 +7947,53 @@ Verified 2026-11-13 in the preview: `/nou/` opens under its own worker with no
 console errors, a visit created there lands in `fsl-nou` and the root app does
 not show it, and the root's keys are untouched. NOT verified: anything on
 Drive (needs a Google sign-in), and installing both on a phone.
+
+## The move to a private repository and Cloudflare — PREPARED 2026-12-19, NOT DONE
+
+Decided by the user on 2026-12-19: no more public repositories; the app is to
+be served by Cloudflare from the private repo, on a domain of his own (not
+bought yet). Nothing has been touched at GitHub, Google or Cloudflare. Until
+the move is done the live URL above is still the app.
+
+**What is in the repo for it:**
+- `tools/publica.py` — the publishing step. Builds `_site/` (git-ignored) with
+  the app and nothing else, from two lists in the file: `PUBLICA` (served) and
+  `PRIVAT` (stays in the repo: this file, `tools/`, `worker/`, `classic/`,
+  `nou/`…). **A new top-level file or folder that is in neither list stops the
+  build** — add it to one. It also refuses to publish with stale CSP hashes, a
+  `version.json` that lags, a file `sw.js` precaches that is missing, or a
+  missing manifest icon; a failed build leaves the previous version live.
+  Files are copied byte for byte, nothing is minified. `--check` writes nothing.
+- `wrangler.toml` (root) + `tools/lloc.js` — a Worker with static assets, name
+  `fsl-app`. Cloudflare's own docs now send new static sites to Workers, not
+  Pages. `html_handling = "none"` on purpose: the default (and Pages, where it
+  cannot be turned off) redirects `/manual.html` to `/manual`, and `sw.js`
+  would then hold a *redirected* response under `manual.html`, which a browser
+  refuses for a navigation — the offline manual would break. With "none" the
+  root stops meaning `index.html`, and `tools/lloc.js` puts that back.
+  **Not run on Cloudflare yet** (no Node here, no account): the first deploy
+  to the `workers.dev` address is the test of exactly this.
+- Cloudflare build settings: root `/`, build `python3 tools/publica.py`,
+  deploy `npx wrangler deploy`. A Worker's custom domain must be a zone on
+  Cloudflare's nameservers.
+- Local check of the published folder: the `publicat` entry in
+  `.claude/launch.json` serves `_site/` on port 8421 (checked 2026-12-19: app
+  boots, worker active, all 17 libraries and fonts cached, manuals and their
+  pictures load, `CONTEXT.md`/`tools/`/`worker/` answer 404).
+
+**What names the old address and changes on the day** (the app's own code
+names it nowhere — every path is relative):
+- `manual.html`, `manual-es.html`, `manual-en.html`, line 99 (link + its text).
+- `worker/src/index.js`, `ALLOWED_ORIGINS`.
+- Google Cloud, project field-service-log-500615: the OAuth client's
+  Authorised JavaScript origins; Branding (home page, privacy, terms,
+  authorised domain); the website restriction on `PICKER_KEY`. The calendar
+  app shares the OAuth client, so its origin has to stay listed for as long as
+  it lives at github.io.
+- This file: the Live URL at the top and every github.io mention.
+
+**Order:** new site up and checked on `workers.dev` → domain → add (not
+replace) the new origin at Google → sign in and sync from the new address →
+manuals and `ALLOWED_ORIGINS` → reinstall on each device → only then make the
+repo private (on the free plan that switches GitHub Pages off at once) →
+remove the old origins at Google.

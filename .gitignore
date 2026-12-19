@@ -23,3 +23,6 @@ _proves.html
 # seves fotos i les referències de la màquina, i aquest repositori és públic:
 # el fitxer es queda al disc i no puja mai.
 _visites/
+
+# La carpeta que es publica: la fa tools/publica.py a cada publicacio.
+_site/

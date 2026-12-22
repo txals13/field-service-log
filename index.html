@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-frSANiMKRvh4lj4fCkbeZ/xS2CQVfh3Qd1tS5ImiWpw=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-pearfj9HwDz1rtTaEjkzyg0woqeUWBL34aXU55fa6sI=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2207,6 +2207,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <div class="hd"><b>Columnes del full</b><span>el que surt imprès al PDF</span></div>
         <div id="tsColBar" class="ts-row" style="gap:6px"></div>
         <div class="ts-row"><button id="tsColReset" title="Torna a mostrar totes les columnes">Restableix</button></div>
+        <div id="tsColNote" class="ts-note" data-noui></div>
       </section>
       <section class="nv-card ts-blk">
         <div class="hd"><b>Observacions</b><span>s'imprimeixen al full</span></div>
@@ -10721,7 +10722,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-16 · 1";
+var APP_VERSION="2026-12-22 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -15996,7 +15997,11 @@ function pvCommit(){
       techSig:P.tech?P.tech.data():"",cliSig:P.cli?P.cli.data():""};
     if(k==="ts"){
       var d=$$("pvDate_ts").value||((sig.techSig||sig.cliSig)?todayISO():"");
-      var T=Object.assign({},(sessions.find(function(x){return x.id===s.id})||s).timesheet||{},sig,{signDate:d});
+      var T1=(sessions.find(function(x){return x.id===s.id})||s).timesheet||{};
+      // what is signed is what was on the screen: a sheet that was following
+      // the starting columns keeps them from here on (see tsColsLate)
+      var fz=(sig.techSig||sig.cliSig)&&tsColsLate(T1)?{cols:tsColDef(),colsV:2}:{};
+      var T=Object.assign({},T1,sig,{signDate:d},fz);
       // signing is not a change to the visit: saved and synced, not stamped as an edit
       sessions=sessions.map(function(x){return x.id===s.id?Object.assign({},x,{timesheet:T}):x});
       saveLocal();isDirty=true;if(isLoggedIn)saveToDrive();
@@ -18481,8 +18486,22 @@ function tsColLab(k,t,lang){return k==="wk"?(TS_WK[lang]||"Wk"):t[tsColMeta(k).l
 function tsWeekNo(iso){var w=isoWeek(iso);return w?String(w.w):""}
 // The columns of a saved sheet. One saved before the week column existed (no
 // colsV) gets it: it is the date's own week, nothing anybody typed or signed.
+// A SAVED SHEET FOLLOWS THE STARTING COLUMNS UNTIL IT IS SIGNED (2026-12-22 · 1).
+// The user, after changing them in the company's settings: "no em modifica el
+// format del full d'hores". It did, for a visit with no sheet yet; a visit
+// whose sheet had been saved once kept the columns of that day for ever. Now a
+// sheet nobody has signed takes the starting columns when they were changed
+// AFTER it was saved (tsColAt), here and in the PDF. One saved after the change
+// keeps its own, chips ticked by hand included, and a signed one never moves:
+// the client signed those columns.
+function tsColsLate(T){
+  if(!T||T.techSig||T.cliSig)return false;
+  var at=tsColAt();
+  return !!at&&at>String(T.generatedAt||"");
+}
 function tsColsOf(T){
   if(!T||!T.cols||!T.cols.length)return null;
+  if(tsColsLate(T))return tsColDef();
   return TSCOL_ALL.filter(function(k){return k==="date"||T.cols.indexOf(k)>=0||(k==="wk"&&!T.colsV)});
 }
 var TSCOL_SUM={travel:1,work:1,total:1};
@@ -18497,6 +18516,28 @@ function tsColDef(){
   return keep.length?keep:TSCOL_ALL.slice();
 }
 function tsColWrite(cols){try{localStorage.setItem(LS_TSCOLS,JSON.stringify(cols));localStorage.setItem(LS_TSCOLS+"v","2")}catch(e){}}
+// When the COMPANY's starting columns last changed on this device: the moment
+// the administrator saved them here, or the moment this device took them from
+// the company's file — its own clock, not the file's date, so a sheet made with
+// no signal between the two is older than the change and follows it. The chips
+// of a sheet do not count: they are that sheet's. A device that had the
+// company's columns before this existed starts from the date of the file it
+// applied last ("-" is "looked, and there was none").
+function tsColAt(){
+  var v=null;try{v=localStorage.getItem(LS_TSCOLS+"at")}catch(e){}
+  if(v!=null)return v==="-"?"":v;
+  var c=null;try{c=cfgLocal()}catch(e){}
+  v=c&&Array.isArray(c.tsCols)&&c.tsCols.length&&c.at?String(c.at):"";
+  try{localStorage.setItem(LS_TSCOLS+"at",v||"-")}catch(e){}
+  return v;
+}
+// The company's columns, from its window or from its file.
+function tsColStart(cols){
+  var next=TSCOL_ALL.filter(function(k){return k==="date"||(cols||[]).indexOf(k)>=0});
+  tsColAt();                                         // an older device settles where it starts from first
+  if(next.join()!==tsColDef().join()){try{localStorage.setItem(LS_TSCOLS+"at",now())}catch(e){}}
+  tsColWrite(next);
+}
 // On a technician's device the company's columns stay the default: the chips
 // still change the sheet in hand, but the next one starts from the company's.
 function tsColSaveDef(cols){if(isTec()&&cfgHas("tsCols"))return;tsColWrite(cols)}
@@ -19258,6 +19299,8 @@ function openTimesheet(){
   // whatever was chosen last.
   tsCols=tsColsOf(T)||tsColDef();
   if(tsCols.indexOf("date")<0)tsCols.unshift("date");
+  $$("tsColNote").textContent=(T.techSig||T.cliSig)&&tsCols.join()!==tsColDef().join()
+    ?uiT("Aquest full està signat i conserva les columnes amb què es va signar, no les de partida. Les pots canviar aquí mateix."):"";
   $$("tsRem").value=T.remarks||"";corrDrop("tsRem");
   $$("tsTechName").value=T.techName||active.tech||"";
   $$("tsCliName").value=T.cliName||contactLine(active)||"";
@@ -19395,6 +19438,7 @@ async function buildTimesheetBlob(s){
   // Only the columns this sheet was built with — the chips in the modal are
   // the same list.
   var cols=tsColsOf(T)||TSCOL_ALL.slice();
+  if(cols.indexOf("date")<0)cols.unshift("date");
   var wkCol=cols.indexOf("wk");
   var firstSum=-1;
   cols.forEach(function(k,i){if(firstSum<0&&TSCOL_SUM[k])firstSum=i});
@@ -24690,7 +24734,7 @@ async function cfgFiles(token,name){
 }
 async function cfgApply(d){
   if(d.gem){try{localStorage.setItem(LS_GEM,d.gem)}catch(e){}}
-  if(Array.isArray(d.tsCols)&&d.tsCols.length)tsColWrite(TSCOL_ALL.filter(function(k){return k==="date"||d.tsCols.indexOf(k)>=0}));
+  if(Array.isArray(d.tsCols)&&d.tsCols.length)tsColStart(d.tsCols);
   if(d.tpl&&d.tpl.b64){
     // not opened to check it: the administrator's device did when it was picked
     try{exTplMem={name:d.tpl.name||"",at:d.at||now(),buf:cfgUnB64(d.tpl.b64)};if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}
@@ -25068,7 +25112,7 @@ async function cfgWinSave(){
     try{if(gk)localStorage.setItem(LS_GEM,gk);else localStorage.removeItem(LS_GEM)}catch(e){}
     var cols=["date"];
     Array.prototype.forEach.call($$("cfgCols").querySelectorAll("input[data-k]"),function(x){if(x.checked&&cols.indexOf(x.dataset.k)<0)cols.push(x.dataset.k)});
-    tsColWrite(TSCOL_ALL.filter(function(k){return cols.indexOf(k)>=0}));
+    tsColStart(cols);
     try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(crit))}catch(e){}
     if(cfgW.tplCh){
       if(cfgW.tpl){exTplMem={name:cfgW.tpl.name,at:now(),buf:cfgW.tpl.buf};try{if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}}
@@ -27325,6 +27369,13 @@ async function legalOpen(url){
     "avís obert":"aviso abierto","avisos oberts":"avisos abiertos"};
   var en={"Obre-ho tot":"Open all","Plega-ho tot":"Fold all","problema obert":"open problem","problemes oberts":"open problems",
     "avís obert":"open warning","avisos oberts":"open warnings"};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// a signed sheet keeps its columns (2026-12-22 · 1)
+(function(){
+  var es={"Aquest full està signat i conserva les columnes amb què es va signar, no les de partida. Les pots canviar aquí mateix.":"Esta hoja está firmada y conserva las columnas con las que se firmó, no las de partida. Las puedes cambiar aquí mismo."};
+  var en={"Aquest full està signat i conserva les columnes amb què es va signar, no les de partida. Les pots canviar aquí mateix.":"This timesheet is signed and keeps the columns it was signed with, not the starting ones. You can change them right here."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

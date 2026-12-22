@@ -687,6 +687,56 @@
         app("nvGo")("home");setS([]);
       });
     })();
+    // ─────────────────────────────────────────────────────────────────────
+    // The timesheet's starting columns (2026-12-22 · 1). A sheet saved once kept
+    // its columns for ever, so changing them in the company's settings looked
+    // like it did nothing. What is tested: who follows the change and who must not.
+    grup("Columnes de partida del full d'hores");
+    (function(){
+      var of=app("tsColsOf"),start=app("tsColStart"),def=app("tsColDef"),write=app("tsColWrite"),K=app("LS_TSCOLS");
+      var ALL=app("TSCOL_ALL").slice(),FEW=ALL.filter(function(k){return k!=="vi"&&k!=="vf"&&k!=="travel"});
+      function zero(){localStorage.removeItem(K);localStorage.removeItem(K+"v");localStorage.removeItem(K+"at");localStorage.removeItem(app("LS_CFG"))}
+      function sheet(m,extra){return Object.assign({cols:ALL.slice(),colsV:2,rows:[{date:"2026-01-10"}],generatedAt:at(m)},extra||{})}
+      prova("un full desat i sense signar agafa les columnes que l'empresa canvia després",function(){
+        zero();
+        igual(of(sheet(0)),ALL,"sense cap canvi, les seves");
+        minute=10;start(FEW);
+        igual(def(),FEW,"les de partida");
+        igual(of(sheet(0)),FEW,"desat abans del canvi");
+        igual(of(sheet(0,{cols:["date","work"]})),FEW,"encara que en tingués unes de triades");
+        igual(of(sheet(20,{cols:["date","work"]})),["date","work"],"desat després del canvi, les seves");
+        igual(of(null),null,"una visita sense full");
+        minute=0;zero();
+      });
+      prova("un full signat no es mou mai",function(){
+        zero();minute=10;start(FEW);
+        igual(of(sheet(0,{techSig:"data:image/png;base64,AAAA"})),ALL,"signat pel tècnic");
+        igual(of(sheet(0,{cliSig:"data:image/png;base64,AAAA"})),ALL,"signat pel client");
+        minute=0;zero();
+      });
+      prova("només compta un canvi de debò de l'empresa, no les caselles d'un full",function(){
+        zero();minute=10;start(FEW);
+        minute=30;start(FEW.slice().reverse());
+        igual(of(sheet(20,{cols:ALL.slice()})),ALL,"desar la configuració sense tocar les columnes no mou res");
+        minute=40;write(["date","work"]);          // el que fan les caselles del full en un aparell d'administrador
+        igual(of(sheet(20,{cols:ALL.slice()})),ALL,"les caselles d'un altre full tampoc");
+        minute=50;start(ALL);
+        igual(of(sheet(20,{cols:["date","work"]})),ALL,"i un canvi de debò, sí");
+        minute=0;zero();
+      });
+      prova("un aparell que ja tenia les columnes de l'empresa comença de la data del seu fitxer",function(){
+        zero();
+        localStorage.setItem(app("LS_CFG"),JSON.stringify({at:at(10),tsCols:FEW}));write(FEW);
+        igual(of(sheet(0)),FEW,"desat abans d'aquell fitxer");
+        igual(of(sheet(20)),ALL,"desat després");
+        localStorage.setItem(app("LS_CFG"),JSON.stringify({at:at(60),tsCols:FEW}));
+        igual(of(sheet(20)),ALL,"un fitxer nou amb les mateixes columnes no mou res");
+        zero();
+        igual(of(sheet(0)),ALL,"sense columnes d'empresa, cada full les seves");
+        zero();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

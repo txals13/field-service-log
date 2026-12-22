@@ -5723,6 +5723,28 @@ log; it is about 4 now. He chose board B of three: a folded day says what is sti
   so the card stays where it was under the finger.
 - The reports do not change: every day, in full. Four tests more in `tools/proves.js` (75).
 
+**The timesheet's starting columns reach the sheets already saved (version `2026-12-22 · 1`).** The
+user changed them in the company's settings and "no em modifica el format del full d'hores". It did
+for a visit with no sheet; a visit whose sheet had been saved once kept the columns of that day for
+ever (`tsColsOf` read `T.cols` and nothing else), signed or not.
+- `tsColsOf(T)` is still the one place that says which columns a sheet has (the window, the PDF, the
+  ZIP, the signing preview). A sheet nobody has signed now follows the starting columns when the
+  COMPANY changed them after it was saved (`tsColsLate`: `tsColAt() > T.generatedAt`). Saved after
+  the change, it keeps its own, chips ticked by hand included. **A signed sheet never moves**; its
+  window says so under the chips (`#tsColNote`) when its columns are not the starting ones.
+- `tsColAt()` is a stamp in localStorage (`LS_TSCOLS+"at"`), device only, nothing in the data, so
+  `DATA_FMT` is the same. It is written by `tsColStart(cols)`, the only door for the company's
+  columns (`cfgWinSave` and `cfgApply`), and only when the set really changes. It is this device's
+  own clock at that moment, not the file's `at`: a sheet made with no signal between the
+  administrator's change and this device's next sync is older than the stamp and follows. The chips
+  of a sheet (`tsColSaveDef` → `tsColWrite`) never move it. A device that had the company's columns
+  before the stamp existed starts from the `at` of the file it applied last.
+- Signing in "Revisa i signa" (`pvCommit`) freezes the columns the preview showed: a sheet that was
+  following the starting columns gets them written in `T.cols` with the signature.
+- Not changed: on an administrator's device the chips of a sheet still become that device's default
+  for the next NEW sheet, and the company's window shows what was published last, not that.
+- Four tests more in `tools/proves.js` (79).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

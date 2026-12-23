@@ -737,6 +737,48 @@
       });
     })();
 
+    // ─────────────────────────────────────────────────────────────────────
+    // Cancelling an option of the Informe screen returns to it (2026-12-23 · 1).
+    // The watcher is fed the stack of open windows by hand; what is tested is
+    // when it decides to go back and when it must let go.
+    grup("Cancel·lar una opció d'Informe hi torna");
+    (function(){
+      var watch=app("expRetWatch"),arm=app("expRetArm");
+      function stack(l){window.__st=l;app("navStack=window.__st")}
+      function r(){return app("expRet")}
+      function clean(){app("expRet=null");app("m2Ret=null");stack([]);app("aid=null")}
+      prova("cancel·lar l'última finestra hi torna; acabar-hi la feina, no",function(){
+        app("aid='v1'");arm();stack(["visit","pvPickBack"]);
+        cert(watch()&&r().open,"amb la finestra oberta, espera");
+        r().cancel=true;stack(["visit"]);
+        cert(watch()&&r().ret===true,"cancel·lada: torna");
+        arm();stack(["visit","tsBack"]);watch();r().cancel=false;stack(["visit"]);
+        cert(watch()&&!r().ret&&!r().open,"desada: no torna");
+        r().t-=5000;cert(!watch()&&r()===null,"i al cap d'un moment s'oblida");
+        clean();
+      });
+      prova("una finestra darrere l'altra compta com una de sola",function(){
+        app("aid='v1'");arm();stack(["visit","pvPickBack"]);watch();
+        r().cancel=false;stack(["visit"]);cert(watch()&&!r().ret,"triat el document: encara no torna");
+        stack(["visit","pvBack"]);cert(watch()&&r().open,"el document obert");
+        r().cancel=true;stack(["visit","pvBack","tsDayBack"]);watch();stack(["visit","pvBack"]);
+        cert(watch()&&!r().ret,"cancel·lar una finestra de sobre no torna enlloc");
+        stack(["visit"]);cert(watch()&&r().ret===true,"i en tancar l'última, sí");
+        clean();
+      });
+      prova("no s'endú finestres que no són seves, ni el camí del menú de la visita",function(){
+        app("aid='v1'");arm();r().t-=5000;stack(["visit","ctrBack"]);
+        cert(!watch()&&r()===null,"una finestra oberta a mà molt després");
+        arm();app("aid='v2'");stack(["visit","pvPickBack"]);
+        cert(!watch()&&r()===null,"una altra visita");
+        app("aid='v1'");app("m2Ret={aid:'v1',at:0,seen:true,backing:true,backAt:Date.now()}");
+        arm();stack(["visit","pvPickBack"]);watch();r().cancel=true;stack(["visit"]);
+        cert(watch(),"torna a Informe");
+        cert(app("m2Ret")&&app("m2Ret").backing===false,"i el menú de la visita espera el seu torn");
+        clean();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

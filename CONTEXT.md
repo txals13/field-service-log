@@ -5745,27 +5745,31 @@ ever (`tsColsOf` read `T.cols` and nothing else), signed or not.
   for the next NEW sheet, and the company's window shows what was published last, not that.
 - Four tests more in `tools/proves.js` (79).
 
-**Cancelling an option of the Informe screen returns to it (version `2026-12-23 · 1`).** The user,
+**An option of the Informe screen returns to it (versions `2026-12-23 · 1` and `· 2`).** The user,
 with two phone captures (Informe › Revisa i signa… › Cancel·la): "surts a la pantalla del projecte i
-jo vull que torni enrera". A row of the Informe screen closes it and opens its own window, so
-cancelling that window left him on the visit.
-- `expRet` (beside `m2Ret`, same watcher on `navRead`): `expRetArm()` on every row of `#expMenu` that
-  can open something; it stays alive while windows are open over the visit (chains too: the chooser,
-  then the document; the revisions window in front of an export) and, when the last one goes and the
-  last press inside it was its way out, `expOpen()` puts the Informe screen back.
-- **Cancelling** is the window's own Cancel·la / Tanca (the `NAV_BTN` button), a tap on its backdrop,
-  or the phone's back (which presses that button). **Finishing** (Desa, Desa i PDF, Exporta el ZIP,
-  Reemet and the export that follows) leaves you on the visit, as before — he asked for cancel only.
-- `expBusy()` pokes it, so a slow "Preparant l'informe…" between two windows does not lose the way.
-  A row that opens nothing is forgotten 3 s after the export stops being busy; after a window that
-  finished, 1.5 s.
+jo vull que torni enrera". A row of the Informe screen closes it and opens its own window, so leaving
+that window left him on the visit. `· 1` came back only from a window that was cancelled; asked
+whether to come back after saving or exporting too, he said "Sí, també" (`· 2`). **The rule is one:
+whatever a row of the Informe screen starts, when it is over you are on the Informe screen again.**
+- `expRet` (beside `m2Ret`, same watcher on `navRead`): `expRetArm()` on every row of `#expMenu`. It
+  holds while anything the row started is going on — a window over the visit (chains too: the
+  chooser, then the document; the revisions window in front of an export), a promise handed to
+  `expRetHold(p)` (the export itself, `openReview`, the exports of `pvGen`, `tsPdf`, `zipPickOk`), or
+  `expBusyOn` (set by `expBusy`). After `EXP_RET_MS` (350 ms) of quiet, `expOpen()` puts the screen
+  back, rebuilt. The pause bridges a window that closes and what it starts next.
+- `expBusy(t,true)` is a closing message left on the button, not work: the screen does not wait for
+  it (the ZIP's "Desat a Drive", 4 s).
 - It runs BEFORE `m2RetWatch` and holds it: back from the window → Informe; back from Informe → the
-  ⋮ menu it came from; back again → the visit. Reached from the ⋮ menu's own "Revisa i signa" or
-  "Full d'hores" rows, nothing changes (back → ⋮ menu, Cancel·la → visit).
-- `expOpen()` is now the one way the ⋮ row opens the Informe screen. A new row in `#expMenu` that
-  opens a window needs `expRetArm()`; a new window needs its way out in `NAV_BTN` (it already did,
-  for the back button).
-- Three tests more in `tools/proves.js` (82).
+  ⋮ menu it came from; back again → the visit. The ✕ of the Informe screen is the way out. Reached
+  from the ⋮ menu's own "Revisa i signa" or "Full d'hores" rows, nothing changes (back → ⋮ menu,
+  Cancel·la → visit).
+- `repNote` ("Desat a la carpeta del projecte…") is above the screen (z-index 400), so it is still
+  read when the screen comes back after an export.
+- A new row in `#expMenu` needs `expRetArm()`, and `expRetHold()` around anything async it starts; a
+  new button that closes a window and then exports needs `expRetHold()` too.
+- Not tried: a real project ZIP (it needs the Google session; with none it stops at its alert and
+  the screen comes back at once), and a real phone.
+- Three tests in `tools/proves.js` (82 in all).
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

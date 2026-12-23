@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-UV16Scbgp2IRTWQT5fDQAzrx047zI94B+Cqb8b9Om0s=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-pCyhuAPQXeA2GIUz4pBR6SG9SubfUkjgPnFQpTtorIs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8784,7 +8784,7 @@ function renderContent(){
       if(e.target.closest("[data-lbl]")){expRetArm();$$("expMenu").style.display="none";openLabels(reportLang(active));return}
       if(e.target.closest("[data-sign]")){expRetArm();$$("expMenu").style.display="none";openReviewSign();return}
       // (new design) a line of the menu is a button with an icon and two lines inside it
-      var fb=e.target.closest?e.target.closest("[data-fmt]"):null,f=fb&&fb.dataset.fmt;if(f){expRetArm();$$("expMenu").style.display="none";exportRep(active,f,"menu")}
+      var fb=e.target.closest?e.target.closest("[data-fmt]"):null,f=fb&&fb.dataset.fmt;if(f){expRetArm();$$("expMenu").style.display="none";expRetHold(exportRep(active,f,"menu"))}
     });
   }
   var btnSy=$$("btnSync");if(btnSy)btnSy.addEventListener("click",function(){loadFromDrive().then(function(ok){renderAll();if(!ok&&!fmtAhead)driveNo(true)});flushTrash()});
@@ -10493,27 +10493,39 @@ function navRead(){
   });
   if(!expRetWatch())m2RetWatch();
 }
-// ── CANCELLING AN OPTION OF THE REPORT SCREEN RETURNS TO IT (2026-12-23 · 1) ──
+// ── AN OPTION OF THE REPORT SCREEN RETURNS TO IT (2026-12-23 · 1 and · 2) ─────
 // The user, with two captures from the phone (Informe › Revisa i signa… ›
 // Cancel·la): "when you cancel the options inside the Informe screen you are
 // out on the project's screen and I want it to go back". A row of that screen
-// closes it and opens its own window, so cancelling that window left him on the
-// visit, two steps back instead of one.
-// `expRet` remembers that a row of the report screen was just picked
-// (expRetArm). While the windows that follow are open it stays alive — the
-// chooser of Revisa i signa and then the document, a key or a labels window in
-// front of an export — and when the last of them goes and what closed it was
-// CANCELLING, the report screen opens again, rebuilt. Cancelling is the
-// window's own Cancel·la / Tanca (NAV_BTN), a tap outside it, or the phone's
-// back, which presses that same button. A window that finished its job (Desa,
-// Desa i PDF, Exporta) leaves you on the visit as before: you are done there.
-// A row that opens no window (PDF, Word, HTML…) is forgotten three seconds
-// after its export stops being busy.
-// It comes before the visit's menu (m2Ret, below): back from a window goes to
-// the report screen, and back from the report screen to the ⋮ menu it came
-// from, one step at a time.
-var expRet=null;                                  // {aid, t, g, open, cancel}
-function expRetArm(){expRet={aid:aid,t:Date.now(),g:3000,open:false,cancel:false}}
+// closes it and opens its own window, so leaving that window left him on the
+// visit, two steps back instead of one. · 1 came back only from a window that
+// was cancelled; asked whether to come back after saving or exporting too, he
+// said "Sí, també" (· 2). So the rule is one: WHATEVER A ROW OF THE REPORT
+// SCREEN STARTS, WHEN IT IS OVER YOU ARE ON THE REPORT SCREEN AGAIN.
+// `expRet` remembers that a row was just picked (expRetArm). It holds while
+// anything the row started is going on: a window over the visit (and the next
+// one — the chooser of Revisa i signa, then the document; the revisions window
+// in front of an export), a promise it was handed (expRetHold: the export
+// itself, the document being prepared) or a report being built (expBusyOn).
+// When all of that has been quiet for EXP_RET_MS the report screen opens
+// again, rebuilt, so "Informe signat" or the new revision are already on it.
+// The pause is there for the step between a window that closes and what it
+// starts next.
+// It comes before the visit's menu (m2Ret, below) and holds it meanwhile: back
+// from a window goes to the report screen, and back from the report screen to
+// the ⋮ menu it came from, one step at a time. The ✕ of the report screen, or
+// back on it, is the way out to the visit.
+var expRet=null,EXP_RET_MS=350;                   // {aid, t, open, wait, ret, tm}
+function expRetArm(){expRet={aid:aid,t:Date.now(),open:false,wait:0,ret:false,tm:0}}
+// what the row started and has not finished yet; hands the promise back
+function expRetHold(p){
+  var r=expRet;
+  if(!r||!p||typeof p.then!=="function")return p;
+  r.wait++;
+  function done(){r.wait--;r.t=Date.now();navSoon()}
+  p.then(done,done);
+  return p;
+}
 // the report screen, as the menu's row opens it: under whichever button is on
 // screen — Més on the computer, the hidden ↓ Informe only on the phone, where
 // it fills the screen anyway
@@ -10531,35 +10543,20 @@ function expRetWatch(){
   if(r.ret)return true;                                    // on its way back: see the timeout below
   var m=$$("expMenu"),t=Date.now();
   if(r.aid!==aid||(m&&m.style.display==="block")){expRet=null;return false}
-  if(expRetExtra()){
-    if(!r.open&&t-r.t>r.g){expRet=null;return false}       // a window opened by hand, long after
-    r.open=true;r.t=t;return true;
-  }
-  if(r.open&&r.cancel){
-    // held until the screen is up again, so that the ⋮ menu's memory does not
-    // take the empty moment in between for "closed with its own button"
-    r.ret=true;if(m2Ret)m2Ret.backing=false;
-    setTimeout(function(){
-      var m2=$$("expMenu");
-      if(expRet===r)expRet=null;
-      if(aid===r.aid&&m2&&m2.style.display!=="block"&&!m2Sheet&&!expRetExtra())expOpen();
-    },0);
-    return true;
-  }
-  if(r.open){r.open=false;r.t=t;r.g=1500}                  // it did its job: only a window that follows at once counts
-  if($$("btnExp")&&$$("btnExp").disabled){r.t=t;return true}
-  if(t-r.t>r.g){expRet=null;return false}
+  if(expRetExtra()){r.open=true;return true}
+  if(r.open){r.open=false;r.t=t}                           // the last window has just gone
+  if(r.wait>0||expBusyOn){r.t=t;return true}
+  if(t-r.t<EXP_RET_MS){clearTimeout(r.tm);r.tm=setTimeout(navSoon,EXP_RET_MS-(t-r.t)+20);return true}
+  // held until the screen is up again, so that the ⋮ menu's memory does not
+  // take the empty moment in between for "closed with its own button"
+  r.ret=true;if(m2Ret)m2Ret.backing=false;
+  setTimeout(function(){
+    var m2=$$("expMenu");
+    if(expRet===r)expRet=null;
+    if(aid===r.aid&&m2&&m2.style.display!=="block"&&!m2Sheet&&!expRetExtra())expOpen();
+  },0);
   return true;
 }
-// what the last press inside a window was: its way out, or something else
-document.addEventListener("click",function(e){
-  var r=expRet,t=e.target;if(!r||!t)return;
-  Object.keys(NAV_BTN).forEach(function(id){
-    var w=$$(id);if(!navShown(w)||!w.contains(t))return;
-    var b=$$(NAV_BTN[id]);
-    r.cancel=t===w||!!(b&&b.contains(t));
-  });
-},true);
 // ── BACK FROM AN OPTION OF THE VISIT'S MENU RETURNS TO THE MENU (2026-12-02 · 1) ──
 // The user, on Android: "in the menu during the visit, when I pick an option
 // and go back I am out of the menu. I want to stay in the menu." Picking a
@@ -10787,7 +10784,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-23 · 1";
+var APP_VERSION="2026-12-23 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -16022,7 +16019,7 @@ function pvWire(){
     if(!pvCommit())return;
     pvClose();
     var s=sessions.find(function(x){return x.id===id});if(!s)return;
-    if(ts)exportTimesheet(s);else if(val)exportRep(s,"valpdf","whole");else exportRep(s,"pdf","whole");
+    expRetHold(ts?exportTimesheet(s):val?exportRep(s,"valpdf","whole"):exportRep(s,"pdf","whole"));
   });
 }
 // The pads under one document: names, the two pads, and for the sheet its
@@ -16116,7 +16113,7 @@ function valSigned(s){var g=s&&s.valSign;return !!(g&&(g.techSig||g.cliSig))}
 function openReviewSign(){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
   var T=s.timesheet,hasTs=!!(T&&T.rows&&T.rows.length),hasVal=!!(s.prodTests||[]).length;
-  if(!hasTs&&!hasVal){openReview("rep");return}
+  if(!hasTs&&!hasVal){expRetHold(openReview("rep"));return}
   $$("pvPickRepSt").textContent=revSign(s)?"· signat":"· sense signar";
   $$("pvPickTsSt").textContent=tsSigned(s)?"· signat":"· sense signar";
   $$("pvPickValSt").textContent=valSigned(s)?"· signat":"· sense signar";
@@ -16126,9 +16123,9 @@ function openReviewSign(){
     function close(){$$("pvPickBack").style.display="none"}
     $$("pvPickCancel").addEventListener("click",close);
     $$("pvPickBack").addEventListener("click",function(e){if(e.target===$$("pvPickBack"))close()});
-    $$("pvPickRep").addEventListener("click",function(){close();openReview("rep")});
-    $$("pvPickTs").addEventListener("click",function(){close();openReview("ts")});
-    $$("pvPickVal").addEventListener("click",function(){close();openReview("val")});
+    $$("pvPickRep").addEventListener("click",function(){close();expRetHold(openReview("rep"))});
+    $$("pvPickTs").addEventListener("click",function(){close();expRetHold(openReview("ts"))});
+    $$("pvPickVal").addEventListener("click",function(){close();expRetHold(openReview("val"))});
   }
   $$("pvPickBack").style.display="flex";
 }
@@ -17374,7 +17371,14 @@ async function trAhead(){
 }
 setInterval(trAhead,60000);
 window.addEventListener("online",function(){trWait=0;setTimeout(trAhead,3000)});
-function expBusy(t){var b=$$("btnExp");if(b){b.disabled=!!t;b.innerHTML=t?esc(t):"&#8595; Informe &#9662;"}if(expRet)expRet.t=Date.now()}
+// `note`: words left on the button for a moment after the work is done — not
+// work, so the report screen does not wait for them (see expRet).
+var expBusyOn=false;
+function expBusy(t,note){
+  var b=$$("btnExp");if(b){b.disabled=!!t;b.innerHTML=t?esc(t):"&#8595; Informe &#9662;"}
+  expBusyOn=!!t&&!note;
+  if(expRet){expRet.t=Date.now();navSoon()}
+}
 
 // The outcome, inside the same row as the problem it closes.
 // ── THE REPORTS, GROUPED BY DAY ──────────────────────────────────────────────
@@ -19413,7 +19417,7 @@ function openTimesheet(){
       if(!tsCommit())return;
       var id=tsSess.id;
       closeTimesheet();
-      exportTimesheet(sessions.find(function(x){return x.id===id}));
+      expRetHold(exportTimesheet(sessions.find(function(x){return x.id===id})));
     });
   }
   tsRefresh();
@@ -21562,7 +21566,7 @@ function openZipPick(s){
       zpSet(o);
       $$("zipPickBack").style.display="none";
       var t=zpSess;zpSess=null;
-      if(t)exportSessionZip(t,"project",o);   // this tap is the gesture the permission prompts need
+      if(t)expRetHold(exportSessionZip(t,"project",o));   // this tap is the gesture the permission prompts need
     });
   }
   $$("zipPickBack").style.display="flex";
@@ -21823,7 +21827,7 @@ async function exportSessionZip(s,kind,pick){
   finally{expBusy("");if(window.JSZip&&JSZip.defaults)JSZip.defaults.date=null}
   // Says WHICH file, because a suffix means the folder now holds more than one
   // go at this revision and that is worth noticing when it happens.
-  if(arxOk){expBusy("\ud83d\uddc4 "+(arxOk===zipName?(drvArx?"Desat a Drive":"Desat a la carpeta d'arxiu"):uiT("Desat com a")+" "+arxOk));setTimeout(function(){expBusy("")},4000)}
+  if(arxOk){expBusy("\ud83d\uddc4 "+(arxOk===zipName?(drvArx?"Desat a Drive":"Desat a la carpeta d'arxiu"):uiT("Desat com a")+" "+arxOk),true);setTimeout(function(){expBusy("")},4000)}
 }
 
 // ── EXPENSES (2026-10-19) ────────────────────────────────────────────────────

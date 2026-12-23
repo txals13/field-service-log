@@ -738,42 +738,45 @@
     })();
 
     // ─────────────────────────────────────────────────────────────────────
-    // Cancelling an option of the Informe screen returns to it (2026-12-23 · 1).
+    // An option of the Informe screen returns to it (2026-12-23 · 1 and · 2).
     // The watcher is fed the stack of open windows by hand; what is tested is
-    // when it decides to go back and when it must let go.
-    grup("Cancel·lar una opció d'Informe hi torna");
+    // when it decides to go back, what makes it wait, and when it lets go.
+    grup("Una opció d'Informe hi torna");
     (function(){
-      var watch=app("expRetWatch"),arm=app("expRetArm");
+      var watch=app("expRetWatch"),arm=app("expRetArm"),hold=app("expRetHold");
       function stack(l){window.__st=l;app("navStack=window.__st")}
       function r(){return app("expRet")}
-      function clean(){app("expRet=null");app("m2Ret=null");stack([]);app("aid=null")}
-      prova("cancel·lar l'última finestra hi torna; acabar-hi la feina, no",function(){
-        app("aid='v1'");arm();stack(["visit","pvPickBack"]);
+      function later(){r().t-=5000}
+      function clean(){app("expRet=null");app("m2Ret=null");app("expBusyOn=false");stack([]);app("aid=null")}
+      prova("en tancar l'última finestra hi torna, tant si s'ha cancel·lat com si s'ha desat",function(){
+        app("aid='v1'");arm();stack(["visit","tsBack"]);
         cert(watch()&&r().open,"amb la finestra oberta, espera");
-        r().cancel=true;stack(["visit"]);
-        cert(watch()&&r().ret===true,"cancel·lada: torna");
-        arm();stack(["visit","tsBack"]);watch();r().cancel=false;stack(["visit"]);
-        cert(watch()&&!r().ret&&!r().open,"desada: no torna");
-        r().t-=5000;cert(!watch()&&r()===null,"i al cap d'un moment s'oblida");
+        stack(["visit","tsBack","tsDayBack"]);watch();stack(["visit","tsBack"]);later();
+        cert(watch()&&!r().ret,"tancar una finestra de sobre no torna enlloc");
+        stack(["visit"]);
+        cert(watch()&&!r().ret,"tancada l'última: un moment, per si en ve una altra");
+        later();cert(watch()&&r().ret===true,"i torna");
         clean();
       });
-      prova("una finestra darrere l'altra compta com una de sola",function(){
-        app("aid='v1'");arm();stack(["visit","pvPickBack"]);watch();
-        r().cancel=false;stack(["visit"]);cert(watch()&&!r().ret,"triat el document: encara no torna");
-        stack(["visit","pvBack"]);cert(watch()&&r().open,"el document obert");
-        r().cancel=true;stack(["visit","pvBack","tsDayBack"]);watch();stack(["visit","pvBack"]);
-        cert(watch()&&!r().ret,"cancel·lar una finestra de sobre no torna enlloc");
-        stack(["visit"]);cert(watch()&&r().ret===true,"i en tancar l'última, sí");
+      prova("mentre es prepara o s'exporta un document, espera",function(){
+        app("aid='v1'");arm();
+        var p=hold({then:function(){}});cert(p&&r().wait===1,"el que la fila ha engegat");
+        later();cert(watch()&&!r().ret,"encara no ha acabat");
+        r().wait=0;app("expBusyOn=true");later();
+        cert(watch()&&!r().ret,"un informe a mig fer");
+        app("expBusyOn=false");
+        cert(watch()&&!r().ret,"acabat ara mateix: un moment");
+        stack(["visit","revBack"]);cert(watch()&&r().open,"la finestra que ve després compta");
+        stack(["visit"]);watch();later();cert(watch()&&r().ret===true,"i en acabar tot, torna");
+        cert(hold(null)===null&&hold(7)===7,"el que no és una promesa passa tal qual");
         clean();
       });
-      prova("no s'endú finestres que no són seves, ni el camí del menú de la visita",function(){
-        app("aid='v1'");arm();r().t-=5000;stack(["visit","ctrBack"]);
-        cert(!watch()&&r()===null,"una finestra oberta a mà molt després");
-        arm();app("aid='v2'");stack(["visit","pvPickBack"]);
+      prova("no torna en una altra visita, ni es menja el camí del menú de la visita",function(){
+        app("aid='v1'");arm();app("aid='v2'");stack(["visit","pvPickBack"]);
         cert(!watch()&&r()===null,"una altra visita");
         app("aid='v1'");app("m2Ret={aid:'v1',at:0,seen:true,backing:true,backAt:Date.now()}");
-        arm();stack(["visit","pvPickBack"]);watch();r().cancel=true;stack(["visit"]);
-        cert(watch(),"torna a Informe");
+        arm();stack(["visit","pvPickBack"]);watch();stack(["visit"]);watch();later();
+        cert(watch()&&r().ret===true,"torna a Informe");
         cert(app("m2Ret")&&app("m2Ret").backing===false,"i el menú de la visita espera el seu torn");
         clean();
       });

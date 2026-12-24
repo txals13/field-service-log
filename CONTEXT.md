@@ -5772,6 +5772,48 @@ visita i després torna a obrir el menú". **That watcher is gone; the screen is
   was never off (0 times). Not tried: a real project ZIP (needs the Google session) and a real phone.
 - Three tests in `tools/proves.js` (82 in all).
 
+**With no key, what needs the model is not there (version `2026-12-24 · 2`).** The user, 2026-12-24, in
+a voice note: the options that go through the AI, "si no està escrita la clau de Gemini vull que no
+apareguin, que no sigui possible; tot el que és traduccions, vaja, tot el que està vinculat a la clau".
+Asked first to study it ("possibilitat i conveniència, de moment res de codi"); the answer was yes on
+three conditions, and he said to build it with them.
+- **One rule: `aiCan()`** = `gemKey()||wkCan()`. It counts the Worker, or the day `WK_URL` is filled in
+  a licensed customer with no key of their own would lose everything. Whatever decides what is
+  *offered* asks `aiCan()`, never `gemKey()`. Three places asked `gemKey()` and would have sent such a
+  customer to the key's window (`ensureLabels`, "Torna-les a traduir", "Llegeix el tiquet"): fixed.
+- **Hidden with a class.** `aiClass()` puts `noai` on `<body>` (called at the top of every
+  `renderContent`) and `body.noai .ai-only{display:none!important}` does the rest: the five ✓ Corregeix
+  (`entCorr`, `notesCorr`, `eCorr`, `fCorr`, the row of `tsCorr`), ✨ Resum per dies (`notesDays`) and
+  "Torna-les a traduir" (`lblRedo`). **Anything new that needs the model takes the class `ai-only`.**
+- **The report's language**: `expLangRow(s)` gives no row when `!aiCan()` and the visit's report
+  language is the one it is written in — the report goes out in the app's language. **A visit already
+  in another language keeps its row**, with two chips only (that language and the written one) and no
+  dropdown (`langRowHTML(...,only)`), so a report translated earlier or on another device does not
+  change language by itself and there is a way back. What that report does with a text nobody
+  translated is unchanged: `reportSession` asks. The timesheet's language field does the same
+  (`tsLangFill`), and its card is then titled "Període" alone.
+- **Tickets**: with `!aiCan()` there is no "Llegeix el tiquet" button and no "cal la clau" line, and
+  a new ticket is **not** marked `rd:"pending"` — a key arriving later would otherwise read (and pay
+  for) every old ticket at once. Tickets already pending from before stay pending. The empty list's
+  text does not mention Gemini then.
+- **The two doors say what the key turns on**, since the buttons were what told anyone these features
+  exist: the Menu's "Clau de Gemini" row (`#nmGemVal`, `aiRow()`: "Sense clau no hi ha corrector,
+  resum per dies, traduccions ni lectura de tiquets" / "Clau escrita: …" / "Inclòs a la llicència: …";
+  the ticket part only with the expenses module), the key's window, and a note under the key's field
+  in the company's settings (`#cfgGemNote`).
+- **At once, no reload**: `aiPaint()` runs after the key is saved or removed in its window and from
+  `roleApply()` (company settings arriving, licence or role changing); when the answer changed it
+  redraws the visit, the open timesheet's language field and the open expense's reading line.
+- The messages that ask for the key (`GEM_NOKEY` paths) are still in the code: they are what a visit
+  already in another language meets, and the fallback if a key vanishes mid-work.
+- Nothing in the data changes; nothing new is sent anywhere (`privacy.html` untouched).
+- Checked headless on the phone's and the computer's size: without a key everything above is gone and
+  the rest of each screen is whole; a visit set to Spanish or German shows the two-chip row; writing
+  the key in its window with Informe open brings the full row back without closing it; removing it
+  with the timesheet open takes the field and the corrector away; the row reads right in ca/es/en.
+  Not tried: a real key, the Worker (`WK_URL` is still empty), a real phone.
+- Four tests in `tools/proves.js` (86 in all).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

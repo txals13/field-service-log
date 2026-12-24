@@ -132,6 +132,7 @@
 
 <h3>La clau de Gemini</h3>
 <p>El corrector (<span class="btn">✓</span>) i la traducció dels informes funcionen amb Gemini, i necessiten una clau. Al Menú, <span class="btn">Clau de Gemini</span>: l'escrius un cop a cada dispositiu i es queda només en aquell navegador. No viatja amb les visites, ni als ZIP. Si l'empresa l'ha repartida amb la seva configuració (vegeu <a href="#equip">treballar en equip</a>), no cal escriure-la.</p>
+<p id="sense-clau"><strong>Sense clau, tot això no surt a l'app.</strong> El corrector, <span class="btn">✨ Resum per dies</span>, l'idioma de l'informe i del full d'hores i la lectura dels tiquets no hi són fins que la clau s'escriu o arriba amb la configuració de l'empresa; llavors apareixen sols, sense recarregar res. Mentrestant l'informe surt en l'idioma en què tens l'app. Al Menú, sota <span class="btn">Clau de Gemini</span>, hi diu què hi ha o què falta. Una visita que ja tenia l'informe en un altre idioma conserva la fila d'idioma, amb aquell idioma i el teu, per poder-hi tornar.</p>
 <p>Sense clau tot funciona igual, excepte corregir i traduir. Si un informe s'ha de traduir i no hi ha clau, l'app t'ho pregunta i el pots fer amb els textos tal com els vas escriure.</p>
 
 <h3>L'idioma de l'aplicació</h3>
@@ -236,7 +237,7 @@
     <source srcset="manual-img/entrada-nova-fosc.webp" media="(prefers-color-scheme:dark)">
     <img src="manual-img/entrada-nova-clar.webp" width="780" height="948" loading="lazy" alt="El quadre d'una entrada nova: gravetat, etiqueta, descripció i els botons de foto, vídeo, galeria, veu, corrector i entrada interna">
   </picture>
-  <figcaption>El quadre <strong>Nova entrada</strong>. Els botons de sota són, per ordre: fer una foto, triar un vídeo, triar una imatge de la galeria, gravar una nota de veu, passar el corrector i marcar l'entrada com a interna.</figcaption>
+  <figcaption>El quadre <strong>Nova entrada</strong>. Els botons de sota són, per ordre: fer una foto, triar un vídeo, triar una imatge de la galeria, gravar una nota de veu, passar el corrector (només hi és amb la <a href="#sense-clau">clau de Gemini</a>) i marcar l'entrada com a interna.</figcaption>
 </figure>
 
 <h3>Fotos, vídeos i notes de veu</h3>
@@ -584,7 +585,7 @@
   <li>Amb un sol tiquet, s'obre de seguida per revisar-lo. Si en tries diversos de cop, van a la llista i els obres d'un en un.</li>
 </ul>
 <h3>L'app llegeix el tiquet</h3>
-<p>Cada tiquet nou el llegeix Gemini, amb la mateixa clau que el corrector (Menú › <span class="btn">Clau de Gemini</span>): data, hora, establiment, raó social, NIF o RFC, adreça, número de tiquet, concepte, categoria, imports, moneda i les xifres de la targeta. Mentre llegeix, a la llista surt <strong>LLEGINT…</strong>. Sense connexió o sense clau, el tiquet espera i es llegeix sol més tard.</p>
+<p>Cada tiquet nou el llegeix Gemini, amb la mateixa clau que el corrector (Menú › <span class="btn">Clau de Gemini</span>): data, hora, establiment, raó social, NIF o RFC, adreça, número de tiquet, concepte, categoria, imports, moneda i les xifres de la targeta. Mentre llegeix, a la llista surt <strong>LLEGINT…</strong>. Sense connexió, el tiquet espera i es llegeix sol més tard. Sense clau no es llegeix ni queda en espera: omples els camps a mà, i el dia que hi hagi clau el pots fer llegir amb <span class="btn">✨ Llegeix el tiquet amb Gemini</span>.</p>
 <ul>
   <li>El que llegeix queda <strong>PER REVISAR</strong>. Els camps dels quals no està segur surten en <strong>taronja</strong>. Revisa'ls i prem <span class="btn">✓ Desa</span>.</li>
   <li>La data és la que hi ha impresa, no la de la foto: un tiquet antic fotografiat avui conserva la seva data.</li>
@@ -926,7 +927,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <h3>L'emmagatzematge és gairebé ple</h3>
 <p>Surt una barra amb <span class="btn">⇩ Descarrega una còpia</span>. Arxiva i esborra les visites acabades (<a href="#arxiu">apartat 15</a>) per alliberar espai.</p>
 <h3>No es pot traduir o corregir</h3>
-<p>Comprova que hi hagi la <a href="#comencar">clau de Gemini</a> en aquest dispositiu i que hi hagi connexió. Un informe es pot generar igualment: els textos que ja estaven traduïts hi surten traduïts, i els altres, tal com els vas escriure. Si surt sense traduir i l'app no t'ha avisat de res, mira l'idioma de l'app al Menú: si és el mateix que el de l'informe, l'app entén que ja està escrit en aquell idioma.</p>
+<p>Si el corrector o l'idioma de l'informe no hi són, és que en aquest dispositiu <a href="#sense-clau">no hi ha clau de Gemini</a>. Si hi són i fallen, comprova que hi hagi connexió. Un informe es pot generar igualment: els textos que ja estaven traduïts hi surten traduïts, i els altres, tal com els vas escriure. Si surt sense traduir i l'app no t'ha avisat de res, mira l'idioma de l'app al Menú: si és el mateix que el de l'informe, l'app entén que ja està escrit en aquell idioma.</p>
 <h3>Al selector de la tauleta els ZIP surten grisos</h3>
 <p>Assegura't que tens la versió més nova de l'app (vegeu «No veig els canvis d'una versió nova», més amunt). Si continua passant, cal revisar-ho a l'app.</p>
 <h3>Una carpeta queda a Outputs després d'esborrar la visita</h3>

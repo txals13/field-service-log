@@ -781,6 +781,59 @@
       });
     })();
 
+    // With no key and no Worker, what needs the model is not there (2026-12-24 · 2).
+    grup("Sense clau, el que demana la IA no hi és");
+    (function(){
+      var can=app("aiCan"),K=app("LS_GEM"),wk=app("wkCan"),had=null;
+      try{had=localStorage.getItem(K)}catch(e){}
+      function key(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}app("aiPaint()")}
+      function back(){window.__wk=wk;app("wkCan=window.__wk");key(had);app("nvGo")("home");setS([])}
+      function row(v){var d=document.createElement("div");d.innerHTML=app("expLangRow")(v);
+        return [].map.call(d.querySelectorAll("button"),function(b){return b.dataset.lang+(b.classList.contains("on")?"*":"")}).join(" ")+(d.querySelector("select")?" +":"")}
+      prova("la regla compta la clau i també el servei de la llicència",function(){
+        key("");cert(!can(),"sense res");
+        cert(document.body.classList.contains("noai"),"i la pàgina ho sap");
+        key("AQ.prova");cert(can(),"amb clau");
+        cert(!document.body.classList.contains("noai"),"i la pàgina també");
+        key("");app("wkCan=function(){return true}");app("aiPaint()");
+        cert(can(),"sense clau però amb el servei");
+        cert(!document.body.classList.contains("noai"),"no s'amaga res");
+        back();
+      });
+      prova("l'idioma de l'informe: sense res no hi és; una visita ja en un altre idioma el conserva amb la tornada",function(){
+        var w=app("writeLang")(),other=w==="es"?"en":"es";
+        key("");
+        igual(row(visit({})),"","escrita i exportada en el mateix idioma");
+        igual(row(visit({reportLang:other})),other+"* "+w,"ja en un altre: aquell i el propi, sense llista");
+        igual(row(visit({reportLang:"de"})),"de* "+w,"un dels altres vint-i-sis, igual");
+        key("AQ.prova");
+        igual(row(visit({})),"ca"+(w==="ca"?"*":"")+" es"+(w==="es"?"*":"")+" en"+(w==="en"?"*":"")+" +","amb clau, sencera");
+        back();
+      });
+      prova("a la visita: els correctors i el resum per dies s'amaguen i tornen sense recarregar",function(){
+        setS([visit({entries:[ent("a",0)]})]);key("");app("nvOpen")("v1","log");
+        function shown(id){var e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=="none"}
+        ["entCorr","notesCorr","notesDays","eCorr","fCorr","lblRedo"].forEach(function(id){cert(!shown(id),id+" amagat")});
+        cert(getComputedStyle(document.getElementById("tsCorr").parentElement).display==="none","tsCorr amagat amb la seva fila");
+        key("AQ.prova");
+        ["entCorr","notesCorr","notesDays","eCorr","fCorr"].forEach(function(id){cert(shown(id),id+" a la vista")});
+        cert(/^Clau escrita:/.test(document.getElementById("nmGemVal").textContent)||document.getElementById("nmGemVal").textContent!=="","la fila de la clau diu què hi ha");
+        key("");
+        cert(!shown("entCorr")&&!shown("notesDays"),"treta la clau, amagats");
+        cert(document.getElementById("nmGemVal").textContent!=="","i la fila diu què falta");
+        back();
+      });
+      prova("el full d'hores: el camp d'idioma, només si hi ha amb què traduir o el full ja en porta un altre",function(){
+        var sel=document.getElementById("tsLang"),f=sel.closest(".field"),w=app("writeLang")(),other=w==="es"?"en":"es";
+        key("");
+        app("tsLangFill")(w);igual(f.style.display,"none","el propi: sense camp");igual(sel.options.length,1,"i una sola opció");
+        app("tsLangFill")(other);igual(f.style.display,"","un altre: amb camp");igual(sel.options.length,2,"aquell i el propi");igual(sel.value,other,"i no el canvia");
+        key("AQ.prova");
+        app("tsLangFill")(w);igual(f.style.display,"","amb clau: amb camp");cert(sel.options.length>20,"i tots els idiomes");
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-8LIMfokG/Pfw/l93P8g3FVYrHfjny/4KzWCFaomhcrQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-QkxNZGo6ApoH8Bb3O1iwHRrtN+mt5ct+JTFlu83BNv0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1461,6 +1461,7 @@ body.m2 #m2MoreBack .modal>.modal-title{position:static;margin:0;padding:8px 6px
 .exp-menu #expFiltRow:empty{display:none}
 .exp-menu .exp-busy{background:var(--bg1);border:1px solid var(--accs);border-radius:10px;margin:0 0 6px;padding:10px 12px;font-size:13px;font-weight:600;color:var(--tx)}
 .exp-menu .exp-busy:empty{display:none}
+body.noai .ai-only{display:none!important}
 .exp-menu.busy [data-fmt],.exp-menu.busy [data-sign],.exp-menu.busy [data-rev],.exp-menu.busy [data-lbl]{opacity:.45}
 .exp-menu .exp-rev.nv-sign{background:var(--accs);border-color:var(--accs);color:#fff;font-size:15px;font-weight:700;min-height:56px;border-radius:14px;padding:8px 12px}
 .exp-menu .exp-rev.nv-sign button{background:rgba(255,255,255,.16);border:0;color:#fff;font-size:13px;font-weight:600;padding:9px 12px;border-radius:8px}
@@ -1869,7 +1870,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="btnLogo" class="nm-row" title="Una imatge, normalment el logo de l'empresa, que surt a la capçalera dels informes, del full d'hores i de l'historial"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="nm-tx"><b>Logo dels documents</b><small id="nmLogoVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnUsers" class="nm-row" title="Qui fa servir l'app a l'empresa, amb quin aparell, i quines visites té cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 7M18 14a7 7 0 014 6"/></svg></span><span class="nm-tx"><b>Usuaris</b><small id="nmUsrVal"></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnCfgMove" class="nm-row" title="Passa l'empresa a un altre compte de Google: cada aparell rep l'avís, i les visites amb les fotos i els vídeos es copien al compte nou"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/></svg></span><span class="nm-tx"><b>Canvia el compte de Google</b><small>Passa l'empresa a un altre compte</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small>Corrector i traducció dels informes</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small id="nmGemVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnViewAs" class="nm-row" style="display:none" title="Canvia entre propietari, administrador i tècnic per veure l'app com la veu cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="nm-tx"><b>Veure com a</b><small>Per provar què veu cada rol</small></span><span class="nm-go"><span id="nmViewVal"></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnHelp" class="nm-row" title="Com fer servir l'aplicació"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></span><span class="nm-tx"><b>Manual d'&uacute;s</b><small>Com fer servir l'aplicació</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnDiag" class="nm-row" title="L'estat de l'app en aquest aparell i els errors que hi ha hagut, per si cal demanar ajuda"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="nm-tx"><b>Diagnòstic</b><small id="nmDiagVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -2003,6 +2004,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <form id="cfgGemForm" autocomplete="off">
         <div class="field"><label for="cfgGem">Clau de l'API</label><input type="password" id="cfgGem" placeholder="Sense clau" autocomplete="new-password" spellcheck="false"></div>
       </form>
+      <div id="cfgGemNote" class="ts-note" style="margin:-4px 0 10px" data-noui></div>
       <div class="nv-sec">Documents</div>
       <div class="field"><label>Logo dels documents</label>
         <div class="cfg-row"><img id="cfgLogoImg" class="cfg-logo" alt="" style="display:none"><span class="cfg-val" id="cfgLogoName" data-noui></span>
@@ -2184,7 +2186,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div class="modal-title">&#128339; Full d'hores</div>
       <div id="tsSrc" class="ts-note" style="margin-bottom:10px">&mdash;</div>
       <section class="nv-card ts-blk">
-        <div class="hd"><b>Per&iacute;ode i idioma</b></div>
+        <div class="hd"><b id="tsPerHd" data-noui>Per&iacute;ode i idioma</b></div>
         <div class="ts-g3">
           <div class="field"><label for="tsFrom">Des de</label><input type="date" id="tsFrom"></div>
           <div class="field"><label for="tsTo">Fins a</label><input type="date" id="tsTo"></div>
@@ -2215,7 +2217,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <section class="nv-card ts-blk">
         <div class="hd"><b>Observacions</b><span>s'imprimeixen al full</span></div>
         <textarea id="tsRem" rows="3" class="inp-notes" aria-label="Observacions"></textarea>
-        <div class="ts-row"><button id="tsCorr" title="Corregeix ortografia i gramàtica">&#10003; Corregeix</button></div>
+        <div class="ts-row ai-only"><button id="tsCorr" title="Corregeix ortografia i gramàtica">&#10003; Corregeix</button></div>
       </section>
       <section class="nv-card ts-blk">
         <div class="hd"><b>Signatures</b><span>amb el dit o amb un llapis tàctil; en blanc, s'imprimeixen línies buides</span></div>
@@ -2367,7 +2369,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div id="lblList" style="max-height:58vh;overflow:auto"></div>
       <div class="modal-actions">
         <button id="lblCancel">Cancel&middot;la</button>
-        <button class="btn-sm" id="lblRedo" title="Llença aquestes i torna a demanar-les a Gemini">&#8635; Torna-les a traduir</button>
+        <button class="btn-sm ai-only" id="lblRedo" title="Llença aquestes i torna a demanar-les a Gemini">&#8635; Torna-les a traduir</button>
         <button class="btn-gold" id="lblSave">&#10003; Desa</button>
       </div>
     </div>
@@ -2760,7 +2762,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <div id="eTagNm" class="tag-nm" data-noui style="display:none"></div>
       </div>
       <div class="field"><label>Descripció</label><textarea id="eText" rows="4" style="resize:vertical"></textarea>
-        <button class="btn-sm" id="eCorr" style="margin-top:6px" title="Corregeix ortografia i gramàtica. No toca el que va entre cometes ni les referències.">&#10003; Corregeix</button>
+        <button class="btn-sm ai-only" id="eCorr" style="margin-top:6px" title="Corregeix ortografia i gramàtica. No toca el que va entre cometes ni les referències.">&#10003; Corregeix</button>
         <button class="btn-sm" id="eTextPickDraw" style="margin-top:6px;display:none" title="Toca un número de posició al dibuix per escriure'n el nom i la referència al text">&#128208; Insereix un recanvi des del dibuix</button>
       </div>
       <div class="field">
@@ -2824,7 +2826,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <div id="fTsNote" data-noui style="font-size:11px;color:var(--tx3);margin-top:3px"></div>
         </div>
         <div class="field"><label>Qu&egrave; s'hi ha fet</label><textarea id="fText" rows="3" style="resize:vertical"></textarea>
-          <button class="btn-sm" id="fCorr" style="margin-top:6px" title="Corregeix ortografia i gramàtica">&#10003; Corregeix</button></div>
+          <button class="btn-sm ai-only" id="fCorr" style="margin-top:6px" title="Corregeix ortografia i gramàtica">&#10003; Corregeix</button></div>
         <div id="fThumbs" class="thumbs"></div>
         <div id="fFileNames" class="fnames"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -8571,6 +8573,7 @@ function logCapture(){
 }
 function renderContent(){
   logCapture();
+  aiClass();                              // what needs the model is there or not (see aiCan)
   var expK=expKeepRead();                 // the report screen is part of what is about to be wiped
   var mc=$$("content");
   var active=sessions.find(function(s){return s.id===aid});
@@ -8619,7 +8622,7 @@ function renderContent(){
         :uiT("Encara sense revisió"))+"</span>"
     +"<button data-rev=\"1\" title=\"Revisions de l'informe: consulta-les, corregeix la data de la vigent o emet-ne una de nova\">Revisions…</button></div>"
     +"<div id=\"expFiltRow\"></div>"
-    +langRowHTML("Idioma de l'informe","",reportLang(active),"lang")
+    +expLangRow(active)
     +(CHIP_LANGS.indexOf(reportLang(active))<0&&RPT[reportLang(active)]
       ?"<div class=\"exp-rev\"><span>"+uiT("Etiquetes en")+" "+esc(langNative(reportLang(active)))+"</span>"
         +"<button data-lbl=\"1\" title=\"Les ha traduïdes Gemini i surten a cada fila de cada pàgina: val la pena mirar-les un cop\">Revisa-les…</button></div>"
@@ -8705,7 +8708,7 @@ function renderContent(){
         +"<button class=\"btn-sm\" id=\"btnRec\" title=\"Grava una nota de veu\">"+nvI("mic",20)+"</button>"
         +"<button class=\"btn-sm\" id=\"btnPickDraw\" style=\"display:none\" title=\"Obre els dibuixos del manual: toca una posició i el recanvi entra a l'entrada amb el full marcat\">"+nvI("wrench",20)+"</button>"
         +"<button class=\"btn-sm\" id=\"btnPickDev\" style=\"display:none\" title=\"Busca un dispositiu de l'esquema elèctric per l'etiqueta i afegeix-lo a l'entrada\">"+nvI("bolt",20)+"</button>"
-        +"<button class=\"btn-sm\" id=\"entCorr\" title=\"Corregeix ortografia i gramàtica de la descripció\">✓</button>"
+        +"<button class=\"btn-sm ai-only\" id=\"entCorr\" title=\"Corregeix ortografia i gramàtica de la descripció\">✓</button>"
         +"<button class=\"btn-sm\" id=\"btnIntern\" title=\"Entrada interna: es queda a l'app i no surt a l'informe del client\">"+nvI("lock",20)+"</button>"
         +"<input type=\"file\" id=\"fileIn\" accept=\"image/*,video/*\" multiple style=\"display:none\">"
         +"<input type=\"file\" id=\"camIn\" accept=\"image/*\" capture=\"environment\" style=\"display:none\">"
@@ -8717,8 +8720,8 @@ function renderContent(){
         +"</div></div>"
         +"<textarea id=\"notesIn\" class=\"inp-notes\" placeholder=\"Notes generals d'aquesta sessió…\"></textarea>"
         +"<div id=\"notesBtns\" style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:4px\">"
-        +"<button class=\"btn-sm\" id=\"notesCorr\" title=\"Corregeix ortografia i gramàtica de les notes\">✓ Corregeix</button>"
-        +"<button class=\"btn-sm\" id=\"notesDays\" title=\"Proposa una línia de resum per a cada dia, a partir de les entrades\">✨ Resum per dies</button>"
+        +"<button class=\"btn-sm ai-only\" id=\"notesCorr\" title=\"Corregeix ortografia i gramàtica de les notes\">✓ Corregeix</button>"
+        +"<button class=\"btn-sm ai-only\" id=\"notesDays\" title=\"Proposa una línia de resum per a cada dia, a partir de les entrades\">✨ Resum per dies</button>"
         +"</div>"
         +"<div class=\"int-lbl\" id=\"notesIntLbl\"><span>🔒</span> Notes internes — no surten a l'informe</div>"
         +"<textarea id=\"notesIntIn\" class=\"inp-notes\" placeholder=\"Per a tu i per a la propera visita…\"></textarea>"
@@ -10786,7 +10789,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-24 · 1";
+var APP_VERSION="2026-12-24 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -12719,18 +12722,29 @@ function reportLang(s){if(s&&knownLang(s.reportLang))return s.reportLang;var l=u
 // dropdown for the other twenty-six, so the common case stays one tap and the
 // rare one is still there. When a rare language is picked the chips go quiet
 // and the dropdown carries the choice.
-function langRowHTML(label,tip,cur,attr){
+// `only`: just these, as chips and with no dropdown — what is left to choose
+// from when nothing can translate (see aiCan).
+function langRowHTML(label,tip,cur,attr,only){
   var chip=CHIP_LANGS.indexOf(cur)>=0;
   return "<div class=\"exp-lang\"><span"+(tip?" title=\""+esc(tip)+"\"":"")+">"+esc(label)+"</span>"
-    +CHIP_LANGS.map(function(c){
+    +(only||CHIP_LANGS).map(function(c){
         return "<button data-"+attr+"=\""+c+"\" class=\""+(cur===c?"on":"")+"\" title=\""+esc(langNative(c))+"\">"+c.toUpperCase()+"</button>";
       }).join("")
-    +"<select data-"+attr+"sel=\"1\" class=\""+(chip?"":"on")+"\" title=\"Altres idiomes\">"
+    +(only?"</div>":"")
+    +(only?"":"<select data-"+attr+"sel=\"1\" class=\""+(chip?"":"on")+"\" title=\"Altres idiomes\">"
     +"<option value=\"\">"+(chip?"···":esc(langNative(cur)))+"</option>"
     +LANGS.filter(function(l){return CHIP_LANGS.indexOf(l[0])<0}).map(function(l){
         return "<option value=\""+l[0]+"\""+(cur===l[0]?" selected":"")+">"+esc(l[1])+"</option>";
       }).join("")
-    +"</select></div>";
+    +"</select></div>");
+}
+// The row of the report screen. With nothing to translate with, there is no
+// row: the report goes out in the language it is written in. A visit already
+// in another language keeps the row, with that language and the way back.
+function expLangRow(s){
+  var cur=reportLang(s),w=writeLang(s);
+  if(aiCan())return langRowHTML("Idioma de l'informe","",cur,"lang");
+  return cur===w?"":langRowHTML("Idioma de l'informe","",cur,"lang",[cur,w]);
 }
 // ── The ✓ Corregeix button ───────────────────────────────────────────────────
 // Manual, never on export: a corrector that rewrites what you wrote without
@@ -12753,13 +12767,13 @@ function wireGem(){
     if(!k){$$("gemNote").textContent="Escriu la clau, o tanca sense desar-ne cap.";return}
     try{localStorage.setItem(LS_GEM,k)}
     catch(err){alert(uiT("No s'ha pogut desar la clau en aquest navegador: ")+((err&&err.message)||err));return}
-    close();
+    close();aiPaint();
   });
   $$("gemClear").addEventListener("click",function(){
     if(!gemKey()){close();return}
     if(!confirm(uiT("Vols treure la clau d'aquest navegador?\nEl corrector i la traducció dels informes deixaran de funcionar fins que la tornis a escriure.")))return;
     try{localStorage.removeItem(LS_GEM)}catch(err){}
-    close();
+    close();aiPaint();
   });
   $$("gemIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$$("gemSave").click()}});
 }
@@ -12769,7 +12783,7 @@ function openGemKey(msg){
   $$("gemNote").innerHTML=(wkCan()?"<b>Amb la llicència activa no et cal cap clau</b>: el corrector, les traduccions i la lectura de tiquets ja hi van incloses. Això només serveix si la vols fer anar amb la teva.<br><br>":"")
     +(msg?esc(msg)
     :(k?"Aquest navegador ja en té una: <code>"+esc(gemMask(k))+"</code>. Escriu-ne una altra només si la vols substituir."
-       :"Aquest navegador encara no en té cap. La treus d'AI Studio, del projecte que tingui la facturació activada."));
+       :(aiCan()?"":"<b>"+esc(aiNone())+".</b><br><br>")+"Aquest navegador encara no en té cap. La treus d'AI Studio, del projecte que tingui la facturació activada."));
   $$("gemIn").value="";
   $$("gemBack").style.display="flex";
   setTimeout(function(){focusField($$("gemIn"))},30);
@@ -15430,6 +15444,7 @@ function roleApply(){
   b=$$("nmCfgVal");if(b)b.textContent=cfgWords();
   try{logoLabel()}catch(e){}
   b=$$("btnGemKey");if(b)b.style.display=tec&&cfgHas("gem")?"none":"";
+  try{aiPaint()}catch(e){}
   b=$$("btnCfgMove");if(b)b.style.display=tec?"none":"";
   b=$$("btnUsers");if(b)b.style.display=tec?"none":"";
   b=$$("btnZero");if(b)b.style.display=tec?"none":"";
@@ -17052,6 +17067,60 @@ var GEM_MODEL="gemini-3.5-flash-lite";
 function gemKey(){try{return localStorage.getItem(LS_GEM)||""}catch(e){return ""}}
 function gemUrl(model){return GEM_BASE+(model||GEM_MODEL)+":generateContent?key="+encodeURIComponent(gemKey())}
 var GEM_NOKEY="falta la clau de Gemini";
+// ── WITH NOTHING TO ASK, WHAT ASKS IS NOT THERE (2026-12-24 · 2) ─────────────
+// The user, 2026-12-24, in a voice note: the options that go through the AI,
+// "si no està escrita la clau de Gemini vull que no apareguin, que no sigui
+// possible; tot el que és traduccions, vaja, tot el que està vinculat a la
+// clau". Until then every one of them was on screen and answered a press with
+// the key's window — which a technician can do nothing with: his key comes
+// from the company's settings.
+//
+// ONE RULE FOR ALL OF IT: aiCan(). It counts the Worker as well as the key,
+// or the day WK_URL is filled in a licensed customer with no key of their own
+// would lose the lot. Every "is there a key?" that decides what is offered
+// asks here, never gemKey() — three of them asked gemKey() and would have
+// sent a licensed customer to the key's window (the labels of a new language,
+// "translate them again", "read the ticket").
+//
+// What goes when it says no:
+// · ✓ Corregeix (five boxes) and ✨ Resum per dies: class `ai-only`, hidden by
+//   `body.noai`. Anything new that needs the model takes that class.
+// · the report's language row (expLangRow) and the sheet's (tsLangFill): the
+//   report goes out in the language it is written in. A VISIT ALREADY SET TO
+//   ANOTHER LANGUAGE KEEPS ITS ROW, with two choices only — the one it has
+//   and the one it is written in — so a report already translated here or on
+//   another device does not change language by itself, and there is a way
+//   back. What that report does with a text nobody translated is what it
+//   always did: it asks (reportSession).
+// · reading a ticket: no button, no "cal la clau", and a new ticket is no
+//   longer marked to be read later — a key that arrives months on would spend
+//   on every old ticket at once. The button reads whichever one is wanted.
+// What stays: the "Clau de Gemini" row and the field in the company's
+// settings, the only two doors — and since the buttons were what told anyone
+// these features exist, both now say what the key turns on (aiRow, aiNone).
+function aiCan(){return !!(gemKey()||wkCan())}
+var aiWas=null;
+function aiClass(){
+  var on=aiCan();
+  if(document.body)document.body.classList.toggle("noai",!on);
+  try{aiRow()}catch(e){}                  // every redraw: the row is never left blank or stale
+  aiWas=on;return on;
+}
+function aiList(){return modOn("exp")?uiT("corrector, resum per dies, traduccions i lectura de tiquets"):uiT("corrector, resum per dies i traduccions")}
+function aiNone(){return modOn("exp")?uiT("Sense clau no hi ha corrector, resum per dies, traduccions ni lectura de tiquets"):uiT("Sense clau no hi ha corrector, resum per dies ni traduccions")}
+function aiRow(){
+  var el=$$("nmGemVal");if(!el)return;
+  el.textContent=gemKey()?uiT("Clau escrita:")+" "+aiList():wkCan()?uiT("Inclòs a la llicència:")+" "+aiList():aiNone();
+}
+// The key has just been written, taken out, or handed over by the company;
+// or the licence changed. What it turns on shows or goes at once.
+function aiPaint(){
+  var was=aiWas,on=aiClass();
+  if(was===null||was===on)return;
+  try{if(sessions)renderAll()}catch(e){}
+  try{if(tsSess)tsLangFill($$("tsLang").value||writeLang())}catch(e){}
+  try{xeReadLine()}catch(e){}
+}
 var GEM_NOSERV="no s'ha pogut connectar amb el servei";
 // What to suggest after a failed call. Telling someone to go and enable an API
 // in "the Google Cloud project" is good advice when the key is theirs, and
@@ -19366,8 +19435,7 @@ function openTimesheet(){
   $$("tsTo").value=(T.to&&T.to>=R.to)?T.to:R.to;
   // Built from the same table as the report's, so the sheet is not stuck at
   // three languages while the report has twenty-nine.
-  $$("tsLang").innerHTML=LANGS.map(function(l){return "<option value=\""+l[0]+"\">"+esc(l[1])+"</option>"}).join("");
-  $$("tsLang").value=T.lang||reportLang(active);
+  tsLangFill(T.lang||reportLang(active));
   tsLangNote();
   // A saved sheet keeps the columns it was signed with; a new one starts from
   // whatever was chosen last.
@@ -19431,6 +19499,20 @@ function openTimesheet(){
 // for a language it hasn't met yet means English. Saying so beats letting it
 // look broken — and asking Gemini for a table just because a dropdown moved
 // would be a charge nobody asked for.
+// The sheet's language. With nothing to translate with (see aiCan) the field
+// is not there and the sheet goes out in the language it is written in; a
+// sheet already in another one keeps the field, with that language and the
+// way back.
+function tsLangFill(cur){
+  var sel=$$("tsLang");if(!sel)return;
+  var w=writeLang(),ok=aiCan(),show=ok||cur!==w;
+  sel.innerHTML=LANGS.filter(function(l){return ok||l[0]===cur||l[0]===w})
+    .map(function(l){return "<option value=\""+l[0]+"\">"+esc(l[1])+"</option>"}).join("");
+  sel.value=cur;
+  var f=sel.closest(".field"),h=$$("tsPerHd");
+  if(f)f.style.display=show?"":"none";
+  if(h)h.textContent=show?uiT("Període i idioma"):uiT("Període");
+}
 function tsLangNote(){
   var el=$$("tsLangNote");if(!el)return;
   var l=$$("tsLang").value,missing=!TSL[l];
@@ -19951,7 +20033,7 @@ async function ensureLabels(lang){
   if(RPT[lang]&&TSL[lang])return true;
   if(!knownLang(lang))return false;
   var t=langNative(lang);
-  if(!gemKey()){
+  if(!aiCan()){
     openGemKey(uiT("Per estrenar un informe en")+" "+t+" "+uiT("cal traduir-ne les etiquetes un cop, i això demana la clau de Gemini."));
     return false;
   }
@@ -20024,7 +20106,7 @@ function wireLbl(){
   $$("lblRedo").addEventListener("click",async function(){
     var lang=lblLang;if(!lang)return;
     if(!confirm(uiT("Vols llençar aquestes etiquetes i tornar-les a demanar a Gemini?\nEls canvis que hi hagis fet a mà es perdran.")))return;
-    if(!gemKey()){openGemKey("Per tornar a traduir les etiquetes cal la clau de Gemini.");return}
+    if(!aiCan()){openGemKey("Per tornar a traduir les etiquetes cal la clau de Gemini.");return}
     var b=$$("lblRedo");b.disabled=true;b.textContent="Traduint…";
     try{
       var got=await labelsFetch(lang);
@@ -22836,7 +22918,8 @@ function exRender(){
   var l=exList(s);
   $$("exTitle").textContent=uiT("Despeses ·")+" "+(s.client||"");
   $$("exNote").textContent=(l.length?uiT("Toca un tiquet per revisar-lo o completar-lo.")
-    :uiT("Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita, Gemini la llegeix i es puja a la carpeta tiquets/ de Drive."))
+    :aiCan()?uiT("Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita, Gemini la llegeix i es puja a la carpeta tiquets/ de Drive.")
+    :uiT("Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita i es puja a la carpeta tiquets/ de Drive."))
     +(!exLast4()&&l.some(function(x){return x.last4})?" "+uiT("Escriu les 4 xifres de la targeta d'empresa per comprovar les targetes."):"");
   // The summary (version 2026-10-22 · 1, the user: "the summary by category
   // too, then the total; with different currencies and no conversion,
@@ -23026,14 +23109,14 @@ function xeReadLine(){
   var x=xeEx();if(!x)return;
   var el=$$("xeRead"),btn=function(t){return " <button class=\"btn-sm\" id=\"xeReadBtn\">"+t+"</button>"};
   if(exReading[x.id])el.innerHTML="<span class=\"spinner\"></span> Gemini està llegint el tiquet&hellip;";
-  else if(x.rd==="done")el.innerHTML=uiT("✨ Llegit amb Gemini.")+" "+((x.read&&x.read.doubt&&x.read.doubt.length)?uiT("Revisa sobretot els camps en taronja."):uiT("Revisa-ho i desa."))+btn("&#10024; Torna a llegir");
+  else if(x.rd==="done")el.innerHTML=uiT("✨ Llegit amb Gemini.")+" "+((x.read&&x.read.doubt&&x.read.doubt.length)?uiT("Revisa sobretot els camps en taronja."):uiT("Revisa-ho i desa."))+(aiCan()?btn("&#10024; Torna a llegir"):"");
+  else if(!aiCan())el.innerHTML="";                    // nothing to read it with: nothing to say about reading it
   else if(x.rd==="err")el.innerHTML=uiT("⚠ No s'ha pogut llegir:")+" "+esc(x.rdErr||"error")+"."+btn("Torna-ho a provar");
-  else if(x.rd==="pending"&&!gemKey())el.innerHTML=uiT("Per llegir-lo sol cal la clau de Gemini.")+btn("&#128273; Clau de Gemini");
   else if(x.rd==="pending")el.innerHTML=navigator.onLine===false?"Es llegirà sol quan hi hagi connexió.":"<span class=\"spinner\"></span> A punt de llegir&hellip;";
   else el.innerHTML=exImgs(x).some(function(m){return (m.th||m.data)&&!m.extra})?btn("&#10024; Llegeix el tiquet amb Gemini"):"";
   var b=$$("xeReadBtn");
   if(b)b.addEventListener("click",function(){
-    if(!gemKey()){openGemKey("Per llegir els tiquets cal la clau de Gemini. Escriu-la aquí i torna-ho a provar.");return}
+    if(!aiCan()){openGemKey("Per llegir els tiquets cal la clau de Gemini. Escriu-la aquí i torna-ho a provar.");return}
     var e=xeEx();if(!e)return;
     var typed=(e.hand||[]).length||Object.keys(xeTouched).some(function(k){return xeTouched[k]&&k!=="notes"});
     var all=typed&&confirm(uiT("Vols que torni a llegir també els camps que has canviat a mà?\n\nD'acord: es tornen a llegir tots.\nCancel·la: els teus es queden com estan."));
@@ -23123,7 +23206,7 @@ async function xeAddFiles(files,extra){
     var img=await exFileImg(sessId,files[i]," "+(exImgs(exFind(sessId,id)).length+1),extra);
     var cur=exFind(sessId,id);if(!cur)return;
     var p={imgs:exImgs(cur).concat([img])};
-    if(!extra)p.rd="pending";
+    if(!extra&&aiCan())p.rd="pending";       // with nothing to read it with it is not left waiting (see aiCan)
     exPatch(sessId,id,p);
     xeImgId=img.id;
   }
@@ -23148,7 +23231,7 @@ function xeImgToggle(){
     if(toTicket)delete c.extra;else{c.extra=true;c.doc=""}
     return c;
   });
-  var p={imgs:l};if(toTicket)p.rd="pending";
+  var p={imgs:l};if(toTicket&&aiCan())p.rd="pending";
   exPatch(xeSessId,xeId,p);
   xeRenderStrip();xeShowImg();xeReadLine();
   if(toTicket)exReadPending();
@@ -25118,6 +25201,7 @@ async function cfgWinOpen(){
   $$("cfgNote").textContent=(c.at?uiT("Desada el {d}").replace("{d}",dmy(c.at))+(c.by?" \u00b7 "+c.by:"")+". ":"")
     +uiT("El que desis aquí arriba a tots els aparells de l'empresa quan sincronitzen. En els dels tècnics no es pot canviar.");
   $$("cfgGem").value=gemKey();
+  $$("cfgGemNote").textContent=uiT("Amb la clau, a tots els aparells de l'empresa hi ha {l}. Sense clau, aquestes opcions no surten a l'app.").replace("{l}",aiList());
   var cols=Array.isArray(c.tsCols)&&c.tsCols.length?c.tsCols:tsColDef(),L=TSL[uiLang()]||TSL.ca;
   $$("cfgCols").innerHTML=TSCOL_ALL.map(function(k){
     return "<label class=\"cfg-chip\"><input type=\"checkbox\" data-k=\""+k+"\""+(k==="date"||cols.indexOf(k)>=0?" checked":"")+(k==="date"?" disabled":"")+">"
@@ -27450,6 +27534,25 @@ async function legalOpen(url){
 (function(){
   var es={"Aquest full està signat i conserva les columnes amb què es va signar, no les de partida. Les pots canviar aquí mateix.":"Esta hoja está firmada y conserva las columnas con las que se firmó, no las de partida. Las puedes cambiar aquí mismo."};
   var en={"Aquest full està signat i conserva les columnes amb què es va signar, no les de partida. Les pots canviar aquí mateix.":"This timesheet is signed and keeps the columns it was signed with, not the starting ones. You can change them right here."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// with no key, what needs it is not there (2026-12-24 · 2)
+(function(){
+  var es={"corrector, resum per dies, traduccions i lectura de tiquets":"corrector, resumen por días, traducciones y lectura de tiques",
+    "corrector, resum per dies i traduccions":"corrector, resumen por días y traducciones",
+    "Sense clau no hi ha corrector, resum per dies, traduccions ni lectura de tiquets":"Sin clave no hay corrector, resumen por días, traducciones ni lectura de tiques",
+    "Sense clau no hi ha corrector, resum per dies ni traduccions":"Sin clave no hay corrector, resumen por días ni traducciones",
+    "Clau escrita:":"Clave escrita:","Inclòs a la llicència:":"Incluido en la licencia:","Període":"Periodo",
+    "Amb la clau, a tots els aparells de l'empresa hi ha {l}. Sense clau, aquestes opcions no surten a l'app.":"Con la clave, en todos los equipos de la empresa hay {l}. Sin clave, estas opciones no aparecen en la app.",
+    "Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita i es puja a la carpeta tiquets/ de Drive.":"Todavía no hay ninguno. Fotografía cada tique el mismo día: el papel térmico se borra. La foto se guarda en la visita y se sube a la carpeta tiquets/ de Drive."};
+  var en={"corrector, resum per dies, traduccions i lectura de tiquets":"spell check, summary by day, translations and receipt reading",
+    "corrector, resum per dies i traduccions":"spell check, summary by day and translations",
+    "Sense clau no hi ha corrector, resum per dies, traduccions ni lectura de tiquets":"With no key there is no spell check, summary by day, translation or receipt reading",
+    "Sense clau no hi ha corrector, resum per dies ni traduccions":"With no key there is no spell check, summary by day or translation",
+    "Clau escrita:":"Key set:","Inclòs a la llicència:":"Included in the licence:","Període":"Period",
+    "Amb la clau, a tots els aparells de l'empresa hi ha {l}. Sense clau, aquestes opcions no surten a l'app.":"With the key, every device of the company has {l}. With no key, these options are not in the app.",
+    "Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita i es puja a la carpeta tiquets/ de Drive.":"There are none yet. Photograph each receipt the same day: thermal paper fades. The photo is kept in the visit and uploaded to the tiquets/ folder on Drive."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

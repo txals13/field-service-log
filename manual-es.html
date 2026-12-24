@@ -132,6 +132,7 @@
 
 <h3>La clave de Gemini</h3>
 <p>El corrector (<span class="btn">✓</span>) y la traducción de los informes funcionan con Gemini, y necesitan una clave. En el Menú, <span class="btn">Clave de Gemini</span>: la escribes una vez en cada dispositivo y se queda solo en ese navegador. No viaja con las visitas, ni en los ZIP. Si la empresa la ha repartido con su configuración (véase <a href="#equip">trabajar en equipo</a>), no hace falta escribirla.</p>
+<p id="sense-clau"><strong>Sin clave, todo esto no aparece en la app.</strong> El corrector, <span class="btn">✨ Resumen por días</span>, el idioma del informe y de la hoja de horas y la lectura de los tiques no están hasta que la clave se escribe o llega con la configuración de la empresa; entonces aparecen solos, sin recargar nada. Mientras tanto el informe sale en el idioma en que tienes la app. En el Menú, debajo de <span class="btn">Clave de Gemini</span>, dice qué hay o qué falta. Una visita que ya tenía el informe en otro idioma conserva la fila de idioma, con ese idioma y el tuyo, para poder volver.</p>
 <p>Sin clave todo funciona igual, excepto corregir y traducir. Si un informe se tiene que traducir y no hay clave, la app te lo pregunta y lo puedes hacer con los textos tal como los escribiste.</p>
 
 <h3>El idioma de la aplicación</h3>
@@ -236,7 +237,7 @@
     <source srcset="manual-img/es/entrada-nova-fosc.webp" media="(prefers-color-scheme:dark)">
     <img src="manual-img/es/entrada-nova-clar.webp" width="780" height="948" loading="lazy" alt="El cuadro de una entrada nueva: gravedad, etiqueta, descripción y los botones de foto, vídeo, galería, voz, corrector y entrada interna">
   </picture>
-  <figcaption>El cuadro <strong>Nueva entrada</strong>. Los botones de abajo son, por orden: hacer una foto, elegir un vídeo, elegir una imagen de la galería, grabar una nota de voz, pasar el corrector y marcar la entrada como interna.</figcaption>
+  <figcaption>El cuadro <strong>Nueva entrada</strong>. Los botones de abajo son, por orden: hacer una foto, elegir un vídeo, elegir una imagen de la galería, grabar una nota de voz, pasar el corrector (solo está con la <a href="#sense-clau">clave de Gemini</a>) y marcar la entrada como interna.</figcaption>
 </figure>
 
 <h3>Fotos, vídeos y notas de voz</h3>
@@ -584,7 +585,7 @@
   <li>Con un solo tique, se abre enseguida para revisarlo. Si eliges varios de golpe, van a la lista y los abres de uno en uno.</li>
 </ul>
 <h3>La app lee el tique</h3>
-<p>Cada tique nuevo lo lee Gemini, con la misma clave que el corrector (Menú › <span class="btn">Clave de Gemini</span>): fecha, hora, establecimiento, razón social, NIF o RFC, dirección, número de tique, concepto, categoría, importes, moneda y las cifras de la tarjeta. Mientras lee, en la lista sale <strong>LEYENDO…</strong>. Sin conexión o sin clave, el tique espera y se lee solo más tarde.</p>
+<p>Cada tique nuevo lo lee Gemini, con la misma clave que el corrector (Menú › <span class="btn">Clave de Gemini</span>): fecha, hora, establecimiento, razón social, NIF o RFC, dirección, número de tique, concepto, categoría, importes, moneda y las cifras de la tarjeta. Mientras lee, en la lista sale <strong>LEYENDO…</strong>. Sin conexión, el tique espera y se lee solo más tarde. Sin clave no se lee ni queda en espera: rellenas los campos a mano, y el día que haya clave lo puedes hacer leer con <span class="btn">✨ Lee el tique con Gemini</span>.</p>
 <ul>
   <li>Lo que lee queda <strong>POR REVISAR</strong>. Los campos de los que no está seguro salen en <strong>naranja</strong>. Revísalos y pulsa <span class="btn">✓ Guarda</span>.</li>
   <li>La fecha es la que hay impresa, no la de la foto: un tique antiguo fotografiado hoy conserva su fecha.</li>
@@ -926,7 +927,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <h3>El almacenamiento está casi lleno</h3>
 <p>Sale una barra con <span class="btn">⇩ Descarga una copia</span>. Archiva y borra las visitas acabadas (<a href="#arxiu">apartado 15</a>) para liberar espacio.</p>
 <h3>No se puede traducir o corregir</h3>
-<p>Comprueba que esté la <a href="#comencar">clave de Gemini</a> en este dispositivo y que haya conexión. Un informe se puede generar igualmente: los textos que ya estaban traducidos salen traducidos, y los demás, tal como los escribiste. Si sale sin traducir y la app no te ha avisado de nada, mira el idioma de la app en el Menú: si es el mismo que el del informe, la app entiende que ya está escrito en ese idioma.</p>
+<p>Si el corrector o el idioma del informe no están, es que en este dispositivo <a href="#sense-clau">no hay clave de Gemini</a>. Si están y fallan, comprueba que haya conexión. Un informe se puede generar igualmente: los textos que ya estaban traducidos salen traducidos, y los demás, tal como los escribiste. Si sale sin traducir y la app no te ha avisado de nada, mira el idioma de la app en el Menú: si es el mismo que el del informe, la app entiende que ya está escrito en ese idioma.</p>
 <h3>En el selector de la tableta los ZIP salen grises</h3>
 <p>Asegúrate de que tienes la versión más nueva de la app (véase «No veo los cambios de una versión nueva», más arriba). Si sigue pasando, hay que revisarlo en la app.</p>
 <h3>Una carpeta queda en Outputs después de borrar la visita</h3>

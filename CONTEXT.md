@@ -970,7 +970,7 @@ Field Service Log/
 - **The reading** (`exRead` → `exGemRead` → `exNormRead` → `exApplyRead`): all
   of an expense's pictures in ONE call (`gemAsk` now takes parts and a model),
   JSON out, every field checked (malformed → empty). Model `EX_GEM_MODEL`
-  ("gemini-3.5-flash"); if the key does not have it (not found / 404) it
+  ("gemini-3.8-flash" since `2026-12-24 · 3`, "gemini-3.5-flash" before); if the key does not have it (not found / 404) it
   falls back to `GEM_MODEL` for the rest of the page. **Untested against the
   real API** — the user's key is only in their browser; the pipeline was
   tested with a stubbed fetch fed the values read by hand from the user's 11
@@ -2813,8 +2813,8 @@ is the Gemini request body verbatim. The Worker verifies the licence with the
 **same ECDSA P-256 check as the app** (same public key, same 30-day grace — if
 these two ever disagree, a customer gets a licence that opens the app but not
 the model, the most confusing failure there is), checks the model against an
-allowlist of the only two the app asks for (`gemini-3.5-flash` and
-`-flash-lite`, so a licence is not a licence to spend our money on any model),
+allowlist of the only two the app asks for (`gemini-3.8-flash` and
+`gemini-3.5-flash-lite`, so a licence is not a licence to spend our money on any model),
 caps the body at 20 MB because a ticket can be a whole PDF, and forwards to
 Gemini with `GEMINI_KEY`. Gemini's answer goes back untouched, errors included,
 so the client parses exactly what it parsed when it called Google directly.
@@ -5813,6 +5813,25 @@ three conditions, and he said to build it with them.
   with the timesheet open takes the field and the corrector away; the row reads right in ca/es/en.
   Not tried: a real key, the Worker (`WK_URL` is still empty), a real phone.
 - Four tests in `tools/proves.js` (86 in all).
+
+**The tickets are read by the current model (version `2026-12-24 · 3`).**
+`EX_GEM_MODEL` is now `gemini-3.8-flash`. The name it had, `gemini-3.5-flash`,
+was retired by Google: gone from AI Studio, the endpoint left open and every
+call routed to `gemini-3.6-flash`, the generation before the current one, at a
+price no page states. Checked on Google's own pages on 2026-12-24: 3.8 Flash is
+stable with no shutdown date and costs what 3.6 does ($0.75 / $3.75 per million
+tokens until 2026-12-31, $1.50 / $7.50 from 2027-01-01); `gemini-3.5-flash-lite`
+(the corrector and the translations, `GEM_MODEL`) is still current, reads images
+too and costs $0.30 / $2.50. Flash-Lite for the tickets was weighed and left: a
+misread amount ends up in the expense sheet and the difference is under a cent
+a ticket. Nothing else changed: the request is the same for any model
+(temperature 0, JSON out, no thinking settings), and a name the key does not
+have still falls back to `GEM_MODEL`. The Worker's allowlist carries the new
+name; an older Worker answers "unknown model", which is one of the messages
+that trigger that same fallback. **When Google retires a model again**, the
+places are `EX_GEM_MODEL`/`GEM_MODEL` in `index.html` and `MODELS` in
+`worker/src/index.js`, together. Not tried against the real API: the key is
+only in the user's browser.
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

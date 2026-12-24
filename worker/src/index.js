@@ -40,7 +40,7 @@ const GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/";
 
 /* Only the two models the app actually asks for. Without this, a licence would
    be a licence to spend our money on whatever model the caller names. */
-const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 /* A ticket can be a whole PDF, so this has to be generous — but not unbounded.
    Gemini's own limit for inline data is what really applies; this is here so a

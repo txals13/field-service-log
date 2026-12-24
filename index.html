@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-QkxNZGo6ApoH8Bb3O1iwHRrtN+mt5ct+JTFlu83BNv0=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4SqOuNa8gqrc3vu9P3rTixfGQR5rD3K7zELn5hk+x+Q=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10789,7 +10789,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-24 · 2";
+var APP_VERSION="2026-12-24 · 3";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -22699,7 +22699,10 @@ async function exAddFiles(files){
 // amount charged and the card digits while the bill carried the RFC. (The
 // "este no es un comprobante fiscal" flag was dropped: the user needs no
 // invoices, only the receipts and the card slips.)
-var EX_GEM_MODEL="gemini-3.5-flash",exGemModelOk=true,exReading={},exReadBusy=false;
+// The model by its current name (2026-12-24 · 3): "gemini-3.5-flash" was retired
+// and Google routes it to the generation before this one. A name the key (or an
+// older Worker) does not have still falls back to GEM_MODEL, in exGemRead.
+var EX_GEM_MODEL="gemini-3.8-flash",exGemModelOk=true,exReading={},exReadBusy=false;
 var EX_GEM_SYS=["You read photos of receipts, card-terminal slips and invoices for a field service technician's expense report.",
   "All the images given belong to ONE expense: for example a restaurant bill and the card slip of the same payment, or the same paper photographed twice.",
   "Answer with ONE JSON object and nothing else, with these keys:",

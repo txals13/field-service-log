@@ -738,47 +738,46 @@
     })();
 
     // ─────────────────────────────────────────────────────────────────────
-    // An option of the Informe screen returns to it (2026-12-23 · 1 and · 2).
-    // The watcher is fed the stack of open windows by hand; what is tested is
-    // when it decides to go back, what makes it wait, and when it lets go.
-    grup("Una opció d'Informe hi torna");
+    // The Informe screen stays under its own windows (2026-12-24 · 1). It is
+    // part of the visit's page, which is redrawn at every save: what is tested
+    // is that a redraw does not take it away, and that leaving the visit does.
+    grup("La pantalla Informe no es tanca pel mig");
     (function(){
-      var watch=app("expRetWatch"),arm=app("expRetArm"),hold=app("expRetHold");
+      var shown=app("expShown"),over=app("expOver");
       function stack(l){window.__st=l;app("navStack=window.__st")}
-      function r(){return app("expRet")}
-      function later(){r().t-=5000}
-      function clean(){app("expRet=null");app("m2Ret=null");app("expBusyOn=false");stack([]);app("aid=null")}
-      prova("en tancar l'última finestra hi torna, tant si s'ha cancel·lat com si s'ha desat",function(){
-        app("aid='v1'");arm();stack(["visit","tsBack"]);
-        cert(watch()&&r().open,"amb la finestra oberta, espera");
-        stack(["visit","tsBack","tsDayBack"]);watch();stack(["visit","tsBack"]);later();
-        cert(watch()&&!r().ret,"tancar una finestra de sobre no torna enlloc");
-        stack(["visit"]);
-        cert(watch()&&!r().ret,"tancada l'última: un moment, per si en ve una altra");
-        later();cert(watch()&&r().ret===true,"i torna");
-        clean();
+      function away(){app("nvGo")("home");setS([]);stack([]);app("expBusy")("")}
+      prova("es queda oberta quan la visita es torna a dibuixar a sota, i al mateix lloc",function(){
+        setS([visit({entries:[ent("a",0)]})]);app("nvOpen")("v1","log");
+        cert(!shown(),"d'entrada, tancada");
+        app("expOpen()");cert(shown(),"oberta");
+        app("renderAll()");cert(shown(),"després d'un desat");
+        app("renderContent()");app("renderContent()");cert(shown(),"i de dos més");
+        document.getElementById("expMenu").style.display="none";
+        app("renderAll()");cert(!shown(),"tancada per qui la mira, tancada es queda");
+        away();
       });
-      prova("mentre es prepara o s'exporta un document, espera",function(){
-        app("aid='v1'");arm();
-        var p=hold({then:function(){}});cert(p&&r().wait===1,"el que la fila ha engegat");
-        later();cert(watch()&&!r().ret,"encara no ha acabat");
-        r().wait=0;app("expBusyOn=true");later();
-        cert(watch()&&!r().ret,"un informe a mig fer");
-        app("expBusyOn=false");
-        cert(watch()&&!r().ret,"acabat ara mateix: un moment");
-        stack(["visit","revBack"]);cert(watch()&&r().open,"la finestra que ve després compta");
-        stack(["visit"]);watch();later();cert(watch()&&r().ret===true,"i en acabar tot, torna");
-        cert(hold(null)===null&&hold(7)===7,"el que no és una promesa passa tal qual");
-        clean();
+      prova("en sortir de la visita o entrar en una altra, es tanca",function(){
+        setS([visit({entries:[ent("a",0)]}),visit({id:"v2",entries:[ent("b",0)]})]);app("nvOpen")("v1","log");
+        app("expOpen()");app("nvOpen")("v2","log");cert(!shown(),"una altra visita");
+        app("expOpen()");cert(shown(),"oberta en aquesta");
+        app("nvGo")("home");cert(!shown(),"fora de la visita");
+        away();
       });
-      prova("no torna en una altra visita, ni es menja el camí del menú de la visita",function(){
-        app("aid='v1'");arm();app("aid='v2'");stack(["visit","pvPickBack"]);
-        cert(!watch()&&r()===null,"una altra visita");
-        app("aid='v1'");app("m2Ret={aid:'v1',at:0,seen:true,backing:true,backAt:Date.now()}");
-        arm();stack(["visit","pvPickBack"]);watch();stack(["visit"]);watch();later();
-        cert(watch()&&r().ret===true,"torna a Informe");
-        cert(app("m2Ret")&&app("m2Ret").backing===false,"i el menú de la visita espera el seu torn");
-        clean();
+      prova("una finestra a sobre no compta com un toc a fora, i mentre es fa un document ho diu",function(){
+        setS([visit({entries:[ent("a",0)]})]);app("nvOpen")("v1","log");app("expOpen()");
+        stack(["visit","expMenu"]);igual(over(),0,"sola");
+        stack(["visit","expMenu","pvPickBack"]);igual(over(),1,"amb una finestra a sobre");
+        document.body.click();cert(shown(),"un toc mentre hi ha la finestra no la tanca");
+        stack(["visit","expMenu"]);
+        app("expBusy")("Traduint…");
+        var m=document.getElementById("expMenu");
+        cert(m.classList.contains("busy")&&document.getElementById("expBusyRow").textContent!=="","treballant: ho diu");
+        app("renderAll()");
+        cert(document.getElementById("expMenu").classList.contains("busy")&&document.getElementById("expBusyRow").textContent!=="","i després de redibuixar, també");
+        app("expBusy")("Desat",true);cert(!document.getElementById("expMenu").classList.contains("busy"),"un avís final no fa esperar");
+        app("expBusy")("");igual(document.getElementById("expBusyRow").textContent,"","acabat");
+        document.body.click();cert(!shown(),"i un toc a fora, sola, la tanca");
+        away();
       });
     })();
 

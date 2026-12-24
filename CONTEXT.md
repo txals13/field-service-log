@@ -5745,30 +5745,31 @@ ever (`tsColsOf` read `T.cols` and nothing else), signed or not.
   for the next NEW sheet, and the company's window shows what was published last, not that.
 - Four tests more in `tools/proves.js` (79).
 
-**An option of the Informe screen returns to it (versions `2026-12-23 · 1` and `· 2`).** The user,
+**The Informe screen stays under its own windows (version `2026-12-24 · 1`).** The user, 2026-12-23,
 with two phone captures (Informe › Revisa i signa… › Cancel·la): "surts a la pantalla del projecte i
-jo vull que torni enrera". A row of the Informe screen closes it and opens its own window, so leaving
-that window left him on the visit. `· 1` came back only from a window that was cancelled; asked
-whether to come back after saving or exporting too, he said "Sí, també" (`· 2`). **The rule is one:
-whatever a row of the Informe screen starts, when it is over you are on the Informe screen again.**
-- `expRet` (beside `m2Ret`, same watcher on `navRead`): `expRetArm()` on every row of `#expMenu`. It
-  holds while anything the row started is going on — a window over the visit (chains too: the
-  chooser, then the document; the revisions window in front of an export), a promise handed to
-  `expRetHold(p)` (the export itself, `openReview`, the exports of `pvGen`, `tsPdf`, `zipPickOk`), or
-  `expBusyOn` (set by `expBusy`). After `EXP_RET_MS` (350 ms) of quiet, `expOpen()` puts the screen
-  back, rebuilt. The pause bridges a window that closes and what it starts next.
-- `expBusy(t,true)` is a closing message left on the button, not work: the screen does not wait for
-  it (the ZIP's "Desat a Drive", 4 s).
-- It runs BEFORE `m2RetWatch` and holds it: back from the window → Informe; back from Informe → the
-  ⋮ menu it came from; back again → the visit. The ✕ of the Informe screen is the way out. Reached
-  from the ⋮ menu's own "Revisa i signa" or "Full d'hores" rows, nothing changes (back → ⋮ menu,
-  Cancel·la → visit).
-- `repNote` ("Desat a la carpeta del projecte…") is above the screen (z-index 400), so it is still
-  read when the screen comes back after an export.
-- A new row in `#expMenu` needs `expRetArm()`, and `expRetHold()` around anything async it starts; a
-  new button that closes a window and then exports needs `expRetHold()` too.
-- Not tried: a real project ZIP (it needs the Google session; with none it stops at its alert and
-  the screen comes back at once), and a real phone.
+jo vull que torni enrera"; asked, after saving or exporting too ("Sí, també"). For a day (`2026-12-23
+· 1` and `· 2`) a row of the screen still closed it and a watcher (`expRet`) opened it again when
+whatever the row had started was over. He saw it at once: "es veu el canvi de pantalla, torna a la
+visita i després torna a obrir el menú". **That watcher is gone; the screen is no longer closed.**
+- A row of `#expMenu` opens its window on top of it (windows are z-index 100, the screen 95) and
+  stops the click, so the "close the dropdowns" listener at the bottom of the file does not hide it.
+  That listener also leaves it alone while a window is open over it (`expOver()`), and for a press
+  on `#repNote`.
+- `#expMenu` lives inside the visit's page, which `renderContent` wipes at every save, signature or
+  new revision. `expKeepRead()` at the top of `renderContent` notes that the screen was open on this
+  visit (`expSid`) and `expKeepPut()` at its end opens it again in the same task — nothing is
+  painted in between — rebuilt and scrolled where it was. **Anything that redraws the visit some
+  other way must do the same.**
+- An export with no window runs with the screen up. `expBusy(t)` writes what it is doing in the
+  screen's own line (`#expBusyRow`; the old ↓ Informe button that carried those words is hidden in
+  this design, so until now they were not seen at all) and puts `.busy` on the screen: the rows are
+  dimmed and their clicks ignored (`expBusyOn`). `expBusy(t,true)` is a closing message, not work.
+- The ✕ of the screen, a tap outside it on the computer, back, or leaving the visit close it. Back
+  from a window → the screen; back from the screen → the ⋮ menu it came from (`m2Ret`, untouched).
+  Reached from the ⋮ menu's own "Revisa i signa" or "Full d'hores" rows, nothing changes.
+- Checked in the headless run with a watcher on every paint and every change of the page: through
+  every option, cancelled, saved and exported, on the phone's and the computer's size, the screen
+  was never off (0 times). Not tried: a real project ZIP (needs the Google session) and a real phone.
 - Three tests in `tools/proves.js` (82 in all).
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and

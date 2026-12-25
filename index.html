@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-4SqOuNa8gqrc3vu9P3rTixfGQR5rD3K7zELn5hk+x+Q=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-YofEj/MWrQzrYwNRA2welpDWh0dGh2RUNZnidjquAzs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1348,6 +1348,14 @@ body.m2 #m2MoreBack .modal>.modal-title{position:static;margin:0;padding:8px 6px
 .nv-inc .lb{font-size:13px;color:var(--tx3);margin-top:6px}
 .nv-inc .so{font-size:14px;word-break:break-word}
 .nv-inc .du{font-size:15px;font-weight:700}
+/* Temps per feina (2026-12-25 · 1) */
+.tmp-g{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--br);font-weight:700}
+.tmp-g small{font-weight:400;color:var(--tx3);white-space:nowrap}
+.tmp-g small b{color:var(--tx);font-size:13px}
+.tmp-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:13px}
+.tmp-r .w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmp-r .w i{font-style:normal;color:var(--tx3);margin-right:7px;font-variant-numeric:tabular-nums}
+.tmp-r .d{white-space:nowrap;font-variant-numeric:tabular-nums}
 .nv-inc .ph{width:92px;height:72px;flex:none;border-radius:10px;overflow:hidden;background:var(--bg2)}
 .nv-inc .ph img{display:block;width:100%;height:100%;object-fit:cover}
 .nv-inc.old{padding:12px 14px;cursor:default}
@@ -1898,6 +1906,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     </div>
   </div>
 
+  <!-- How long each job took: the company's own, never in a document (2026-12-25 · 1) -->
+  <div class="modal-back" id="tmpBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,560px)">
+      <div class="modal-title">Temps per feina</div>
+      <div id="tmpNote" class="cfg-note" data-noui></div>
+      <div id="tmpBody" data-noui></div>
+      <div class="modal-actions"><button id="tmpClose">Tanca</button></div>
+    </div>
+  </div>
+
   <!-- New session modal -->
   <div class="modal-back" id="newBack" style="display:none">
     <div class="modal">
@@ -2012,6 +2030,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <button type="button" class="btn-sm" id="cfgLogoDrop">Treu-lo</button></div>
         <div class="ts-note" style="margin-top:5px">Surt a la capçalera dels informes, del full d'hores i de l'historial de la màquina, a tots els aparells.</div>
         <input type="file" id="cfgLogoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" style="display:none"></div>
+      <div class="field"><label class="cfg-chip"><input type="checkbox" id="cfgResT">Mostra el temps de resolució als informes</label>
+        <div class="ts-note" style="margin-top:5px">Sense marcar, l'informe diu que una incidència s'ha resolt, però no a quina hora ni quant s'hi ha trigat. A l'app es continua veient, al menú de la visita, a «Temps per feina».</div></div>
       <div class="nv-sec">Full d'hores</div>
       <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
       <div class="nv-sec">Despeses</div>
@@ -10480,7 +10500,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose"};
+  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose",tmpBack:"tmpClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1,cfgBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -10737,6 +10757,7 @@ function openM2More(){
       $$("manualChip")?it("book","Manual de recanvis",/Vincula|Link/.test($$("manualChip").textContent)?uiT("sense vincular"):"",click("manualChip")):null,
       $$("drawingsChip")?it("ruler","Dibuixos","",click("drawingsChip")):null,
       mh?it("hist","Historial de la màquina",(mh>1?pl(mh,"visita","visites"):uiT("només aquesta visita"))+(m2Pending(a)?" · "+pl(m2Pending(a),"pendent","pendents"):""),function(){openMachineHistory()}):null,
+      it("timer","Temps per feina",tmpRows(a).length?pl(tmpRows(a).length,"feina","feines"):uiT("cap feina resolta"),function(){tmpOpen()}),
       $$("folChip")?it("folder","Carpeta de Drive","",click("folChip")):null
     ]],
     ["Informe",[
@@ -10789,7 +10810,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-24 · 3";
+var APP_VERSION="2026-12-25 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -17961,14 +17982,43 @@ function incShort(ts){var f=fts(ts);return f.slice(0,5)+" "+f.slice(9,14)}
 function incCells(r,R){
   var when=r.prev?mhDate(r.ts):incShort(r.ts);
   var what=(r.tag?r.tag+" — ":"")+String(r.text||"").replace(/\s+/g," ").trim();
-  var st=r.st==="res"?R.stRes+(r.at?" "+incShort(r.at):""):(r.st==="closed"?R.stClosed+" "+incShort(r.at):R.stPend+(r.rec?" · "+R.stRec:""));
+  var st=r.st==="res"?R.stRes+incAt(r):(r.st==="closed"?R.stClosed+incAt(r):R.stPend+(r.rec?" · "+R.stRec:""));
   return {sev:R.sev[r.sev]||R.sev.info,when:when,what:what,sub:r.prev?R.prevVisit+(r.prev.project?" · "+r.prev.project:""):"",st:st,
     sevCol:(SM[r.sev]||SM.info).tx,stCol:r.st==="pend"?"#C2410C":"#1F7A4D"};
 }
+// ── HOW LONG IT TOOK IS THE COMPANY'S, NOT THE CLIENT'S (2026-12-25 · 1) ─────
+// The user, 2026-12-25: "No m'agrada que es vegi en quant de temps s'han
+// resolt els problemes" — and, in the same breath, that the figure is worth
+// keeping to know how long a format change, an improvement or an installation
+// takes. So what is STORED does not change (entry.ts and fix.ts, as ever) and
+// what a document PRINTS does: without the company's switch (Configuració de
+// l'empresa › Documents, off unless the company turns it on) a report says
+// that a thing was resolved, never at what hour nor in how long — the hour
+// goes too, because next to the entry's own it is the same figure one
+// subtraction away. Only the DAY stays, and only when it is not the entry's
+// day: without it a problem closed on Thursday would read as closed on the
+// Tuesday it was written. Inside the app nothing is hidden: the Registre and
+// Incidències say it as before, and "Temps per feina" (tmpOpen) adds it up.
+// Whatever prints an outcome's time in a document asks fixWhenDoc / incAt /
+// resolvedIn, never fixWhen or fix.ts itself.
+function resTimeOn(){try{return localStorage.getItem(LSP+"rest")==="1"}catch(e){return false}}
+function resTimeSet(on){try{if(on)localStorage.setItem(LSP+"rest","1");else localStorage.removeItem(LSP+"rest")}catch(e){}}
+// When an outcome was written, as a document says it.
+function fixWhenDoc(e){
+  var fx=e&&e.fix;if(!fx||!fx.ts)return "";
+  if(resTimeOn())return fixWhen(e);
+  return dayKeyOf(fx.ts)===dayKeyOf(e.ts)?"":fts(fx.ts).split(" ")[0];
+}
+// The same for a row of the incidents summary (`r.at` ended what `r.ts` began).
+function incAt(r){
+  if(!r.at)return "";
+  if(resTimeOn())return " "+incShort(r.at);
+  return r.st==="res"&&dayKeyOf(r.at)===dayKeyOf(r.ts)?"":" "+incShort(r.at).slice(0,5);
+}
 // "resolved in 2 h 28 min" — only for an outcome that does resolve, timed
-// after the entry.
+// after the entry, and only where the company wants it printed.
 function resolvedIn(e,R){
-  if(!isResolved(e)||!e.fix.ts)return "";
+  if(!resTimeOn()||!isResolved(e)||!e.fix.ts)return "";
   var ms=new Date(e.fix.ts)-new Date(e.ts);if(!(ms>0))return "";
   var m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor((m%1440)/60),mm=m%60;
   var t=d?d+" d"+(h?" "+h+" h":""):(h?h+" h"+(mm?" "+mm+" min":""):mm+" min");
@@ -17997,7 +18047,7 @@ function fixReportHTML(e,R){
   var fx=e.fix;if(!fx)return "";
   var ftx=fixTx(fx.severity);
   return "<div style=\"margin-top:6px;padding:6px 8px;border-left:3px solid "+ftx+";background:#F7F9FC;border-radius:0 4px 4px 0\">"
-    +"<div style=\"font-size:10px;font-weight:700;letter-spacing:.5px;color:"+ftx+"\">✔ "+esc(R.fix.toUpperCase())+" &middot; "+esc(R.sev[fx.severity]||R.sev.ok)+(fx.ts?" &middot; "+fixWhen(e):"")+(resolvedIn(e,R)?" &middot; "+esc(resolvedIn(e,R)):"")+"</div>"
+    +"<div style=\"font-size:10px;font-weight:700;letter-spacing:.5px;color:"+ftx+"\">✔ "+esc(R.fix.toUpperCase())+" &middot; "+esc(R.sev[fx.severity]||R.sev.ok)+(fixWhenDoc(e)?" &middot; "+fixWhenDoc(e):"")+(resolvedIn(e,R)?" &middot; "+esc(resolvedIn(e,R)):"")+"</div>"
     +(fx.text?"<div style=\"font-size:12px;margin-top:2px\">"+esc(fx.text)+"</div>":"")
     +"</div>";
 }
@@ -20574,7 +20624,7 @@ async function buildPdfBlob(s,lang,rev,opts){
     if(hasF){
       doc.setFontSize(FX_FS);pdfFont(doc,ar,e.fix.text,"normal");
       X.fixLines=e.fix.text?doc.splitTextToSize(e.fix.text,DW-5):[];
-      X.fixLabel=R.fix.toUpperCase()+" ("+(R.sev[e.fix.severity]||R.sev.ok)+")"+(e.fix.ts?" · "+fixWhen(e):"")+(resolvedIn(e,R)?" · "+resolvedIn(e,R):"");
+      X.fixLabel=R.fix.toUpperCase()+" ("+(R.sev[e.fix.severity]||R.sev.ok)+")"+(fixWhenDoc(e)?" · "+fixWhenDoc(e):"")+(resolvedIn(e,R)?" · "+resolvedIn(e,R):"");
       // the heading wraps too: one long line ran out of the box (2026-10-18)
       doc.setFont("helvetica","bold");doc.setFontSize(FX_FS-0.4);
       X.fixHead=doc.splitTextToSize(X.fixLabel,DW-5);doc.setFont("helvetica","normal");
@@ -21194,7 +21244,7 @@ async function buildDocxDocument(D,s,lang,rev,opts){
   // How it ended: shaded block with a bar in its severity's colour, as in the PDF.
   function fixBlock(fx,descMm,entry){
     var fc=fixTx(fx.severity).replace("#","");
-    var label=R.fix.toUpperCase()+" ("+(R.sev[fx.severity]||R.sev.ok)+")"+(fx.ts?" · "+(entry?fixWhen(entry):fts(fx.ts)):"")
+    var label=R.fix.toUpperCase()+" ("+(R.sev[fx.severity]||R.sev.ok)+")"+(fixWhenDoc(entry)?" · "+fixWhenDoc(entry):"")
       +(entry&&resolvedIn(entry,R)?" · "+resolvedIn(entry,R):"");
     var cellCh=[P({spacing:{after:20},children:[T({text:label,bold:true,size:hp(6.8),font:"Arial",color:fc})]})];
     if(fx.text)cellCh.push(P({children:[T({text:fx.text,size:hp(7.2),font:"Arial",color:"3D4756"})]}));
@@ -24108,11 +24158,53 @@ NV_IC.right="<path d=\"M9 6l6 6-6 6\"/>";
 NV_IC.check="<path d=\"M20 6L9 17l-5-5\"/>";
 NV_IC.x="<path d=\"M6 6l12 12M18 6L6 18\"/>";
 NV_IC.chat="<path d=\"M4 5h16v11H9l-5 4z\"/>";
+NV_IC.timer="<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2.5M9.5 2.5h5\"/>";
 function nvHM(iso){var d=new Date(iso);return isNaN(d.getTime())?"":nvP2(d.getHours())+":"+nvP2(d.getMinutes())}
 function nvSpan(a,b){
   var m=Math.round((b-a)/60000);if(!(m>0))return "";
   return m<60?m+" min":m<2880?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":""):Math.round(m/1440)+" "+nvT("dies");
 }
+// ── TEMPS PER FEINA (2026-12-25 · 1) ─────────────────────────────────────────
+// What the reports no longer say (see resTimeOn), kept where only the company
+// reads it: every entry of the visit with an outcome that resolves and both
+// hours, grouped by its tag, with how many, the mean and the total. It is
+// clock time — from the entry's hour to the outcome's — and the window says
+// so. On screen only: nothing here is printed, exported or sent.
+function tmpFmt(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?h+" h"+(r?" "+r+" min":""):r+" min"}
+function tmpRows(a){
+  var out=[];
+  ((a&&a.entries)||[]).forEach(function(e){
+    if(!e||!isResolved(e)||!e.fix.ts)return;
+    var t0=Date.parse(e.ts),t1=Date.parse(e.fix.ts),m=Math.round((t1-t0)/60000);
+    if(isNaN(t0)||isNaN(t1)||!(m>0))return;
+    out.push({e:e,m:m,tag:String(e.tag||"").trim()});
+  });
+  return out.sort(function(x,y){return String(x.e.ts).localeCompare(String(y.e.ts))});
+}
+// By tag, in the tags' own alphabetical order; what has no tag goes last.
+function tmpGroups(a){
+  var g={},ks=[];
+  tmpRows(a).forEach(function(r){if(!g[r.tag]){g[r.tag]={tag:r.tag,rows:[],m:0};ks.push(r.tag)}g[r.tag].rows.push(r);g[r.tag].m+=r.m});
+  ks.sort(function(x,y){return (x?0:1)-(y?0:1)||x.localeCompare(y)});
+  return ks.map(function(k){return g[k]});
+}
+function tmpPaint(){
+  var a=sessions.find(function(x){return x.id===aid}),box=$$("tmpBody");if(!box)return;
+  $$("tmpNote").textContent=uiT("Només per a vosaltres: no surt a cap informe. És temps de rellotge, de l'hora de l'entrada a l'hora de la resolució, amb les pauses i les esperes pel mig.");
+  var gs=a?tmpGroups(a):[];
+  if(!gs.length){box.innerHTML="<div class=\"no-ent\">"+esc(uiT("En aquesta visita encara no hi ha cap feina amb la resolució i la seva hora."))+"</div>";return}
+  box.innerHTML=gs.map(function(g){
+    var n=g.rows.length;
+    return "<div class=\"tmp-g\"><span>"+esc(g.tag?tagShow(g.tag):uiT("Sense etiqueta"))+"</span><small>"+esc(pl(n,"feina","feines")+(n>1?" · "+uiT("mitjana")+" "+tmpFmt(g.m/n):"")+" · ")+"<b>"+esc(tmpFmt(g.m))+"</b></small></div>"
+      +g.rows.map(function(r){
+        return "<div class=\"tmp-r\" data-e=\""+esc(r.e.id)+"\"><span class=\"w\"><i>"+esc(nvDM(r.e.ts)+" "+nvHM(r.e.ts))+"</i>"+esc(String(r.e.text||"—").split("\n")[0])+"</span><span class=\"d\">"+esc(tmpFmt(r.m))+"</span></div>";
+      }).join("");
+  }).join("");
+}
+function tmpOpen(){tmpPaint();$$("tmpBack").style.display="flex"}
+function tmpShut(){$$("tmpBack").style.display="none"}
+$$("tmpClose").addEventListener("click",tmpShut);
+$$("tmpBack").addEventListener("click",function(e){if(e.target===$$("tmpBack"))tmpShut()});
 function nvFirstImg(e){
   var l=(e.images||[]).concat((e.fix&&e.fix.images)||[]);
   for(var i=0;i<l.length;i++){if(l[i]&&l[i].type!=="audio"&&l[i].type!=="video"&&l[i].data)return l[i]}
@@ -24831,7 +24923,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo)}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,resT:d.resT===true,tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo)}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -24867,6 +24959,7 @@ function cfgList(d){
     +"\n\u00b7 "+uiT("Criteris de les proves de producció")+": "+(cfgCritWords(d.ptCrit)||uiT("els de cada aparell"))
     +"\n\u00b7 "+uiT("Etiquetes de les entrades")+": "+(tagRows(d)?pl(tagRows(d).length,"etiqueta","etiquetes"):uiT("les de l'app"))
     +"\n\u00b7 "+uiT("Logo dels documents")+": "+uiT(d.logo?"sí":"no")
+    +"\n\u00b7 "+uiT("Temps de resolució als informes")+": "+uiT(d.resT===true?"sí":"no")
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
@@ -24878,6 +24971,7 @@ async function cfgBuild(){
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
   var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
   if(cfgHas("exOn"))d.exOn=true;
+  if(resTimeOn())d.resT=true;                     // built from the device, like the rest
   var tg=tagPack(cfgTags());if(tg){d.tags=tg.tags;d.tagDesc=tg.tagDesc}                 // like exOn: what was published last, until the window changes it
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
@@ -24902,6 +24996,7 @@ async function cfgApply(d){
   if(d.arx&&d.arx.id){try{arxDriveSet({id:d.arx.id,name:d.arx.name||"Arxiu"})}catch(e){}}
   if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
   if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
+  resTimeSet(d.resT===true);                      // both ways: a file that does not say it means "not in the reports"
   // the logo of the documents: the company's takes the place of the device's,
   // and one the company no longer publishes is taken back from a device that
   // had it from this file (cfgHas still tells of the file applied last)
@@ -25214,6 +25309,7 @@ async function cfgWinOpen(){
   $$("cfgCOee").value=pc.oee||"";$$("cfgCAv").value=pc.avail||"";$$("cfgCPf").value=pc.perf||"";$$("cfgCRj").value=pc.rej||"";
   $$("cfgLic").value="";
   $$("cfgExOn").checked=c.exOn===true;
+  $$("cfgResT").checked=resTimeOn();
   cfgTagPaint(tagOffer());
   cfgWinMsg("");cfgWinPaint();
   $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
@@ -25275,6 +25371,7 @@ async function cfgWinSave(){
     Array.prototype.forEach.call($$("cfgCols").querySelectorAll("input[data-k]"),function(x){if(x.checked&&cols.indexOf(x.dataset.k)<0)cols.push(x.dataset.k)});
     tsColStart(cols);
     try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(crit))}catch(e){}
+    resTimeSet($$("cfgResT").checked);
     if(cfgW.tplCh){
       if(cfgW.tpl){exTplMem={name:cfgW.tpl.name,at:now(),buf:cfgW.tpl.buf};try{if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}}
       else{exTplMem=null;try{if(idb)await idbDel(idb,"extpl")}catch(e){}}
@@ -27556,6 +27653,23 @@ async function legalOpen(url){
     "Clau escrita:":"Key set:","Inclòs a la llicència:":"Included in the licence:","Període":"Period",
     "Amb la clau, a tots els aparells de l'empresa hi ha {l}. Sense clau, aquestes opcions no surten a l'app.":"With the key, every device of the company has {l}. With no key, these options are not in the app.",
     "Encara no n'hi ha cap. Fotografia cada tiquet el mateix dia: el paper tèrmic s'esborra. La foto es desa a la visita i es puja a la carpeta tiquets/ de Drive.":"There are none yet. Photograph each receipt the same day: thermal paper fades. The photo is kept in the visit and uploaded to the tiquets/ folder on Drive."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// how long it took is the company's, not the client's (2026-12-25 · 1)
+(function(){
+  var es={"Temps per feina":"Tiempo por trabajo","feina":"trabajo","feines":"trabajos","cap feina resolta":"ningún trabajo resuelto","mitjana":"media","Sense etiqueta":"Sin etiqueta",
+    "Mostra el temps de resolució als informes":"Muestra el tiempo de resolución en los informes",
+    "Temps de resolució als informes":"Tiempo de resolución en los informes",
+    "Sense marcar, l'informe diu que una incidència s'ha resolt, però no a quina hora ni quant s'hi ha trigat. A l'app es continua veient, al menú de la visita, a «Temps per feina».":"Sin marcar, el informe dice que una incidencia se ha resuelto, pero no a qué hora ni cuánto se ha tardado. En la app se sigue viendo, en el menú de la visita, en «Tiempo por trabajo».",
+    "Només per a vosaltres: no surt a cap informe. És temps de rellotge, de l'hora de l'entrada a l'hora de la resolució, amb les pauses i les esperes pel mig.":"Solo para vosotros: no sale en ningún informe. Es tiempo de reloj, de la hora de la entrada a la hora de la resolución, con las pausas y las esperas de por medio.",
+    "En aquesta visita encara no hi ha cap feina amb la resolució i la seva hora.":"En esta visita todavía no hay ningún trabajo con la resolución y su hora."};
+  var en={"Temps per feina":"Time per job","feina":"job","feines":"jobs","cap feina resolta":"no job resolved","mitjana":"average","Sense etiqueta":"No tag",
+    "Mostra el temps de resolució als informes":"Show the time to resolve in the reports",
+    "Temps de resolució als informes":"Time to resolve in the reports",
+    "Sense marcar, l'informe diu que una incidència s'ha resolt, però no a quina hora ni quant s'hi ha trigat. A l'app es continua veient, al menú de la visita, a «Temps per feina».":"Unticked, the report says that an issue was resolved, but not at what time nor how long it took. It can still be seen in the app, in the visit's menu, under “Time per job”.",
+    "Només per a vosaltres: no surt a cap informe. És temps de rellotge, de l'hora de l'entrada a l'hora de la resolució, amb les pauses i les esperes pel mig.":"For your eyes only: it is not in any report. It is clock time, from the entry's time to the resolution's, breaks and waits included.",
+    "En aquesta visita encara no hi ha cap feina amb la resolució i la seva hora.":"There is no job with a resolution and its time on this visit yet."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

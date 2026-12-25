@@ -834,6 +834,77 @@
       });
     })();
 
+    // How long a problem took is the company's, not the client's (2026-12-25 · 1).
+    grup("El temps de resolució no surt als documents del client");
+    (function(){
+      var K=app("LSP")+"rest",CK=app("LS_CFG"),had=null,hadC=null;
+      try{had=localStorage.getItem(K);hadC=localStorage.getItem(CK)}catch(e){}
+      function sw(on){app("resTimeSet")(on)}
+      function back(){
+        try{if(had===null)localStorage.removeItem(K);else localStorage.setItem(K,had);
+          if(hadC===null)localStorage.removeItem(CK);else localStorage.setItem(CK,hadC)}catch(e){}
+        setS([]);
+      }
+      // same day (2 h 28 min), two days later, an outcome that does not resolve,
+      // one with no tag, and one whose outcome is dated before its entry
+      function made(){
+        return visit({entries:[
+          ent("a",0,"motor",{severity:"issue",tag:"Mecànica",fix:{severity:"ok",text:"canviat",ts:at(148)}}),
+          ent("b",10,"sensor",{severity:"warning",tag:"Mecànica",fix:{severity:"ok",text:"ajustat",ts:at(10+2880+30)}}),
+          ent("c",20,"porta",{severity:"issue",tag:"Mecànica",fix:{severity:"warning",text:"a mitges",ts:at(60)}}),
+          ent("d",30,"neteja",{fix:{severity:"info",text:"feta",ts:at(50)}}),
+          ent("e",40,"hora mal posada",{tag:"Elèctric",fix:{severity:"ok",text:"fet",ts:at(35)}})]});
+      }
+      prova("de fàbrica, ni l'hora ni la durada; un altre dia, només el dia",function(){
+        var v=made(),R=app("RPT").ca,es=v.entries;setS([v]);sw(false);
+        cert(!app("resTimeOn")(),"apagat");
+        igual(app("fixWhenDoc")(es[0]),"","resolt el mateix dia: res");
+        cert(/^\d\d\/\d\d\/\d\d$/.test(app("fixWhenDoc")(es[1])),"resolt un altre dia: el dia, sense hora");
+        igual(app("resolvedIn")(es[0],R),"","cap durada");
+        var st=app("incidentRows")(v,"ca").map(function(r){return app("incCells")(r,R).st});
+        igual(st[0],R.stRes,"al resum d'incidències, resolt i prou");
+        cert(st[1].indexOf(R.stRes+" ")===0&&/\d\d\/\d\d$/.test(st[1])&&st[1].indexOf(":")<0,"un altre dia: el dia, sense hora ("+st[1]+")");
+        var h=app("buildReportHTML")(v,false,"ca");
+        cert(h.indexOf(R.resIn)<0,"l'informe no diu «"+R.resIn+"»");
+        cert(!/\d\d:\d\d/.test(app("fixReportHTML")(es[0],R).split("</div>")[0]),"ni l'hora a la capçalera de la resolució");
+        cert(/\d\d:\d\d/.test(app("fixWhen")(es[0])),"l'hora no s'ha perdut: a l'app hi és");
+        cert(/2 h 28 min/.test(app("nvFixLine")(es[0],es[0].fix)),"i el Registre la diu amb la durada");
+        back();
+      });
+      prova("amb l'interruptor de l'empresa, com abans",function(){
+        var v=made(),R=app("RPT").ca,es=v.entries;setS([v]);sw(true);
+        igual(app("fixWhenDoc")(es[0]),app("fixWhen")(es[0]),"l'hora");
+        igual(app("resolvedIn")(es[0],R),R.resIn+" 2 h 28 min","la durada");
+        igual(app("resolvedIn")(es[2],R),"","el que no resol, tampoc ara");
+        var st=app("incidentRows")(v,"ca").map(function(r){return app("incCells")(r,R).st});
+        cert(/\d\d\/\d\d \d\d:\d\d$/.test(st[0]),"al resum, dia i hora ("+st[0]+")");
+        cert(app("buildReportHTML")(v,false,"ca").indexOf(R.resIn+" 2 h 28 min")>=0,"i a l'informe");
+        back();
+      });
+      prova("Temps per feina: les feines resoltes amb hora, per etiqueta, i el que no en té al final",function(){
+        var v=made();sw(false);
+        var g=app("tmpGroups")(v);
+        igual(g.map(function(x){return x.tag}),["Mecànica",""],"els grups");
+        igual(g[0].rows.map(function(r){return r.e.id}),["a","b"],"ni el que no resol ni el de l'hora girada");
+        igual(g[0].m,148+2910,"el total del grup");
+        igual(g[1].m,20,"el que no té etiqueta");
+        igual([app("tmpFmt")(45),app("tmpFmt")(120),app("tmpFmt")(148),app("tmpFmt")(3058)],["45 min","2 h","2 h 28 min","50 h 58 min"],"com s'escriu");
+        igual(app("tmpGroups")(visit({})),[],"una visita sense res");
+        back();
+      });
+      prova("la configuració de l'empresa: l'interruptor es desa, es recorda i es diu",function(){
+        sw(true);cert(app("resTimeOn")(),"encès");
+        sw(false);cert(!app("resTimeOn")(),"apagat");
+        app("cfgRemember")({at:at(0),by:"prova",resT:true});
+        cert(app("cfgLocal")().resT===true,"el fitxer que ho diu, recordat");
+        cert(app("cfgList")(app("cfgLocal")()).indexOf(app("uiT")("Temps de resolució als informes")+": "+app("uiT")("sí"))>=0,"i a la llista del que es publica");
+        app("cfgRemember")({at:at(1),by:"prova"});
+        cert(app("cfgLocal")().resT===false,"un fitxer que no ho diu vol dir que no");
+        cert(!!document.getElementById("cfgResT"),"la casella és a la finestra");
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

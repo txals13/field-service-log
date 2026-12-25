@@ -1355,6 +1355,8 @@ Field Service Log/
     when this visit is already in the report's language.
   - **Report — "resolved in 2 h 28 min"** (`resolvedIn`) appended to the
     outcome label in the three formats, only for an outcome that resolves.
+    **Since `2026-12-25 · 1` only with the company's switch on** — see "How
+    long it took is the company's, not the client's" further down.
   - **History — summary on top**: visits / open / resolved / open urgent
     recommended parts, then "Still open": every open problem or warning of
     every visit (this one included), oldest first, with project and age
@@ -5832,6 +5834,56 @@ that trigger that same fallback. **When Google retires a model again**, the
 places are `EX_GEM_MODEL`/`GEM_MODEL` in `index.html` and `MODELS` in
 `worker/src/index.js`, together. Not tried against the real API: the key is
 only in the user's browser.
+
+**How long it took is the company's, not the client's (version `2026-12-25 · 1`).**
+The user, 2026-12-25: "No m'agrada que es vegi en quant de temps s'han resolt
+els problemes. Malgrat que pot ser informació important per saber quan es
+triga en canviar de format o en fer una millora o instal·lació… No voldria que
+es perdés aquesta informació." He took the four things suggested, as one
+change. What is STORED is untouched (`entry.ts`, `fix.ts`), so no `DATA_FMT`.
+- **Client documents say that a thing was resolved, not when nor in how
+  long.** `resTimeOn()` (localStorage `LSP+"rest"`, off unless set) gates
+  three helpers and everything that prints an outcome's time in a document
+  goes through them, never through `fixWhen` or `fix.ts`: `fixWhenDoc(e)`
+  (the outcome's heading in the web report, the PDF and the Word), `incAt(r)`
+  (the State cell of the incidents summary: "Resolt", "Tancat 12/03") and
+  `resolvedIn`. **The hour goes with the duration**: next to the entry's own
+  hour it is the same figure one subtraction away. **The day stays, and only
+  when it is not the entry's day**, or a problem closed on Thursday would read
+  as closed on the Tuesday it was written. The entry's own hour stays — the
+  report is a log. The machine history never printed hours and is as it was
+  (it does say how long an OPEN problem has been open; he was told, and did
+  not ask for that to change).
+- **The switch is the company's**: Configuració de l'empresa › Documents,
+  "Mostra el temps de resolució als informes" (`cfgResT`), `resT:true` in the
+  company file. `cfgApply` sets it BOTH ways (`resTimeSet(d.resT===true)`): a
+  file that does not say it — any file written before this version — means
+  "not in the reports", which is the default he wanted. `cfgBuild` reads it
+  from the device like the rest, `cfgRemember`/`cfgList` carry it. Off by
+  default because he dislikes it; a switch at all because the app is sold to
+  other companies and one with response-time commitments may want it shown.
+- **Inside the app nothing is hidden.** The Registre line (`nvFixLine`,
+  "Resolt a les 14:32 · en 2 h 28 min") and the Incidències card ("Temps")
+  are as they were, and the visit's ⋮ menu › Consulta has **"Temps per
+  feina"** (`tmpOpen`, window `tmpBack`, in `NAV_BTN`): every entry with an
+  outcome that resolves and both hours (`tmpRows` — any severity, internal
+  entries too; an outcome dated before its entry is left out), grouped by tag
+  (`tmpGroups`, alphabetical, no tag last) with count, mean and total
+  (`tmpFmt`: hours and minutes, never days). On screen only: not printed,
+  exported nor sent. **It is clock time**, entry to outcome, lunch, waits and
+  nights included — the window says so, and it is why a job closed the next
+  morning reads "21 h". A true working time would need a start and an end
+  marked by hand; not asked for, not built. It covers one visit; adding up
+  across the visits of a machine or a client was not asked for either.
+- Checked in the headless Chrome at phone and computer size with the invented
+  visit: web report, incidents summary, and the text of a generated Word and
+  PDF carry no hour and no duration with the switch off and both with it on;
+  the window, its menu row, the back stack, the settings box and the company
+  file both ways. Four tests in `tools/proves.js` (90). Manuals in the three
+  languages (`#temps-feina`, the report paragraph, the settings list) with
+  the menu and settings captures redone; product page both tabs; three items
+  in the test list. Not tried: a real phone, a real company file on Drive, a
+  technician's device receiving the switch.
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

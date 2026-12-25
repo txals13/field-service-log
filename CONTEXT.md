@@ -5885,6 +5885,69 @@ change. What is STORED is untouched (`entry.ts`, `fix.ts`), so no `DATA_FMT`.
   in the test list. Not tried: a real phone, a real company file on Drive, a
   technician's device receiving the switch.
 
+**Two designs for the report: compact, and with the photos in the entries (version `2026-12-25 · 2`).**
+The user: "hauriem de recuperar altres presentacions dels informes, com veus la
+posibilitat d'escollir entre el disseny actual i un altre que inclogui les fotos
+a les entrades i que es puguin intercanviar. Planteja-ho abans de canviar codi".
+Laid out first, then drawn on the design canvas (boards K0–K4 of "Informe —
+fotos amb el text"), then "Sí, fes-lo".
+
+- **`reportDesign(s)`** is `"compacte"` or `"fotos"`. It is the visit's
+  (`s.reportDesign`, set by `setReportDesign`, a preference like `reportLang`:
+  it does not move `updatedAt`), and a visit that has not chosen takes the
+  company's (`repDesDef()`, localStorage `LSP+"rdes"`, `rDes:"fotos"` in the
+  company file — absent means compact, both ways, like `resT`). The three
+  builders ask **`repFotos(s,opts)`** and nothing else; `opts.design` forces
+  one (the tests use it).
+- **Compact** is the report exactly as it was (codes in the Adjunts column,
+  annex at the end). **With photos** has no Adjunts column and no annex: each
+  photo under the text of its entry, two across the description column (about
+  57 mm on A4 — the size the annex gave them, not more: two do not fit wider
+  beside the hour, severity and tag columns), code and file name under each;
+  the outcome's photos inside "Com ha quedat" (one: beside the text; more:
+  under it, three across); a video, a voice note or a photo whose picture is
+  not on the device is a line, code + name, a link to the file. `attSplit(e,
+  codes)` sorts an entry's files into those four lists, `attChunks` makes the
+  rows. The codes are the same in both designs (`attCodes`), and so is the
+  line over the table.
+- **No label was added to `RPT`**: captions are codes and file names. That is
+  also why the canvas's "Cada foto obre el fitxer original" and "Continua a la
+  pàgina 5" lines were NOT built — each would be a new label in every report
+  language, and the second cannot be known in the web report or in Word.
+- **PDF**: the table's rows are no longer one per entry. `BR` is the list of
+  rows and `rowsOf[i]` the rows of entry `i`; an entry with more than one row
+  of photos takes a table row for each (the first keeps the text with its
+  first two photos; the last carries the tail: lines of files, reference to an
+  earlier visit, parts, outcome). Rows are never cut (`rowPageBreak`), so a
+  page breaks between two rows of photos. The room is still booked as blank
+  lines at the end of the cell's text — first the photos' (`PHB`), then the
+  tail's (`X.blanks`) — and `didDrawCell` paints into it. The tint follows the
+  entry, not the row (`RI[..].odd`), and the rows of one entry have no padding
+  between them. `entryColWidths(..., minAtt<0)` means "no Adjunts column".
+  Anything that reads `G[d.row.index]` is wrong now: ask `RI[d.row.index].m`.
+- **Word**: the same model — `rows[i]` may be an ARRAY of table rows; photos
+  are nested tables (`figTable`), each of their rows `cantSplit`; `figSize`
+  fits a photo whole into its 4:3 box at real millimetres (96 px to the inch —
+  the annex's own photos still use 72, which is why they come out smaller than
+  the PDF's; left alone). `fixBlock(fx,descMm,entry,SP)` grows a second cell
+  for one photo.
+- **Web**: `repFigsHTML`, `repLinksHTML`, `fixReportHTML(e,R,ph)`; the table's
+  colspans follow `NC` (4 or 5).
+- **Where it is chosen**: a "Disseny" row on the Informe screen (`expDesRow`,
+  same `.exp-lang` row and press handler as the language; the line under the
+  chips says what the chosen one is), and "Disseny dels informes" in the
+  company settings (`#cfgRDes`).
+- The choice is **not part of a signed revision**: the documents are built
+  from the data each time, with the design chosen at that moment.
+- Checked: both designs built from an invented visit with the hard cases put
+  in (seven photos, a video and a voice note on one entry; an outcome with one
+  photo and one with four and a video); the PDF's pages looked at; the Word
+  opened in real Word and its pages looked at; the web report looked at; the
+  Informe screen on phone and computer. Six tests in `tools/proves.js` ("Dos
+  dissenys d'informe"): 96, 0 failures. **Not tried**: a real phone, printing
+  the web report on paper, a report in Arabic with photos, LibreOffice or
+  Google Docs opening the Word, a visit of several hundred photos.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

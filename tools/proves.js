@@ -905,6 +905,94 @@
       });
     })();
 
+    grup("Dos dissenys d'informe: compacte i amb fotos");
+    (function(){
+      var K=app("LSP")+"rdes",CK=app("LS_CFG"),had=null,hadC=null;
+      try{had=localStorage.getItem(K);hadC=localStorage.getItem(CK)}catch(e){}
+      function back(){
+        try{if(had===null)localStorage.removeItem(K);else localStorage.setItem(K,had);
+          if(hadC===null)localStorage.removeItem(CK);else localStorage.setItem(CK,hadC)}catch(e){}
+        setS([]);
+      }
+      var PX="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+      function ph(n){return {type:"image",name:n,data:PX}}
+      // two photos and a video on a problem whose outcome has a photo of its
+      // own, three photos on another entry, and one with nothing
+      function made(){
+        return visit({entries:[
+          ent("a",0,"ventoses",{severity:"issue",tag:"Magatzem",images:[ph("a1.jpg"),ph("a2.jpg"),{type:"video",name:"a3.mp4",driveId:"V1"}],
+            fix:{severity:"ok",text:"canviades",ts:at(60),images:[ph("a_resolt.jpg")]}}),
+          ent("b",10,"bornes",{images:[ph("b1.jpg"),ph("b2.jpg"),ph("b3.jpg")]}),
+          ent("c",20,"res a ensenyar",{})]});
+      }
+      function n(h,re){return (h.match(re)||[]).length}
+      prova("de fàbrica, el compacte; la visita que tria es queda la seva, i les altres agafen el de l'empresa",function(){
+        app("repDesSet")("compacte");
+        igual(app("reportDesign")({}),"compacte","sense res triat");
+        igual(app("reportDesign")({reportDesign:"fotos"}),"fotos","la visita ha triat");
+        igual(app("reportDesign")({reportDesign:"un altre"}),"compacte","un valor que no existeix no compta");
+        app("repDesSet")("fotos");
+        igual(app("reportDesign")({}),"fotos","la partida de l'empresa");
+        igual(app("reportDesign")({reportDesign:"compacte"}),"compacte","la de la visita passa al davant");
+        back();
+      });
+      prova("triar el disseny és una preferència: queda a la visita i no en mou la data",function(){
+        var v=made();setS([v]);var u=app("sessions")[0].updatedAt;
+        app("setReportDesign")(v.id,"fotos");
+        igual(app("sessions")[0].reportDesign,"fotos","desat a la visita");
+        igual(app("sessions")[0].updatedAt,u,"updatedAt no es mou");
+        app("setReportDesign")(v.id,"qualsevol");
+        igual(app("sessions")[0].reportDesign,"fotos","un disseny que no existeix no es desa");
+        back();
+      });
+      prova("compacte: columna Adjunts amb codis i les fotos a l'annex",function(){
+        var v=made(),R=app("RPT").ca;app("repDesSet")("compacte");
+        var h=app("buildReportHTML")(v,false,"ca");
+        cert(h.indexOf("<th>"+R.att+"</th>")>=0,"hi ha la columna");
+        igual(n(h,/<figure id="fsl-ph-/g),6,"sis fotos a l'annex");
+        cert(h.indexOf(R.annex)>=0,"l'annex hi és");
+        back();
+      });
+      prova("amb fotos: ni columna ni annex; cada foto a la seva entrada, la de la resolució dins de «Com ha quedat», el vídeo com a línia",function(){
+        var v=made(),R=app("RPT").ca;v.reportDesign="fotos";
+        var h=app("buildReportHTML")(v,false,"ca");
+        cert(h.indexOf("<th>"+R.att+"</th>")<0,"no hi ha la columna Adjunts");
+        cert(h.indexOf("fsl-ph-")<0&&h.indexOf(">"+R.annex+" ")<0,"no hi ha annex");
+        igual(n(h,/<figure /g),6,"les sis fotos hi són, un sol cop cadascuna");
+        // the log's own table (the summary of incidents names the problem too)
+        var rows=h.slice(h.indexOf("<th>"+R.time+"</th>")).split("<tr>").filter(function(r){return r.indexOf("ventoses")>=0||r.indexOf("bornes")>=0||r.indexOf("res a ensenyar")>=0});
+        igual(rows.length,3,"tres files");
+        igual(n(rows[0],/<figure /g),3,"l'entrada del problema: dues seves i la de la resolució");
+        var fx=rows[0].slice(rows[0].indexOf(R.fix.toUpperCase()));
+        cert(fx.indexOf("a_resolt.jpg")>=0&&fx.indexOf("a1.jpg")<0,"la foto de la resolució és dins del seu bloc, i les altres abans");
+        cert(/V1<\/b> <a [^>]*drive\.google\.com\/file\/d\/V1[^>]*>a3\.mp4<\/a>/.test(rows[0]),"el vídeo: el codi i el nom, que obre el fitxer");
+        igual(n(rows[1],/<figure /g),3,"tres fotos a la segona");
+        igual(n(rows[2],/<figure /g),0,"cap a la que no en té");
+        back();
+      });
+      prova("el contingut és el mateix: els mateixos codis per als mateixos fitxers als dos dissenys",function(){
+        var v=made(),h1=app("buildReportHTML")(v,false,"ca",null,{design:"compacte"}),h2=app("buildReportHTML")(v,false,"ca",null,{design:"fotos"});
+        ["F1","F2","F3","F4","F5","F6","V1"].forEach(function(c){
+          cert(h1.indexOf(">"+c+"<")>=0&&h2.indexOf(">"+c+"<")>=0,c+" és als dos");
+        });
+        var S=app("attSplit")(v.entries[0],app("attCodes")(v.entries));
+        igual(S.ph.map(function(a){return a.code}).join(" "),"F1 F2","les fotos de l'entrada");
+        igual(S.fx.map(function(a){return a.code}).join(" "),"F3","la de la resolució");
+        igual(S.ln.map(function(a){return a.code}).join(" "),"V1","el que no es pot ensenyar");
+        back();
+      });
+      prova("la configuració de l'empresa: el disseny de partida es desa, es recorda i es diu",function(){
+        app("cfgRemember")({at:at(0),by:"prova",rDes:"fotos"});
+        igual(app("cfgLocal")().rDes,"fotos","el fitxer que ho diu, recordat");
+        cert(app("cfgList")(app("cfgLocal")()).indexOf(app("uiT")("Disseny dels informes")+": "+app("uiT")("Amb fotos"))>=0,"i a la llista del que es publica");
+        app("cfgRemember")({at:at(1),by:"prova"});
+        igual(app("cfgLocal")().rDes,"","un fitxer que no ho diu vol dir el compacte");
+        cert(app("cfgList")(app("cfgLocal")()).indexOf(app("uiT")("Disseny dels informes")+": "+app("uiT")("Compacte"))>=0,"i la llista ho diu");
+        cert(!!document.getElementById("cfgRDes"),"el desplegable és a la finestra");
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

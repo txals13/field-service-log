@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-YofEj/MWrQzrYwNRA2welpDWh0dGh2RUNZnidjquAzs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-vfNjPj21eHLdpNvdP/IbvBKDw9vB9cqhYI8JTpFqqLU=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -248,6 +248,7 @@ mark{background:var(--goldbg);color:var(--goldtx);padding:0 1px;border-radius:2p
 .exp-menu button:hover{background:var(--bg2)}
 .exp-lang{display:flex;align-items:center;gap:4px;padding:7px 10px;border-bottom:1px solid var(--br);font-size:11px;color:var(--tx3);white-space:nowrap}
 .exp-lang span{margin-right:auto;padding-right:10px}
+.exp-des-n{flex:0 0 100%;margin-top:5px;font-size:11px;line-height:1.4;color:var(--tx3);white-space:normal}
 .exp-menu .exp-lang button{display:inline-block;width:auto;padding:3px 8px;border:1px solid var(--br2);border-radius:5px;font-size:11px;font-family:monospace;color:var(--tx2)}
 .exp-menu .exp-lang button.on{background:var(--gold);border-color:var(--golddim);color:#000;font-weight:700}
 .exp-menu .exp-lang select{width:auto;max-width:110px;padding:3px 4px;border:1px solid var(--br2);border-radius:5px;font-size:11px;background:var(--bg2);color:var(--tx2)}
@@ -2032,6 +2033,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <input type="file" id="cfgLogoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" style="display:none"></div>
       <div class="field"><label class="cfg-chip"><input type="checkbox" id="cfgResT">Mostra el temps de resolució als informes</label>
         <div class="ts-note" style="margin-top:5px">Sense marcar, l'informe diu que una incidència s'ha resolt, però no a quina hora ni quant s'hi ha trigat. A l'app es continua veient, al menú de la visita, a «Temps per feina».</div></div>
+      <div class="field"><label for="cfgRDes">Disseny dels informes</label>
+        <select id="cfgRDes"><option value="compacte">Compacte</option><option value="fotos">Amb fotos</option></select>
+        <div class="ts-note" style="margin-top:5px">El de partida a tots els aparells: «Compacte» posa les fotos en un annex al final; «Amb fotos», sota el text de cada entrada. A cada visita es pot canviar, a la pantalla Informe.</div></div>
       <div class="nv-sec">Full d'hores</div>
       <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
       <div class="nv-sec">Despeses</div>
@@ -3560,6 +3564,48 @@ function attLegend(codes,R){
 // 2026-12-04 · 3 (codes now: attCodes); the Word's annex still writes the
 // name under each photo with it.
 function attLine(a,R){return (a.vid?"» ":"• ")+(a.im.name||R.file)}
+// ── A SECOND DESIGN: THE PHOTOS WITH THEIR ENTRY (2026-12-25 · 2) ───────────
+// The user: "hauriem de recuperar altres presentacions dels informes … escollir
+// entre el disseny actual i un altre que inclogui les fotos a les entrades i
+// que es puguin intercanviar". Drawn first on the canvas (boards K0–K4), then
+// "Sí, fes-lo".
+//   · "compacte": the report as it was — a code per file in the Adjunts
+//     column, the photos large in an annex at the end.
+//   · "fotos": no Adjunts column and no annex. Each photo sits under the text
+//     of its entry, two across the description column (the size the annex
+//     gave them); the outcome's photos sit inside "Com ha quedat"; a video or
+//     a voice note, which paper cannot show, is a line with its code and its
+//     name, a link to the file.
+// The CONTENT is the same in both, so the choice can change at any moment and
+// is no part of a signed revision: it is asked each time a document is built.
+// It is the visit's (`reportDesign`, kept like `reportLang`), and a visit that
+// has not chosen takes the company's (LSP+"rdes", `rDes` in the company
+// file), which is "compacte" until somebody says otherwise.
+// No label was added to RPT for this: the captions are the codes and the file
+// names, and the line over the table is the one the codes already had.
+// The three builders (web, PDF, Word) ask repFotos(s,opts) and nothing else.
+var REP_DES=["compacte","fotos"];
+var REP_DES_NOTE={compacte:"Un codi per fitxer a la columna Adjunts i les fotos, grans, en un annex al final.",
+  fotos:"Les fotos sota el text de cada entrada, sense annex. El contingut és el mateix: es pot canviar sempre que calgui."};
+function repDesDef(){try{return localStorage.getItem(LSP+"rdes")==="fotos"?"fotos":"compacte"}catch(e){return "compacte"}}
+function repDesSet(v){try{if(v==="fotos")localStorage.setItem(LSP+"rdes","fotos");else localStorage.removeItem(LSP+"rdes")}catch(e){}}
+function reportDesign(s){var d=s&&s.reportDesign;return REP_DES.indexOf(d)>=0?d:repDesDef()}
+function repFotos(s,opts){return ((opts&&opts.design)||reportDesign(s))==="fotos"}
+// An entry's files as the photo design lays them out: its own photos (`ph`),
+// the outcome's (`fx`), and what cannot be shown — a video, a voice note, a
+// photo whose picture is not on this device — as lines: the entry's (`ln`)
+// and the outcome's (`fl`).
+function attSplit(e,codes){
+  var o={ph:[],fx:[],ln:[],fl:[]};
+  attItems(e).forEach(function(a){
+    a.code=codes.get(a.im)||"";
+    (a.src?(a.fix?o.fx:o.ph):(a.fix?o.fl:o.ln)).push(a);
+  });
+  return o;
+}
+function attChunks(list,n){var out=[];for(var i=0;i<list.length;i+=n)out.push(list.slice(i,i+n));return out}
+// what the line of a file says after its code
+function attLinkText(a,R){return (a.im.name||R.file||"")+(a.aud&&a.im.duration?" ("+fmtDur(a.im.duration)+")":"")}
 // Where a report's file opens (2026-10-18, "only when the ZIP is archived do
 // the links look for the file locally; working in the app, the exports link to
 // Drive"). Two kinds of report, one layout:
@@ -8647,6 +8693,7 @@ function renderContent(){
       ?"<div class=\"exp-rev\"><span>"+uiT("Etiquetes en")+" "+esc(langNative(reportLang(active)))+"</span>"
         +"<button data-lbl=\"1\" title=\"Les ha traduïdes Gemini i surten a cada fila de cada pàgina: val la pena mirar-les un cop\">Revisa-les…</button></div>"
       :"")
+    +expDesRow(active)
     +"<div class=\"nv-gen-h\">"+esc(nvT("Genera"))+"</div>"
     +nvRepBtn("pdf","file","PDF",nvT("L'informe complet"))
     +nvRepBtn("docx","file","Word (DOCX)",nvT("El mateix informe, editable"))
@@ -8798,10 +8845,11 @@ function renderContent(){
       var row=e.target.closest?e.target.closest(".exp-lang"):null;
       if(row){
         e.stopPropagation();
-        var lb=e.target.closest("[data-lang]"),wb=e.target.closest("[data-wlang]");
+        var lb=e.target.closest("[data-lang]"),wb=e.target.closest("[data-wlang]"),db=e.target.closest("[data-des]");
         if(lb)setReportLang(active.id,lb.dataset.lang);
         if(wb)setWriteLang(active.id,wb.dataset.wlang);
-        var hit=lb||wb;
+        if(db){setReportDesign(active.id,db.dataset.des);var dn=$$("expDesNote");if(dn)dn.textContent=uiT(REP_DES_NOTE[db.dataset.des])}
+        var hit=lb||wb||db;
         if(hit){
           Array.prototype.forEach.call(row.querySelectorAll("button"),function(b){b.classList.toggle("on",b===hit)});
           var sel=row.querySelector("select");
@@ -10810,7 +10858,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-25 · 1";
+var APP_VERSION="2026-12-25 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -12762,6 +12810,15 @@ function langRowHTML(label,tip,cur,attr,only){
 // The row of the report screen. With nothing to translate with, there is no
 // row: the report goes out in the language it is written in. A visit already
 // in another language keeps the row, with that language and the way back.
+// The row under it: which of the two designs this visit's report takes
+// (reportDesign). Same row as the language's, so the same press handler; the
+// line under the chips says what the chosen one is.
+function expDesRow(s){
+  var cur=reportDesign(s);
+  function b(k,t){return "<button data-des=\""+k+"\" class=\""+(cur===k?"on":"")+"\">"+esc(uiT(t))+"</button>"}
+  return "<div class=\"exp-lang exp-des\"><span>"+esc(uiT("Disseny"))+"</span>"+b("compacte","Compacte")+b("fotos","Amb fotos")
+    +"<div class=\"exp-des-n\" id=\"expDesNote\" data-noui>"+esc(uiT(REP_DES_NOTE[cur]))+"</div></div>";
+}
 function expLangRow(s){
   var cur=reportLang(s),w=writeLang(s);
   if(aiCan())return langRowHTML("Idioma de l'informe","",cur,"lang");
@@ -17028,6 +17085,12 @@ function setReportLang(id,lang){
   saveLocal();isDirty=true;if(isLoggedIn)saveToDrive();
   trAt[id]=1;setTimeout(trAhead,5000);      // the language has just been picked: do not wait the minute
 }
+// The design of the report is a preference of the same kind (see reportDesign).
+function setReportDesign(id,d){
+  if(REP_DES.indexOf(d)<0)return;
+  sessions=sessions.map(function(x){return x.id===id?Object.assign({},x,{reportDesign:d}):x});
+  saveLocal();isDirty=true;if(isLoggedIn)saveToDrive();
+}
 // The language the entries were TYPED in, which is a different question from
 // the one the report goes out in. Nothing can tell a Catalan entry from a
 // Spanish one without asking a model, and that call is the whole thing being
@@ -18043,12 +18106,40 @@ function closesReportHTML(c,R){
     +"<div style=\"font-size:10px;font-weight:700;letter-spacing:.5px;color:#5A6576\">"+esc((R.closesPrev+" "+mhDate(c.r.ts)+(c.project?" · "+c.project:"")).toUpperCase())+"</div>"
     +"<div style=\"font-size:12px;margin-top:2px;color:#3D4756\">"+esc((R.sev[c.r.severity]||R.sev.info)+" · "+(c.r.tag?c.r.tag+" — ":"")+c.text)+"</div></div>";
 }
-function fixReportHTML(e,R){
+// The photo design's pictures in the web report (see reportDesign). `link`
+// wraps what opens the file: the report builder's mediaA.
+function repFigHTML(a,link){
+  return "<figure style=\"margin:0;break-inside:avoid;page-break-inside:avoid\">"
+    +"<div style=\"aspect-ratio:4/3;background:#EEF2F7;border-radius:3px;overflow:hidden\">"
+    +link(a.im,"<img src=\""+a.src+"\" alt=\""+esc(a.im.name||"")+"\" style=\"width:100%;height:100%;object-fit:contain;display:block\">")+"</div>"
+    +"<figcaption style=\"font-size:10.5px;color:#5A6576;margin-top:3px;line-height:1.3;overflow-wrap:anywhere\">"
+    +"<b style=\"font-family:monospace;font-size:12px;color:"+(a.fix?"#1F7A4D":"#1A56C9")+"\">"+esc(a.code)+"</b> &middot; "+esc(a.im.name||"")+"</figcaption></figure>";
+}
+function repFigsHTML(list,cols,link){
+  if(!list.length)return "";
+  return "<div style=\"display:grid;grid-template-columns:repeat("+cols+",minmax(0,1fr));gap:10px;margin-top:8px\">"
+    +list.map(function(a){return repFigHTML(a,link)}).join("")+"</div>";
+}
+// what cannot be shown: its code and its name, the name a link to the file
+function repLinksHTML(list,R,link){
+  if(!list.length)return "";
+  return "<div style=\"font-size:11px;color:#5A6576;margin-top:6px;line-height:1.5;overflow-wrap:anywhere\">"+list.map(function(a){
+    return "<span><b style=\"font-family:monospace;color:"+(a.fix?"#1F7A4D":"#1A56C9")+"\">"+esc(a.code)+"</b> "+link(a.im,esc(attLinkText(a,R)))+"</span>";
+  }).join(" &nbsp;&middot;&nbsp; ")+"</div>";
+}
+// `ph` (the photo design only): {fx, fl, link} — the outcome's own photos and
+// lines, inside its block. One photo sits beside the text; more go under it,
+// three across.
+function fixReportHTML(e,R,ph){
   var fx=e.fix;if(!fx)return "";
   var ftx=fixTx(fx.severity);
-  return "<div style=\"margin-top:6px;padding:6px 8px;border-left:3px solid "+ftx+";background:#F7F9FC;border-radius:0 4px 4px 0\">"
-    +"<div style=\"font-size:10px;font-weight:700;letter-spacing:.5px;color:"+ftx+"\">✔ "+esc(R.fix.toUpperCase())+" &middot; "+esc(R.sev[fx.severity]||R.sev.ok)+(fixWhenDoc(e)?" &middot; "+fixWhenDoc(e):"")+(resolvedIn(e,R)?" &middot; "+esc(resolvedIn(e,R)):"")+"</div>"
+  var body="<div style=\"font-size:10px;font-weight:700;letter-spacing:.5px;color:"+ftx+"\">✔ "+esc(R.fix.toUpperCase())+" &middot; "+esc(R.sev[fx.severity]||R.sev.ok)+(fixWhenDoc(e)?" &middot; "+fixWhenDoc(e):"")+(resolvedIn(e,R)?" &middot; "+esc(resolvedIn(e,R)):"")+"</div>"
     +(fx.text?"<div style=\"font-size:12px;margin-top:2px\">"+esc(fx.text)+"</div>":"")
+    +(ph?repLinksHTML(ph.fl,R,ph.link):"");
+  var one=ph&&ph.fx.length===1;
+  return "<div style=\"margin-top:6px;padding:6px 8px;border-left:3px solid "+ftx+";background:#F7F9FC;border-radius:0 4px 4px 0\">"
+    +(one?"<div style=\"display:grid;grid-template-columns:minmax(0,1fr) 34%;column-gap:10px;align-items:start\"><div>"+body+"</div>"+repFigHTML(ph.fx[0],ph.link)+"</div>"
+         :body+(ph?repFigsHTML(ph.fx,3,ph.link):""))
     +"</div>";
 }
 // What the four reports print under the title: which revision this is and the
@@ -18286,7 +18377,9 @@ function buildReportHTML(s,forPrint,lang,rev,opts){
   var cnt=severityCounts(entries),errs=cnt.issue,warns=cnt.warning,oks=cnt.ok;
   // The pictures, in log order, for the appendix of large photos at the end.
   // A photo's name in the Adjunts column is a link down to its large copy.
-  var shots=[],AC=attCodes(entries);
+  // the design: with the photos in the entries there is no Adjunts column and
+  // no annex (see reportDesign)
+  var shots=[],AC=attCodes(entries),FOT=repFotos(s,opts),NC=FOT?4:5;
   function shotLink(img,e,src,inner,a){
     var k=shots.length;shots.push({img:img,src:src,ts:fts(e.ts),code:AC.get(img)||"",fix:!!(a&&a.fix)});
     return "<a href=\"#fsl-ph-"+k+"\" style=\"color:#1A56C9;text-decoration:none\">"+inner+"</a>";
@@ -18303,7 +18396,8 @@ function buildReportHTML(s,forPrint,lang,rev,opts){
     // appendix; a video's or a voice note's opens the file beside the report.
     // The name is the tip of each code, for whoever reads it on a screen.
     var chS="display:inline-block;font-family:monospace;font-size:11px;line-height:1.3;padding:1px 5px;border:1px solid #BFD0EA;border-radius:3px;white-space:nowrap;color:#1A56C9";
-    var imgCell=attItems(e).map(function(a){
+    var SP=FOT?attSplit(e,AC):null;
+    var imgCell=(FOT?[]:attItems(e)).map(function(a){
       var img=a.im;
       var tip=(img.name||"")+(a.aud&&img.duration?" · "+fmtDur(img.duration):"");
       var inner="<span title=\""+esc(tip)+"\" style=\""+chS+(a.fix?";color:#1F7A4D;border-color:#9CCBB2":"")+"\">"+esc(AC.get(img)||"")+"</span>";
@@ -18314,8 +18408,10 @@ function buildReportHTML(s,forPrint,lang,rev,opts){
       +"<td style=\"font-family:monospace;font-size:11px;white-space:nowrap;padding:6px 8px;border-bottom:1px solid #E6EAF0;color:#5A6576;width:1%\">"+timeOf(e.ts)+(e.tsFromPhoto?"<br>📷":"")+"</td>"
       +"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;font-size:11px;font-weight:700;white-space:nowrap;width:1%;color:"+sm.tx+"\">"+esc(sl)+"</td>"
       +"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;font-size:11px;font-family:monospace;white-space:nowrap;width:1%;color:#1A56C9\">"+esc(e.tag||"")+"</td>"
-      +"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;font-size:13px\">"+esc(e.text||"")+(e.editedAt?"<em style=\"color:#8593A6;font-size:11px\"> ("+esc(R.edited)+")</em>":"")+closesReportHTML(CI[e.id],R)+partsReportHTML(e.parts,R)+fixReportHTML(e,R)+"</td>"
-      +"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;width:84px\">"+imgCell+"</td>"
+      +"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;font-size:13px\">"+esc(e.text||"")+(e.editedAt?"<em style=\"color:#8593A6;font-size:11px\"> ("+esc(R.edited)+")</em>":"")
+        +(FOT?repFigsHTML(SP.ph,2,mediaA)+repLinksHTML(SP.ln,R,mediaA):"")
+        +closesReportHTML(CI[e.id],R)+partsReportHTML(e.parts,R)+fixReportHTML(e,R,FOT?{fx:SP.fx,fl:SP.fl,link:mediaA}:null)+"</td>"
+      +(FOT?"":"<td style=\"padding:6px 8px;border-bottom:1px solid #E6EAF0;width:84px\">"+imgCell+"</td>")
       +"</tr>";
   });
   return "<!DOCTYPE html><html lang=\""+lang+"\"><head><meta charset=\"UTF-8\"><title>"+esc(R.title)+" - "+esc(s.client||"")+"</title>"
@@ -18357,20 +18453,20 @@ function buildReportHTML(s,forPrint,lang,rev,opts){
       // box with air between them, and a band opening each week when the
       // visit spans more than one
       var DG=dayGroups(entries),WB=weekBands(DG,entries,R);
-      var gapRow="<tr><td colspan=\"5\" style=\"height:10px;padding:0;border:none;background:#fff\"></td></tr>";
+      var gapRow="<tr><td colspan=\""+NC+"\" style=\"height:10px;padding:0;border:none;background:#fff\"></td></tr>";
       // what the letters of the Adjunts column are (attLegend)
       var leg=attLegend(AC,R).map(function(l){
         return (l.c?"<span style=\"font-family:monospace;font-weight:700;color:#1A56C9\">"+l.c+"</span> ":"")
           +"<span"+(l.fix?" style=\"font-weight:700;color:#1F7A4D\"":"")+">"+esc(l.t)+"</span>";
       }).join(" &middot; ");
       return (leg?"<div style=\"margin-top:12px;font-size:11px;color:#5A6576\">"+leg+"</div>":"")
-        +"<table style=\"margin-top:"+(leg?4:12)+"px\"><thead><tr><th>"+esc(R.time)+"</th><th>"+esc(R.severity)+"</th><th>"+esc(R.tag)+"</th><th>"+esc(R.desc)+"</th><th>"+esc(R.att)+"</th></tr></thead><tbody>"
+        +"<table style=\"margin-top:"+(leg?4:12)+"px\"><thead><tr><th>"+esc(R.time)+"</th><th>"+esc(R.severity)+"</th><th>"+esc(R.tag)+"</th><th>"+esc(R.desc)+"</th>"+(FOT?"":"<th>"+esc(R.att)+"</th>")+"</tr></thead><tbody>"
         +DG.map(function(g,gi){
           var b=WB[gi];
           return (gi?gapRow:"")
-            +(b?"<tr><td colspan=\"5\" style=\"padding:0 0 6px;border:none;background:#fff\"><div style=\"padding:6px 10px;background:#FFF1E6;border:1px solid #fed7aa;border-radius:5px;font-size:12px;font-weight:600;color:#9a3412\">"
+            +(b?"<tr><td colspan=\""+NC+"\" style=\"padding:0 0 6px;border:none;background:#fff\"><div style=\"padding:6px 10px;background:#FFF1E6;border:1px solid #fed7aa;border-radius:5px;font-size:12px;font-weight:600;color:#9a3412\">"
               +esc(b.title)+"<span style=\"font-weight:400;color:#c2410c;margin-left:10px;font-size:11px\">"+esc(b.sum)+"</span></div></td></tr>":"")
-            +"<tr><td colspan=\"5\" style=\"background:#E3EAF4;border-top:1px solid #CBD6E6;border-bottom:1px solid #CBD6E6;padding:7px 8px\">"
+            +"<tr><td colspan=\""+NC+"\" style=\"background:#E3EAF4;border-top:1px solid #CBD6E6;border-bottom:1px solid #CBD6E6;padding:7px 8px\">"
             +"<strong style=\"font-size:12px;color:#0F2B5B\">"+esc(reportDayTitle(g.key,R,lang))+"</strong>"
             +"<span style=\"font-size:11px;color:#2C3A4F;margin-left:12px\">"+esc(reportDaySummary(g.idx.map(function(i){return entries[i]}),R))+"</span></td></tr>"
             +g.idx.map(function(i){return rows[i]}).join("");
@@ -20355,6 +20451,8 @@ function entryColWidths(doc,R,entries,attTexts,ar,CW,minAtt){
   var attMin=Math.max(hAtt,16,minAtt||0,Math.min(aw+PAD,36));
   var attC={w:aw,fontSize:7.5,cellWidth:Math.max(attMin,Math.min(aw+PAD,36))};
   attC.set=function(cw){attC.cellWidth=Math.max(attMin,cw)};
+  // the photo design has no Adjunts column at all (minAtt<0; see reportDesign)
+  if(minAtt<0){attC.cellWidth=0;attC.set=function(){}}
   // Description keeps the lion's share; if the two measured columns leave it too
   // little they give the difference back, attachments first, and only as a last
   // resort do they go under the 5.8pt floor (still one line, just smaller).
@@ -20556,25 +20654,30 @@ async function buildPdfBlob(s,lang,rev,opts){
   // have two colours and each is a link, which a table cell cannot do, so the
   // cell only books the room — one EMPTY line per line of codes — and
   // didDrawCell writes them, exactly where the table would have.
+  // The design (see reportDesign): with the photos in the entries (FOT) there
+  // is no Adjunts column and no annex, and the table has four columns.
+  var FOT=repFotos(s,opts),NC=FOT?4:5;
   var AC=attCodes(entries),attLines=[],attTexts=[];
   var body=entries.map(function(e){
     var sm=SM[e.severity]||SM.info;
     var desc=e.text||"";
-    var AR=attRows(e,AC);attLines.push(AR);attTexts.push(attRowsText(AR));
+    var AR=FOT?[]:attRows(e,AC);attLines.push(AR);attTexts.push(attRowsText(AR));
     var att=AR.map(function(){return ""}).join("\n");
     // Date and time on their own lines: the column then only has to be as wide
     // as the longer of the two, not both plus a space.
-    return [{content:timeOf(e.ts)+(e.tsFromPhoto?"\n"+R.photoTag:"")},
+    var row=[{content:timeOf(e.ts)+(e.tsFromPhoto?"\n"+R.photoTag:"")},
             {content:R.sev[e.severity]||R.sev.info,styles:{textColor:hexRgb(sm.tx),fontStyle:"bold"}},
-            e.tag||"",desc,att];
+            e.tag||"",desc];
+    if(!FOT)row.push(att);
+    return row;
   });
-  var COL=entryColWidths(doc,R,entries,attTexts,ar,CW,0);
+  var COL=entryColWidths(doc,R,entries,attTexts,ar,CW,FOT?-1:0);
   // one embedded copy of each picture
   var imgAl=new Map(),alias=function(src){if(!imgAl.has(src))imgAl.set(src,"fslimg"+imgAl.size);return imgAl.get(src)}
   // The appendix's photos, known before the table so a photo's name can point
   // at its copy; the jumps are added once the appendix has its pages (toShot).
   var shots=[],shotOf=new Map(),toShot=[];
-  entries.forEach(function(e){
+  if(!FOT)entries.forEach(function(e){
     attItems(e).forEach(function(a){if(a.src){shotOf.set(a.im,shots.length);shots.push({src:a.src,ts:fts(e.ts),name:a.im.name||"",url:mediaHref(a.im,local),code:AC.get(a.im)||"",fix:a.fix})}});
   });
   var tsW=COL.ts,sevW=COL.sev,tagC=COL.tagC,attC=COL.attC;
@@ -20584,10 +20687,52 @@ async function buildPdfBlob(s,lang,rev,opts){
   // known, and book their room as blank lines at the end of the cell's text.
   var DW=descW()-4; // the cell's padding, 2mm each side
   var CI=closesInfo(s,lang);
+  // The photo design's pictures, in mm. An entry's go two across the
+  // description: PW wide, in a 4:3 box (whole, never cropped: pdfThumb), with
+  // the code and the file name under each. The outcome's are a third of its
+  // block: one sits beside its text, more go under it three across.
+  var PGAP=3,PW=(DW-PGAP)/2,PIH=PW*0.75,CAP=4,PRH=1+PIH+CAP+1;
+  var FPW=(DW-5-2*PGAP)/3,FPH=FPW*0.75,FRH=FPH+CAP+1.5;
+  // a name that does not fit keeps its END (the number and the extension)
+  function pdfFitTail(t,w){
+    t=String(t||"");if(doc.getTextWidth(t)<=w)return t;
+    while(t.length>1&&doc.getTextWidth("\u2026"+t)>w)t=t.slice(1);
+    return "\u2026"+t;
+  }
+  // one photo: the picture (a link to its file), and under it its code and name
+  function pdfFig(a,x,yy,w,h){
+    pdfThumb(doc,a.src,x,yy,w,h,false,alias(a.src));
+    var u=mediaHref(a.im,local);if(u)doc.link(x,yy,w,h,{url:u});
+    var by=yy+h+2.8;
+    doc.setFont("helvetica","bold");doc.setFontSize(7.5);
+    if(a.fix)doc.setTextColor(31,122,77);else doc.setTextColor(26,86,201);
+    doc.text(a.code,x,by);var cw=doc.getTextWidth(a.code)+1.2;
+    doc.setFontSize(6.8);doc.setTextColor(90,101,118);
+    pdfFont(doc,ar,a.im.name||"","normal");
+    doc.text(pdfFitTail("\u00b7 "+(a.im.name||""),w-cw),x+cw,by);
+    doc.setFont("helvetica","normal");
+  }
+  // what cannot be shown, a file a line: its code, then its name, a link
+  function pdfFileLines(list,x,yy,w){
+    list.forEach(function(a,k){
+      var by=yy+FX_LH*(k+1)-0.5;
+      doc.setFont("helvetica","bold");doc.setFontSize(FX_FS);
+      if(a.fix)doc.setTextColor(31,122,77);else doc.setTextColor(26,86,201);
+      doc.text(a.code,x,by);var cw=doc.getTextWidth(a.code)+1.5;
+      var u=mediaHref(a.im,local),t=attLinkText(a,R);
+      pdfFont(doc,ar,t,"normal");
+      if(u)doc.setTextColor(26,86,201);else doc.setTextColor(90,101,118);
+      t=pdfFitTail(t,w-cw);doc.text(t,x+cw,by);
+      if(u)doc.link(x,by-FX_LH+0.8,cw+doc.getTextWidth(t),FX_LH,{url:u});
+    });
+    doc.setFont("helvetica","normal");
+  }
   var extras=entries.map(function(e,i){
+    var SP=FOT?attSplit(e,AC):null;
     var hasP=!!(e.parts&&e.parts.length),hasF=!!e.fix,cl=CI[e.id];
-    if(!hasP&&!hasF&&!cl)return null;
-    var X={qtyW:9,refW:0,stW:0,refH:0};
+    if(!hasP&&!hasF&&!cl&&!(SP&&(SP.ph.length||SP.ln.length)))return null;
+    var X={qtyW:9,refW:0,stW:0,refH:0,SP:SP,prs:SP?attChunks(SP.ph,2):[],lnH:0};
+    if(SP&&SP.ln.length)X.lnH=0.6+SP.ln.length*FX_LH+0.8;
     // "closes an issue from the visit of…": a grey block above the rest
     if(cl){
       doc.setFont("helvetica","bold");doc.setFontSize(FX_FS-0.4);
@@ -20622,22 +20767,47 @@ async function buildPdfBlob(s,lang,rev,opts){
     }
     X.fixH=0;
     if(hasF){
+      // the photo design: one photo of the outcome narrows its text, more go
+      // under it; its videos and voice notes are lines after the text
+      var fxs=SP?SP.fx:[],fls=SP?SP.fl:[],fxW=DW-5-(fxs.length===1?FPW+PGAP:0);
       doc.setFontSize(FX_FS);pdfFont(doc,ar,e.fix.text,"normal");
-      X.fixLines=e.fix.text?doc.splitTextToSize(e.fix.text,DW-5):[];
+      X.fixLines=e.fix.text?doc.splitTextToSize(e.fix.text,fxW):[];
       X.fixLabel=R.fix.toUpperCase()+" ("+(R.sev[e.fix.severity]||R.sev.ok)+")"+(fixWhenDoc(e)?" · "+fixWhenDoc(e):"")+(resolvedIn(e,R)?" · "+resolvedIn(e,R):"");
       // the heading wraps too: one long line ran out of the box (2026-10-18)
       doc.setFont("helvetica","bold");doc.setFontSize(FX_FS-0.4);
-      X.fixHead=doc.splitTextToSize(X.fixLabel,DW-5);doc.setFont("helvetica","normal");
-      X.fixH=2+X.fixHead.length*FX_LH+X.fixLines.length*FX_LH+2;
+      X.fixHead=doc.splitTextToSize(X.fixLabel,fxW);doc.setFont("helvetica","normal");
+      X.fixTH=(X.fixHead.length+X.fixLines.length+fls.length)*FX_LH;
+      X.fixH=2+(fxs.length===1?Math.max(X.fixTH,FPH+CAP+0.5):X.fixTH+(fxs.length?1+attChunks(fxs,3).length*FRH:0))+2;
     }
-    X.blanks=Math.ceil((X.refH+X.partsH+X.fixH)/LH);
-    body[i][3]=(body[i][3]||"")+new Array(X.blanks+1).join("\n");
+    // what closes the entry: the lines of files, the reference, the parts, the outcome
+    X.blanks=Math.ceil((X.lnH+X.refH+X.partsH+X.fixH)/LH);
     return X;
+  });
+  // THE ROWS OF THE TABLE. One per entry in the compact design. In the photo
+  // design an entry with more than one row of photos takes a row of the table
+  // for each: the first keeps the text with its first two photos, the others
+  // follow with nothing in the first three columns, and what closes the entry
+  // goes in the last one. A row is never cut (rowPageBreak), so a page breaks
+  // BETWEEN two rows of photos, never through one, and an entry of twenty
+  // photos runs on to the next page instead of being taller than the paper.
+  // The room is booked as blank lines at the end of the cell's text, as it
+  // always was for the blocks: first the photos' (PHB lines), then the tail's.
+  var BR=[],rowsOf=[],PHB=Math.ceil(PRH/LH);
+  entries.forEach(function(e,i){
+    var X=extras[i],prs=X?X.prs:[],n=Math.max(1,prs.length);
+    rowsOf[i]=[];
+    for(var k=0;k<n;k++){
+      var last=k===n-1,bl=(prs[k]?PHB:0)+(last&&X?X.blanks:0),cells;
+      if(k)cells=["","","",new Array(bl).join("\n")];
+      else{cells=body[i].slice();cells[3]=(cells[3]||"")+new Array(bl+1).join("\n")}
+      rowsOf[i].push(BR.length);
+      BR.push({cells:cells,ei:i,k:k,last:last,pr:prs[k]||null,phB:prs[k]?PHB:0,tail:last?X:null});
+    }
   });
   // ONE header, at the top of the log and of each page it runs onto — not one
   // per day (2026-10-17). Each day is a slim bar inside the table.
-  var HEADS=[R.time,R.severity,R.tag,R.desc,R.att],HFS=7.5,HLH=HFS/doc.internal.scaleFactor*1.15;
-  function colWs(){return [tsW,sevW,tagC.cellWidth,descW(),attC.cellWidth]}
+  var HEADS=[R.time,R.severity,R.tag,R.desc,R.att].slice(0,NC),HFS=7.5,HLH=HFS/doc.internal.scaleFactor*1.15;
+  function colWs(){return [tsW,sevW,tagC.cellWidth,descW(),attC.cellWidth].slice(0,NC)}
   function headLines(){var w=colWs();doc.setFont("helvetica","bold");doc.setFontSize(HFS);
     var L=HEADS.map(function(h,i){return doc.splitTextToSize(String(h).toUpperCase(),w[i]-4)});doc.setFont("helvetica","normal");return L}
   var HH=Math.max.apply(null,headLines().map(function(l){return l.length}))*HLH+4;
@@ -20664,7 +20834,8 @@ async function buildPdfBlob(s,lang,rev,opts){
   // roughly how tall an entry's row will be, to keep a day's bar with it
   function estRowH(i){
     doc.setFont("helvetica","normal");doc.setFontSize(8);
-    var dl=doc.splitTextToSize(String(body[i][3]||""),descW()-4).length,al=String(body[i][4]||"").split("\n").length;
+    var fr=BR[rowsOf[i][0]].cells;
+    var dl=doc.splitTextToSize(String(fr[3]||""),descW()-4).length,al=String(fr[4]||"").split("\n").length;
     return Math.max(dl,al,1)*LH+4;
   }
   doc.setFont("helvetica","normal");doc.setFontSize(8);
@@ -20673,23 +20844,36 @@ async function buildPdfBlob(s,lang,rev,opts){
   // One table per day, under its own heading. G: the indices of that day's
   // entries, so the blocks drawn into the description cells still find them.
   function drawEntries(G){
+    // RI: the table's rows for these entries (BR), and which of them belong to
+    // an odd entry — the tint follows the ENTRY, not the row, so an entry that
+    // takes three rows of photos is one band.
+    var RI=[];
+    G.forEach(function(i,pos){rowsOf[i].forEach(function(j){RI.push({m:BR[j],odd:pos%2})})});
+    var CS={0:{cellWidth:tsW},1:{cellWidth:sevW},2:{cellWidth:tagC.cellWidth,fontSize:tagC.fontSize}};
+    if(!FOT)CS[4]={cellWidth:attC.cellWidth,fontSize:attC.fontSize,textColor:[26,86,201]};
     doc.autoTable({
       rowPageBreak:"avoid",
       startY:y,margin:{left:M,right:M,top:M+HH},
       showHead:"never",
       didDrawPage:function(d){if(d.pageNumber>1)drawHead(M)},
-      head:[[R.time,R.severity,R.tag,R.desc,R.att]],
-      body:G.length?G.map(function(i){return body[i]}):[[{content:R.noEntries,colSpan:5,styles:{halign:"center",textColor:[133,147,166]}}]],
+      head:[HEADS],
+      body:RI.length?RI.map(function(r){return r.m.cells}):[[{content:R.noEntries,colSpan:NC,styles:{halign:"center",textColor:[133,147,166]}}]],
       styles:{fontSize:8,cellPadding:2,overflow:"linebreak",valign:"top"},
       headStyles:{fillColor:[15,27,45],textColor:255,fontSize:7.5},
       alternateRowStyles:{fillColor:[247,249,252]},
-      columnStyles:{0:{cellWidth:tsW},1:{cellWidth:sevW},
-                    2:{cellWidth:tagC.cellWidth,fontSize:tagC.fontSize},
-                    4:{cellWidth:attC.cellWidth,fontSize:attC.fontSize,textColor:[26,86,201]}},
+      columnStyles:CS,
       // Per cell, so a table with one Arabic entry keeps helvetica everywhere
       // else. autoTable measures with the cell's own styles, so the wrap follows.
       didParseCell:function(d){
-        if(!ar||d.section!=="body")return;
+        if(d.section!=="body")return;
+        var pr=RI[d.row.index];
+        if(FOT&&pr){
+          d.cell.styles.fillColor=pr.odd?[247,249,252]:[255,255,255];
+          // the rows of one entry sit against each other: the air is only
+          // over its first and under its last
+          if(pr.m.k||!pr.m.last)d.cell.styles.cellPadding={top:pr.m.k?0:2,right:2,bottom:pr.m.last?2:0,left:2};
+        }
+        if(!ar)return;
         var t=[].concat(d.cell.text||[]).join("\n");
         if(!hasArabic(t))return;
         // Left-anchored on purpose: autoTable would hand the alignment to
@@ -20707,7 +20891,7 @@ async function buildPdfBlob(s,lang,rev,opts){
           var fsA=d.cell.styles.fontSize,emA=fsA/doc.internal.scaleFactor,lhA=emA*1.15;
           doc.setFont("helvetica","normal");doc.setFontSize(fsA);
           var spA=doc.getTextWidth(" ");
-          (attLines[G[d.row.index]]||[]).forEach(function(row,ln){
+          (attLines[RI[d.row.index]?RI[d.row.index].m.ei:-1]||[]).forEach(function(row,ln){
             var cx=d.cell.x+2,top=d.cell.y+2+ln*lhA;
             row.forEach(function(a){
               var w=doc.getTextWidth(a.code),r={x:cx,y:top,w:w,h:lhA};
@@ -20722,10 +20906,19 @@ async function buildPdfBlob(s,lang,rev,opts){
           return;
         }
         if(d.section!=="body"||d.column.index!==3)return;
-        var X=extras[G[d.row.index]];if(!X)return;
+        var ri=RI[d.row.index];if(!ri)return;
+        var bm=ri.m,X=bm.tail,ent=entries[bm.ei];
         var lines=[].concat(d.cell.text||[]);
-        var x=d.cell.x+2,w=d.cell.width-4;
-        var yy=d.cell.y+2+(lines.length-X.blanks)*LH;
+        var x=d.cell.x+2,w=d.cell.width-4,tp=bm.k?0:2;   // the cell's own top padding (see didParseCell)
+        // this row's two photos, in the lines booked for them over the tail's
+        if(bm.pr){
+          var py=d.cell.y+tp+(lines.length-(X?X.blanks:0)-bm.phB)*LH+1;
+          bm.pr.forEach(function(a,c){pdfFig(a,x+c*(PW+PGAP),py,PW,PIH)});
+          doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(0,0,0);
+        }
+        if(!X)return;
+        var yy=d.cell.y+tp+(lines.length-X.blanks)*LH;
+        if(X.lnH){pdfFileLines(X.SP.ln,x,yy+0.6,w);yy+=X.lnH}
         if(X.refH){
           var cy=yy+1.2,ch=X.refH-2;
           doc.setFillColor(238,242,247);doc.rect(x,cy,w,ch,"F");
@@ -20769,14 +20962,23 @@ async function buildPdfBlob(s,lang,rev,opts){
           doc.line(x,tblTop+PT_LH+1.2,x+w,tblTop+PT_LH+1.2);
         }
         if(X.fixH){
-          var fy=yy+X.partsH+1.2,fh=X.fixH-2,fc=hexRgb(fixTx(entries[G[d.row.index]].fix.severity));
+          var fy=yy+X.partsH+1.2,fh=X.fixH-2,fc=hexRgb(fixTx(ent.fix.severity));
           doc.setFillColor(247,249,252);doc.rect(x,fy,w,fh,"F");
           doc.setFillColor(fc[0],fc[1],fc[2]);doc.rect(x,fy,0.8,fh,"F");
           doc.setFont("helvetica","bold");doc.setFontSize(FX_FS-0.4);doc.setTextColor(fc[0],fc[1],fc[2]);
           X.fixHead.forEach(function(l,k){doc.text(l,x+2.5,fy+FX_LH*(k+1))});
           doc.setFont("helvetica","normal");doc.setFontSize(FX_FS);doc.setTextColor(61,71,86);
-          pdfFont(doc,ar,entries[G[d.row.index]].fix.text,"normal");
+          pdfFont(doc,ar,ent.fix.text,"normal");
           X.fixLines.forEach(function(l,k){doc.text(l,x+2.5,fy+FX_LH*(X.fixHead.length+k+1))});
+          if(X.SP){
+            // the outcome's own files (the photo design)
+            var fxs=X.SP.fx;
+            pdfFileLines(X.SP.fl,x+2.5,fy+FX_LH*(X.fixHead.length+X.fixLines.length)+0.5,fxs.length===1?w-5-FPW-PGAP:w-5);
+            if(fxs.length===1)pdfFig(fxs[0],x+w-2.5-FPW,fy+1.2,FPW,FPH);
+            else attChunks(fxs,3).forEach(function(row,r){
+              row.forEach(function(a,c){pdfFig(a,x+2.5+c*(FPW+PGAP),fy+1+X.fixTH+1.5+r*FRH,FPW,FPH)});
+            });
+          }
         }
         doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(0,0,0);
       }
@@ -21138,11 +21340,14 @@ async function buildDocxDocument(D,s,lang,rev,opts){
 
   // The same lines of codes as the PDF (attCodes, attRows), so the column
   // measures the same and both reports call each file the same.
+  // The design (see reportDesign): with the photos in the entries (FOT) there
+  // is no Adjunts column and no annex.
+  var FOT=repFotos(s,opts),NC=FOT?4:5;
   var AC=attCodes(entries);
-  var attTexts=entries.map(function(e){return attRowsText(attRows(e,AC))});
+  var attTexts=entries.map(function(e){return FOT?"":attRowsText(attRows(e,AC))});
   // The appendix's photos, known up front so a name can point at its copy.
   var shots=[],shotOf=new Map();
-  entries.forEach(function(e){
+  if(!FOT)entries.forEach(function(e){
     attItems(e).forEach(function(a){if(a.src){shotOf.set(a.im,shots.length);shots.push({src:a.src,ts:fts(e.ts),name:a.im.name||"",a:a,code:AC.get(a.im)||"",fix:a.fix})}});
   });
   // A file's CODE in the Adjunts column, as a link: a photo's to its copy in
@@ -21173,13 +21378,57 @@ async function buildDocxDocument(D,s,lang,rev,opts){
   var L=await loadPdfLibs(),mdoc=L?new L.jsPDF({unit:"mm",format:"a4"}):null;
   var colMm,tagPt=8,attPt=8;
   if(mdoc){
-    var COL=entryColWidths(mdoc,R,entries,attTexts,null,CW,0);
+    var COL=entryColWidths(mdoc,R,entries,attTexts,null,CW,FOT?-1:0);
     colMm=[COL.ts,COL.sev,COL.tagC.cellWidth,COL.desc(),COL.attC.cellWidth];
     tagPt=COL.tagC.fontSize;attPt=COL.attC.fontSize;
   } else {
-    colMm=[19,21,18,74,50]; // no jsPDF: sane fallback, same shape
+    colMm=FOT?[19,21,18,124,0]:[19,21,18,74,50]; // no jsPDF: sane fallback, same shape
   }
+  colMm=colMm.slice(0,NC);
   var COLW=colMm.map(tw),TBLW=COLW.reduce(function(a,b){return a+b},0);
+  // THE PHOTO DESIGN'S PICTURES (see reportDesign). A photo is fitted WHOLE
+  // into a 4:3 box of the width it is given, by its own proportions (jsPDF
+  // reads them), in real millimetres: Word takes pixels at 96 to the inch.
+  var PXMM=96/25.4,FGAP=3;
+  function figSize(src,wMm){
+    var pw=4,ph=3;
+    try{if(mdoc){var pr=mdoc.getImageProperties(src);if(pr.width&&pr.height){pw=pr.width;ph=pr.height}}}catch(e){}
+    var k=Math.min(wMm/pw,wMm*0.75/ph);
+    return {width:Math.max(1,Math.round(pw*k*PXMM)),height:Math.max(1,Math.round(ph*k*PXMM))};
+  }
+  // the picture (a link to its file) and, under it, its code and its name
+  function figParas(a,wMm){
+    var ch=[],u=mediaHref(a.im,local),id=toImg(a.src);
+    if(id){try{
+      var ir=new D.ImageRun({data:id.bytes,type:id.type,transformation:figSize(a.src,wMm)});
+      ch.push(P({keepNext:true,spacing:{after:20},children:[u?new D.ExternalHyperlink({link:u,children:[ir]}):ir]}));
+    }catch(err){}}
+    ch.push(P({spacing:{after:60},children:[T({text:a.code,bold:true,size:hp(7.5),font:"Arial",color:a.fix?"1F7A4D":"1A56C9"}),
+      T({text:" \u00b7 "+(a.im.name||""),size:hp(6.8),font:"Arial",color:"5A6576"})]}));
+    return ch;
+  }
+  // rows of `cols` photos, each wMm wide with FGAP after it; a row is never cut
+  function figTable(list,cols,wMm){
+    var cw=[];for(var c=0;c<cols;c++)cw.push(tw(wMm+FGAP));
+    return new D.Table({width:{size:tw((wMm+FGAP)*cols),type:D.WidthType.DXA},layout:D.TableLayoutType.FIXED,columnWidths:cw,
+      borders:{top:NONE,bottom:NONE,left:NONE,right:NONE,insideHorizontal:NONE,insideVertical:NONE},
+      rows:attChunks(list,cols).map(function(r){
+        var cells=[];
+        for(var c=0;c<cols;c++)cells.push(new D.TableCell({borders:noBorders,margins:{top:0,bottom:0,left:0,right:tw(FGAP)},
+          width:{size:tw(wMm+FGAP),type:D.WidthType.DXA},children:r[c]?figParas(r[c],wMm):[P({})]}));
+        return new D.TableRow({cantSplit:true,children:cells});
+      })});
+  }
+  // what cannot be shown, a file a line: its code, then its name, a link
+  function fileLines(list,size){
+    return list.map(function(a){
+      var u=mediaHref(a.im,local),o={text:attLinkText(a,R),size:hp(size),font:"Arial",color:u?"1A56C9":"5A6576"};
+      if(u)o.underline={};
+      var nm=T(o);
+      try{if(u)nm=new D.ExternalHyperlink({link:u,children:[nm]})}catch(e){}
+      return P({spacing:{before:20},children:[T({text:a.code+"  ",bold:true,size:hp(size),font:"Arial",color:a.fix?"1F7A4D":"1A56C9"}),nm]});
+    });
+  }
 
   function hdrCell(t,w){return new D.TableCell({margins:mg,width:{size:w,type:D.WidthType.DXA},
     borders:Object.assign({},borders,{bottom:{style:D.BorderStyle.SINGLE,size:6,color:"CBD3DE"}}),
@@ -21242,20 +21491,37 @@ async function buildDocxDocument(D,s,lang,rev,opts){
         children:cellCh})]})]});
   }
   // How it ended: shaded block with a bar in its severity's colour, as in the PDF.
-  function fixBlock(fx,descMm,entry){
+  // `SP` (the photo design only): the entry's files as attSplit sorts them —
+  // the outcome's lines go after its text; ONE photo sits beside the text, in
+  // a cell of its own, and more go under it, three across.
+  function fixBlock(fx,descMm,entry,SP){
     var fc=fixTx(fx.severity).replace("#","");
     var label=R.fix.toUpperCase()+" ("+(R.sev[fx.severity]||R.sev.ok)+")"+(fixWhenDoc(entry)?" · "+fixWhenDoc(entry):"")
       +(entry&&resolvedIn(entry,R)?" · "+resolvedIn(entry,R):"");
     var cellCh=[P({spacing:{after:20},children:[T({text:label,bold:true,size:hp(6.8),font:"Arial",color:fc})]})];
     if(fx.text)cellCh.push(P({children:[T({text:fx.text,size:hp(7.2),font:"Arial",color:"3D4756"})]}));
-    return new D.Table({width:{size:tw(descMm-4),type:D.WidthType.DXA},layout:D.TableLayoutType.FIXED,
-      columnWidths:[tw(descMm-4)],
-      rows:[new D.TableRow({children:[new D.TableCell({
-        width:{size:tw(descMm-4),type:D.WidthType.DXA},
+    var BW=descMm-4,fxs=SP?SP.fx:[],FW=(BW-3)/3-FGAP,sideW=0,cells=[];
+    if(SP)fileLines(SP.fl,7.2).forEach(function(p){cellCh.push(p)});
+    if(fxs.length>1){
+      cellCh.push(P({spacing:{before:60},children:[T({text:""})]}));
+      cellCh.push(figTable(fxs,3,FW));
+      cellCh.push(P({spacing:{after:0},children:[T({text:""})]}));
+    }
+    if(fxs.length===1)sideW=FW+4;
+    cells.push(new D.TableCell({
+        width:{size:tw(BW-sideW),type:D.WidthType.DXA},
         margins:{top:40,bottom:40,left:80,right:80},
         shading:{fill:"F7F9FC",type:D.ShadingType.CLEAR},
         borders:{top:NONE,bottom:NONE,right:NONE,left:{style:D.BorderStyle.SINGLE,size:18,color:fc}},
-        children:cellCh})]})]});
+        children:cellCh}));
+    if(sideW)cells.push(new D.TableCell({
+        width:{size:tw(sideW),type:D.WidthType.DXA},
+        margins:{top:60,bottom:0,left:tw(2),right:tw(2)},
+        shading:{fill:"F7F9FC",type:D.ShadingType.CLEAR},borders:noBorders,
+        children:figParas(fxs[0],FW)}));
+    return new D.Table({width:{size:tw(BW),type:D.WidthType.DXA},layout:D.TableLayoutType.FIXED,
+      columnWidths:sideW?[tw(BW-sideW),tw(sideW)]:[tw(BW)],
+      rows:[new D.TableRow({cantSplit:!!SP,children:cells})]});
   }
 
   var rows=entries.map(function(e,i){
@@ -21271,7 +21537,15 @@ async function buildDocxDocument(D,s,lang,rev,opts){
         return P({spacing:{after:20},children:ch});
       })
       :[P({spacing:{after:20},children:[T({text:"",size:hp(attPt),font:"Arial"})]})];
-    var descCh=[P({children:[T({text:e.text||"",size:hp(8),font:"Arial"})]})];
+    // The photo design: this entry's photos two across the description, each
+    // row of them in a row of the table (as in the PDF: see BR there) — the
+    // first with the text, the last with what closes the entry.
+    var SP=FOT?attSplit(e,AC):null,prs=SP?attChunks(SP.ph,2):[],PW2=(colMm[3]-4)/2-FGAP;
+    function photoRow(k){
+      return prs[k]?(k?[]:[P({spacing:{before:60},children:[T({text:""})]})]).concat([figTable(prs[k],2,PW2),P({spacing:{after:0},run:{size:hp(2)},children:[T({text:"",size:hp(2)})]})]):[];
+    }
+    var descCh=[P({children:[T({text:e.text||"",size:hp(8),font:"Arial"})]})].concat(prs.length<2?photoRow(0):[]);
+    if(SP)fileLines(SP.ln,7.2).forEach(function(p){descCh.push(p)});
     if(CIw[e.id]){
       descCh.push(P({spacing:{before:60},children:[T({text:""})]}));
       descCh.push(closesBlock(CIw[e.id],colMm[3]));
@@ -21284,20 +21558,30 @@ async function buildDocxDocument(D,s,lang,rev,opts){
     }
     if(e.fix){
       descCh.push(P({spacing:{before:60},children:[T({text:""})]}));
-      descCh.push(fixBlock(e.fix,colMm[3],e));
+      descCh.push(fixBlock(e.fix,colMm[3],e,SP));
       descCh.push(P({spacing:{after:0},children:[T({text:""})]}));
     }
-    function cell(idx,ch){return new D.TableCell({borders:borders,margins:mg,width:{size:COLW[idx],type:D.WidthType.DXA},
+    // `bd`: the cell's borders — the rows of one entry have no rule between them
+    function cell(idx,ch,bd){return new D.TableCell({borders:bd||borders,margins:mg,width:{size:COLW[idx],type:D.WidthType.DXA},
       shading:{fill:fill,type:D.ShadingType.CLEAR},children:ch})}
-    return new D.TableRow({children:[
+    function head3(bd){return [
       cell(0,[P({children:[
         T({text:timeOf(e.ts),size:hp(8),font:"Arial",color:"5A6576"})
-      ].concat(e.tsFromPhoto?[T({text:R.photoTag,size:hp(8),font:"Arial",color:"8593A6",break:1})]:[])})]),
-      cell(1,[P({children:[T({text:R.sev[e.severity]||R.sev.info,bold:true,size:hp(8),color:sc,font:"Arial"})]})]),
-      cell(2,[P({children:[T({text:e.tag||"",size:hp(tagPt),font:"Arial",color:"0F1B2D"})]})]),
-      cell(3,descCh),
-      cell(4,att)
-    ]});
+      ].concat(e.tsFromPhoto?[T({text:R.photoTag,size:hp(8),font:"Arial",color:"8593A6",break:1})]:[])})],bd),
+      cell(1,[P({children:[T({text:R.sev[e.severity]||R.sev.info,bold:true,size:hp(8),color:sc,font:"Arial"})]})],bd),
+      cell(2,[P({children:[T({text:e.tag||"",size:hp(tagPt),font:"Arial",color:"0F1B2D"})]})],bd)];
+    }
+    if(!FOT)return new D.TableRow({children:head3().concat([cell(3,descCh),cell(4,att)])});
+    if(prs.length<2)return new D.TableRow({cantSplit:prs.length>0,children:head3().concat([cell(3,descCh)])});
+    // more than one row of photos: the text with the first, the rest after
+    var out=[],n=prs.length;
+    for(var k=0;k<n;k++){
+      var bd={top:k?NONE:br,bottom:k===n-1?br:NONE,left:br,right:br};
+      var ch=k?photoRow(k):[descCh[0]].concat(photoRow(0));
+      if(k===n-1)ch=ch.concat(descCh.slice(1));
+      out.push(new D.TableRow({cantSplit:true,children:(k?[cell(0,[P({})],bd),cell(1,[P({})],bd),cell(2,[P({})],bd)]:head3(bd)).concat([cell(3,ch,bd)])}));
+    }
+    return out;
   });
 
   // The details in three groups — client, equipment, visit — as the PDF has
@@ -21394,11 +21678,11 @@ async function buildDocxDocument(D,s,lang,rev,opts){
   ]).concat(ctrCh).concat(notesCh).concat(incCh).concat((function(){
     // ONE table: its header repeats at the top of each page, and each day is a
     // slim bar inside it, kept with its first entry — as in the PDF
-    var trs=[new D.TableRow({tableHeader:true,children:[hdrCell(R.time,COLW[0]),hdrCell(R.severity,COLW[1]),hdrCell(R.tag,COLW[2]),hdrCell(R.desc,COLW[3]),hdrCell(R.att,COLW[4])]})];
+    var trs=[new D.TableRow({tableHeader:true,children:[R.time,R.severity,R.tag,R.desc,R.att].slice(0,NC).map(function(h,i){return hdrCell(h,COLW[i])})})];
     // each day its own block with air between them; a band opens each week
     // when the visit spans more than one
     var DG=dayGroups(entries),WB=weekBands(DG,entries,R);
-    function fullRow(cell,o){return new D.TableRow(Object.assign({cantSplit:true,children:[new D.TableCell(Object.assign({columnSpan:5,width:{size:TBLW,type:D.WidthType.DXA}},cell))]},o||{}))}
+    function fullRow(cell,o){return new D.TableRow(Object.assign({cantSplit:true,children:[new D.TableCell(Object.assign({columnSpan:NC,width:{size:TBLW,type:D.WidthType.DXA}},cell))]},o||{}))}
     DG.forEach(function(g,gi){
       if(gi)trs.push(fullRow({borders:noBorders,margins:{top:0,bottom:0,left:0,right:0},
         children:[P({spacing:{before:0,after:0},children:[T({text:"",size:hp(4)})]})]},{height:{value:tw(3),rule:D.HeightRule.EXACT}}));
@@ -21407,12 +21691,12 @@ async function buildDocxDocument(D,s,lang,rev,opts){
         borders:{top:{style:D.BorderStyle.SINGLE,size:4,color:"FED7AA"},bottom:{style:D.BorderStyle.SINGLE,size:4,color:"FED7AA"},left:{style:D.BorderStyle.SINGLE,size:4,color:"FED7AA"},right:{style:D.BorderStyle.SINGLE,size:4,color:"FED7AA"}},
         children:[P({keepNext:true,children:[T({text:b.title,bold:true,size:hp(8.5),font:"Arial",color:"9A3412"}),
           T({text:"    "+b.sum,size:hp(7.5),font:"Arial",color:"C2410C"})]})]}));
-      trs.push(new D.TableRow({cantSplit:true,children:[new D.TableCell({columnSpan:5,width:{size:TBLW,type:D.WidthType.DXA},
+      trs.push(new D.TableRow({cantSplit:true,children:[new D.TableCell({columnSpan:NC,width:{size:TBLW,type:D.WidthType.DXA},
         margins:{top:30,bottom:30,left:113,right:113},shading:{fill:"E3EAF4",type:D.ShadingType.CLEAR},
         borders:{top:br,left:br,right:br,bottom:br},
         children:[P({keepNext:true,children:[T({text:reportDayTitle(g.key,R,lang),bold:true,size:hp(8.5),font:"Arial",color:"0F2B5B"}),
           T({text:"    "+reportDaySummary(g.idx.map(function(i){return entries[i]}),R),size:hp(7.5),font:"Arial",color:"5A6576"})]})]})]}));
-      g.idx.forEach(function(i){trs.push(rows[i])});
+      g.idx.forEach(function(i){[].concat(rows[i]).forEach(function(r){trs.push(r)})});
     });
     // what the letters of the Adjunts column are (attLegend), over the table
     var legR=[];
@@ -24923,7 +25207,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,resT:d.resT===true,tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo)}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,resT:d.resT===true,rDes:d.rDes==="fotos"?"fotos":"",tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo)}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -24960,6 +25244,7 @@ function cfgList(d){
     +"\n\u00b7 "+uiT("Etiquetes de les entrades")+": "+(tagRows(d)?pl(tagRows(d).length,"etiqueta","etiquetes"):uiT("les de l'app"))
     +"\n\u00b7 "+uiT("Logo dels documents")+": "+uiT(d.logo?"sí":"no")
     +"\n\u00b7 "+uiT("Temps de resolució als informes")+": "+uiT(d.resT===true?"sí":"no")
+    +"\n\u00b7 "+uiT("Disseny dels informes")+": "+uiT(d.rDes==="fotos"?"Amb fotos":"Compacte")
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
@@ -24972,6 +25257,7 @@ async function cfgBuild(){
   var pc=ptCritDefaults();if(cfgCritOk(pc))d.ptCrit={oee:pc.oee||"",avail:pc.avail||"",perf:pc.perf||"",rej:pc.rej||""};
   if(cfgHas("exOn"))d.exOn=true;
   if(resTimeOn())d.resT=true;                     // built from the device, like the rest
+  if(repDesDef()==="fotos")d.rDes="fotos";        // the design the reports start with
   var tg=tagPack(cfgTags());if(tg){d.tags=tg.tags;d.tagDesc=tg.tagDesc}                 // like exOn: what was published last, until the window changes it
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
@@ -24997,6 +25283,7 @@ async function cfgApply(d){
   if(cfgCritOk(d.ptCrit)){try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(d.ptCrit))}catch(e){}}
   if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
   resTimeSet(d.resT===true);                      // both ways: a file that does not say it means "not in the reports"
+  repDesSet(d.rDes==="fotos"?"fotos":"compacte"); // both ways too: a file that does not say it means the compact one
   // the logo of the documents: the company's takes the place of the device's,
   // and one the company no longer publishes is taken back from a device that
   // had it from this file (cfgHas still tells of the file applied last)
@@ -25310,6 +25597,7 @@ async function cfgWinOpen(){
   $$("cfgLic").value="";
   $$("cfgExOn").checked=c.exOn===true;
   $$("cfgResT").checked=resTimeOn();
+  $$("cfgRDes").value=repDesDef();
   cfgTagPaint(tagOffer());
   cfgWinMsg("");cfgWinPaint();
   $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
@@ -25372,6 +25660,7 @@ async function cfgWinSave(){
     tsColStart(cols);
     try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(crit))}catch(e){}
     resTimeSet($$("cfgResT").checked);
+    repDesSet($$("cfgRDes").value);
     if(cfgW.tplCh){
       if(cfgW.tpl){exTplMem={name:cfgW.tpl.name,at:now(),buf:cfgW.tpl.buf};try{if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}}
       else{exTplMem=null;try{if(idb)await idbDel(idb,"extpl")}catch(e){}}
@@ -27670,6 +27959,19 @@ async function legalOpen(url){
     "Sense marcar, l'informe diu que una incidència s'ha resolt, però no a quina hora ni quant s'hi ha trigat. A l'app es continua veient, al menú de la visita, a «Temps per feina».":"Unticked, the report says that an issue was resolved, but not at what time nor how long it took. It can still be seen in the app, in the visit's menu, under “Time per job”.",
     "Només per a vosaltres: no surt a cap informe. És temps de rellotge, de l'hora de l'entrada a l'hora de la resolució, amb les pauses i les esperes pel mig.":"For your eyes only: it is not in any report. It is clock time, from the entry's time to the resolution's, breaks and waits included.",
     "En aquesta visita encara no hi ha cap feina amb la resolució i la seva hora.":"There is no job with a resolution and its time on this visit yet."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// a second design for the report: the photos with their entry (2026-12-25 · 2)
+(function(){
+  var es={"Disseny":"Diseño","Compacte":"Compacto","Amb fotos":"Con fotos","Disseny dels informes":"Diseño de los informes",
+    "Un codi per fitxer a la columna Adjunts i les fotos, grans, en un annex al final.":"Un código por archivo en la columna Adjuntos y las fotos, grandes, en un anexo al final.",
+    "Les fotos sota el text de cada entrada, sense annex. El contingut és el mateix: es pot canviar sempre que calgui.":"Las fotos debajo del texto de cada entrada, sin anexo. El contenido es el mismo: se puede cambiar siempre que haga falta.",
+    "El de partida a tots els aparells: «Compacte» posa les fotos en un annex al final; «Amb fotos», sota el text de cada entrada. A cada visita es pot canviar, a la pantalla Informe.":"El de partida en todos los aparatos: «Compacto» pone las fotos en un anexo al final; «Con fotos», debajo del texto de cada entrada. En cada visita se puede cambiar, en la pantalla Informe."};
+  var en={"Disseny":"Design","Compacte":"Compact","Amb fotos":"With photos","Disseny dels informes":"Design of the reports",
+    "Un codi per fitxer a la columna Adjunts i les fotos, grans, en un annex al final.":"A code per file in the Attachments column and the photos, large, in an annex at the end.",
+    "Les fotos sota el text de cada entrada, sense annex. El contingut és el mateix: es pot canviar sempre que calgui.":"The photos under the text of each entry, with no annex. The content is the same: it can be changed whenever needed.",
+    "El de partida a tots els aparells: «Compacte» posa les fotos en un annex al final; «Amb fotos», sota el text de cada entrada. A cada visita es pot canviar, a la pantalla Informe.":"The one every device starts with: “Compact” puts the photos in an annex at the end; “With photos”, under the text of each entry. Each visit can change it, on the Report screen."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

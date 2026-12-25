@@ -78,7 +78,7 @@ SHOTS = [
     ("registre",       "registre",   "",                    1110),
     ("entrada-nova",   "compose",    ".input-bar",          0),
     ("entrada-editar", "editar",     "#editBack .modal",    900),
-    ("menu-informe",   "informe",    "#expMenu",            780),
+    ("menu-informe",   "informe",    "#expMenu",            900),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
     ("configuracio",   "cfg",        "#cfgBack .modal",     1900),

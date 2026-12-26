@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-MvfO5Jh+WYOKayyJJSbxPYkTETkWu4mWUYxXlImhWBg=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Il0BsRrmjPOHzFOBNKtmlbd+JmMO6CB6WAI1twyjScg=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1002,6 +1002,13 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .usr-s span{flex:1;min-width:0}
 .usr-s.on span{color:var(--orange)}
 .usr-s .btn-sm{flex:none;font-size:12px;padding:3px 9px}
+/* asking for help (Menú, Demana ajuda) */
+.ask-facts{font-size:12.5px;color:var(--tx2);border:1px solid var(--br);border-radius:10px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-go{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.ask-go button{flex:1 1 28%;min-height:44px;border-radius:12px;font-weight:600}
+.ask-msg{font-size:12.5px;color:var(--tx3);min-height:18px;margin-top:8px}
+.ask-diag{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx2);margin-top:10px;cursor:pointer}
+.ask-diag input{width:auto;margin:0;flex:none}
 #usrBack .modal{background:var(--bg0)}
 .nv-ord{padding:12px 14px;background:var(--bg2);box-shadow:none}
 .nv-ord .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
@@ -1888,6 +1895,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small id="nmGemVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnViewAs" class="nm-row" style="display:none" title="Canvia entre propietari, administrador i tècnic per veure l'app com la veu cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="nm-tx"><b>Veure com a</b><small>Per provar què veu cada rol</small></span><span class="nm-go"><span id="nmViewVal"></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnHelp" class="nm-row" title="Com fer servir l'aplicació"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></span><span class="nm-tx"><b>Manual d'&uacute;s</b><small>Com fer servir l'aplicació</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnAsk" class="nm-row" title="Un missatge a punt per enviar a qui et dona suport, per WhatsApp, Teams o correu"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span><span class="nm-tx"><b>Demana ajuda</b><small>Per WhatsApp, Teams o correu</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnDiag" class="nm-row" title="L'estat de l'app en aquest aparell i els errors que hi ha hagut, per si cal demanar ajuda"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="nm-tx"><b>Diagnòstic</b><small id="nmDiagVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnZero" class="nm-row" title="Esborra totes les visites i l'historial d'aquest compte, a tots els aparells, per començar a treballar de debò"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></span><span class="nm-tx"><b>Comença de zero</b><small>Esborra les visites de prova</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         </div>
@@ -2070,6 +2078,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <div id="cfgTags"></div>
         <button type="button" class="btn-sm" id="cfgTagAdd">Afegeix una etiqueta</button>
         <div class="ts-note" style="margin-top:5px">A la llista del camp «Etiqueta» s'hi veuen totes dues; als informes només hi va l'etiqueta. Se'n poden continuar escrivint que no siguin a la llista. Si les treus totes, tornen les sis de l'app.</div></div>
+      <div class="nv-sec">Ajuda</div>
+      <div class="field"><label for="cfgHWa">WhatsApp de qui dona suport</label>
+        <input type="tel" id="cfgHWa" autocomplete="off" placeholder="34 600 000 000">
+        <div class="ts-note" style="margin-top:5px">El telèfon amb el prefix del país (34 per a Espanya).</div></div>
+      <div class="field"><label for="cfgHTm">Adreça de Teams de qui dona suport</label>
+        <input type="email" id="cfgHTm" autocomplete="off"></div>
+      <div class="field"><label for="cfgHMl">Correu de qui dona suport</label>
+        <input type="email" id="cfgHMl" autocomplete="off">
+        <div class="ts-note" style="margin-top:5px">A Menú › «Demana ajuda», cada aparell hi té un botó per a cada contacte que hi hagi aquí. Sense cap, el missatge es pot compartir amb l'app que es triï.</div></div>
       <div class="nv-sec">Llicència dels tècnics</div>
       <div class="field"><div class="cfg-val" id="cfgLicNow" style="margin-bottom:6px" data-noui></div>
         <textarea id="cfgLic" rows="2" spellcheck="false" autocomplete="off" placeholder="Per canviar-la, enganxa aquí la llicència nova dels tècnics"></textarea></div>
@@ -2151,6 +2168,25 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     </div>
   </div>
 
+  <!-- Asking for help: a message ready to send by WhatsApp, Teams, mail or the system's share sheet -->
+  <div class="modal-back" id="askBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,520px)">
+      <div class="modal-title">Demana ajuda</div>
+      <div id="askNote" style="font-size:12.5px;color:var(--tx3);margin-bottom:10px" data-noui></div>
+      <div class="field"><label for="askTxt">Què ha passat?</label>
+        <textarea id="askTxt" rows="3" placeholder="Què feies i què ha passat"></textarea></div>
+      <div class="field"><label>El missatge també dirà</label><div id="askFacts" class="ask-facts" data-noui></div></div>
+      <div id="askGo" class="ask-go" data-noui></div>
+      <label class="ask-diag" id="askDiagRow" style="display:none"><input type="checkbox" id="askDiag">En compartir, adjunta-hi el diagnòstic en un fitxer</label>
+      <div id="askMsg" class="ask-msg" data-noui></div>
+      <div class="modal-actions">
+        <button id="askCopy">Copia el missatge</button>
+        <button id="askShare">Comparteix&hellip;</button>
+        <button class="btn-gold" id="askClose">Tanca</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Diagnostics: the state of the app on this device and its error log -->
   <div class="modal-back" id="diagBack" style="display:none">
     <div class="modal" style="max-width:min(96vw,560px)">
@@ -2161,6 +2197,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div id="diagList" data-noui></div>
       <div class="modal-actions">
         <button id="diagClear">Buida el registre</button>
+        <button id="diagAsk">Demana ajuda</button>
         <button id="diagSave">Desa en un fitxer</button>
         <button id="diagCopy">Copia</button>
         <button class="btn-gold" id="diagClose">Tanca</button>
@@ -10917,7 +10954,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-26 · 3";
+var APP_VERSION="2026-12-26 · 4";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -23906,6 +23943,7 @@ function nvOpen(id,sub){
   if(aid!==id){stopCurAudio();nvFilterReset()}
   logFoldN.k="";   // a visit opens with its last day unfolded, whatever was left open before
   aid=id;nvSub=sub||"fitxa";nvSubAid=id;nvTab="reg";nvFx="det";nvFxMore=false;filterTxt="";
+  askLastV={id:id,t:Date.now()};
   renderAll();
 }
 // The timeline has to be on screen for what lives in it (the composer, the
@@ -25354,7 +25392,7 @@ function cfgHas(k){var c=cfgLocal();return !!(c&&c[k]&&(!Array.isArray(c[k])||c[
 function cfgRemember(d){
   try{localStorage.setItem(LS_CFG,JSON.stringify({at:d.at||"",by:d.by||"",gem:!!d.gem,
     tsCols:Array.isArray(d.tsCols)?d.tsCols:null,tpl:d.tpl?(d.tpl.name||"xlsx"):"",lic:!!d.licTec,acct:d.acct||"",moveTo:d.moveTo||"",
-    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,resT:d.resT===true,rDes:d.rDes==="fotos"?"fotos":"",tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo)}))}catch(e){}
+    arx:d.arx&&d.arx.id?(d.arx.name||"Arxiu"):"",ptCrit:cfgCritOk(d.ptCrit)?d.ptCrit:null,exOn:d.exOn===true,resT:d.resT===true,rDes:d.rDes==="fotos"?"fotos":"",tags:tagClean(d.tags),tagDesc:d.tagDesc&&typeof d.tagDesc==="object"?d.tagDesc:null,logo:logoOk(d.logo),help:helpClean(d.help)}))}catch(e){}
 }
 function cfgB64(buf){
   var a=new Uint8Array(buf),o="",i;
@@ -25392,6 +25430,7 @@ function cfgList(d){
     +"\n\u00b7 "+uiT("Logo dels documents")+": "+uiT(d.logo?"sí":"no")
     +"\n\u00b7 "+uiT("Temps de resolució als informes")+": "+uiT(d.resT===true?"sí":"no")
     +"\n\u00b7 "+uiT("Disseny dels informes")+": "+uiT(d.rDes==="fotos"?"Amb fotos":"Compacte")
+    +"\n\u00b7 "+uiT("Contactes d'ajuda")+": "+(helpWords(d.help)||uiT("no n'hi ha"))
     +"\n\u00b7 "+uiT("Llicència dels tècnics")+": "+(lk?(lk.n||"")+", "+uiT("fins al {x}").replace("{x}",lk.x||""):uiT("no n'hi ha"))
     +(d.moveTo?"\n\u00b7 "+uiT("Compte nou de l'empresa")+": "+d.moveTo:"");
 }
@@ -25405,6 +25444,7 @@ async function cfgBuild(){
   if(cfgHas("exOn"))d.exOn=true;
   if(resTimeOn())d.resT=true;                     // built from the device, like the rest
   if(repDesDef()==="fotos")d.rDes="fotos";        // the design the reports start with
+  var hp=helpGet();if(hp)d.help=hp;               // who gives support: WhatsApp, Teams, mail
   var tg=tagPack(cfgTags());if(tg){d.tags=tg.tags;d.tagDesc=tg.tagDesc}                 // like exOn: what was published last, until the window changes it
   // which account this was published in, and — while a move is under way and
   // this is still the account being left — where the company has gone
@@ -25431,6 +25471,7 @@ async function cfgApply(d){
   if(d.exOn===true){try{localStorage.setItem(LS_EXON,"1")}catch(e){}}
   resTimeSet(d.resT===true);                      // both ways: a file that does not say it means "not in the reports"
   repDesSet(d.rDes==="fotos"?"fotos":"compacte"); // both ways too: a file that does not say it means the compact one
+  helpSet(d.help);                                // both ways as well: a file without contacts means none
   // the logo of the documents: the company's takes the place of the device's,
   // and one the company no longer publishes is taken back from a device that
   // had it from this file (cfgHas still tells of the file applied last)
@@ -25745,6 +25786,8 @@ async function cfgWinOpen(){
   $$("cfgExOn").checked=c.exOn===true;
   $$("cfgResT").checked=resTimeOn();
   $$("cfgRDes").value=repDesDef();
+  var hp0=helpGet()||{};
+  $$("cfgHWa").value=hp0.wa?"+"+hp0.wa:"";$$("cfgHTm").value=hp0.tm||"";$$("cfgHMl").value=hp0.ml||"";
   cfgTagPaint(tagOffer());
   cfgWinMsg("");cfgWinPaint();
   $$("cfgSave").disabled=false;$$("cfgCancel").disabled=false;
@@ -25787,6 +25830,9 @@ async function cfgWinSave(){
   if([crit.oee,crit.avail,crit.perf,crit.rej].indexOf(null)>=0){cfgWinMsg(uiT("Els criteris han de ser un percentatge entre 0 i 100, o quedar en blanc."));return}
   var tgs=cfgTagRead();
   if(tgs.some(function(r){return r.d&&!r.v})){cfgWinMsg(uiT("Hi ha una descripció sense etiqueta: escriu-la o treu la línia."));return}
+  var hw=$$("cfgHWa").value.trim(),ht=$$("cfgHTm").value.trim(),hm=$$("cfgHMl").value.trim();
+  if(hw&&!helpTel(hw)){cfgWinMsg(uiT("El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000."));return}
+  if((ht&&!helpMail(ht))||(hm&&!helpMail(hm))){cfgWinMsg(uiT("L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com."));return}
   var lt=$$("cfgLic").value.trim();
   cfgBusy=true;$$("cfgSave").disabled=true;$$("cfgCancel").disabled=true;
   var ok=false;
@@ -25808,6 +25854,7 @@ async function cfgWinSave(){
     try{localStorage.setItem(LSP+"ptcrit",JSON.stringify(crit))}catch(e){}
     resTimeSet($$("cfgResT").checked);
     repDesSet($$("cfgRDes").value);
+    helpSet({wa:hw,tm:ht,ml:hm});
     if(cfgW.tplCh){
       if(cfgW.tpl){exTplMem={name:cfgW.tpl.name,at:now(),buf:cfgW.tpl.buf};try{if(idb)await idbSet(idb,"extpl",exTplMem)}catch(e){}}
       else{exTplMem=null;try{if(idb)await idbDel(idb,"extpl")}catch(e){}}
@@ -27240,6 +27287,7 @@ function diagPaint(){
     }).join("")
     :"<div class=\"diag-none\">"+esc(uiT("Cap error registrat en aquest aparell."))+"</div>";
   $$("diagClear").style.display=es.length&&!o?"":"none";
+  $$("diagAsk").style.display=o?"none":"";
 }
 // With `o`, another device's diagnostic (diagOpenDev); without, this one's.
 function diagOpen(o){
@@ -28330,6 +28378,182 @@ async function legalOpen(url){
     "Primer inicia la sessió amb Google: el diagnòstic dels altres aparells és a Drive.":"Sign in with Google first: the other devices' diagnostics are on Drive.",
     "Aquest aparell encara no ha pujat el seu diagnòstic. Ho fa quan sincronitza amb Drive.":"This device has not uploaded its diagnostics yet. It does so when it syncs with Drive.",
     "No s'ha pogut llegir el diagnòstic d'aquest aparell a Drive. Torna-ho a provar amb connexió.":"This device's diagnostics could not be read from Drive. Try again with a connection."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// ── ASKING FOR HELP (2026-12-26 · 4) ─────────────────────────────────────────
+// After the administrator could read each device's diagnostic, the user asked
+// to study "un botó que enllaci amb whatsapp/teams/correu. No sé si una
+// captura o què seria convenient". What was told and he said yes to:
+//   · NOT A SCREENSHOT. A page cannot take one on a phone (getDisplayMedia is
+//     a desktop thing, with a prompt every time), and drawing the page into a
+//     picture needs one more library that gets half the screens wrong. A text
+//     says more: who, which device, which version, which visit, the last
+//     error. The technician who wants to show the screen takes the capture
+//     with the phone and adds it to the conversation once it is open.
+//   · THE MESSAGE is what the technician writes plus those lines (askFacts).
+//     It does not carry the diagnostic: the administrator has it in Usuaris.
+//   · WHERE IT GOES. The company's settings may hold who gives support
+//     (LSP+"help" = {wa, tm, ml}; `help` in the company's file, handed to every
+//     device): a button for each one opens that conversation with the text
+//     written — https://wa.me/<phone>?text=, Teams' chat link, mailto:.
+//     "Comparteix…" is the system's share sheet (where the browser has one):
+//     any app, any contact, and there the diagnostic can go as a file.
+//     "Copia el missatge" is always there.
+//   · TEAMS. Its link takes `message`, but the new Teams often opens the chat
+//     with the box empty (Microsoft's own forum says so). So the Teams button
+//     also copies the text and says "paste it if it is not there".
+// The app sends nothing: it opens the other app with the text in the box, and
+// the person presses send there.
+var ASK_FRESH=1800000,askLastV=null;
+function helpTel(v){
+  var d=String(v==null?"":v).replace(/[^\d]/g,"").replace(/^00/,"");
+  return d.length>=8&&d.length<=15?d:"";
+}
+function helpMail(v){
+  v=String(v==null?"":v).trim();
+  return v.length<=120&&/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(v)?v:"";
+}
+function helpClean(o){
+  if(!o||typeof o!=="object")return null;
+  var c={wa:helpTel(o.wa),tm:helpMail(o.tm),ml:helpMail(o.ml)};
+  return c.wa||c.tm||c.ml?c:null;
+}
+function helpGet(){try{return helpClean(JSON.parse(localStorage.getItem(LSP+"help")||"null"))}catch(e){return null}}
+function helpSet(o){o=helpClean(o);try{if(o)localStorage.setItem(LSP+"help",JSON.stringify(o));else localStorage.removeItem(LSP+"help")}catch(e){}}
+function helpWords(o){o=helpClean(o);return o?[o.wa?"WhatsApp":"",o.tm?"Teams":"",o.ml?uiT("correu"):""].filter(Boolean).join(", "):""}
+// The visit the message is about: the open one, or the one opened last if
+// that was a while ago at most (the Menu is a page: going to it leaves the visit).
+function askVisit(){
+  var s=nvActive();
+  if(!s&&askLastV&&Date.now()-askLastV.t<ASK_FRESH)s=sessions.find(function(x){return x.id===askLastV.id})||null;
+  return s||null;
+}
+function askFacts(){
+  var L=[[meName()||uiT("(sense nom)"),usrPlat(),"v "+APP_VERSION].filter(Boolean).join(" \u00b7 ")];
+  var s=askVisit(),w=s?[s.client,s.machine].filter(Boolean).join(" \u00b7 "):"";
+  if(w)L.push(uiT("Visita")+": "+w);
+  var es=diagErrs(),last=es[es.length-1],at=last?(last.t2||last.t):"";
+  if(last&&Date.now()-Date.parse(at)<ASK_FRESH)
+    L.push(uiT("Últim error")+" ("+diagWhen(at).slice(11,16)+"): "+diagWhat(last.w)+" \u00b7 "+uiT(last.m)+(last.x?" \u00b7 "+last.x:""));
+  return L;
+}
+function askHead(){return "Field Service Log \u2014 "+uiT("ajuda")}
+function askText(){
+  var t=String($$("askTxt").value||"").trim();
+  return askHead()+"\n"+(t?t+"\n":"")+"\n"+askFacts().join("\n");
+}
+function askUrl(kind,c,text){
+  if(!c)return "";
+  if(kind==="wa"&&c.wa)return "https://wa.me/"+c.wa+"?text="+encodeURIComponent(text);
+  if(kind==="tm"&&c.tm)return "https://teams.microsoft.com/l/chat/0/0?users="+encodeURIComponent(c.tm)+"&message="+encodeURIComponent(text);
+  if(kind==="ml"&&c.ml)return "mailto:"+encodeURIComponent(c.ml).replace(/%40/g,"@")
+    +"?subject="+encodeURIComponent(askHead()+(meName()?" \u00b7 "+meName():""))+"&body="+encodeURIComponent(text.replace(/\n/g,"\r\n"));
+  return "";
+}
+// Leaving for the other app. A variable, so that a test can stand in for it.
+var askNav=function(url){
+  var a=document.createElement("a");a.href=url;
+  if(!/^mailto:/i.test(url)){a.target="_blank";a.rel="noopener"}
+  a.style.display="none";document.body.appendChild(a);a.click();document.body.removeChild(a);
+};
+function askSay(t){$$("askMsg").textContent=t||""}
+function askCopyText(){try{return navigator.clipboard.writeText(askText()).then(function(){return true},function(){return false})}catch(e){return Promise.resolve(false)}}
+// This device's diagnostic as a file, whatever the Diagnòstic window is showing.
+function askFile(){
+  var o=diagOther,t="";
+  diagOther=null;try{t=diagText()}finally{diagOther=o}
+  try{return new File([t],"field_service_log_diagnostic_"+fnameStamp()+".txt",{type:"text/plain"})}catch(e){return null}
+}
+function askCanFiles(){
+  try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.txt",{type:"text/plain"})]}))}catch(e){return false}
+}
+function askPaint(){
+  var c=helpGet(),can=false;
+  try{can=typeof navigator.share==="function"}catch(e){}
+  $$("askFacts").textContent=askFacts().join("\n");
+  $$("askGo").innerHTML=!c?"":[["wa","WhatsApp"],["tm","Teams"],["ml",uiT("Correu")]].filter(function(k){return c[k[0]]})
+    .map(function(k){return "<button type=\"button\" data-a=\""+k[0]+"\">"+esc(k[1])+"</button>"}).join("");
+  $$("askGo").style.display=c?"":"none";
+  $$("askShare").style.display=can?"":"none";
+  $$("askDiagRow").style.display=can&&askCanFiles()?"":"none";
+  $$("askNote").textContent=uiT(c?"Escriu què ha passat i tria per on ho envies: s'obre la conversa amb qui et dona suport, amb el missatge escrit. L'app no envia res: l'envies tu des d'allà."
+    :can?"Escriu què ha passat i comparteix-ho amb l'app que vulguis (WhatsApp, Teams, correu…), o copia el missatge. L'app no envia res: l'envies tu des d'allà."
+    :"Escriu què ha passat, copia el missatge i enganxa'l on vulguis (WhatsApp, Teams, correu…). L'app no envia res.");
+}
+function askOpen(){
+  $$("askTxt").value="";$$("askDiag").checked=false;
+  uiApply($$("askBack"));
+  askSay("");askPaint();
+  $$("askBack").style.display="flex";
+  focusField($$("askTxt"));
+}
+function askClose(){$$("askBack").style.display="none"}
+$$("btnAsk").addEventListener("click",askOpen);
+$$("diagAsk").addEventListener("click",function(){diagClose();askOpen()});
+$$("askClose").addEventListener("click",askClose);
+$$("askBack").addEventListener("click",function(e){if(e.target===$$("askBack"))askClose()});
+$$("askGo").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-a]"):null;if(!b)return;
+  var k=b.dataset.a,u=askUrl(k,helpGet(),askText());if(!u)return;
+  // Teams does not always write the text in the box: it is put on the clipboard too
+  if(k==="tm")askCopyText().then(function(ok){askSay(uiT(ok?"Si a Teams el missatge no hi surt escrit, enganxa'l: ja el tens copiat.":"Si a Teams el missatge no hi surt escrit, torna aquí, copia'l i enganxa'l."))});
+  else askSay("");
+  try{askNav(u)}catch(x){askSay(uiT("No s'ha pogut obrir. Copia el missatge i enganxa'l on vulguis."))}
+});
+$$("askCopy").addEventListener("click",function(){
+  var b=$$("askCopy");
+  askCopyText().then(function(ok){b.textContent=uiT(ok?"Copiat \u2713":"No s'ha pogut copiar");setTimeout(function(){b.textContent=uiT("Copia el missatge")},1800)});
+});
+$$("askShare").addEventListener("click",function(){
+  var d={text:askText()},f=$$("askDiag").checked&&$$("askDiagRow").style.display!=="none"?askFile():null;
+  try{if(f&&navigator.canShare({files:[f]}))d.files=[f]}catch(e){}
+  askSay(d.files?uiT("Si l'app que triïs no hi posa el text, torna aquí i copia el missatge."):"");
+  try{
+    navigator.share(d).catch(function(e){if(!e||e.name!=="AbortError")askSay(uiT("No s'ha pogut obrir. Copia el missatge i enganxa'l on vulguis."))});
+  }catch(e){askSay(uiT("No s'ha pogut obrir. Copia el missatge i enganxa'l on vulguis."))}
+});
+(function(){
+  var es={"Demana ajuda":"Pide ayuda","Per WhatsApp, Teams o correu":"Por WhatsApp, Teams o correo",
+    "Un missatge a punt per enviar a qui et dona suport, per WhatsApp, Teams o correu":"Un mensaje listo para enviar a quien te da soporte, por WhatsApp, Teams o correo",
+    "Què ha passat?":"¿Qué ha pasado?","Què feies i què ha passat":"Qué hacías y qué ha pasado",
+    "El missatge també dirà":"El mensaje también dirá",
+    "En compartir, adjunta-hi el diagnòstic en un fitxer":"Al compartir, adjunta el diagnóstico en un archivo",
+    "Copia el missatge":"Copia el mensaje","Comparteix\u2026":"Comparte\u2026","WhatsApp":"WhatsApp","Teams":"Teams","correu":"correo","ajuda":"ayuda","Últim error":"Último error",
+    "Escriu què ha passat i tria per on ho envies: s'obre la conversa amb qui et dona suport, amb el missatge escrit. L'app no envia res: l'envies tu des d'allà.":"Escribe qué ha pasado y elige por dónde lo envías: se abre la conversación con quien te da soporte, con el mensaje escrito. La app no envía nada: lo envías tú desde allí.",
+    "Escriu què ha passat i comparteix-ho amb l'app que vulguis (WhatsApp, Teams, correu…), o copia el missatge. L'app no envia res: l'envies tu des d'allà.":"Escribe qué ha pasado y compártelo con la app que quieras (WhatsApp, Teams, correo…), o copia el mensaje. La app no envía nada: lo envías tú desde allí.",
+    "Escriu què ha passat, copia el missatge i enganxa'l on vulguis (WhatsApp, Teams, correu…). L'app no envia res.":"Escribe qué ha pasado, copia el mensaje y pégalo donde quieras (WhatsApp, Teams, correo…). La app no envía nada.",
+    "Si a Teams el missatge no hi surt escrit, enganxa'l: ja el tens copiat.":"Si en Teams el mensaje no sale escrito, pégalo: ya lo tienes copiado.",
+    "Si a Teams el missatge no hi surt escrit, torna aquí, copia'l i enganxa'l.":"Si en Teams el mensaje no sale escrito, vuelve aquí, cópialo y pégalo.",
+    "No s'ha pogut obrir. Copia el missatge i enganxa'l on vulguis.":"No se ha podido abrir. Copia el mensaje y pégalo donde quieras.",
+    "Si l'app que triïs no hi posa el text, torna aquí i copia el missatge.":"Si la app que elijas no pone el texto, vuelve aquí y copia el mensaje.",
+    "WhatsApp de qui dona suport":"WhatsApp de quien da soporte",
+    "El telèfon amb el prefix del país (34 per a Espanya).":"El teléfono con el prefijo del país (34 para España).",
+    "Adreça de Teams de qui dona suport":"Dirección de Teams de quien da soporte","Correu de qui dona suport":"Correo de quien da soporte",
+    "A Menú › «Demana ajuda», cada aparell hi té un botó per a cada contacte que hi hagi aquí. Sense cap, el missatge es pot compartir amb l'app que es triï.":"En Menú › «Pide ayuda», cada aparato tiene un botón para cada contacto que haya aquí. Sin ninguno, el mensaje se puede compartir con la app que se elija.",
+    "Contactes d'ajuda":"Contactos de ayuda",
+    "El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000.":"El WhatsApp de ayuda tiene que ser un teléfono con el prefijo del país, por ejemplo 34 600 000 000.",
+    "L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com.":"La dirección de Teams y el correo de ayuda tienen que ser direcciones completas, como nombre@empresa.com."};
+  var en={"Demana ajuda":"Ask for help","Per WhatsApp, Teams o correu":"By WhatsApp, Teams or email",
+    "Un missatge a punt per enviar a qui et dona suport, per WhatsApp, Teams o correu":"A message ready to send to whoever supports you, by WhatsApp, Teams or email",
+    "Què ha passat?":"What happened?","Què feies i què ha passat":"What you were doing and what happened",
+    "El missatge també dirà":"The message will also say",
+    "En compartir, adjunta-hi el diagnòstic en un fitxer":"When sharing, attach the diagnostics as a file",
+    "Copia el missatge":"Copy the message","Comparteix\u2026":"Share\u2026","WhatsApp":"WhatsApp","Teams":"Teams","correu":"email","ajuda":"help","Últim error":"Last error",
+    "Escriu què ha passat i tria per on ho envies: s'obre la conversa amb qui et dona suport, amb el missatge escrit. L'app no envia res: l'envies tu des d'allà.":"Write what happened and choose how to send it: the conversation with whoever supports you opens with the message written. The app sends nothing: you send it from there.",
+    "Escriu què ha passat i comparteix-ho amb l'app que vulguis (WhatsApp, Teams, correu…), o copia el missatge. L'app no envia res: l'envies tu des d'allà.":"Write what happened and share it with the app you like (WhatsApp, Teams, email…), or copy the message. The app sends nothing: you send it from there.",
+    "Escriu què ha passat, copia el missatge i enganxa'l on vulguis (WhatsApp, Teams, correu…). L'app no envia res.":"Write what happened, copy the message and paste it wherever you like (WhatsApp, Teams, email…). The app sends nothing.",
+    "Si a Teams el missatge no hi surt escrit, enganxa'l: ja el tens copiat.":"If the message is not written in Teams, paste it: it is already copied.",
+    "Si a Teams el missatge no hi surt escrit, torna aquí, copia'l i enganxa'l.":"If the message is not written in Teams, come back here, copy it and paste it.",
+    "No s'ha pogut obrir. Copia el missatge i enganxa'l on vulguis.":"It could not be opened. Copy the message and paste it wherever you like.",
+    "Si l'app que triïs no hi posa el text, torna aquí i copia el missatge.":"If the app you choose leaves the text out, come back here and copy the message.",
+    "WhatsApp de qui dona suport":"WhatsApp of whoever gives support",
+    "El telèfon amb el prefix del país (34 per a Espanya).":"The phone number with the country code (34 for Spain).",
+    "Adreça de Teams de qui dona suport":"Teams address of whoever gives support","Correu de qui dona suport":"Email of whoever gives support",
+    "A Menú › «Demana ajuda», cada aparell hi té un botó per a cada contacte que hi hagi aquí. Sense cap, el missatge es pot compartir amb l'app que es triï.":"In Menu › “Ask for help”, each device has a button for each contact given here. With none, the message can be shared with whichever app is chosen.",
+    "Contactes d'ajuda":"Help contacts",
+    "El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000.":"The help WhatsApp must be a phone number with the country code, for example 34 600 000 000.",
+    "L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com.":"The Teams address and the help email must be full addresses, like name@company.com."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

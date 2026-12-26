@@ -1013,6 +1013,81 @@
       });
     })();
 
+    grup("Demana ajuda: un missatge a punt per a WhatsApp, Teams o correu");
+    (function(){
+      var KH=app("LSP")+"help",KE="fsl_errlog",hadH=null,hadE=null,nav0=app("askNav");
+      try{hadH=localStorage.getItem(KH);hadE=localStorage.getItem(KE)}catch(e){}
+      function put(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+      function back(){put(KH,hadH);put(KE,hadE);window.__nav=nav0;app("askNav=window.__nav");app("askLastV=null");try{app("askClose")()}catch(e){}}
+      prova("els contactes: un telèfon amb prefix i adreces senceres, o res",function(){
+        var T=app("helpTel"),M=app("helpMail"),C=app("helpClean");
+        igual([T("+34 600 000 000"),T("0034 600-000-000"),T("34600000000"),T("600"),T("abc"),T("")],["34600000000","34600000000","34600000000","","",""],"el telèfon queda en xifres, amb el prefix");
+        igual([M(" suport@exemple.com "),M("suport@exemple"),M("a b@exemple.com"),M("x@y.z, w@y.z"),M("")],["suport@exemple.com","","","",""],"una adreça sencera, i una de sola");
+        igual(C({wa:"600",tm:"no",ml:""}),null,"res que valgui: cap contacte");
+        igual(C({wa:"+34 600 000 000",tm:"mal",ml:"suport@exemple.com"}),{wa:"34600000000",tm:"",ml:"suport@exemple.com"},"el que val es queda, la resta no");
+        app("helpSet")({wa:"+34 600 000 000"});
+        igual([app("helpGet")(),app("helpWords")(app("helpGet")())],[{wa:"34600000000",tm:"",ml:""},"WhatsApp"],"es desa a l'aparell i es diu amb paraules");
+        app("helpSet")(null);igual(app("helpGet")(),null,"i es treu");
+        back();
+      });
+      prova("el missatge: què ha passat, qui, amb quin aparell i versió, la visita i l'últim error recent",function(){
+        put(KE,null);app("askLastV=null");
+        app("askOpen")();
+        document.getElementById("askTxt").value="  No puja la foto  ";
+        var t=app("askText")().split("\n");
+        igual([t[0],t[1],t[2]],["Field Service Log — ajuda","No puja la foto",""],"capçalera, el que escriu el tècnic i una línia en blanc");
+        cert(t[3].indexOf("v "+app("APP_VERSION"))>0&&t.length===4,"després, qui i amb què; sense visita ni error, res més: "+t.slice(3).join(" | "));
+        window.fslErr.log("llegir Drive",new TypeError("Failed to fetch"),"el fitxer de dades · tallat al cap de 3 s");
+        var f=app("askFacts")();
+        cert(/^Últim error \(\d\d:\d\d\): llegir Drive · Failed to fetch · el fitxer de dades/.test(f[f.length-1]),"un error de fa un moment hi surt: "+f[f.length-1]);
+        var old=JSON.parse(localStorage.getItem(KE));old[0].t=new Date(Date.now()-3*3600000).toISOString();put(KE,JSON.stringify(old));
+        cert(!app("askFacts")().some(function(x){return x.indexOf("Últim error")===0}),"un de fa tres hores, no");
+        document.getElementById("askTxt").value="";
+        igual(app("askText")().split("\n").slice(0,2),["Field Service Log — ajuda",""],"sense text del tècnic, el missatge no deixa un forat");
+        back();
+      });
+      prova("la visita del missatge és l'oberta, o l'última que s'ha obert fa poc",function(){
+        var s0=app("sessions"),v={id:"vAsk",client:"Client de prova",machine:"Màquina 7",status:"open",entries:[]};
+        window.__ss=s0.concat([v]);app("sessions=window.__ss");
+        try{
+          app("askLastV={id:'vAsk',t:Date.now()-60000}");
+          cert(app("askFacts")().indexOf("Visita: Client de prova · Màquina 7")>=0,"oberta fa un minut: hi surt");
+          app("askLastV={id:'vAsk',t:Date.now()-2*3600000}");
+          cert(!app("askFacts")().some(function(x){return x.indexOf("Visita")===0}),"fa dues hores: ja no");
+          app("askLastV={id:'noHiEs',t:Date.now()}");
+          cert(!app("askFacts")().some(function(x){return x.indexOf("Visita")===0}),"una visita que ja no hi és, tampoc");
+        }finally{window.__ss=s0;app("sessions=window.__ss");back()}
+      });
+      prova("els enllaços: WhatsApp, Teams i correu amb el text a dins",function(){
+        var U=app("askUrl"),c={wa:"34600000000",tm:"suport@exemple.com",ml:"suport@exemple.com"},tx="Hola\nNo puja & falla?";
+        igual(U("wa",c,tx),"https://wa.me/34600000000?text=Hola%0ANo%20puja%20%26%20falla%3F","WhatsApp");
+        igual(U("tm",c,tx),"https://teams.microsoft.com/l/chat/0/0?users=suport%40exemple.com&message=Hola%0ANo%20puja%20%26%20falla%3F","Teams");
+        var m=U("ml",c,tx);
+        cert(m.indexOf("mailto:suport@exemple.com?subject=Field%20Service%20Log")===0&&/&body=Hola%0D%0ANo%20puja%20%26%20falla%3F$/.test(m),"correu, amb l'assumpte i els salts de línia del correu: "+m);
+        igual([U("wa",{wa:"",tm:"",ml:"a@b.c"},tx),U("wa",null,tx),U("xx",c,tx)],["","",""],"sense aquell contacte, cap enllaç");
+      });
+      prova("la finestra: un botó per contacte, i el de Teams deixa el missatge copiat",function(){
+        var went=[];window.__nav=function(u){went.push(u)};app("askNav=window.__nav");
+        app("helpSet")(null);app("askOpen")();
+        igual([document.getElementById("askGo").style.display,document.querySelectorAll("#askGo button").length],["none",0],"sense contactes, cap botó directe");
+        app("helpSet")({wa:"34600000000",ml:"suport@exemple.com"});app("askOpen")();
+        igual([].map.call(document.querySelectorAll("#askGo button"),function(b){return b.dataset.a}),["wa","ml"],"amb WhatsApp i correu, aquests dos");
+        document.getElementById("askTxt").value="No puja la foto";
+        document.querySelector("#askGo [data-a=wa]").click();
+        cert(went.length===1&&went[0].indexOf("https://wa.me/34600000000?text=Field%20Service%20Log")===0&&went[0].indexOf("No%20puja%20la%20foto")>0,"el de WhatsApp obre la conversa amb el text: "+went[0]);
+        document.querySelector("#askGo [data-a=ml]").click();
+        cert(went.length===2&&went[1].indexOf("mailto:suport@exemple.com?")===0,"i el de correu, el correu");
+        igual(document.getElementById("askBack").style.display,"flex","la finestra es queda oberta per si cal tornar-hi");
+        back();
+      });
+      prova("la configuració de l'empresa porta els contactes, i una sense contactes els treu",function(){
+        var L=app("cfgList");
+        cert(L({help:{wa:"34600000000",tm:"suport@exemple.com"}}).indexOf("Contactes d'ajuda: WhatsApp, Teams")>0,"es diu què s'ha desat");
+        cert(L({}).indexOf("Contactes d'ajuda: no n'hi ha")>0,"i quan no n'hi ha");
+        back();
+      });
+    })();
+
     grup("Temps dedicat: les hores de feina, o el que s'escriu a mà");
     (function(){
       // local instants, so the test does not depend on the machine's time zone

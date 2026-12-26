@@ -6042,6 +6042,32 @@ nothing else of that list is built, and position / following people is not to be
   manual say so. Tests: group "L'administrador llegeix l'estat i els errors de cada aparell" (6);
   tried with a made-up Drive in headless Chrome, not with Google's.
 
+**"Demana ajuda": a message ready for WhatsApp, Teams or mail (version `2026-12-26 · 4`).** He
+asked to study "un botó que enllaci amb whatsapp/teams/correu. No sé si una captura o què seria
+convenient", and said yes to what the study proposed.
+- **No screenshot, on purpose**: a page cannot take one on a phone and drawing the page into a
+  picture needs another library. The message is text: what the technician writes (`#askTxt`) plus
+  `askFacts()` — name · device · version, the visit (`askVisit()`: the open one, or `askLastV`,
+  the one `nvOpen` saw last, if under `ASK_FRESH` = 30 min, because going to the Menu leaves the
+  visit), and the last logged error if it is that recent. It does not carry the diagnostic.
+- **Where it goes**: Menu > "Demana ajuda" (`#btnAsk`, every role) and a button in Diagnòstic
+  (`#diagAsk`, hidden when another device's is shown) open `#askBack`. A button per contact the
+  company has saved (`askUrl`): `https://wa.me/<digits>?text=`, Teams'
+  `https://teams.microsoft.com/l/chat/0/0?users=<address>&message=`, `mailto:` with subject and
+  CRLF body. "Comparteix…" is `navigator.share` (hidden where there is none), with the device's
+  diagnostic as a .txt file when the tick is on and `canShare` allows files. "Copia el missatge"
+  always. Leaving the app goes through `askNav` (a variable, so tests replace it).
+- **Teams**: checked on Microsoft's docs and forum — the link is documented, but the new Teams
+  often opens the chat with the box empty. So the Teams button also copies the text and says to
+  paste it. Not tried against a real Teams.
+- **The contacts** are the company's: `LSP+"help"` = `{wa, tm, ml}` (`helpTel` keeps 8–15 digits
+  without "+" or "00", `helpMail` one whole address), section "Ajuda" of Configuració de
+  l'empresa, `help` in the company's file (`cfgBuild` / `cfgApply`, both ways: a file without it
+  means none), a line in `cfgList`. `DATA_FMT` not raised.
+- The app sends nothing: `privacy.html` and the manual (three languages) say so. Tests: group
+  "Demana ajuda: un missatge a punt per a WhatsApp, Teams o correu" (6). Not tried on a real
+  phone: whether WhatsApp, Teams and the share sheet open as expected there is his to check.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

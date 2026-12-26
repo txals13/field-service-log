@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-bSOVcBN7R+CpG/l5FTzLzbD2RCUQJ9/B1CdRKn8Wn1M=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-uc0AXIA4BregcwFcBdLzOEYERcG7uqSA8Kgpp09jI0A=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4042,7 +4042,7 @@ async function loadSessions(){
 function errLog(where,e,extra){try{window.fslErr.log(where,e,extra)}catch(x){}}
 // Not while the app is off the screen either (2026-12-01 · 9): a request cut
 // when the phone puts the app to sleep is not an error worth a line.
-function errOnline(where,e){if(navigator.onLine!==false&&document.visibilityState!=="hidden")errLog(where,e)}
+function errOnline(where,e,extra){if(navigator.onLine!==false&&document.visibilityState!=="hidden")errLog(where,e,extra)}
 // What the user is told of an error. A request that could not leave comes as
 // the browser's own words, in English and different in each one ("Failed to
 // fetch", "Load failed"…): it is said as what it is. The register keeps them.
@@ -7793,16 +7793,53 @@ async function reconcileOutputs(token){
 //     written into one of them and the rest go to the Drive trash. A
 //     duplicate made by an older version heals itself on the next load.
 var dataFileChecked=false;
+// ── A READ OF DRIVE THAT THE NETWORK CUT IS ASKED FOR AGAIN (2026-12-26 · 2) ──
+// His diagnostic showed five "Failed to fetch" in twenty days, all of them
+// reading Drive and four of them on the data file right after the list had
+// answered: the connection and the session were fine an instant before. The
+// app reads Drive every 30 seconds and whenever its window comes back, so a
+// computer waking up or a network that changes cuts one now and then. Each
+// one put "Sense connexió" on the screen and a line in the error log, and the
+// log could not tell a request refused at once from a download cut half way.
+// So: a read the NETWORK cut (never an answer of Drive's, which is not a cut)
+// is asked for once more after DRV_WAIT; only when that fails too is it an
+// error, and then the log says which step it was, how big the file, how long
+// the last request ran and that it was the second try. The reads that were
+// repeated are counted on the device (Diagnòstic), or nobody would know.
+var DRV_WAIT=2000,drvStep=null,drvSize=0;
+function netCut(e){return !!e&&/failed to fetch|load failed|networkerror|network request failed|network error/i.test(String(e.message!=null?e.message:e))}
+function drvAgainGet(){try{var o=JSON.parse(localStorage.getItem(LSP+"drvr")||"null");return o&&+o.n>0?o:null}catch(e){return null}}
+function drvAgainAdd(){try{var o=drvAgainGet()||{n:0};localStorage.setItem(LSP+"drvr",JSON.stringify({n:(+o.n||0)+1,t:now()}))}catch(e){}}
+async function driveRead(what,size,fn){
+  var st=drvStep={what:what,size:+size||0,t0:Date.now(),n:1};
+  try{var r=await fn();if(drvStep===st)drvStep=null;return r}
+  catch(e){
+    if(!netCut(e)||navigator.onLine===false)throw e;
+    await new Promise(function(res){setTimeout(res,DRV_WAIT)});
+    drvStep=st;st.n=2;st.t0=Date.now();
+    var r2=await fn();
+    if(drvStep===st)drvStep=null;
+    drvAgainAdd();
+    return r2;
+  }
+}
+function drvSizeTxt(b){b=+b||0;return b>=1048576?String((b/1048576).toFixed(1)).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" kB"}
+// What the read was doing when it failed, for the error log; said once.
+function driveWhy(e){
+  var st=drvStep;drvStep=null;if(!st)return "";
+  var sec=String(Math.round((Date.now()-st.t0)/100)/10).replace(".",",");
+  return nvT(st.what)+(st.size?" ("+drvSizeTxt(st.size)+")":"")+" \u00b7 "+nvT(!e||netCut(e)?"tallat al cap de":"al cap de")+" "+sec+" s"+(st.n>1?" \u00b7 "+nvT("segon intent"):"");
+}
 // All the data files: in the app's root folder, or anywhere if none there.
 // Throws when Drive does not answer — the caller must not read that as "none".
 async function listDataFiles(token){
   var rootId=await getRootId(token);
-  async function q(query){
+  function q(query){return driveRead("la llista de fitxers",0,async function(){
     var r=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(query)
       +"&fields=files(id,modifiedTime,size)&pageSize=50",{headers:{Authorization:"Bearer "+token}});
     if(!r.ok)throw new Error(uiT("Drive ha respost")+" "+r.status);
     return (await r.json()).files||[];
-  }
+  })}
   var base="name="+JSON.stringify(DATA_FILE)+" and trashed=false and mimeType="+JSON.stringify("application/json");
   var list=rootId?await q(base+" and "+JSON.stringify(rootId)+" in parents"):[];
   // Not in the app's folder: look only at the top of My Drive, where the very
@@ -7928,12 +7965,12 @@ function mergeSessionLists(a,b){
   });
   return Object.keys(byId).map(function(k){return byId[k]});
 }
-async function readDataFile(token,id){
+function readDataFile(token,id,size){return driveRead("el fitxer de dades",size,async function(){
   var r=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media",{headers:{Authorization:"Bearer "+token}});
   if(!r.ok)throw new Error(uiT("Drive ha respost")+" "+r.status);
   var d=await r.json();
   return Array.isArray(d)?d:[];
-}
+})}
 // For the sidebar: which account this device is signed in with, and what it
 // found on Drive at the last load. "Signed in, right version, nothing shows"
 // has two very different causes — another Google account, or an app that
@@ -7981,11 +8018,12 @@ async function loadFromDrive(){
     // that one. The merge goes into it either way.
     files.sort(function(x,y){return (+y.size||0)-(+x.size||0)});
     var keep=files[0];
-    var data=await readDataFile(token,keep.id);
+    drvSize=+keep.size||0;
+    var data=await readDataFile(token,keep.id,keep.size);
     lastDriveCount=data.length;lastDriveAt=fts(now()).slice(-8,-3);
     var dupes=files.filter(function(f){return f.id!==keep.id});
     for(var i=0;i<dupes.length;i++){
-      try{data=mergeSessionLists(data,await readDataFile(token,dupes[i].id))}catch(e){dupes[i].unread=true}
+      try{data=mergeSessionLists(data,await readDataFile(token,dupes[i].id))}catch(e){dupes[i].unread=true;drvStep=null}
     }
     // written by a newer app than this one: not merged, not written over
     if(fmtMeet(fmtMax(data),"visites")){setSyncSt("error",FMT_ST);return false}
@@ -8033,7 +8071,7 @@ async function loadFromDrive(){
     setTimeout(renamePass,0);
     setTimeout(exMigrate,0);         // pictures another device still keeps inside the visit
     return true;
-  }catch(e){errOnline("llegir Drive",e);setSyncSt("error","Sense connexió (dades locals)");return false}
+  }catch(e){errOnline("llegir Drive",e,driveWhy(e));setSyncSt("error","Sense connexió (dades locals)");return false}
 }
 async function saveToDrive(){
   // Serialize: two concurrent saves both seeing driveFileId===null would each
@@ -8061,12 +8099,12 @@ async function saveToDrive(){
       if(driveFileId){
         try{
           stampChanged();
-          var latest=await readDataFile(token,driveFileId),gone=goneGet();
+          var latest=await readDataFile(token,driveFileId,drvSize),gone=goneGet();
           if(fmtMeet(fmtMax(latest),"visites")){saveLocal();setSyncSt("error",FMT_ST);return}   // another device updated since
           var mergedNow=mergeSessionLists(latest,sessions).filter(function(x){return !goneBlocks(gone,x)});
           if(mergedNow.length!==sessions.length){sessions=orderSessions(mergedNow);markSeen();saveLocal();setTimeout(renderAll,0)}
           else{sessions=orderSessions(mergedNow);markSeen()}
-        }catch(e){errOnline("llegir Drive abans de desar",e)}   // could not read it: write what we have, as before
+        }catch(e){errOnline("llegir Drive abans de desar",e,driveWhy(e))}   // could not read it: write what we have, as before
       }
       var body=JSON.stringify(sessions),r;
       if(driveFileId){
@@ -10875,7 +10913,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-26 · 1";
+var APP_VERSION="2026-12-26 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -26992,7 +27030,9 @@ function diagFacts(){
     ["Connexió ara",yn(navigator.onLine!==false)],
     ["Sessió de Google",yn(isLoggedIn)],
     ["Visites en aquest aparell",String(sessions.length)],
-    ["Espai ocupat en aquest aparell",diagStore||"\u2014"]
+    ["Espai ocupat en aquest aparell",diagStore||"\u2014"],
+    ["Fitxer de dades a Drive",drvSize?drvSizeTxt(drvSize):"\u2014"],
+    ["Lectures de Drive repetides",(function(o){return o?o.n+" \u00b7 "+uiT("l'última")+" "+diagWhen(o.t):"0"})(drvAgainGet())]
   ];
 }
 // The same thing as text, for the clipboard and the file.
@@ -28102,6 +28142,15 @@ async function legalOpen(url){
     "Opcional: el temps que hi has dedicat (1 h 30, 1:30 o 90). Es veu a «Temps per feina» i no surt a cap informe.":"Optional: the time you spent on it (1 h 30, 1:30 or 90). It shows under “Time per job” and is not in any report.",
     "Només per a vosaltres: no surt a cap informe. És el temps dedicat a cada feina: el que s'ha escrit a l'entrada («a mà») o, si no, el que va de l'hora de l'entrada a la de la resolució comptant només les hores de feina del full d'hores. «rellotge» vol dir que falten les hores d'aquell dia i que s'hi compta tot, pauses i nits incloses.":"For your eyes only: it is not in any report. It is the time spent on each job: what was written on the entry (“by hand”) or, failing that, the time from the entry's hour to the resolution's, counting only the hours of work on the timesheet. “clock” means that day's hours are missing and everything is counted, breaks and nights included.",
     "En aquesta visita encara no hi ha cap feina resolta ni cap entrada amb el temps dedicat.":"There is no resolved job nor any entry with its time spent on this visit yet."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// a read of Drive that the network cut is asked for again (2026-12-26 · 2)
+(function(){
+  var es={"la llista de fitxers":"la lista de archivos","el fitxer de dades":"el archivo de datos","tallat al cap de":"cortado a los","al cap de":"a los","segon intent":"segundo intento",
+    "Fitxer de dades a Drive":"Archivo de datos en Drive","Lectures de Drive repetides":"Lecturas de Drive repetidas"};
+  var en={"la llista de fitxers":"the list of files","el fitxer de dades":"the data file","tallat al cap de":"cut after","al cap de":"after","segon intent":"second try",
+    "Fitxer de dades a Drive":"Data file on Drive","Lectures de Drive repetides":"Reads of Drive repeated"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

@@ -5980,6 +5980,32 @@ He was offered a per-job stopwatch (start / pause / end) and it was left for
 later, only if the hand-corrected time proves unreliable: do not build it
 unasked. Seven tests (103). Not tried on a real device.
 
+**A read of Drive that the network cut is asked for again (version
+`2026-12-26 · 2`).** He pasted a diagnostic with five errors in twenty days,
+all "llegir Drive" / "Failed to fetch", four of them in `readDataFile` right
+after the list of files had answered. Nothing was lost: each time the app
+showed "Sense connexió (dades locals)" and read again 30 seconds later. The
+cause could not be established — a reload with a read in flight was tried in
+headless Chrome and leaves no record, so it is not the update; a short cut of
+the network (the computer waking, a change of Wi-Fi or VPN) is the likeliest
+and the log did not keep enough to say. So `driveRead(what,size,fn)` wraps
+the two reads of `loadFromDrive` (the list's `q` and `readDataFile`, which
+now takes the file's size): a failure that is a cut of the NETWORK (`netCut`:
+the browsers' own "Failed to fetch", "Load failed"… — never an answer of
+Drive's, and never while offline) waits `DRV_WAIT` (2 s) and asks once more;
+only if that fails too does it reach the catch, and `driveWhy(e)` gives the
+error log its detail line (`rec.x`): which step, the file's size, how long
+the last request ran, "segon intent". A read that the second try saved is
+counted on the device (`LSP+"drvr"`: `{n,t}`), because otherwise the retry
+would hide how often it happens. Diagnòstic has two new lines: "Fitxer de
+dades a Drive" (its size, from the last list) and "Lectures de Drive
+repetides". The WRITES are not retried. NOT done, and only to be done if he
+asks: skipping the download when the list says the file has not changed —
+today the whole file comes down every 30 seconds; it would save mobile data
+but it is the heart of the sync. Three synchronous tests (106); the retry
+itself is async and was tried by hand with a stubbed `fetch` (cut once, cut
+twice, an answer of Drive's, offline).
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

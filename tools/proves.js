@@ -905,6 +905,39 @@
       });
     })();
 
+    grup("Una lectura de Drive que la xarxa talla es repeteix");
+    (function(){
+      var K=app("LSP")+"drvr",had=null;try{had=localStorage.getItem(K)}catch(e){}
+      function back(){try{if(had===null)localStorage.removeItem(K);else localStorage.setItem(K,had)}catch(e){}app("drvStep=null")}
+      prova("què és un tall de la xarxa i què és una resposta de Drive",function(){
+        var c=app("netCut");
+        cert(c(new TypeError("Failed to fetch"))&&c(new TypeError("Load failed"))&&c(new TypeError("NetworkError when attempting to fetch resource."))&&c(new TypeError("network error")),"el que diu cada navegador");
+        cert(!c(new Error("Drive ha respost 403"))&&!c(new Error("Unexpected token"))&&!c(null),"una resposta, o un fitxer mal escrit, no és un tall");
+      });
+      prova("el registre diu quin pas era, quant pesa el fitxer, quant ha durat i si era el segon intent",function(){
+        window.__st={what:"el fitxer de dades",size:2500000,t0:Date.now()-3400,n:2};app("drvStep=window.__st");
+        var t=app("driveWhy")(new TypeError("Failed to fetch"));
+        cert(/^el fitxer de dades \(2,4 MB\) · tallat al cap de 3,[3-9] s · segon intent$/.test(t),t);
+        igual(app("driveWhy")(),"","es diu una sola vegada");
+        window.__st={what:"la llista de fitxers",size:0,t0:Date.now(),n:1};app("drvStep=window.__st");
+        t=app("driveWhy")(new Error("Drive ha respost 500"));
+        cert(/^la llista de fitxers · al cap de 0(,\d)? s$/.test(t),"una resposta de Drive no és un tall: "+t);
+        igual([app("drvSizeTxt")(300),app("drvSizeTxt")(52000),app("drvSizeTxt")(1048576),app("drvSizeTxt")(12345678)],["1 kB","51 kB","1,0 MB","11,8 MB"],"com s'escriu el pes");
+        back();
+      });
+      prova("les lectures repetides es compten a l'aparell i surten al Diagnòstic",function(){
+        try{localStorage.removeItem(K)}catch(e){}
+        igual(app("drvAgainGet")(),null,"cap encara");
+        var f=function(){return app("diagFacts")().filter(function(x){return x[0]==="Lectures de Drive repetides"})[0][1]};
+        igual(f(),"0","al Diagnòstic, zero");
+        app("drvAgainAdd")();app("drvAgainAdd")();
+        igual(app("drvAgainGet")().n,2,"dues");
+        cert(/^2 · /.test(f()),"i el Diagnòstic ho diu, amb la data de l'última: "+f());
+        cert(app("diagFacts")().some(function(x){return x[0]==="Fitxer de dades a Drive"}),"i el pes del fitxer de dades hi té la seva línia");
+        back();
+      });
+    })();
+
     grup("Temps dedicat: les hores de feina, o el que s'escriu a mà");
     (function(){
       // local instants, so the test does not depend on the machine's time zone

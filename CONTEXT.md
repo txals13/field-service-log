@@ -1491,7 +1491,8 @@ Field Service Log/
   ever touched — never a file put in the folder from Drive.
 - **🗂 Carpeta — the session's Drive folder, from inside the app** (`openFolder`).
   Lists everything `isSessionMedia` matches, with what the report shows first and
-  the rest under "Sense vincular". Any file can be renamed (the extension is kept
+  the rest under "Sense vincular" (since `2026-12-26 · 5` as pictures that open
+  large — see that version's paragraph further down). Any file can be renamed (the extension is kept
   if you don't type one; renaming an attachment updates the report's copy of the
   name) or sent to the trash.
   - **Tying a loose photo to one in the report renames it after that photo** —
@@ -6067,6 +6068,50 @@ convenient", and said yes to what the study proposed.
 - The app sends nothing: `privacy.html` and the manual (three languages) say so. Tests: group
   "Demana ajuda: un missatge a punt per a WhatsApp, Teams o correu" (6). Not tried on a real
   phone: whether WhatsApp, Teams and the share sheet open as expected there is his to check.
+
+**"Fitxers de la carpeta": the loose files are seen, opened large and tied from the picture
+(version `2026-12-26 · 5`).** He: "A la secció «Sense vincular» voldria que les fotos es veiessin
+i que es poguessin fer grans i poder així vincular-les més fàcilment o posar-hi el nom." A board
+first (four artboards), then "Sí, fes-ho".
+- **The list.** What the report shows, and what hangs from it, are still rows. "Sense vincular"
+  is a grid of tiles (`folParts(s)` sorts the folder once: `inReport`, `byTarget`, `free`,
+  `others`; `folTile`): the picture, the name under it, the play mark and the length on a video.
+  The old row with its "Vincula" drop-down of file NAMES is gone (`folPickTarget`, `folLinking`,
+  `.fol-sel` removed).
+- **Where the small pictures come from** (`folThLoad`): the device's own store first
+  (IndexedDB `"fth:"+driveId`, index `fthIdx`, 360 px, the 300 newest kept, written one at a
+  time through `folThChain`); then Drive's `thumbnailLink` — only to `*.googleusercontent.com`
+  over https (`folThHost`), with the token and then without; and if Google refuses it (its docs
+  say the link is not meant for web pages, and nobody could say whether a browser gets it), the
+  photo itself through `driveBlobById`, shrunk here. The first tile asked settles it for that
+  opening of the folder (`folThLink`, `folThTry`), so a refusal costs two requests, not two per
+  photo. Only tiles on screen are asked (`folThWatch`, an IntersectionObserver), two at a time;
+  a photo over 12 MB or a phone on data saver is not downloaded by itself (`folThAuto`) — it is
+  when he opens it. A video or an audio is never downloaded for its picture. A file added from
+  this device gets its picture from the file itself (`folThFromFile`, also from the queue).
+  The CSP did not change: the pictures are `data:` and the large photo a `blob:`.
+- **The listing** asks Drive for more (`driveListChildren(…, rich)`: size, `createdTime`,
+  `thumbnailLink`, the photo's own time, the video's length) only for this window; a 400 falls
+  back to the plain fields, so nothing else depends on them.
+- **The photo large** (`#fvBack`, `fv`, `fvOpen/fvGo/fvPaint/fvPic`): "2 de 5 · sense
+  vincular", pinch / double tap / wheel to zoom, swipe or arrows to the next, the last 8 kept
+  as blobs (`folBig*`). Under it the name in a field with the extension apart (`fvSave` →
+  `folRenameTo`), when it was taken or uploaded and its size, "Obre a Drive", "Paperera". On a
+  wide screen the panel goes to the right. **A name another file of the same folder already has
+  is refused** (`folNameTaken`) — also in the rows' "Nom".
+- **Tying** (`fvLinkOn`, `folTargets(s)`): the report's photos with their picture (the copy the
+  visit holds; the one that has none asks for its small picture), time, name, the beginning of
+  the entry's text and how many files already hang from it. `folDoLink` renames as before
+  (`_02`, `_03`…), then the view moves to the next loose file and a strip says what was done,
+  with "Desfés" (`folLast`, `folUndo`: the old name back if it is still free, then untied). The
+  strip is also in the list when the view has closed after the last one. The phone's back
+  button in the chooser returns to the photo (`navClose`).
+- Opening the folder of another visit empties the list first (`folFor`): the tiles open, and
+  must never open over the files of the visit before. `driveLinks` is unchanged, `DATA_FMT` not
+  raised. Tests: group "La carpeta: els fitxers sense vincular es veuen i es vinculen des de la
+  foto" (11), and a screen run against a made-up Drive (refused and given `thumbnailLink`, a 400
+  on the fields). **Not tried with a real Google account** (whether the thumbnail link is given,
+  the new fields, how long the downloads take) nor on a phone or the Surface (pinch, swipe).
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

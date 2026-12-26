@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-Il0BsRrmjPOHzFOBNKtmlbd+JmMO6CB6WAI1twyjScg=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-i2/6r5oQVIvsPKrSfGVtANCefQy7Fv7XzanpSjYs9gQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -431,7 +431,6 @@ textarea{resize:none;line-height:1.4}
 .fol-acts{display:flex;gap:4px;align-items:center;flex-shrink:0}
 .fol-sub{padding-left:18px;border-left:2px solid var(--gold)}
 .fol-head{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;padding:10px 8px 4px}
-.fol-sel{font-size:11px;padding:2px 4px;max-width:150px}
 .rev-row{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border-bottom:1px solid var(--br);font-size:12px}
 .rev-row.on{background:var(--bg2);border-radius:6px}
 .rev-n{font-family:monospace;font-weight:700;color:var(--gold);flex-shrink:0}
@@ -1541,6 +1540,76 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
 .fol-head{font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--tx1);padding:12px 12px 6px}
 .fol-badge{border-radius:4px;font-weight:700}
 .fol-sub{border-left-color:var(--br2)}
+/* the loose files as pictures, and one of them seen large (2026-12-26 · 5) */
+.fol-head-free{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fol-head-free b{font-size:12px;font-weight:700;color:var(--goldtx);background:var(--goldbg);border-radius:10px;padding:1px 8px}
+.fol-head-free small{margin-left:auto;font-size:12px;font-weight:400;color:var(--tx3)}
+.fol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 8px;padding:4px 12px 12px;border-bottom:1px solid var(--br)}
+.fol-grid:last-child{border-bottom:0}
+.fol-tile{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;text-align:left;white-space:normal;font-weight:400;border-radius:8px;min-width:0;color:var(--tx1)}
+.fol-pic{position:relative;display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid var(--br2);background:var(--bg2)}
+.fol-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.fol-gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;opacity:.5}
+.fol-play{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(11,22,38,.75);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;padding-left:2px;box-sizing:border-box}
+.fol-dur{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:#0B1626;border-radius:4px;padding:0 5px}
+.fol-spin{position:absolute;right:6px;top:6px}
+.fol-tname{display:block;font-family:monospace;font-size:11px;line-height:13px;max-height:26px;overflow:hidden;word-break:break-all}
+.fol-done{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--greenbg);color:var(--tx1);font-size:13px;line-height:18px}
+.fol-done-ok{color:var(--green);font-weight:700}
+.fol-done-tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.fol-done code{font-family:monospace}
+.fol-done button{flex-shrink:0}
+#fvBack{position:fixed;inset:0;z-index:150;background:#0B1626;color:#F1F5FB;display:flex;flex-direction:column}
+.fv-left{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+.fv-top{height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.fv-top>span:last-child{width:44px}
+#fvClose{width:44px;height:44px;padding:0;background:transparent;border:0;color:#F1F5FB;font-size:20px;font-weight:400}
+#fvTitle{font-size:15px;font-weight:600}
+#fvDone{margin:0 12px 8px;flex-shrink:0}
+#fvStage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#fvImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:center;-webkit-user-drag:none}
+#fvGl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:.45}
+#fvPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px}
+#fvSt{position:absolute;left:12px;right:12px;bottom:10px;text-align:center;font-size:12px;line-height:16px;color:#E4EAF3;text-shadow:0 1px 3px #000;pointer-events:none}
+.fv-nav{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;padding:0;border-radius:22px;border:1px solid #3A5378;background:rgba(19,35,59,.85);color:#F1F5FB;font-size:24px;font-weight:400;line-height:1}
+#fvPrev{left:8px}#fvNext{right:8px}
+.fv-panel{flex-shrink:0;background:var(--bg1);color:var(--tx1);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;box-sizing:border-box}
+.fv-lab{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:6px}
+.fv-namerow{display:flex;gap:8px}
+.fv-namebox{flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid var(--br2);border-radius:10px;display:flex;align-items:center;padding:0 10px;background:var(--bg1)}
+.fv-namebox:focus-within{border-color:var(--accs)}
+#fvName{flex:1;min-width:0;width:auto;height:auto;border:0;outline:0;padding:0;margin:0;background:transparent;font-family:monospace;font-size:14px;color:var(--tx1);box-shadow:none;border-radius:0}
+#fvExt{font-family:monospace;font-size:14px;color:var(--tx3)}
+#fvSave{height:44px}
+.fv-msg{font-size:12px;line-height:16px;color:var(--red);margin-top:6px}
+.fv-msg:empty{display:none}
+.fv-msg.ok{color:var(--green)}
+#fvMeta{margin-top:8px;font-size:12px}
+#fvMeta:empty{display:none}
+.fv-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px;font-size:15px}
+.fv-row2{display:flex;gap:8px;margin-top:10px}
+.fv-row2 button{flex:1;min-height:44px}
+#fvDel{color:var(--red)}
+.fv-q{font-size:16px;font-weight:700;line-height:22px;margin-bottom:4px}
+#fvTargets{border:1px solid var(--br);border-radius:12px;overflow:hidden;margin-top:12px}
+#fvTargets:empty{display:none}
+.fv-t{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;min-height:76px;box-sizing:border-box;border:0;border-bottom:1px solid var(--br);border-radius:0;background:var(--bg1);text-align:left;white-space:normal;font-weight:400;color:var(--tx1)}
+.fv-t:last-child{border-bottom:0}
+.fv-tpic{flex-shrink:0;width:80px;height:60px;border-radius:6px;overflow:hidden;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.fv-tpic img{display:block;width:100%;height:100%;object-fit:cover}
+.fv-tpic i{font-style:normal;opacity:.5}
+.fv-ttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px}
+.fv-t1,.fv-t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-t1 code{font-family:monospace}
+.fv-t2{color:var(--tx2)}
+.fv-t3{font-size:11px;line-height:14px;color:var(--tx3)}
+.fv-chev{flex-shrink:0;font-size:22px;color:var(--tx3)}
+#fvPickNo{width:100%;min-height:44px;margin-top:12px}
+#fvPick.busy{opacity:.55;pointer-events:none}
+@media(min-width:900px) and (orientation:landscape){
+  #fvBack{flex-direction:row}
+  .fv-panel{width:400px;max-height:none;height:100%;border-radius:0;border-left:1px solid var(--br2)}
+}
 /* archive several, and pick what to load: each line is a card */
 #bulkList,#arxList{border:0!important;display:flex;flex-direction:column;gap:8px}
 #bulkList>label,#arxList>label{background:var(--bg1);border:1px solid var(--br)!important;border-radius:14px;min-height:60px;padding:8px 12px!important}
@@ -2744,8 +2813,52 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <input type="file" id="folFileIn" accept="image/*,video/*,audio/*" multiple style="display:none">
       </div>
       <div id="folQueue"></div>
+      <div id="folDone" class="fol-done" data-noui style="display:none"></div>
       <div id="folList" style="max-height:56vh;overflow:auto"></div>
       <div class="modal-actions"><button id="folClose">Tanca</button></div>
+    </div>
+  </div>
+
+  <!-- A loose file of the folder, seen large (2026-12-26 · 5): its name, tying
+       it to a photo of the report, and on to the next one. -->
+  <div id="fvBack" style="display:none">
+    <div class="fv-left">
+      <div class="fv-top">
+        <button type="button" id="fvClose" title="Tanca">&#10005;</button>
+        <span id="fvTitle" data-noui></span>
+        <span></span>
+      </div>
+      <div id="fvDone" class="fol-done" data-noui style="display:none"></div>
+      <div id="fvStage">
+        <div id="fvGl" data-noui aria-hidden="true"></div>
+        <img id="fvImg" alt="" draggable="false" style="display:none">
+        <button type="button" class="btn-gold" id="fvPlay" style="display:none"><span aria-hidden="true">&#9654;</span> <span>Reprodueix</span></button>
+        <div id="fvSt" data-noui></div>
+        <button type="button" class="fv-nav" id="fvPrev" title="Anterior">&#8249;</button>
+        <button type="button" class="fv-nav" id="fvNext" title="Següent">&#8250;</button>
+      </div>
+    </div>
+    <div class="fv-panel">
+      <div id="fvView">
+        <label class="fv-lab" for="fvName">Nom del fitxer</label>
+        <div class="fv-namerow">
+          <div class="fv-namebox"><input type="text" id="fvName" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="fvExt" data-noui></span></div>
+          <button type="button" id="fvSave">Desa</button>
+        </div>
+        <div id="fvMsg" class="fv-msg" data-noui></div>
+        <div id="fvMeta" class="ts-note" data-noui></div>
+        <button type="button" class="btn-gold fv-main" id="fvLink"><span aria-hidden="true">&#128279;</span><span>Vincula a una foto de l'informe</span></button>
+        <div class="fv-row2">
+          <button type="button" id="fvDrive"><span aria-hidden="true">&#8599;</span> <span>Obre a Drive</span></button>
+          <button type="button" id="fvDel" title="Envia'l a la paperera de Drive"><span aria-hidden="true">&#128465;</span> <span>Paperera</span></button>
+        </div>
+      </div>
+      <div id="fvPick" style="display:none">
+        <div class="fv-q">A quina foto de l'informe va lligada?</div>
+        <div class="ts-note">Prendrà el nom de la foto que triïs, amb un número al darrere.</div>
+        <div id="fvTargets" data-noui></div>
+        <button type="button" id="fvPickNo">Cancel·la</button>
+      </div>
     </div>
   </div>
 
@@ -4993,6 +5106,7 @@ async function mqLoose(it,sess,file){
     }
     var r=await uploadMedia(sess,file,it.kind);
     if(!r)return false;
+    await folThFromFile(r.driveId,file);     // while the file is still at hand: the folder shows it with no download
     await mqDrop(it.qid);
     return true;
   }finally{delete mqActive[it.qid]}
@@ -10644,7 +10758,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose",tmpBack:"tmpClose"};
+  mediaModal:"mediaClose",fvBack:"fvClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose",tmpBack:"tmpClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1,cfgBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -10780,6 +10894,7 @@ function navClose(k){
   // a step inside the window first
   if(k==="xeBack"&&navShown($$("xeCropNo"))){$$("xeCropNo").click();return}
   if(k==="editBack"&&$$("pfCancel")&&$$("pfCancel").offsetParent){$$("pfCancel").click();return}
+  if(k==="fvBack"&&fv.mode==="link"){fvLinkOff();return}       // choosing the photo to tie it to: back to the file first
   if(NAV_ASK[k]&&navDirty[k]&&!confirm(uiT("Hi ha canvis sense desar en aquesta finestra.\n\nVols tancar-la i perdre'ls?")))return;
   if(k==="xeBack"){xeClose();return}         // its ✕ would ask a second time about the image
   var b=$$(NAV_BTN[k]);if(b)b.click();
@@ -10954,7 +11069,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-26 · 4";
+var APP_VERSION="2026-12-26 · 5";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -18951,7 +19066,7 @@ function tsSum(rows,k){return tsR2(rows.reduce(function(a,r){return a+(+r[k]||0)
 // that is what makes the pile readable later. The link is kept in
 // `session.driveLinks` = {<file id>: {to: <report photo's drive id>}} so this
 // screen can group them even after either one is renamed again.
-var folFiles=[],folBusy=false,folWired=false,folLinking=null;
+var folFiles=[],folBusy=false,folWired=false,folFor=null;
 function folderChipHTML(sess){
   var n=(sess.driveLinks&&Object.keys(sess.driveLinks).length)||0;
   return "<span id=\"folChip\" style=\"cursor:pointer\" title=\"Els fitxers de la carpeta de Drive d'aquesta sessió: canvia'ls el nom o vincula'ls a una foto de l'informe\">"+uiT("🗃 Carpeta")
@@ -18971,10 +19086,15 @@ function reportAttachments(s){
 function openFolder(){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
   $$("folBack").style.display="flex";
+  folLast=null;folThLink=null;folThTry=null;folDonePaint();
+  // The list of the visit opened before stayed on screen until this one's had
+  // been read — and now its tiles open: never over another visit's files.
+  if(folFor!==aid){folFor=aid;folFiles=[];$$("folList").innerHTML=""}
   if(!folWired){
     folWired=true;
-    $$("folClose").addEventListener("click",function(){$$("folBack").style.display="none"});
-    $$("folBack").addEventListener("click",function(e){if(e.target===$$("folBack"))$$("folBack").style.display="none"});
+    $$("folClose").addEventListener("click",folShut);
+    $$("folBack").addEventListener("click",function(e){if(e.target===$$("folBack"))folShut()});
+    $$("folDone").addEventListener("click",function(e){if(e.target.closest("[data-undo]"))folUndo()});
     $$("folReload").addEventListener("click",function(){loadFolder(true)});
     $$("folList").addEventListener("click",folAct);
     $$("folAdd").addEventListener("click",function(){pickMedia("folFileIn",folUpload,true)});
@@ -19018,12 +19138,13 @@ async function loadFolder(force){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
   if(!isLoggedIn){folNote("Inicia la sessió amb Google per veure la carpeta d'aquesta sessió.");$$("folList").innerHTML="";return}
   if(folBusy)return;
+  Object.keys(folThSt).forEach(function(k){if(folThSt[k]==="no")delete folThSt[k]});   // a picture that did not come is asked for again
   folBusy=true;folNote("<span class=\"spinner\"></span> Llegint la carpeta…");
   try{
     var token=await ensureToken();if(!token)throw new Error(uiT(navigator.onLine===false?"no hi ha connexió":"sense accés a Drive"));
     var folderId=await getSessionFolder(token,s);
     if(!folderId)throw new Error(uiT("aquesta sessió encara no té carpeta a Drive"));
-    var all=await sessionFolderFiles(token,s,folderId);
+    var all=await sessionFolderFiles(token,s,folderId,true);
     // EVERYTHING the folder holds, not just the media: a screen called "the
     // folder's files" that quietly drops some is a screen that makes you count
     // twice and doubt the app. What doesn't travel in the media pack is shown
@@ -19058,7 +19179,7 @@ async function folUpload(ev){
     var ok=false;
     if(can){
       if(kept)ok=await mqLoose({qid:q.qid,name:q.name,mime:files[i].type,kind:kind},s,files[i]);
-      else ok=!!(await uploadMedia(s,files[i],kind));
+      else{var up=await uploadMedia(s,files[i],kind);ok=!!up;if(up)await folThFromFile(up.driveId,files[i])}
     }
     if(ok)done++;else if(!kept)failed++;
   }
@@ -19182,28 +19303,37 @@ function folRow(f,kind,extra){
     +"<button class=\"btn-xs\" data-fol=\"del\" title=\"Envia'l a la paperera de Drive\">&#128465;</button>"
     +"</span></div>";
 }
-function renderFolder(){
-  var s=sessions.find(function(x){return x.id===aid});if(!s)return;
-  var box=$$("folList");if(!box)return;
-  var links=s.driveLinks||{};
-  var att=reportAttachments(s),attById={};att.forEach(function(a){attById[a.driveId]=a});
+// What the list is made of, in one place: the screen, the large view and its
+// "next" all have to agree on which files are loose and in which order.
+function folParts(s){
+  var links=(s&&s.driveLinks)||{},att=reportAttachments(s||{}),attById={};
+  att.forEach(function(a){attById[a.driveId]=a});
+  function tied(f){var L=links[f.id];return !!(L&&L.to&&attById[L.to])}
   var media=folFiles.filter(function(f){return f.media});
-  var others=folFiles.filter(function(f){return !f.media});
   var inReport=media.filter(function(f){return attById[f.id]});
   var loose=media.filter(function(f){return !attById[f.id]});
   var byTarget={};
-  loose.forEach(function(f){var L=links[f.id];if(L&&L.to&&attById[L.to])(byTarget[L.to]=byTarget[L.to]||[]).push(f)});
-  var free=loose.filter(function(f){var L=links[f.id];return !(L&&L.to&&attById[L.to])});
+  loose.forEach(function(f){if(tied(f)){var to=links[f.id].to;(byTarget[to]=byTarget[to]||[]).push(f)}});
+  return {att:att,attById:attById,inReport:inReport,loose:loose,byTarget:byTarget,
+    free:loose.filter(function(f){return !tied(f)}),others:folFiles.filter(function(f){return !f.media})};
+}
+function renderFolder(){
+  var s=sessions.find(function(x){return x.id===aid});if(!s)return;
+  var box=$$("folList");if(!box)return;
+  var P=folParts(s),inReport=P.inReport,loose=P.loose,free=P.free,others=P.others;
   var h="";
   inReport.forEach(function(f){
     h+=folRow(f,"rep","");
-    (byTarget[f.id]||[]).forEach(function(g){
+    (P.byTarget[f.id]||[]).forEach(function(g){
       h+="<div class=\"fol-sub\">"+folRow(g,"linked","<button class=\"btn-xs\" data-fol=\"unlink\" title=\"Desfés el vincle (el nom del fitxer no es toca)\">&#128279;&#10005;</button>")+"</div>";
     });
   });
+  // THE LOOSE FILES ARE SEEN (2026-12-26 · 5): a grid of small pictures in
+  // place of a list of names. A tap opens the file large (fvOpen), and that
+  // is where it is named and tied to a photo of the report.
   if(free.length){
-    h+="<div class=\"fol-head\">Sense vincular</div>";
-    free.forEach(function(f){h+=folRow(f,"free","<button class=\"btn-xs\" data-fol=\"link\">&#128279; Vincula</button>")});
+    h+="<div class=\"fol-head fol-head-free\"><span>Sense vincular</span><b data-noui>"+free.length+"</b><small>Toca una foto per fer-la gran</small></div>"
+      +"<div class=\"fol-grid\">"+free.map(folTile).join("")+"</div>";
   }
   if(others.length){
     h+="<div class=\"fol-head\">Altres fitxers &mdash; no van al paquet multimèdia</div>";
@@ -19214,9 +19344,14 @@ function renderFolder(){
     +(loose.length?pl(loose.length,"de complement","de complement"):uiT("cap de complement"))
     +(others.length?" · "+others.length+" "+uiT("altres"):"")
     +uiT(". El multimèdia va tot al ZIP; només el que és a l'informe hi surt imprès."));
+  folDonePaint();
+  folThWatch();
+  if(fvOn())fvPaint();
 }
 // One delegated handler for the whole list.
 function folAct(ev){
+  var tile=ev.target.closest(".fol-tile");
+  if(tile){fvOpen(tile.dataset.id);return}
   var b=ev.target.closest("[data-fol]");if(!b)return;
   var row=b.closest(".fol-row");if(!row)return;
   var id=row.dataset.id,f=folFiles.filter(function(x){return x.id===id})[0];if(!f)return;
@@ -19225,24 +19360,6 @@ function folAct(ev){
   if(act==="ren")return folDoRename(f);
   if(act==="del")return folDoDelete(f);
   if(act==="unlink")return folSetLink(id,null);
-  if(act==="link")return folPickTarget(f,row);
-  if(act==="linkGo"){
-    var sel=row.querySelector("select");
-    if(sel&&sel.value)folDoLink(f,sel.value);
-    return;
-  }
-  if(act==="linkNo"){folLinking=null;renderFolder();return}
-}
-function folPickTarget(f,row){
-  var s=sessions.find(function(x){return x.id===aid});if(!s)return;
-  var att=reportAttachments(s);
-  if(!att.length){alert(uiT("Aquesta sessió encara no té cap adjunt a l'informe per vincular-hi."));return}
-  folLinking=f.id;
-  var opts=att.map(function(a){return "<option value=\""+esc(a.driveId)+"\">"+esc(fts(a.ts)+" · "+(a.name||"—"))+"</option>"}).join("");
-  row.querySelector(".fol-acts").innerHTML=
-    "<select class=\"fol-sel\">"+opts+"</select>"
-    +"<button class=\"btn-xs btn-gold\" data-fol=\"linkGo\">Vincula</button>"
-    +"<button class=\"btn-xs\" data-fol=\"linkNo\">&#10005;</button>";
 }
 function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||"");return m?m[1]:""}
 function baseOf(n){return String(n||"").replace(/\.[A-Za-z0-9]+$/,"")}
@@ -19257,15 +19374,18 @@ function linkedName(baseName,ext){
   var n=2;while(taken[n])n++;
   return base+"_"+("0"+n).slice(-2)+(ext?"."+ext:"");
 }
+// True when it is tied. `folLast` remembers what was done, for "Desfés".
 async function folDoLink(f,targetId){
-  var s=sessions.find(function(x){return x.id===aid});if(!s)return;
-  var t=reportAttachments(s).filter(function(a){return a.driveId===targetId})[0];if(!t)return;
-  var nn=linkedName(t.name||"foto",extOf(f.name));
+  var s=sessions.find(function(x){return x.id===aid});if(!s)return false;
+  var t=reportAttachments(s).filter(function(a){return a.driveId===targetId})[0];if(!t)return false;
+  var old=f.name,nn=linkedName(t.name||"foto",extOf(f.name));
   folNote("<span class=\"spinner\"></span> Reanomenant a Drive…");
   var ok=await driveRename(f.id,nn);
-  if(!ok){alert(uiT("No s'ha pogut reanomenar el fitxer a Drive."));renderFolder();return}
+  if(!ok){alert(uiT("No s'ha pogut reanomenar el fitxer a Drive."));renderFolder();return false}
   f.name=nn;f.path=f.path.replace(/[^/]+$/,nn);
+  folLast={id:f.id,old:old,now:nn,to:targetId,toName:t.name||""};
   folSetLink(f.id,targetId);
+  return true;
 }
 function folSetLink(id,targetId){
   sessions=sessions.map(function(s){
@@ -19274,7 +19394,7 @@ function folSetLink(id,targetId){
     if(targetId)L[id]={to:targetId};else delete L[id];
     return Object.assign({},s,{driveLinks:L});
   });
-  folLinking=null;
+  if(!targetId&&folLast&&folLast.id===id)folLast=null;
   scheduleSave();renderFolder();renderContent();
 }
 // Renaming a photo that has files tied to it drags them along: the whole point
@@ -19296,16 +19416,21 @@ async function folRenameLinked(parent){
     }
   }
 }
-async function folDoRename(f){
-  var nn=prompt(uiT("Nom del fitxer:"),f.name||"");
-  if(nn===null)return;
-  nn=nn.trim();if(!nn||nn===f.name)return;
-  if(!extOf(nn)&&extOf(f.name))nn+="."+extOf(f.name); // keep the extension
+// Two files of the same name in the same folder: the name is how the pile is
+// read later, and a ZIP keeps only one of them.
+function folNameTaken(f,nn){
+  var dir=String(f.path||"").replace(/[^/]+$/,"").toLowerCase(),k=String(nn||"").toLowerCase();
+  return folFiles.some(function(g){return g.id!==f.id&&String(g.name||"").toLowerCase()===k&&String(g.path||"").replace(/[^/]+$/,"").toLowerCase()===dir});
+}
+// True when Drive took the new name. The files tied to it follow, and so does
+// the report's copy of the name.
+async function folRenameTo(f,nn){
   folNote("<span class=\"spinner\"></span> Reanomenant a Drive…");
   var ok=await driveRename(f.id,nn);
-  if(!ok){alert(uiT("No s'ha pogut reanomenar el fitxer a Drive."));renderFolder();return}
+  if(!ok){renderFolder();return false}
   var old=f.name;
   f.name=nn;f.path=f.path.replace(/[^/]+$/,nn);
+  if(folLast&&(folLast.id===f.id||folLast.to===f.id))folLast=null;     // "Desfés" would put back a name that is no longer the one
   await folRenameLinked(f);
   // If it is an attachment, the report has to say the new name too.
   sessions=sessions.map(function(s){
@@ -19317,6 +19442,15 @@ async function folDoRename(f){
   });
   if(old!==nn)scheduleSave();
   renderFolder();renderContent();
+  return true;
+}
+async function folDoRename(f){
+  var nn=prompt(uiT("Nom del fitxer:"),f.name||"");
+  if(nn===null)return;
+  nn=nn.trim();if(!nn||nn===f.name)return;
+  if(!extOf(nn)&&extOf(f.name))nn+="."+extOf(f.name); // keep the extension
+  if(folNameTaken(f,nn)){alert(uiT("Ja hi ha un fitxer amb aquest nom a la carpeta."));return}
+  if(!(await folRenameTo(f,nn)))alert(uiT("No s'ha pogut reanomenar el fitxer a Drive."));
 }
 async function folDoDelete(f){
   var s=sessions.find(function(x){return x.id===aid});if(!s)return;
@@ -19339,10 +19473,490 @@ async function folDoDelete(f){
     return x.id===aid?Object.assign({},x,{extraFiles:(x.extraFiles||[]).filter(function(i){return i!==f.id})}):x;
   });
   folSetLink(f.id,null);          // saves too
+  folThDrop(f.id);
   queueTrash(aid,[f.id]);
   await flushTrash();
   folFiles=folFiles.filter(function(x){return x.id!==f.id});
   renderFolder();renderContent();
+}
+// ── THE LOOSE FILES OF THE FOLDER, SEEN (2026-12-26 · 5) ─────────────────────
+// The user, 2026-12-26: "a la secció «Sense vincular» voldria que les fotos es
+// veiessin i que es poguessin fer grans i poder així vincular-les més fàcilment
+// o posar-hi el nom." Until now a loose file was a line with its name, and a
+// name like IMG_20261214_101844.jpg says nothing: to know which photo it was
+// one had to open it in Drive, come back, and pick the photo of the report
+// from a list of more names. He approved the board the same day:
+//   · "Sense vincular" is a grid of small pictures (folTile);
+//   · a tap opens the file large (fvOpen) — arrows and a swipe go to the one
+//     before and after, a pinch, two taps or the wheel zoom in;
+//   · under it: the name in a field (the extension stays), "Vincula a una foto
+//     de l'informe", "Obre a Drive" and "Paperera";
+//   · tying shows the report's photos AS PICTURES, with the time and the start
+//     of their entry's text (folTargets); one tap ties it;
+//   · tied, the view moves on to the next loose file and says what was done,
+//     with "Desfés" (folLast, folUndo).
+// The rows of what the report shows, the tied files under them and "Altres
+// fitxers" stay as they were. Nothing changes in the data: the tie is still
+// `driveLinks` and the file is still renamed by linkedName.
+//
+// WHERE THE SMALL PICTURE COMES FROM (folThLoad), cheapest first:
+//   1 · this device already has it: in memory, or kept in IndexedDB under
+//       "fth:<file id>" (a JPEG of FTH_PX on its long side, some 15 KB; the
+//       newest FTH_MAX are kept, see folThPut). A file added from this device
+//       leaves it there as it goes up (folThFromFile), videos included;
+//   2 · Drive's own small picture (`thumbnailLink` of the listing). Google's
+//       pages say it "must be fetched using a credentialed request" and is
+//       "not intended for direct usage on web applications due to CORS": it
+//       may well be refused to an app like this one. So it is TRIED — with the
+//       token, then without — and the first refusal turns it off for the rest
+//       of that opening of the folder (folThLink). It is only ever asked of a
+//       googleusercontent.com address, which the page's policy already lets
+//       the app reach. NOT TRIED WITH A REAL GOOGLE ACCOUNT;
+//   3 · the photo itself, through the Drive API like every other file the app
+//       reads, made small here. It is megabytes for a thumbnail, so: only the
+//       tiles that are on screen (folThWatch), two at a time, never a file
+//       over FTH_BIG, never with the browser's data saver on, and never a
+//       video or a sound. What was downloaded is kept for the large view.
+// A file with no picture shows a glyph, and still opens.
+// The policy of the page is untouched: every picture is a data: or blob:
+// address, never one of Google's.
+var FTH_PX=360,FTH_MAX=300,FTH_BIG=12*1048576,FTH_IDX="fthIdx";
+var folTh={},folThSt={},folThQ=[],folThN=0,folThLink=null,folThTry=null,folThIO=null,folThChain=Promise.resolve(),folBig=[],folLast=null;
+var fv={id:null,idx:0,mode:"view",shown:"",pic:null,z:1,x:0,y:0,seq:0,busy:false};
+function folById(id){return folFiles.filter(function(x){return x.id===id})[0]||null}
+function folAttr(s){return esc(s).replace(/"/g,"&quot;")}
+function folKind(f){
+  var m=String((f&&f.mimeType)||""),p=String((f&&f.path)||""),n=String((f&&f.name)||"");
+  if(/^video\//.test(m))return "video";
+  if(/^audio\//.test(m))return "audio";
+  if(/^image\//.test(m))return "photo";
+  if(/^videos\//i.test(p))return "video";
+  if(/^audio\//i.test(p))return "audio";
+  if(/\.(mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test(n))return "video";
+  if(/\.(mp3|m4a|wav|ogg|opus|aac|flac)$/i.test(n))return "audio";
+  return "photo";
+}
+function folGlyph(k){return k==="video"?"\uD83C\uDFAC":k==="audio"?"\uD83C\uDFB5":"\uD83D\uDCF7"}
+function folPicHTML(f){
+  var k=folKind(f),t=folTh[f.id];
+  var h=t?"<img src=\""+folAttr(t)+"\" alt=\"\">":"<i class=\"fol-gl\">"+folGlyph(k)+"</i>";
+  if(k==="video")h+="<i class=\"fol-play\">&#9654;</i>"+(f.dur?"<i class=\"fol-dur\">"+fmtDur(f.dur/1000)+"</i>":"");
+  if(!t&&folThSt[f.id]==="load")h+="<i class=\"spinner fol-spin\"></i>";
+  return h;
+}
+function folTile(f){
+  return "<button type=\"button\" class=\"fol-tile\" data-noui data-id=\""+folAttr(f.id)+"\" title=\""+folAttr(f.name||f.path||"")+"\">"
+    +"<span class=\"fol-pic\" data-id=\""+folAttr(f.id)+"\">"+folPicHTML(f)+"</span>"
+    +"<span class=\"fol-tname\">"+esc(f.name||f.path||"")+"</span></button>";
+}
+// When the file was made, if Drive read it out of the photo; when it went up, if not.
+function folWhen(f){
+  var m=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(String((f&&f.shot)||""));
+  if(m)return {taken:true,d:new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5])};
+  var d=f&&f.created?new Date(f.created):null;
+  return d&&!isNaN(d)?{taken:false,d:d}:null;
+}
+function folSize(n){
+  n=+n||0;if(!n)return "";
+  var v=n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+  return uiLang()==="en"?v:v.replace(".",",");
+}
+function folMeta(f){
+  var w=folWhen(f),out=[];
+  if(w)out.push(uiT(w.taken?"Feta el":"Pujada el")+" "+fts(w.d.toISOString()).slice(0,14));
+  if(folSize(f.size))out.push(folSize(f.size));
+  return out.join(" \u00b7 ");
+}
+function folSnip(x){x=String(x||"").replace(/\s+/g," ").trim();return x.length>90?x.slice(0,89)+"\u2026":x}
+// The photos of the report a loose file can be tied to, with what tells them
+// apart at a glance: the picture the visit already holds (no download), the
+// time, the start of the entry's text and how many files hang from it already.
+function folTargets(s){
+  var P=folParts(s),out=[];
+  ((s&&s.entries)||[]).forEach(function(e){
+    (e.images||[]).forEach(function(im){
+      if(!im.driveId)return;
+      out.push({driveId:im.driveId,name:im.name||"",ts:e.ts,type:im.type||"photo",
+        pic:(im.type==="video"?im.poster:im.type==="audio"?"":im.data)||"",text:folSnip(e.text),kids:(P.byTarget[im.driveId]||[]).length});
+    });
+  });
+  return out;
+}
+// ── the small pictures ───────────────────────────────────────────────────────
+async function folThGet(id){
+  if(folTh[id])return folTh[id];
+  try{var v=idb?await idbGet(idb,"fth:"+id):null;if(typeof v==="string"&&v.indexOf("data:image/")===0){folTh[id]=v;return v}}catch(e){}
+  return null;
+}
+// One at a time: the list of what is kept is read, changed and written back.
+function folThPut(id,data){
+  if(!id||typeof data!=="string"||data.indexOf("data:image/")!==0)return Promise.resolve();
+  folTh[id]=data;
+  if(!idb)return Promise.resolve();
+  return folThChain=folThChain.then(async function(){
+    try{
+      await idbSet(idb,"fth:"+id,data);
+      var ix=await idbGet(idb,FTH_IDX);ix=Array.isArray(ix)?ix.filter(function(x){return x!==id}):[];
+      ix.push(id);
+      while(ix.length>FTH_MAX){var old=ix.shift();delete folTh[old];await idbDel(idb,"fth:"+old)}
+      await idbSet(idb,FTH_IDX,ix);
+    }catch(e){}
+  });
+}
+function folThDrop(id){
+  delete folTh[id];delete folThSt[id];
+  if(!idb)return Promise.resolve();
+  return folThChain=folThChain.then(async function(){
+    try{
+      await idbDel(idb,"fth:"+id);
+      var ix=await idbGet(idb,FTH_IDX);
+      if(Array.isArray(ix)&&ix.indexOf(id)>=0)await idbSet(idb,FTH_IDX,ix.filter(function(x){return x!==id}));
+    }catch(e){}
+  });
+}
+// A picture made small: a JPEG data address, or null when the browser cannot
+// read it as a picture (which is also how an answer that is not one is told).
+function folShrink(blob,px){
+  return new Promise(function(res){
+    var url=null,done=false;
+    function fin(v){if(done)return;done=true;try{if(url)URL.revokeObjectURL(url)}catch(e){}res(v)}
+    try{
+      url=URL.createObjectURL(blob);
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var w=im.naturalWidth||0,h=im.naturalHeight||0;if(!w||!h){fin(null);return}
+          var sc=Math.min(1,px/Math.max(w,h)),c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
+          var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+          fin(c.toDataURL("image/jpeg",.72));
+        }catch(e){fin(null)}
+      };
+      im.onerror=function(){fin(null)};
+      im.src=url;
+      setTimeout(function(){fin(null)},15000);
+    }catch(e){fin(null)}
+  });
+}
+async function folThFromFile(id,file){
+  try{
+    if(!id||!file)return;
+    var ty=String(file.type||""),x=null;
+    if(/^image\//.test(ty))x=await folShrink(file,FTH_PX);
+    else if(/^video\//.test(ty))x=await genThumb(file);
+    if(x)await folThPut(id,x);
+  }catch(e){}
+}
+function folThHost(u){return /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(String(u||""))}
+// May the whole photo be downloaded just to show it small?
+function folThAuto(f){
+  var c=navigator.connection;
+  if(c&&c.saveData)return false;
+  return !(+f.size>FTH_BIG);
+}
+async function folThLoad(f){
+  var have=await folThGet(f.id);if(have)return have;
+  if(!isLoggedIn||navigator.onLine===false)return null;
+  var k=folKind(f),x=null;
+  if(k==="audio")return null;
+  var token=await ensureToken();if(!token)return null;
+  if(f.thumb&&folThHost(f.thumb)){
+    if(folThLink===null&&folThTry)await folThTry;      // the first one asked says whether Drive gives them at all
+    if(folThLink!==false){
+      var told=null;if(folThLink===null)folThTry=new Promise(function(r){told=r});
+      var u=String(f.thumb).replace(/=s\d+$/,"=s"+FTH_PX),tries=[{headers:{Authorization:"Bearer "+token}},{}];
+      for(var i=0;i<tries.length&&!x;i++){
+        try{var r=await fetch(u,tries[i]);if(r.ok)x=await folShrink(await r.blob(),FTH_PX)}catch(e){}
+      }
+      if(x)folThLink=true;else if(folThLink===null)folThLink=false;
+      if(told){folThTry=null;told()}
+    }
+  }
+  if(!x&&k==="photo"&&folThAuto(f)){
+    var b=await driveBlobById(token,f.id);
+    if(b){x=await folShrink(b,FTH_PX);if(x)folBigKeep(f.id,b)}
+  }
+  if(x)await folThPut(f.id,x);
+  return x;
+}
+function folThWant(f){
+  if(!f||folTh[f.id]||folThSt[f.id])return;
+  folThSt[f.id]="load";folThQ.push(f);folThShow(f.id);folThPump();
+}
+function folThPump(){
+  while(folThN<2&&folThQ.length){
+    (function(f){
+      folThN++;
+      folThLoad(f).then(function(x){folThSt[f.id]=x?"ok":"no"},function(){folThSt[f.id]="no"})
+        .then(function(){folThN--;folThShow(f.id);folThPump()});
+    })(folThQ.shift());
+  }
+}
+// The picture has come (or will not): every place that shows that file follows.
+function folThShow(id){
+  var f=folById(id);if(!f)return;
+  [].forEach.call(document.querySelectorAll(".fol-pic[data-id]"),function(p){if(p.dataset.id===id)p.innerHTML=folPicHTML(f)});
+  [].forEach.call(document.querySelectorAll(".fv-tpic[data-id]"),function(p){if(p.dataset.id===id&&folTh[id])p.innerHTML="<img src=\""+folAttr(folTh[id])+"\" alt=\"\">"});
+  if(fvOn()&&fv.id===id)fvPic(false);
+}
+// Only the tiles that are on screen ask for their picture.
+function folThWatch(){
+  var box=$$("folList");if(!box)return;
+  if(folThIO){try{folThIO.disconnect()}catch(e){}folThIO=null}
+  var tiles=box.querySelectorAll(".fol-tile");
+  function want(el){folThWant(folById(el.dataset.id))}
+  if(!tiles.length)return;
+  if(!window.IntersectionObserver){[].forEach.call(tiles,want);return}
+  folThIO=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){folThIO.unobserve(e.target);want(e.target)}});
+  },{root:box,rootMargin:"120px"});
+  [].forEach.call(tiles,function(el){folThIO.observe(el)});
+}
+// ── the whole photo, for the large view: the last few stay in memory ─────────
+function folBigHave(id){for(var i=0;i<folBig.length;i++)if(folBig[i].id===id)return folBig[i].url;return null}
+function folBigKeep(id,blob){
+  var u=folBigHave(id);if(u)return u;
+  u=URL.createObjectURL(blob);folBig.push({id:id,url:u});
+  while(folBig.length>8){try{URL.revokeObjectURL(folBig.shift().url)}catch(e){}}
+  return u;
+}
+function folBigFree(){folBig.forEach(function(b){try{URL.revokeObjectURL(b.url)}catch(e){}});folBig=[]}
+async function folBigGet(f){
+  var u=folBigHave(f.id);if(u)return u;
+  if(!isLoggedIn||navigator.onLine===false)return null;
+  var token=await ensureToken();if(!token)return null;
+  var b=await driveBlobById(token,f.id);if(!b)return null;
+  u=folBigKeep(f.id,b);
+  if(!folTh[f.id]){var x=await folShrink(b,FTH_PX);if(x){await folThPut(f.id,x);folThSt[f.id]="ok";folThShow(f.id)}}
+  return u;
+}
+function folShut(){
+  $$("folBack").style.display="none";
+  folLast=null;folDonePaint();folBigFree();
+  if(folThIO){try{folThIO.disconnect()}catch(e){}folThIO=null}
+}
+// ── what was just tied, and taking it back ───────────────────────────────────
+function folDonePaint(){
+  ["folDone","fvDone"].forEach(function(id){
+    var el=$$(id);if(!el)return;
+    if(!folLast){el.style.display="none";el.innerHTML="";return}
+    var L=folLast;
+    el.innerHTML="<span class=\"fol-done-ok\" aria-hidden=\"true\">&#10003;</span><span class=\"fol-done-tx\">"
+      +esc(uiT("Vinculat a {x}. Ara es diu {y}."))
+        .replace("{x}",function(){return "<code>"+esc(L.toName||"\u2014")+"</code>"})
+        .replace("{y}",function(){return "<code>"+esc(L.now)+"</code>"})
+      +"</span><button type=\"button\" class=\"btn-xs\" data-undo=\"1\">"+esc(uiT("Desfés"))+"</button>";
+    el.style.display="flex";
+  });
+}
+// The name goes back only if it is still the one the tie gave it and the old
+// one is free; either way the file is loose again.
+async function folUndo(){
+  var L=folLast;if(!L||folUndo.busy)return;
+  folUndo.busy=true;
+  try{
+    var f=folById(L.id);
+    if(f&&f.name===L.now&&L.old&&L.old!==L.now&&!folNameTaken(f,L.old)){
+      if(!(await driveRename(f.id,L.old))){alert(uiT("No s'ha pogut desfer: Drive no ha deixat tornar-li el nom. Torna-ho a provar."));return}
+      f.name=L.old;f.path=f.path.replace(/[^/]+$/,L.old);
+    }
+    folLast=null;
+    if(fvOn()){fv.id=L.id;fv.mode="view"}
+    folSetLink(L.id,null);
+  }finally{folUndo.busy=false}
+}
+// ── a loose file, large ──────────────────────────────────────────────────────
+function fvOn(){return navShown($$("fvBack"))}
+function fvList(){var s=sessions.find(function(x){return x.id===aid});return s?folParts(s).free:[]}
+function fvSt(x){var e=$$("fvSt");if(e)e.textContent=x||""}
+function fvMsg(x,ok){var e=$$("fvMsg");if(!e)return;e.textContent=x||"";e.classList.toggle("ok",!!ok)}
+function fvDirty(){
+  var f=folById(fv.id),v=$$("fvName").value.trim();
+  $$("fvSave").disabled=fv.busy||!f||!v||v===baseOf(f.name||"");
+}
+function fvZoomSet(z,x,y){
+  var st=$$("fvStage"),im=$$("fvImg");if(!st||!im)return;
+  z=Math.max(1,Math.min(6,z));
+  var mx=(z-1)*st.clientWidth/2,my=(z-1)*st.clientHeight/2;
+  fv.z=z;fv.x=z===1?0:Math.max(-mx,Math.min(mx,x));fv.y=z===1?0:Math.max(-my,Math.min(my,y));
+  im.style.transform=z===1?"":"translate("+fv.x+"px,"+fv.y+"px)"+" "+"scale("+z+")";
+}
+function fvOpen(id){
+  var l=fvList(),i=l.map(function(f){return f.id}).indexOf(id);if(i<0)return;
+  fvWire();
+  fv.id=id;fv.idx=i;fv.mode="view";fv.shown="";fv.pic=null;fv.busy=false;
+  $$("fvPick").classList.remove("busy");
+  $$("fvBack").style.display="flex";
+  fvPaint();
+}
+function fvClose(){
+  $$("fvBack").style.display="none";
+  fv.id=null;fv.mode="view";fv.shown="";fv.pic=null;fv.seq++;
+  var im=$$("fvImg");im.removeAttribute("src");im.style.display="none";im.style.transform="";
+}
+function fvGo(d){
+  if(fv.busy||fv.mode!=="view")return;
+  var l=fvList(),i=fv.idx+d;
+  if(i<0||i>=l.length)return;
+  fv.id=l[i].id;fvPaint();
+}
+// Called by the list every time it is drawn again, so the large view never
+// shows a file that has stopped being loose: it moves to the one that took its
+// place, or closes when none is left.
+function fvPaint(){
+  if(!fvOn())return;
+  var l=fvList();
+  if(!l.length){fvClose();return}
+  var i=l.map(function(f){return f.id}).indexOf(fv.id);
+  if(i<0){i=Math.min(fv.idx,l.length-1);fv.id=l[i].id;fv.mode="view"}
+  fv.idx=i;
+  var f=l[i];
+  $$("fvTitle").textContent=uiT("{a} de {b} · sense vincular").replace("{a}",i+1).replace("{b}",l.length);
+  $$("fvPrev").style.visibility=i>0?"visible":"hidden";
+  $$("fvNext").style.visibility=i<l.length-1?"visible":"hidden";
+  folDonePaint();
+  $$("fvView").style.display=fv.mode==="link"?"none":"";
+  $$("fvPick").style.display=fv.mode==="link"?"":"none";
+  if(fv.mode==="link")fvTargets();
+  var key=f.id+"|"+f.name;
+  if(fv.shown!==key){
+    fv.shown=key;
+    $$("fvName").value=baseOf(f.name||"");
+    $$("fvExt").textContent=extOf(f.name)?"."+extOf(f.name):"";
+    $$("fvMeta").textContent=folMeta(f);
+    fvMsg("");
+  }
+  fvDirty();
+  if(fv.pic!==f.id){fv.pic=f.id;fvZoomSet(1,0,0);fvPic(true)}
+}
+// The stage: the whole photo if it is here, the small one meanwhile.
+function fvPic(fresh){
+  var f=folById(fv.id);if(!f)return;
+  var k=folKind(f),im=$$("fvImg"),big=k==="photo"?folBigHave(f.id):null,src=big||folTh[f.id]||"";
+  $$("fvPlay").style.display=k==="video"?"":"none";
+  $$("fvGl").textContent=folGlyph(k);$$("fvGl").style.display=src?"none":"";
+  if(src){if(im.getAttribute("src")!==src)im.src=src;im.style.display="block"}
+  else{im.removeAttribute("src");im.style.display="none"}
+  if(k==="audio"){fvSt(uiT("És un àudio: obre'l a Drive per escoltar-lo."));return}
+  if(k==="video"){fvSt("");if(!folTh[f.id])folThWant(f);return}
+  if(big){fvSt(uiT("Pessiga o toca dues vegades per ampliar"));return}
+  if(!fresh)return;                                  // on its way already, or it failed and says so
+  var seq=++fv.seq;
+  fvSt(uiT("Carregant la foto\u2026"));
+  folBigGet(f).then(function(u){
+    if(seq!==fv.seq||fv.id!==f.id||!fvOn())return;
+    if(u)fvPic(false);
+    else fvSt(uiT(navigator.onLine===false||!isLoggedIn?"Sense connexió no es pot carregar la foto.":"No s'ha pogut carregar la foto. Torna-ho a provar, o obre-la a Drive."));
+  });
+}
+function fvTargets(){
+  var s=sessions.find(function(x){return x.id===aid}),box=$$("fvTargets");if(!s||!box)return;
+  var l=folTargets(s);
+  box.innerHTML=l.map(function(a){
+    var pic=a.pic||folTh[a.driveId]||"";
+    return "<button type=\"button\" class=\"fv-t\" data-to=\""+folAttr(a.driveId)+"\">"
+      +"<span class=\"fv-tpic\" data-id=\""+folAttr(a.driveId)+"\">"+(pic?"<img src=\""+folAttr(pic)+"\" alt=\"\">":"<i>"+folGlyph(a.type)+"</i>")+"</span>"
+      +"<span class=\"fv-ttx\"><span class=\"fv-t1\"><b>"+esc(fts(a.ts).slice(0,14))+"</b> \u00b7 <code>"+esc(a.name||"\u2014")+"</code></span>"
+      +(a.text?"<span class=\"fv-t2\">"+esc(a.text)+"</span>":"")
+      +(a.kids?"<span class=\"fv-t3\">"+esc(uiT("Ja hi té")+" "+pl(a.kids,"fitxer lligat","fitxers lligats"))+"</span>":"")
+      +"</span><span class=\"fv-chev\" aria-hidden=\"true\">&#8250;</span></button>";
+  }).join("");
+  // a photo of the report this device holds no copy of: its small picture is asked of Drive like any other
+  l.forEach(function(a){if(!a.pic&&!folTh[a.driveId]&&a.type!=="audio")folThWant(folById(a.driveId))});
+}
+function fvLinkOn(){
+  var s=sessions.find(function(x){return x.id===aid});if(!s||fv.busy)return;
+  if(!reportAttachments(s).length){alert(uiT("Aquesta sessió encara no té cap adjunt a l'informe per vincular-hi."));return}
+  fv.mode="link";fvPaint();
+  $$("fvPick").parentNode.scrollTop=0;
+}
+function fvLinkOff(){fv.mode="view";fvPaint()}
+async function fvLinkTo(to){
+  var f=folById(fv.id);if(!f||fv.busy)return;
+  fv.busy=true;$$("fvPick").classList.add("busy");
+  try{
+    // tied: the list is drawn again, and the view moves on by itself (fvPaint)
+    if(!(await folDoLink(f,to))&&fvOn())fvPaint();
+  }finally{fv.busy=false;$$("fvPick").classList.remove("busy");if(fvOn())fvDirty()}
+}
+async function fvSave(){
+  var f=folById(fv.id);if(!f||fv.busy)return;
+  var base=$$("fvName").value.trim(),ext=extOf(f.name),nn=base+(ext?"."+ext:"");
+  if(!base){fvMsg(uiT("Escriu un nom per al fitxer."));return}
+  if(/[\\\/]/.test(base)){fvMsg(uiT("El nom no pot portar barres."));return}
+  if(nn===f.name){fvMsg("");return}
+  if(folNameTaken(f,nn)){fvMsg(uiT("Ja hi ha un fitxer amb aquest nom a la carpeta."));return}
+  fv.busy=true;fvDirty();fvMsg(uiT("Reanomenant a Drive\u2026"),true);
+  var ok=false;
+  try{ok=await folRenameTo(f,nn)}
+  finally{
+    fv.busy=false;
+    if(fvOn()){fvMsg(uiT(ok?"Nom desat.":"No s'ha pogut reanomenar el fitxer a Drive."),ok);fvDirty()}
+  }
+}
+function fvWire(){
+  if(fvWire.done)return;fvWire.done=true;
+  var st=$$("fvStage"),P={},g=null,tap=0;
+  function pts(){return Object.keys(P).map(function(k){return P[k]})}
+  st.addEventListener("pointerdown",function(e){
+    if(e.target.closest&&e.target.closest("button"))return;
+    P[e.pointerId]={x:e.clientX,y:e.clientY};
+    try{st.setPointerCapture(e.pointerId)}catch(x){}
+    var p=pts();
+    g=p.length===2?{d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,z:fv.z,x:fv.x,y:fv.y}
+      :p.length===1?{one:true,sx:e.clientX,sy:e.clientY,x:fv.x,y:fv.y,moved:false}:null;
+  });
+  st.addEventListener("pointermove",function(e){
+    if(!P[e.pointerId]||!g)return;
+    P[e.pointerId]={x:e.clientX,y:e.clientY};
+    var p=pts();
+    if(!g.one){if(p.length===2)fvZoomSet(g.z*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/g.d,g.x,g.y);return}
+    var dx=e.clientX-g.sx,dy=e.clientY-g.sy;
+    if(Math.abs(dx)+Math.abs(dy)>8)g.moved=true;
+    if(fv.z>1)fvZoomSet(fv.z,g.x+dx,g.y+dy);
+  });
+  function up(e){
+    if(!P[e.pointerId])return;
+    var was=g;delete P[e.pointerId];g=null;
+    if(Object.keys(P).length||!was||!was.one||e.type==="pointercancel")return;
+    if(!was.moved){
+      // two taps: in, on the spot that was tapped; two more: out
+      var now=Date.now();
+      if(now-tap>320){tap=now;return}
+      tap=0;
+      if(fv.z>1){fvZoomSet(1,0,0);return}
+      var r=st.getBoundingClientRect();
+      fvZoomSet(2.5,(r.left+r.width/2-e.clientX)*1.5,(r.top+r.height/2-e.clientY)*1.5);
+      return;
+    }
+    var dx=e.clientX-was.sx,dy=e.clientY-was.sy;
+    if(fv.z===1&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)fvGo(dx<0?1:-1);
+  }
+  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  st.addEventListener("wheel",function(e){e.preventDefault();fvZoomSet(fv.z*Math.exp(-e.deltaY/300),fv.x,fv.y)},{passive:false});
+  $$("fvImg").addEventListener("error",function(){
+    var im=$$("fvImg");if(!fvOn()||!im.getAttribute("src"))return;
+    im.removeAttribute("src");im.style.display="none";$$("fvGl").style.display="";
+    fvSt(uiT("Aquest navegador no pot mostrar aquesta foto. Obre-la a Drive."));
+  });
+  $$("fvClose").addEventListener("click",fvClose);
+  $$("fvPrev").addEventListener("click",function(){fvGo(-1)});
+  $$("fvNext").addEventListener("click",function(){fvGo(1)});
+  $$("fvPlay").addEventListener("click",function(){var f=folById(fv.id);if(f)openDriveVideo(f.id,f.name||"")});
+  $$("fvName").addEventListener("input",function(){fvMsg("");fvDirty()});
+  $$("fvName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();fvSave()}});
+  $$("fvSave").addEventListener("click",fvSave);
+  $$("fvLink").addEventListener("click",fvLinkOn);
+  $$("fvPickNo").addEventListener("click",fvLinkOff);
+  $$("fvTargets").addEventListener("click",function(e){var b=e.target.closest(".fv-t");if(b)fvLinkTo(b.dataset.to)});
+  $$("fvDrive").addEventListener("click",function(){var f=folById(fv.id);if(f)openDriveFile(f.id,f.name||f.path)});
+  $$("fvDel").addEventListener("click",function(){var f=folById(fv.id);if(f&&!fv.busy)folDoDelete(f)});
+  $$("fvDone").addEventListener("click",function(e){if(e.target.closest("[data-undo]"))folUndo()});
+  document.addEventListener("keydown",function(e){
+    if(!fvOn()||fv.mode!=="view"||navShown($$("mediaModal")))return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.nodeName)||""))return;
+    if(e.key==="ArrowLeft")fvGo(-1);else if(e.key==="ArrowRight")fvGo(1);
+  });
 }
 function tsChipHTML(sess){
   if(!modOn("ts"))return "";
@@ -21976,17 +22590,24 @@ function loadJSZip(){
     tryLoad(["lib/jszip-3.10.1/jszip.min.js"]);
   });
 }
-async function driveListChildren(token,folderId){
+// `rich` (the folder screen, 2026-12-26 · 5) also asks for what showing a file
+// needs: its size, when it was made, Drive's own small picture of it and a
+// video's length. If Drive refuses the longer list of fields, the plain one is
+// asked for instead: the folder still lists, without those. The ZIP and the
+// rest ask for the plain one, as always.
+async function driveListChildren(token,folderId,rich){
   var q="trashed=false and "+JSON.stringify(folderId)+" in parents";
   var out=[],pageToken=null;
-  do{
-    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType)")+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+  for(;;){
+    var flds=rich?"nextPageToken,files(id,name,mimeType,size,createdTime,thumbnailLink,imageMediaMetadata(time),videoMediaMetadata(durationMillis))":"nextPageToken,files(id,name,mimeType)";
+    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields="+encodeURIComponent(flds)+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
     var r=await fetch(url,{headers:{Authorization:"Bearer "+token}});
-    if(!r.ok)break;
+    if(!r.ok){if(rich&&r.status===400){rich=false;continue}break}
     var d=await r.json();
     out=out.concat(d.files||[]);
     pageToken=d.nextPageToken||null;
-  }while(pageToken);
+    if(!pageToken)break;
+  }
   return out;
 }
 var FOLDER_MIME="application/vnd.google-apps.folder";
@@ -22006,9 +22627,9 @@ function isSessionMedia(f){
 // ever shows it files it created itself: a photo dropped into photos/ from
 // Drive is invisible to it until the Picker hands over that one file. Those
 // ids are remembered on the session and fetched one by one.
-async function sessionFolderFiles(token,s,folderId){
+async function sessionFolderFiles(token,s,folderId,rich){
   var all=[];
-  await collectDriveFiles(token,folderId,"",all);
+  await collectDriveFiles(token,folderId,"",all,rich);
   var seen={};all.forEach(function(f){seen[f.id]=1});
   var extra=(s&&s.extraFiles)||[];
   if(!extra.length)return all;
@@ -22028,12 +22649,14 @@ async function sessionFolderFiles(token,s,folderId){
   }
   return all;
 }
-async function collectDriveFiles(token,folderId,pathPrefix,out){
-  var children=await driveListChildren(token,folderId);
+async function collectDriveFiles(token,folderId,pathPrefix,out,rich){
+  var children=await driveListChildren(token,folderId,rich);
   for(var i=0;i<children.length;i++){
     var c=children[i];
-    if(c.mimeType===FOLDER_MIME)await collectDriveFiles(token,c.id,pathPrefix+c.name+"/",out);
-    else out.push({id:c.id,path:pathPrefix+c.name,name:c.name,mimeType:c.mimeType});
+    if(c.mimeType===FOLDER_MIME){await collectDriveFiles(token,c.id,pathPrefix+c.name+"/",out,rich);continue}
+    var o={id:c.id,path:pathPrefix+c.name,name:c.name,mimeType:c.mimeType};
+    if(rich){o.size=c.size;o.created=c.createdTime;o.thumb=c.thumbnailLink;o.shot=(c.imageMediaMetadata||{}).time;o.dur=+(c.videoMediaMetadata||{}).durationMillis||0}
+    out.push(o);
   }
 }
 // Two packs, two jobs.
@@ -28554,6 +29177,43 @@ $$("askShare").addEventListener("click",function(){
     "Contactes d'ajuda":"Help contacts",
     "El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000.":"The help WhatsApp must be a phone number with the country code, for example 34 600 000 000.",
     "L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com.":"The Teams address and the help email must be full addresses, like name@company.com."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the folder's loose files as pictures and the large view (2026-12-26 · 5)
+(function(){
+  var es={"Toca una foto per fer-la gran":"Toca una foto para verla en grande","Reprodueix":"Reproduce","Anterior":"Anterior","Següent":"Siguiente",
+    "Paperera":"Papelera","Vincula a una foto de l'informe":"Vincula a una foto del informe",
+    "A quina foto de l'informe va lligada?":"¿A qué foto del informe va ligada?",
+    "Prendrà el nom de la foto que triïs, amb un número al darrere.":"Tomará el nombre de la foto que elijas, con un número detrás.",
+    "{a} de {b} · sense vincular":"{a} de {b} · sin vincular",
+    "Vinculat a {x}. Ara es diu {y}.":"Vinculado a {x}. Ahora se llama {y}.",
+    "És un àudio: obre'l a Drive per escoltar-lo.":"Es un audio: ábrelo en Drive para escucharlo.",
+    "Pessiga o toca dues vegades per ampliar":"Pellizca o toca dos veces para ampliar",
+    "Carregant la foto\u2026":"Cargando la foto\u2026",
+    "Sense connexió no es pot carregar la foto.":"Sin conexión no se puede cargar la foto.",
+    "No s'ha pogut carregar la foto. Torna-ho a provar, o obre-la a Drive.":"No se ha podido cargar la foto. Vuelve a intentarlo, o ábrela en Drive.",
+    "Aquest navegador no pot mostrar aquesta foto. Obre-la a Drive.":"Este navegador no puede mostrar esta foto. Ábrela en Drive.",
+    "Feta el":"Hecha el","Pujada el":"Subida el","Ja hi té":"Ya tiene","fitxer lligat":"archivo ligado","fitxers lligats":"archivos ligados",
+    "Escriu un nom per al fitxer.":"Escribe un nombre para el archivo.","El nom no pot portar barres.":"El nombre no puede llevar barras.",
+    "Ja hi ha un fitxer amb aquest nom a la carpeta.":"Ya hay un archivo con este nombre en la carpeta.","Nom desat.":"Nombre guardado.",
+    "No s'ha pogut desfer: Drive no ha deixat tornar-li el nom. Torna-ho a provar.":"No se ha podido deshacer: Drive no ha dejado devolverle el nombre. Vuelve a intentarlo."};
+  var en={"Toca una foto per fer-la gran":"Tap a photo to see it large","Reprodueix":"Play","Anterior":"Previous","Següent":"Next",
+    "Paperera":"Bin","Vincula a una foto de l'informe":"Link to a photo in the report",
+    "A quina foto de l'informe va lligada?":"Which photo in the report does it go with?",
+    "Prendrà el nom de la foto que triïs, amb un número al darrere.":"It will take the name of the photo you choose, with a number after it.",
+    "{a} de {b} · sense vincular":"{a} of {b} · not linked",
+    "Vinculat a {x}. Ara es diu {y}.":"Linked to {x}. It is now called {y}.",
+    "És un àudio: obre'l a Drive per escoltar-lo.":"This is an audio file: open it in Drive to listen to it.",
+    "Pessiga o toca dues vegades per ampliar":"Pinch or double-tap to zoom in",
+    "Carregant la foto\u2026":"Loading the photo\u2026",
+    "Sense connexió no es pot carregar la foto.":"The photo cannot be loaded without a connection.",
+    "No s'ha pogut carregar la foto. Torna-ho a provar, o obre-la a Drive.":"The photo could not be loaded. Try again, or open it in Drive.",
+    "Aquest navegador no pot mostrar aquesta foto. Obre-la a Drive.":"This browser cannot show this photo. Open it in Drive.",
+    "Feta el":"Taken on","Pujada el":"Uploaded on","Ja hi té":"Already has","fitxer lligat":"linked file","fitxers lligats":"linked files",
+    "Escriu un nom per al fitxer.":"Type a name for the file.","El nom no pot portar barres.":"The name cannot contain slashes.",
+    "Ja hi ha un fitxer amb aquest nom a la carpeta.":"There is already a file with this name in the folder.","Nom desat.":"Name saved.",
+    "No s'ha pogut desfer: Drive no ha deixat tornar-li el nom. Torna-ho a provar.":"It could not be undone: Drive did not let the name be put back. Try again."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

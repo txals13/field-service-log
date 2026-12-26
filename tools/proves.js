@@ -1271,6 +1271,154 @@
       });
     })();
 
+    grup("La carpeta: els fitxers sense vincular es veuen i es vinculen des de la foto");
+    (function(){
+      var PX="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+      var keep={},a0=app("aid"),saves=0;
+      ["scheduleSave","renderContent"].forEach(function(k){keep[k]=app(k)});
+      function el(id){return document.getElementById(id)}
+      function ids(l){return l.map(function(f){return f.id})}
+      function files(){
+        return [
+          {id:"R1",path:"photos/IMG_0847.jpg",name:"IMG_0847.jpg",mimeType:"image/jpeg",media:true},
+          {id:"R2",path:"photos/IMG_0851.jpg",name:"IMG_0851.jpg",mimeType:"image/jpeg",media:true},
+          {id:"L0",path:"photos/IMG_0847_02.jpg",name:"IMG_0847_02.jpg",mimeType:"image/jpeg",media:true},
+          {id:"F1",path:"photos/a.jpg",name:"a.jpg",mimeType:"image/jpeg",media:true,size:"2516582",shot:"2026:12:14 10:18:44"},
+          {id:"F2",path:"photos/b.jpg",name:"b.jpg",mimeType:"image/jpeg",media:true,created:"2026-12-14T11:00:00.000Z"},
+          {id:"V1",path:"videos/c.mp4",name:"c.mp4",mimeType:"video/mp4",media:true,dur:42000},
+          {id:"D1",path:"informe.pdf",name:"informe.pdf",mimeType:"application/pdf",media:false}];
+      }
+      function made(){
+        return visit({driveLinks:{L0:{to:"R1"}},entries:[
+          ent("a",0,"pantalla sense comunicació",{images:[{type:"photo",name:"IMG_0847.jpg",driveId:"R1",data:PX}]}),
+          ent("b",10,"connector afluixat",{images:[{type:"photo",name:"IMG_0851.jpg",driveId:"R2"},{type:"video",name:"v.mp4",driveId:"RV",poster:PX},
+            {type:"audio",name:"n.m4a",driveId:"RA"},{type:"photo",name:"sense pujar.jpg",data:PX}]})]});
+      }
+      function put(v){
+        window.__nop=function(){saves++};app("scheduleSave=window.__nop");window.__nop2=function(){};app("renderContent=window.__nop2");
+        setS([v]);window.__a=v.id;app("aid=window.__a");app("folFor=window.__a");
+        window.__f=files();app("folFiles=window.__f");app("folLast=null");
+        window.__t={};app("folTh=window.__t");window.__q={};app("folThSt=window.__q");
+      }
+      function back(){
+        try{if(app("fvOn")())app("fvClose")()}catch(e){}
+        app("folLast=null");window.__f=[];app("folFiles=window.__f");window.__t={};app("folTh=window.__t");window.__q={};app("folThSt=window.__q");
+        Object.keys(keep).forEach(function(k){window.__k=keep[k];app(k+"=window.__k")});
+        window.__a=a0;app("aid=window.__a");app("folFor=null");setS([]);
+        el("folList").innerHTML="";el("folBack").style.display="none";app("folDonePaint")();
+      }
+      prova("què és a l'informe, què hi està lligat i què queda solt, en un sol lloc",function(){
+        put(made());
+        var P=app("folParts")(app("sessions")[0]);
+        igual([ids(P.inReport),ids(P.byTarget.R1),ids(P.free),ids(P.others)],[["R1","R2"],["L0"],["F1","F2","V1"],["D1"]],"cada fitxer al seu lloc, en l'ordre de la carpeta");
+        var v=made();v.driveLinks.F1={to:"JA NO HI ES"};put(v);
+        igual(ids(app("folParts")(app("sessions")[0]).free),["F1","F2","V1"],"lligat a una foto que ja no és a l'informe: torna a estar solt");
+        back();
+      });
+      prova("la llista: files per al que surt a l'informe i una graella de miniatures per als solts",function(){
+        put(made());app("folTh").F1=PX;app("renderFolder")();
+        var box=el("folList"),t=box.querySelectorAll(".fol-tile");
+        igual(box.querySelectorAll(".fol-row").length,4,"les dues de l'informe, la lligada i l'altre fitxer segueixen sent files");
+        igual([].map.call(t,function(x){return x.dataset.id}),["F1","F2","V1"],"els solts són rajoles");
+        igual(box.querySelector(".fol-head-free b").textContent,"3","i es diu quants n'hi ha");
+        cert(t[0].querySelector("img")&&t[0].querySelector("img").getAttribute("src")===PX,"la que ja té miniatura l'ensenya");
+        cert(!t[1].querySelector("img")&&!!t[1].querySelector(".fol-gl"),"la que encara no, un signe");
+        igual([!!t[2].querySelector(".fol-play"),t[2].querySelector(".fol-dur").textContent],[true,"0:42"],"el vídeo, amb la marca de reproduir i la durada");
+        igual([].map.call(t,function(x){return x.querySelector(".fol-tname").textContent}),["a.jpg","b.jpg","c.mp4"],"cadascuna amb el seu nom");
+        cert(!box.querySelector("[data-fol=link]"),"ja no hi ha el botó de la llista de noms");
+        back();
+      });
+      prova("de quina mena és cada fitxer: pel tipus, per la carpeta o pel nom",function(){
+        var K=app("folKind");
+        igual([K({mimeType:"image/jpeg"}),K({mimeType:"video/mp4"}),K({mimeType:"audio/mp4"}),K({path:"videos/x.bin"}),K({path:"audio/x.ogg"}),K({name:"x.MOV"}),K({name:"x.m4a"}),K({name:"x.heic"}),K({})],
+          ["photo","video","audio","video","audio","video","audio","photo","photo"]);
+      });
+      prova("dos fitxers amb el mateix nom a la mateixa carpeta, no",function(){
+        put(made());
+        var T=app("folNameTaken"),f=app("folById")("F1");
+        igual([T(f,"B.JPG"),T(f,"a.jpg"),T(f,"c.mp4"),T(f,"nou.jpg")],[true,false,false,false],"el d'un altre sí (majúscules o no); el seu, el d'una altra carpeta i un de nou, no");
+        back();
+      });
+      prova("quan es va fer i quant pesa",function(){
+        var W=app("folWhen"),S=app("folSize");
+        var w=W({shot:"2026:12:14 10:18:44",created:"2026-12-14T11:00:00.000Z"});
+        igual([w.taken,w.d.getFullYear(),w.d.getMonth(),w.d.getDate(),w.d.getHours(),w.d.getMinutes()],[true,2026,11,14,10,18],"l'hora de la foto, si Drive la sap");
+        igual([W({created:"2026-12-14T11:00:00.000Z"}).taken,W({}),W({created:"no és una data"})],[false,null,null],"si no, quan es va pujar; i si tampoc, res");
+        igual([S("2516582"),S(900),S(0),S(undefined)],["2,4 MB","1 KB","",""],"el pes");
+        igual(app("folMeta")({shot:"2026:12:14 10:18:44",size:"2516582"}),"Feta el 14/12/26 10:18 \u00b7 2,4 MB","i com es diu");
+      });
+      prova("les fotos de l'informe per triar: amb la imatge que la visita ja té, el text i quants fitxers hi pengen",function(){
+        put(made());
+        var L=app("folTargets")(app("sessions")[0]);
+        igual(L.map(function(a){return a.driveId}),["R1","R2","RV","RA"],"les que són a Drive, i cap més");
+        igual(L.map(function(a){return !!a.pic}),[true,false,true,false],"la foto, la que no té còpia a l'aparell, el vídeo amb el seu fotograma, l'àudio");
+        igual([L[0].kids,L[1].kids,L[0].text],[1,0,"pantalla sense comunicació"],"quants hi pengen, i el començament del text");
+        var v=made();v.entries[0].text=new Array(101).join("x ")+"\n fi";put(v);
+        var x=app("folTargets")(app("sessions")[0])[0].text;
+        cert(x.length===90&&x.charAt(89)==="\u2026"&&x.indexOf("\n")<0,"un text llarg es talla: "+x.length);
+        back();
+      });
+      prova("la foto en gran: quina és de quantes, el nom per escriure i les fletxes",function(){
+        put(made());app("renderFolder")();
+        app("fvOpen")("F2");
+        igual([el("fvBack").style.display,el("fvTitle").textContent,el("fvName").value,el("fvExt").textContent,el("fvPrev").style.visibility,el("fvNext").style.visibility,el("fvSave").disabled],
+          ["flex","2 de 3 \u00b7 sense vincular","b",".jpg","visible","visible",true],"la segona de tres");
+        app("fvGo")(1);
+        igual([el("fvTitle").textContent,el("fvPlay").style.display,el("fvNext").style.visibility],["3 de 3 \u00b7 sense vincular","","hidden"],"la tercera és el vídeo: es pot reproduir, i no n'hi ha cap més");
+        app("fvGo")(1);igual(el("fvTitle").textContent,"3 de 3 \u00b7 sense vincular","més enllà de l'última no es va");
+        app("fvGo")(-1);app("fvGo")(-1);
+        igual([el("fvTitle").textContent,el("fvMeta").textContent,el("fvPlay").style.display,el("fvPrev").style.visibility],["1 de 3 \u00b7 sense vincular","Feta el 14/12/26 10:18 \u00b7 2,4 MB","none","hidden"],"la primera");
+        el("fvName").value="armari";el("fvName").dispatchEvent(new Event("input"));
+        igual(el("fvSave").disabled,false,"un nom diferent es pot desar");
+        app("fvClose")();app("fvOpen")("R1");
+        igual(el("fvBack").style.display,"none","una que surt a l'informe no s'obre aquí");
+        back();
+      });
+      prova("vincular des de la foto: enrere torna a la foto, i en vincular passa a la següent i ho diu",function(){
+        put(made());app("renderFolder")();saves=0;
+        app("fvOpen")("F1");app("fvLinkOn")();
+        igual([app("fv").mode,el("fvTargets").querySelectorAll(".fv-t").length,el("fvView").style.display,el("fvPick").style.display],["link",4,"none",""],"la tria: les fotos de l'informe");
+        cert(el("fvTargets").querySelector("[data-to=R1] .fv-tpic img")&&!el("fvTargets").querySelector("[data-to=R2] .fv-tpic img"),"amb la seva imatge quan l'aparell la té");
+        cert(el("fvTargets").querySelector("[data-to=R1] .fv-t3").textContent.indexOf("1 fitxer lligat")>0,"i quants fitxers hi té lligats");
+        app("navClose")("fvBack");
+        igual([app("fv").mode,el("fvBack").style.display,el("fvView").style.display],["view","flex",""],"enrere: la foto altra vegada, sense tancar-la");
+        // what folDoLink does once Drive has taken the new name
+        var f=app("folById")("F1");f.name="IMG_0851_02.jpg";f.path="photos/IMG_0851_02.jpg";
+        window.__l={id:"F1",old:"a.jpg",now:"IMG_0851_02.jpg",to:"R2",toName:"IMG_0851.jpg"};app("folLast=window.__l");
+        app("folSetLink")("F1","R2");
+        igual([el("fvTitle").textContent,el("fvName").value,saves>0,app("sessions")[0].driveLinks],["1 de 2 \u00b7 sense vincular","b",true,{L0:{to:"R1"},F1:{to:"R2"}}],"lligada: es desa, i es veu la que venia darrere");
+        igual([el("fvDone").style.display,el("fvDone").querySelector(".fol-done-tx").textContent,!!el("fvDone").querySelector("[data-undo]"),el("folDone").style.display],
+          ["flex","Vinculat a IMG_0851.jpg. Ara es diu IMG_0851_02.jpg.",true,"flex"],"es diu què s'ha fet, amb el «Desfés», a la foto i a la llista");
+        app("folSetLink")("F2","R1");app("folSetLink")("V1","R1");
+        igual([el("fvBack").style.display,el("folList").querySelectorAll(".fol-tile").length],["none",0],"sense cap més de solta, la foto en gran es tanca");
+        app("folSetLink")("F1",null);
+        igual([app("folLast"),el("folDone").style.display,ids(app("folParts")(app("sessions")[0]).free)],[null,"none",["F1"]],"deslligar-la a mà treu l'avís");
+        back();
+      });
+      prova("un nom amb signes no trenca ni l'avís ni la rajola",function(){
+        put(made());
+        window.__l={id:"F1",old:"a.jpg",now:"x$&<b>.jpg",to:"R1",toName:"$1 & co.jpg"};app("folLast=window.__l");app("folDonePaint")();
+        igual(el("folDone").querySelector(".fol-done-tx").textContent,"Vinculat a $1 & co.jpg. Ara es diu x$&<b>.jpg.","l'avís diu els noms tal com són");
+        var d=document.createElement("div");d.innerHTML=app("folTile")({id:"Q",name:'a" onx="1.jpg',path:"photos/x"});
+        igual([d.querySelectorAll("button").length,d.querySelector("button").getAttribute("title"),d.querySelector("button").hasAttribute("onx")],[1,'a" onx="1.jpg',false],"unes cometes al nom es queden dins del seu lloc");
+        back();
+      });
+      prova("la miniatura de Drive només es demana a Google, i la foto sencera no es baixa sola si pesa massa",function(){
+        var H=app("folThHost"),Au=app("folThAuto");
+        igual([H("https://lh3.googleusercontent.com/drive-storage/abc=s220"),H("http://lh3.googleusercontent.com/x"),H("https://googleusercontent.com.exemple.com/x"),
+          H("https://exemple.com/.googleusercontent.com/x"),H("")],[true,false,false,false,false],"només una adreça segura de googleusercontent.com");
+        igual([Au({size:"3000000"}),Au({size:String(13*1048576)}),Au({})],[true,false,true],"fins a 12 MB, sí; més, només en obrir-la");
+      });
+      prova("la carpeta d'una altra visita no ensenya els fitxers de l'anterior",function(){
+        put(made());window.__x="una altra visita";app("folFor=window.__x");app("renderFolder")();
+        cert(el("folList").querySelectorAll(".fol-tile").length===3,"hi havia la llista de l'altra");
+        app("openFolder")();
+        igual([app("folFiles").length,el("folList").querySelectorAll(".fol-tile").length,app("folFor")],[0,0,"v1"],"en obrir la d'aquesta, es buida abans de llegir-la");
+        app("folShut")();
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

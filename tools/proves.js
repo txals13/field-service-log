@@ -905,6 +905,101 @@
       });
     })();
 
+    grup("Temps dedicat: les hores de feina, o el que s'escriu a mà");
+    (function(){
+      // local instants, so the test does not depend on the machine's time zone
+      function L(d,h,m){return new Date(2026,0,d,h,m||0).toISOString()}
+      function day(d){return "2026-01-"+(d<10?"0":"")+d}
+      function hours(){var H={};H[day(10)]={i:"08:00",f:"17:00",p:1};H[day(11)]={i:"08:00",f:"17:00"};H[day(13)]={i:"08:00",f:"17:00"};return H}
+      function job(id,t0,t1,extra){return Object.assign({id:id,ts:t0,text:id,severity:"issue",fix:t1?{severity:"ok",text:"fet",ts:t1}:undefined},extra||{})}
+      function span(v,a,b){var D=app("dedSpan")(v,a,b);return D?D.m+" "+D.kind:"res"}
+      prova("com s'escriu un temps: 1 h 30, 1:30, 90, 1,5 h",function(){
+        var p=app("dedParse");
+        igual(["1 h 30","1h30","1:30","90","90 min","1,5 h","1.5h","1 h 30 min","2 hores","45m","2 H"].map(p),[90,90,90,90,90,90,90,90,120,45,120],"el que s'entén");
+        igual(p(""),0,"buit vol dir cap");igual(p("  "),0,"i els espais sols, també");
+        cert(isNaN(p("una estona")),"el que no és un temps");
+        cert(isNaN(p("1:75")),"75 minuts dins d'una hora");
+        cert(isNaN(p("1,5 h 20")),"hores amb decimals i minuts alhora");
+      });
+      prova("només hi compten les hores de feina del dia",function(){
+        var v=visit({hours:hours()});
+        igual(span(v,L(10,9,0),L(10,9,15)),"15 feina","una feina curta, tal qual");
+        igual(span(v,L(10,7,30),L(10,8,20)),"20 feina","abans d'arribar no compta");
+        igual(span(v,L(10,16,30),L(10,20,0)),"30 feina","ni després de sortir");
+        igual(span(v,L(10,16,0),L(11,10,0)),"180 feina","la nit no hi és: 1 h d'un dia i 2 h de l'altre");
+        igual(span(v,L(10,16,0),L(13,10,0)),"720 feina","un dia pel mig sense hores no compta res, un amb hores hi és sencer (1 h + 9 h + 2 h)");
+      });
+      prova("la pausa es resta quan la feina passa pel mig de la jornada",function(){
+        var v=visit({hours:hours()});
+        igual(span(v,L(10,11,0),L(10,15,0)),"180 feina","de les 11 a les 15, amb una hora de pausa: 3 h");
+        igual(span(v,L(10,8,0),L(10,17,0)),"480 feina","el dia sencer: 8 h");
+        igual(span(v,L(10,12,20),L(10,12,40)),"20 feina","més curta que la pausa: no es toca");
+        igual(span(v,L(10,13,0),L(10,15,0)),"120 feina","a la tarda: no passa pel mig");
+      });
+      prova("sense les hores d'aquell dia, temps de rellotge, i ho diu",function(){
+        var v=visit({hours:hours()});
+        igual(span(v,L(11,16,0),L(12,10,0)),"1080 rellotge","el dia que s'acaba no té hores");
+        igual(span(v,L(12,9,0),L(13,9,30)),"1470 rellotge","ni el dia que comença");
+        igual(span(v,L(10,19,0),L(10,19,30)),"30 rellotge","tot fora de l'horari");
+        igual(span(visit({}),L(10,9,0),L(10,11,28)),"148 rellotge","una visita sense full d'hores");
+        igual(span(v,L(10,9,0),L(10,8,0)),"res","l'hora girada");
+      });
+      prova("un torn de nit que passa de mitjanit",function(){
+        var H={};H[day(10)]={i:"22:00",f:"06:00"};
+        igual(span(visit({hours:H}),L(10,23,0),L(11,1,0)),"120 feina","de les 23 a la 1");
+        igual(span(visit({hours:H}),L(11,5,0),L(11,7,0)),"60 feina","fins a les 6");
+      });
+      prova("el que s'escriu a mà mana, i una entrada sense resolució també pot tenir temps",function(){
+        var v=visit({hours:hours(),entries:[
+          job("a",L(10,16,0),L(11,10,0),{tag:"Mecànica"}),
+          job("b",L(10,9,0),L(10,10,0),{tag:"Mecànica",ded:25}),
+          job("c",L(10,10,0),null,{severity:"info",tag:"Format",ded:95}),
+          job("d",L(10,11,0),null,{severity:"info"}),
+          job("e",L(12,9,0),L(12,9,40))]});
+        var of=function(i){var D=app("dedOf")(v,v.entries[i]);return D?D.m+" "+D.kind:"res"};
+        igual([of(0),of(1),of(2),of(3),of(4)],["180 feina","25 ma","95 ma","res","40 rellotge"],"cada entrada");
+        var g=app("tmpGroups")(v);
+        igual(g.map(function(x){return x.tag+" "+x.m}),["Format 95","Mecànica 205"," 40"],"Temps per feina suma el temps dedicat");
+        igual(g[1].rows.map(function(r){return r.kind}),["ma","feina"],"i cada fila sap d'on ve");
+        cert(/ 3 h$/.test(app("nvFixLine")(v.entries[0],v.entries[0].fix,v)),"el Registre diu 3 h, no 18");
+        cert(/ 18 h$/.test(app("nvFixLine")(v.entries[0],v.entries[0].fix)),"sense la visita, el rellotge de sempre");
+        cert(/ 25 min$/.test(app("nvFixLine")(v.entries[1],v.entries[1].fix,v)),"i el temps escrit a mà");
+        var R=app("RPT").ca,K=app("LSP")+"rest",had=null;try{had=localStorage.getItem(K)}catch(e){}
+        app("resTimeSet")(true);
+        igual(app("resolvedIn")(v.entries[1],R),R.resIn+" 1 h","l'informe no canvia: el temps que el problema ha estat obert");
+        try{if(had===null)localStorage.removeItem(K);else localStorage.setItem(K,had)}catch(e){}
+      });
+      prova("la finestra d'edició: proposa el calculat, desa el que s'hi escriu i el treu en buidar-lo",function(){
+        var v=visit({hours:hours(),entries:[job("a",L(10,16,0),L(11,10,0),{tag:"Mecànica"}),job("c",L(10,10,0),null,{severity:"info"})]});
+        var el=document.getElementById("eDed"),note=document.getElementById("eDedNote"),al=window.alert,said="";
+        window.alert=function(t){said=String(t)};
+        try{
+          setS([v]);app("aid='v1'");
+          app("openEdit")("a");
+          igual(el.value,"","sense res escrit, el camp és buit");
+          igual(el.placeholder,"3 h","i proposa el calculat");
+          cert(note.textContent.indexOf(app("nvT")("Calculat amb les hores de feina del full d'hores."))===0,"dient d'on surt");
+          el.value="això no";app("saveEdit")();
+          cert(said.indexOf(app("nvT")("El temps dedicat no s'entén. Escriu-lo com 1 h 30, 1:30 o 90 (minuts)."))===0,"el que no s'entén no es desa");
+          cert(getS()[0].entries[1].ded===undefined&&getS()[0].entries[0].ded===undefined,"i no ha tocat res");
+          el.value="1 h 30";app("dedShow")();
+          cert(note.textContent.indexOf("1 h 30 min")>0&&note.textContent.indexOf("3 h")>0,"escrit a mà, amb el calculat al costat");
+          app("saveEdit")();
+          var e=getS()[0].entries.filter(function(x){return x.id==="a"})[0];
+          igual(e.ded,90,"desat en minuts");
+          igual(app("dedOf")(getS()[0],e).kind,"ma","i ara mana");
+          app("openEdit")("a");igual(el.value,"1 h 30 min","en tornar-hi, hi és");
+          el.value="";app("saveEdit")();
+          e=getS()[0].entries.filter(function(x){return x.id==="a"})[0];
+          cert(!("ded" in e),"buidat, torna al calculat");
+          app("openEdit")("c");
+          igual(el.placeholder,app("nvT")("p. ex. 1 h 30"),"una entrada sense resolució no té res calculat");
+          el.value="45";app("saveEdit")();
+          igual(getS()[0].entries.filter(function(x){return x.id==="c"})[0].ded,45,"però s'hi pot escriure");
+        }finally{window.alert=al;document.getElementById("editBack").style.display="none";app("editingId=null");setS([]);app("aid=null")}
+      });
+    })();
+
     grup("Dos dissenys d'informe: compacte i amb fotos");
     (function(){
       var K=app("LSP")+"rdes",CK=app("LS_CFG"),had=null,hadC=null;

@@ -5948,6 +5948,38 @@ fotos amb el text"), then "Sí, fes-lo".
   the web report on paper, a report in Arabic with photos, LibreOffice or
   Google Docs opening the Word, a visit of several hundred photos.
 
+**The time dedicated to a job: inside the hours of work, or written by hand
+(version `2026-12-26 · 1`).** He asked how the times recorded in the
+interventions could be more precise. Until now "how long it took" was clock
+time, from the entry's hour to the outcome's, so the lunch, the night and the
+wait for a part were all inside it, and only entries with an outcome that
+resolves had any time at all. Now there is `dedOf(s,e)` → `{m,kind}`:
+`"ma"` when the entry carries `ded` (minutes, written by hand in the edit
+window's new field "Temps dedicat", `#eDed`; `dedParse` reads "1 h 30",
+"1:30", "90", "1,5 h"), else for an entry whose outcome resolves
+`dedSpan(s,t0,t1)`: the part of the clock time that falls inside each day's
+Arribada→Fi of the visit's own hours (`session.hours`), `"feina"`. The day's
+break is taken off when the job runs across the MIDDLE of that day's time on
+site and is longer than the break (the break has no hour of its own; a
+proportional share was rejected because a 15-minute job would read 13). A day
+between the first and the last with no hours counts nothing; when the day the
+job began or ended has no hours (a night shift of the day before that runs
+into it counts), or nothing falls inside them, it stays clock time,
+`"rellotge"`, and the screen says so. NOTHING calculated is stored — the hours
+are often written after the job, and the figure follows them; only `e.ded` is
+data. `DATA_FMT` was not raised: an older app ignores the field and keeps it
+(`Object.assign`). The Log's outcome line (`nvFixLine(e,fx,ses)`), the
+Incidències cards and "Temps per feina" (`tmpRows`, which now takes ANY entry
+with a time, so a format change with no outcome can be counted; rows marked
+"a mà" / "rellotge") all read `dedOf`; an entry with a hand-written time and
+no outcome shows "⏱ 40 min" on its line. The REPORTS were left alone on
+purpose: `resolvedIn` (only when the company turns "Temps de resolució als
+informes" on) is still the time the problem was open, by the clock, which is
+what "resolt en" means to a client — the time dedicated is never printed.
+He was offered a per-job stopwatch (start / pause / end) and it was left for
+later, only if the hand-corrected time proves unreliable: do not build it
+unasked. Seven tests (103). Not tried on a real device.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

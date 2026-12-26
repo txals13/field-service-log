@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-vfNjPj21eHLdpNvdP/IbvBKDw9vB9cqhYI8JTpFqqLU=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-bSOVcBN7R+CpG/l5FTzLzbD2RCUQJ9/B1CdRKn8Wn1M=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1357,6 +1357,8 @@ body.m2 #m2MoreBack .modal>.modal-title{position:static;margin:0;padding:8px 6px
 .tmp-r .w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tmp-r .w i{font-style:normal;color:var(--tx3);margin-right:7px;font-variant-numeric:tabular-nums}
 .tmp-r .d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmp-r .d small{color:var(--tx3);font-size:11px;margin-right:7px}
+.log-ded{font-size:11px;color:var(--tx3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .nv-inc .ph{width:92px;height:72px;flex:none;border-radius:10px;overflow:hidden;background:var(--bg2)}
 .nv-inc .ph img{display:block;width:100%;height:100%;object-fit:cover}
 .nv-inc.old{padding:12px 14px;cursor:default}
@@ -2863,6 +2865,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <input type="file" id="fVidIn" accept="video/*" multiple style="display:none">
         </div>
       </div>
+      <!-- The time DEDICATED to this job (dedOf). Empty is the calculated one,
+           shown as the placeholder; what is typed here wins. -->
+      <div class="field" style="margin-top:10px"><label for="eDed">Temps dedicat</label>
+        <input type="text" id="eDed" autocomplete="off" autocapitalize="none" spellcheck="false" style="max-width:200px">
+        <div id="eDedNote" data-noui style="font-size:11px;color:var(--tx3);margin-top:3px;line-height:1.45"></div>
+      </div>
       <div class="modal-actions">
         <button class="btn-danger m2-inl" id="eDelete">&#128465; Elimina</button>
         <button id="eCancel">Cancel·la</button>
@@ -3400,7 +3408,8 @@ var fImgs=[], fixOn=false;
 //   - else the time it already had, or, on a new one, the moment "Afegeix
 //     com ha quedat" was tapped (fTsSug), shown in the field to be changed.
 var fTsTouched=false, fTsSug="";
-function fixTsShow(){
+function fixTsShow(){fixTsShow0();dedShow()}   // the calculated time follows the outcome's hour
+function fixTsShow0(){
   var el=$$("fTs"),note=$$("fTsNote");if(!el||!note||!fixOn)return;
   var act=sessions.find(function(s){return s.id===aid});
   var en=act&&editingId&&(act.entries||[]).find(function(x){return x.id===editingId}),fx=en&&en.fix;
@@ -8436,7 +8445,7 @@ function logFixHTML(e){
   return "<div class=\"log-fix"+(done?" done":"")+"\">"
     +"<div class=\"log-meta\">"
     +"<span class=\"log-fix-lbl\" style=\"color:var(--"+(done?"green":"orange")+")\">✔ "
-      +(done?esc(nvFixLine(e,fx)):esc(nvT("Com ha quedat"))+" · "+highlightText(uiT(fsm.label),filterTxt))+"</span>"
+      +(done?esc(nvFixLine(e,fx,sessions.find(function(x){return x.id===aid}))):esc(nvT("Com ha quedat"))+" · "+highlightText(uiT(fsm.label),filterTxt))+"</span>"
     // same day as its entry: the time is enough, the day heading says the rest
     +(!done&&fx.ts?"<span class=\"log-ts\">"+(fts(fx.ts).split(" ")[0]===fts(e.ts).split(" ")[0]?fts(fx.ts).split(" ")[1]:fts(fx.ts))+"</span>":"")
     +"</div>"
@@ -8573,6 +8582,7 @@ function renderLogArea(){
         +"<span class=\"log-ts\">"+(e.tsFromPhoto?"📷 ":"")+highlightText((fts(e.ts).split(" ")[1]||fts(e.ts)).slice(0,5),filterTxt)+"</span>"
         +"<span class=\"log-sev\" style=\"background:"+sm.bg+";color:"+sm.tx+"\">"+highlightText(sm.label,filterTxt)+"</span>"
         +(isIntern(e)?"<span class=\"log-int\">\uD83D\uDD12 "+esc(nvT("No surt a l'informe"))+"</span>":"")
+        +(+e.ded>0&&!isResolved(e)?"<span class=\"log-ded\" title=\""+esc(nvT("Temps dedicat"))+"\">\u23F1 "+esc(tmpFmt(+e.ded))+"</span>":"")
         +(e.editedAt?"<span class=\"log-edited\">editat</span>":"")
         +"</div>"
         +"<div class=\"log-text\">"+highlightText(e.text||"",filterTxt)+"</div>"
@@ -10273,6 +10283,7 @@ function openEdit(entryId){
   fTsTouched=false;fTsSug="";$$("fTs").value="";$$("fTsNote").textContent="";
   $$("fSev").value=(fx&&fx.severity)||"ok";
   $$("fText").value=(fx&&fx.text)||"";
+  $$("eDed").value=+entry.ded>0?tmpFmt(+entry.ded):"";
   corrDrop("eText");corrDrop("fText");   // another entry's text: its correction's undo is not this one's
   fillCloses(active,entry);
   rEThumbs();rFThumbs();rEParts();clearPartForm();renderFixUI();
@@ -10294,6 +10305,7 @@ function renderFixUI(){
   var sev=$$("eSev").value;
   $$("fixWrap").style.display=fixOn?"block":"none";
   $$("fixAdd").style.display=(!fixOn&&fixOffered(sev))?"inline-block":"none";
+  dedShow();
 }
 function saveEdit(){
   if(mediaRec&&recBk!=="pend"){alert(uiT("Atura la gravació de veu abans de desar."));return}
@@ -10315,6 +10327,8 @@ function saveEdit(){
   if(fixOn&&!fixText&&!fImgs.length){alert(uiT("Escriu què s'hi ha fet, o treu la resolució."));return}
   var fTsVal=$$("fTs").value,fTsNew=(fixOn&&fTsTouched&&fTsVal)?inputToTs(fTsVal):null;
   if(fixOn&&fTsTouched&&fTsVal&&!fTsNew){alert(nvT("La data i hora de la resolució no són vàlides."));return}
+  var dedNew=dedParse($$("eDed").value);
+  if(isNaN(dedNew)){alert(nvT("El temps dedicat no s'entén. Escriu-lo com 1 h 30, 1:30 o 90 (minuts)."));return}
   function tryS(){
     if((pExifEdit>0||pExifFix>0)&&waited<3000){var b=$$("eSave");if(b){b.disabled=true;b.textContent="Processant…"}waited+=150;setTimeout(tryS,150);return}
     var b2=$$("eSave");if(b2){b2.disabled=false;b2.innerHTML="✓ Desa els canvis"}
@@ -10327,6 +10341,7 @@ function saveEdit(){
       if(newInt)up.intern=true;else delete up.intern;
       var cl=($$("eCloses")&&$$("eCloses").value)||"";
       if(cl){var pp=cl.split("|");up.closes={s:pp[0],e:pp[1]}}else delete up.closes;
+      if(dedNew>0)up.ded=dedNew;else delete up.ded;   // the time dedicated, when it is written by hand
       // A hand-set time wins for good (tsManual): otherwise the photo would
       // take it back the next time this entry is saved.
       if(newTs){up.ts=newTs;up.tsManual=true;delete up.tsFromPhoto}
@@ -10389,6 +10404,8 @@ wireCorrect("eCorr","eText");
 wireCorrect("fCorr","fText");
 $$("fixAdd").addEventListener("click",function(){fixOn=true;fTsTouched=false;fTsSug=now();renderFixUI();rFThumbs();setTimeout(function(){focusField($$("fText"))},50)});
 $$("fTs").addEventListener("input",function(){fTsTouched=true;fixTsShow()});
+["eTs","fSev","eDed"].forEach(function(id){["input","change"].forEach(function(ev){$$(id).addEventListener(ev,function(){dedShow()})})});
+["eTsRound","eTsRound15","eTsHour"].forEach(function(id){$$(id).addEventListener("click",function(){setTimeout(dedShow,0)})});
 $$("fTsNow").addEventListener("click",function(){$$("fTs").value=tsToInput(now());fTsTouched=true;fixTsShow()});
 $$("fixDel").addEventListener("click",function(){
   if(($$("fText").value.trim()||fImgs.length)&&!confirm(uiT("Vols treure la resolució d'aquesta entrada? El problema i la seva descripció es queden com estan.")))return;
@@ -10858,7 +10875,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-25 · 2";
+var APP_VERSION="2026-12-26 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -24377,16 +24394,15 @@ function nvTabsRender(a){
   };
 }
 // How a problem ended, in one line: when, and how long it took.
-function nvFixLine(e,fx){
+function nvFixLine(e,fx,ses){
   var a=Date.parse(e.ts),b=Date.parse(fx.ts);
   if(isNaN(b))return nvT("Resolt");
   var d=new Date(b),same=!isNaN(a)&&new Date(a).toDateString()===d.toDateString();
   var s=same?nvT("Resolt a les")+" "+nvP2(d.getHours())+":"+nvP2(d.getMinutes())
             :nvT("Resolt el")+" "+nvP2(d.getDate())+"/"+nvP2(d.getMonth()+1)+" "+nvP2(d.getHours())+":"+nvP2(d.getMinutes());
-  if(!isNaN(a)&&b>a){
-    var m=Math.round((b-a)/60000);
-    s+=" · "+nvT("en")+" "+(m<60?m+" min":m<2880?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":""):Math.round(m/1440)+" "+nvT("dies"));
-  }
+  // the time dedicated (dedOf): written by hand, inside the hours of work, or by the clock
+  var D=dedOf(ses||null,e)||(!isNaN(a)&&b>a?dedSpan(ses||null,e.ts,fx.ts):null);
+  if(D)s+=" · "+nvT("en")+" "+dedTxt(D);
   return s;
 }
 function nvVisitWire(a,isOpen){
@@ -24448,20 +24464,109 @@ function nvSpan(a,b){
   var m=Math.round((b-a)/60000);if(!(m>0))return "";
   return m<60?m+" min":m<2880?Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":""):Math.round(m/1440)+" "+nvT("dies");
 }
+// ── TEMPS DEDICAT (2026-12-26 · 1) ───────────────────────────────────────────
+// How long a job took was clock time, from the entry's hour to the outcome's:
+// the lunch, the night and the wait for a part were all inside it. Now it is
+// the time DEDICATED (dedOf): what the technician wrote on the entry (e.ded,
+// in minutes: kind "ma"), or else the part of that clock time that falls
+// inside the visit's hours of work (kind "feina") — each day's Arribada→Fi
+// from the timesheet (session.hours), less that day's break when the job runs
+// across the middle of the day and is longer than the break. A day between
+// the first and the last with no hours counts nothing. When the day the job
+// began or ended has no hours, or none of it falls inside them, it is still
+// clock time and says so (kind "rellotge"). Nothing calculated is stored: the
+// hours are often written after the job, and the figure follows them.
+// The reports do not use any of this: "resolt en" there (resolvedIn), when the
+// company turns it on, is still the time the problem was open, by the clock.
+function dedParse(v){                       // "" → 0 (none); not understood → NaN
+  var t=String(v==null?"":v).trim().toLowerCase().replace(/\s+/g," "),m,n;
+  if(!t)return 0;
+  if((m=/^(\d{1,3}) ?: ?(\d{1,2})$/.exec(t)))return +m[2]<60?(+m[1])*60+(+m[2]):NaN;
+  if((m=/^(\d{1,3}(?:[.,]\d{1,2})?) ?h[a-z]*\.?(?: ?(\d{1,2}) ?(?:min|m|')?\.?)?$/.exec(t))){
+    if(m[2]!=null&&(/[.,]/.test(m[1])||+m[2]>=60))return NaN;
+    n=Math.round(parseFloat(m[1].replace(",","."))*60)+(m[2]!=null?+m[2]:0);
+    return n;
+  }
+  if((m=/^(\d{1,5}) ?(?:min|m|')?\.?$/.exec(t)))return +m[1];
+  return NaN;
+}
+// A day's time on site as two instants (it may run past midnight) and its break.
+function dedWin(date,r){
+  if(!r||!r.i||!r.f)return null;
+  var a=tsHm(r.i),b=tsHm(r.f),p=String(date).split("-");
+  if(a==null||b==null||p.length!==3)return null;
+  if(b<=a)b+=24;
+  function at(h){var hh=Math.floor(h+1e-9),mm=Math.round((h-hh)*60);return new Date(+p[0],+p[1]-1,+p[2],hh,mm).getTime()}
+  var x=at(a),y=at(b);
+  if(isNaN(x)||isNaN(y)||!(y>x))return null;
+  return {a:x,b:y,p:Math.round((+r.p||0)*60)*60000};
+}
+function dedSpan(s,t0,t1){
+  var a=Date.parse(t0),b=Date.parse(t1);
+  if(isNaN(a)||isNaN(b)||!(b>a))return null;
+  var clock={m:Math.round((b-a)/60000),kind:"rellotge"};
+  if(!(clock.m>0))return null;
+  var H=s&&(s.hours||(s.timesheet?tsHoursOf(s):null));
+  if(!H||b-a>62*86400000)return clock;
+  var k0=dayKeyOf(t0),k1=dayKeyOf(t1);if(!k0||!k1)return clock;
+  var p=k0.split("-"),q=k1.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]-1),sum=0,in0=false,in1=false,n=0;
+  var m0=new Date(+p[0],+p[1]-1,+p[2]).getTime(),m1=new Date(+q[0],+q[1]-1,+q[2]).getTime();
+  for(;n<70;n++,d.setDate(d.getDate()+1)){
+    var k=tsIso(d);if(k>k1)break;
+    var w=dedWin(k,H[k]);if(!w)continue;
+    // the day it began and the day it ended must have their hours: either
+    // their own, or a night shift of the day before that runs into that day
+    if(k===k0||(k<k0&&w.b>m0))in0=true;
+    if(k===k1||(k<k1&&w.b>m1))in1=true;
+    var ov=Math.min(b,w.b)-Math.max(a,w.a);if(!(ov>0))continue;
+    var mid=(w.a+w.b)/2;
+    if(w.p>0&&a<=mid&&b>=mid&&ov>w.p)ov-=w.p;
+    sum+=ov;
+  }
+  var m=Math.round(sum/60000);
+  return (in0&&in1&&m>0)?{m:m,kind:"feina"}:clock;
+}
+function dedOf(s,e){
+  if(!e)return null;
+  if(+e.ded>0)return {m:Math.round(+e.ded),kind:"ma"};
+  if(!isResolved(e)||!e.fix.ts)return null;
+  return dedSpan(s,e.ts,e.fix.ts);
+}
+// Clock time that runs for days is said in days, as it always was; time of
+// work, in hours and minutes.
+function dedTxt(D){return !D?"":(D.kind==="rellotge"&&D.m>=2880)?Math.round(D.m/1440)+" "+nvT("dies"):tmpFmt(D.m)}
+// The field of the edit window: its placeholder is the calculated time, as
+// the window stands now, and the line under it says where the figure comes from.
+function dedShow(){
+  var el=$$("eDed"),note=$$("eDedNote");if(!el||!note)return;
+  var act=sessions.find(function(s){return s.id===aid});
+  var en=act&&editingId&&(act.entries||[]).find(function(x){return x.id===editingId});
+  // untouched, a field stands for the stored instant, seconds and all
+  function inst(id,was){var v=$$(id).value;return !v?null:(was&&tsToInput(was)===v)?was:inputToTs(v)}
+  var t0=inst("eTs",en&&en.ts),t1=null,fs=$$("fSev").value;
+  if(fixOn&&(fs==="ok"||fs==="info"))t1=inst("fTs",en&&en.fix&&en.fix.ts);
+  var C=(t0&&t1)?dedSpan(act,t0,t1):null,typed=dedParse(el.value),how=nvT("Si no quadra, escriu-hi el temps de debò: 1 h 30, 1:30 o 90.");
+  el.placeholder=C?dedTxt(C):nvT("p. ex. 1 h 30");
+  note.style.color=isNaN(typed)?"var(--orange)":"";
+  if(isNaN(typed))note.textContent=nvT("El temps dedicat no s'entén. Escriu-lo com 1 h 30, 1:30 o 90 (minuts).");
+  else if(typed>0)note.textContent=nvT("Escrit a mà:")+" "+tmpFmt(typed)+". "+(C?nvT("Calculat:")+" "+dedTxt(C)+". "+nvT("Buida'l per deixar el calculat."):nvT("Buida'l per treure'l."));
+  else if(C&&C.kind==="feina")note.textContent=nvT("Calculat amb les hores de feina del full d'hores.")+" "+how;
+  else if(C)note.textContent=nvT(modOn("ts")?"Temps de rellotge, amb les pauses i les esperes pel mig: falten les hores d'aquell dia al full d'hores.":"Temps de rellotge, amb les pauses i les esperes pel mig.")+" "+how;
+  else note.textContent=nvT("Opcional: el temps que hi has dedicat (1 h 30, 1:30 o 90). Es veu a «Temps per feina» i no surt a cap informe.");
+}
 // ── TEMPS PER FEINA (2026-12-25 · 1) ─────────────────────────────────────────
 // What the reports no longer say (see resTimeOn), kept where only the company
-// reads it: every entry of the visit with an outcome that resolves and both
-// hours, grouped by its tag, with how many, the mean and the total. It is
-// clock time — from the entry's hour to the outcome's — and the window says
-// so. On screen only: nothing here is printed, exported or sent.
+// reads it: every entry of the visit with a time dedicated (dedOf: written by
+// hand, or calculated for an outcome that resolves), grouped by its tag, with
+// how many, the mean and the total. Each row says when its figure is written
+// by hand or is plain clock time. On screen only: nothing here is printed,
+// exported or sent.
 function tmpFmt(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60),r=m%60;return h?h+" h"+(r?" "+r+" min":""):r+" min"}
 function tmpRows(a){
   var out=[];
   ((a&&a.entries)||[]).forEach(function(e){
-    if(!e||!isResolved(e)||!e.fix.ts)return;
-    var t0=Date.parse(e.ts),t1=Date.parse(e.fix.ts),m=Math.round((t1-t0)/60000);
-    if(isNaN(t0)||isNaN(t1)||!(m>0))return;
-    out.push({e:e,m:m,tag:String(e.tag||"").trim()});
+    var D=dedOf(a,e);if(!D||!(D.m>0))return;
+    out.push({e:e,m:D.m,kind:D.kind,tag:String(e.tag||"").trim()});
   });
   return out.sort(function(x,y){return String(x.e.ts).localeCompare(String(y.e.ts))});
 }
@@ -24474,14 +24579,14 @@ function tmpGroups(a){
 }
 function tmpPaint(){
   var a=sessions.find(function(x){return x.id===aid}),box=$$("tmpBody");if(!box)return;
-  $$("tmpNote").textContent=uiT("Només per a vosaltres: no surt a cap informe. És temps de rellotge, de l'hora de l'entrada a l'hora de la resolució, amb les pauses i les esperes pel mig.");
+  $$("tmpNote").textContent=uiT("Només per a vosaltres: no surt a cap informe. És el temps dedicat a cada feina: el que s'ha escrit a l'entrada («a mà») o, si no, el que va de l'hora de l'entrada a la de la resolució comptant només les hores de feina del full d'hores. «rellotge» vol dir que falten les hores d'aquell dia i que s'hi compta tot, pauses i nits incloses.");
   var gs=a?tmpGroups(a):[];
-  if(!gs.length){box.innerHTML="<div class=\"no-ent\">"+esc(uiT("En aquesta visita encara no hi ha cap feina amb la resolució i la seva hora."))+"</div>";return}
+  if(!gs.length){box.innerHTML="<div class=\"no-ent\">"+esc(uiT("En aquesta visita encara no hi ha cap feina resolta ni cap entrada amb el temps dedicat."))+"</div>";return}
   box.innerHTML=gs.map(function(g){
     var n=g.rows.length;
     return "<div class=\"tmp-g\"><span>"+esc(g.tag?tagShow(g.tag):uiT("Sense etiqueta"))+"</span><small>"+esc(pl(n,"feina","feines")+(n>1?" · "+uiT("mitjana")+" "+tmpFmt(g.m/n):"")+" · ")+"<b>"+esc(tmpFmt(g.m))+"</b></small></div>"
       +g.rows.map(function(r){
-        return "<div class=\"tmp-r\" data-e=\""+esc(r.e.id)+"\"><span class=\"w\"><i>"+esc(nvDM(r.e.ts)+" "+nvHM(r.e.ts))+"</i>"+esc(String(r.e.text||"—").split("\n")[0])+"</span><span class=\"d\">"+esc(tmpFmt(r.m))+"</span></div>";
+        return "<div class=\"tmp-r\" data-e=\""+esc(r.e.id)+"\"><span class=\"w\"><i>"+esc(nvDM(r.e.ts)+" "+nvHM(r.e.ts))+"</i>"+esc(String(r.e.text||"—").split("\n")[0])+"</span><span class=\"d\">"+(r.kind==="ma"?"<small>"+esc(uiT("a mà"))+"</small>":r.kind==="rellotge"?"<small>"+esc(uiT("rellotge"))+"</small>":"")+esc(dedTxt(r))+"</span></div>";
       }).join("");
   }).join("");
 }
@@ -24515,7 +24620,7 @@ function nvIncRender(a,box,isOpen,list){
     var ok=done(e),fx=e.fix,im=nvFirstImg(e),issue=e.severity==="issue";
     var st=ok?"<span class=\"ok\">"+esc(nvT("Resolta"))+"</span>":"<span class=\"no\">"+esc(nvT(fx?"En procés":"Pendent"))+"</span>";
     var ps=(e.parts||[]).map(partSt),extra=!ok&&ps.indexOf("urg")>=0?" · "+esc(nvT("recanvi urgent")):!ok&&ps.indexOf("prev")>=0?" · "+esc(nvT("recanvi preventiu")):"";
-    var t0=Date.parse(e.ts),t1=fx?Date.parse(fx.ts):NaN,dur=isResolved(e)&&!isNaN(t0)&&!isNaN(t1)?nvSpan(t0,t1):"";
+    var dur=isResolved(e)?dedTxt(dedOf(a,e)):"";
     return "<div class=\"nv-card nv-inc\" data-e=\""+esc(e.id)+"\">"
       +"<div class=\"hd\">"+nvSevIcon(e.severity)+"<span class=\"nv-pill "+(issue?"r":"o")+"\">"+esc(uiT(issue?"Problema":"Avís"))+"</span>"
         +(e.tag?"<span class=\"tg\">"+tagCell(e.tag)+"</span>":"")
@@ -27972,6 +28077,31 @@ async function legalOpen(url){
     "Un codi per fitxer a la columna Adjunts i les fotos, grans, en un annex al final.":"A code per file in the Attachments column and the photos, large, in an annex at the end.",
     "Les fotos sota el text de cada entrada, sense annex. El contingut és el mateix: es pot canviar sempre que calgui.":"The photos under the text of each entry, with no annex. The content is the same: it can be changed whenever needed.",
     "El de partida a tots els aparells: «Compacte» posa les fotos en un annex al final; «Amb fotos», sota el text de cada entrada. A cada visita es pot canviar, a la pantalla Informe.":"The one every device starts with: “Compact” puts the photos in an annex at the end; “With photos”, under the text of each entry. Each visit can change it, on the Report screen."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the time dedicated to a job: inside the hours of work, or written by hand (2026-12-26 · 1)
+(function(){
+  var es={"Temps dedicat":"Tiempo dedicado","p. ex. 1 h 30":"p. ej. 1 h 30","a mà":"a mano","rellotge":"reloj",
+    "Escrit a mà:":"Escrito a mano:","Calculat:":"Calculado:","Buida'l per deixar el calculat.":"Vacíalo para dejar el calculado.","Buida'l per treure'l.":"Vacíalo para quitarlo.",
+    "Si no quadra, escriu-hi el temps de debò: 1 h 30, 1:30 o 90.":"Si no cuadra, escribe el tiempo real: 1 h 30, 1:30 o 90.",
+    "El temps dedicat no s'entén. Escriu-lo com 1 h 30, 1:30 o 90 (minuts).":"El tiempo dedicado no se entiende. Escríbelo como 1 h 30, 1:30 o 90 (minutos).",
+    "Calculat amb les hores de feina del full d'hores.":"Calculado con las horas de trabajo de la hoja de horas.",
+    "Temps de rellotge, amb les pauses i les esperes pel mig: falten les hores d'aquell dia al full d'hores.":"Tiempo de reloj, con las pausas y las esperas de por medio: faltan las horas de ese día en la hoja de horas.",
+    "Temps de rellotge, amb les pauses i les esperes pel mig.":"Tiempo de reloj, con las pausas y las esperas de por medio.",
+    "Opcional: el temps que hi has dedicat (1 h 30, 1:30 o 90). Es veu a «Temps per feina» i no surt a cap informe.":"Opcional: el tiempo que le has dedicado (1 h 30, 1:30 o 90). Se ve en «Tiempo por trabajo» y no sale en ningún informe.",
+    "Només per a vosaltres: no surt a cap informe. És el temps dedicat a cada feina: el que s'ha escrit a l'entrada («a mà») o, si no, el que va de l'hora de l'entrada a la de la resolució comptant només les hores de feina del full d'hores. «rellotge» vol dir que falten les hores d'aquell dia i que s'hi compta tot, pauses i nits incloses.":"Solo para vosotros: no sale en ningún informe. Es el tiempo dedicado a cada trabajo: el que se ha escrito en la entrada («a mano») o, si no, el que va de la hora de la entrada a la de la resolución contando solo las horas de trabajo de la hoja de horas. «reloj» quiere decir que faltan las horas de ese día y que se cuenta todo, pausas y noches incluidas.",
+    "En aquesta visita encara no hi ha cap feina resolta ni cap entrada amb el temps dedicat.":"En esta visita todavía no hay ningún trabajo resuelto ni ninguna entrada con el tiempo dedicado."};
+  var en={"Temps dedicat":"Time spent","p. ex. 1 h 30":"e.g. 1 h 30","a mà":"by hand","rellotge":"clock",
+    "Escrit a mà:":"Written by hand:","Calculat:":"Calculated:","Buida'l per deixar el calculat.":"Empty it to keep the calculated one.","Buida'l per treure'l.":"Empty it to remove it.",
+    "Si no quadra, escriu-hi el temps de debò: 1 h 30, 1:30 o 90.":"If it is not right, write the real time: 1 h 30, 1:30 or 90.",
+    "El temps dedicat no s'entén. Escriu-lo com 1 h 30, 1:30 o 90 (minuts).":"The time spent cannot be read. Write it as 1 h 30, 1:30 or 90 (minutes).",
+    "Calculat amb les hores de feina del full d'hores.":"Calculated with the hours of work on the timesheet.",
+    "Temps de rellotge, amb les pauses i les esperes pel mig: falten les hores d'aquell dia al full d'hores.":"Clock time, breaks and waits included: that day's hours are missing from the timesheet.",
+    "Temps de rellotge, amb les pauses i les esperes pel mig.":"Clock time, breaks and waits included.",
+    "Opcional: el temps que hi has dedicat (1 h 30, 1:30 o 90). Es veu a «Temps per feina» i no surt a cap informe.":"Optional: the time you spent on it (1 h 30, 1:30 or 90). It shows under “Time per job” and is not in any report.",
+    "Només per a vosaltres: no surt a cap informe. És el temps dedicat a cada feina: el que s'ha escrit a l'entrada («a mà») o, si no, el que va de l'hora de l'entrada a la de la resolució comptant només les hores de feina del full d'hores. «rellotge» vol dir que falten les hores d'aquell dia i que s'hi compta tot, pauses i nits incloses.":"For your eyes only: it is not in any report. It is the time spent on each job: what was written on the entry (“by hand”) or, failing that, the time from the entry's hour to the resolution's, counting only the hours of work on the timesheet. “clock” means that day's hours are missing and everything is counted, breaks and nights included.",
+    "En aquesta visita encara no hi ha cap feina resolta ni cap entrada amb el temps dedicat.":"There is no resolved job nor any entry with its time spent on this visit yet."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

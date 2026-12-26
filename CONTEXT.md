@@ -6006,6 +6006,42 @@ but it is the heart of the sync. Three synchronous tests (106); the retry
 itself is async and was tried by hand with a stubbed `fetch` (cut once, cut
 twice, an answer of Drive's, offline).
 
+**The administrator reads each device's state and error log (version `2026-12-26 · 3`).** He
+asked, as the administrator: "rebo els errors generats pels tècnics?" — no: the log (`fsl_errlog`)
+never left the device. Asked then to study everything an administrator could be told about the
+technicians, he was given the whole list (device health, "seen" on an assigned visit, the author
+of an entry, a board for the day, sums across visits, active notices, position) and kept ONE
+thing: "posició i seguiment no m'interessa, només les dades per ajudar si hi ha un error". So
+nothing else of that list is built, and position / following people is not to be raised again.
+- **The row in the users list** (`usrMe`) also carries `err` (lines in the log), `errAt` (the last
+  one's time) and `q` (files + reports waiting to go up, `nvQueue().n`); a change in any of them
+  makes `usrSync` write the row. `usrStateHtml(d)` paints it under each device in Usuaris —
+  orange when there is something, "Cap error registrat" otherwise — with a **Diagnòstic** button
+  (`data-g` = the device id). A row without `err` is a device on an older version: no line at all.
+  Older apps keep the new fields (`usrMerge` copies rows whole), so `DATA_FMT` was not raised.
+- **The diagnostic itself** goes up apart, to `DIAG_FILE + <device id> + ".json"` in the app's
+  Drive folder (`diagPush`, called after `usrSync` in `histSync`'s `finally` and from the log's
+  `onchange`): `diagPack()` = `{v, dev, name, plat, at, facts, errs}`. `facts` is
+  `diagFactsRaw()` — yes/no as true/false, put in the reader's language by `diagFactsShow` —
+  without "Connexió ara" and "Sessió de Google". It is written only when `diagDue()`: the
+  signature (`diagSig`: version, name, the log's length and last line, the queue, the repeated
+  reads) differs from the one kept in `LSP+"diagup"`, or a day has gone by; never more than once
+  in ten minutes (`diagLast`); with nothing new it makes no request. A refused write is not
+  marked as sent.
+- **Reading it**: `diagOpenDev(id)` (this device's id opens the plain window) lists and reads the
+  file, `diagClean` reduces it to text, and `diagOpen(o)` shows it in the SAME window with
+  `diagOther` set: the note says whose it is and when it was uploaded, Copia / Desa give that
+  device's text, "Buida el registre" is hidden. `diagClose` clears `diagOther`. The window's note
+  is written by the code now (`#diagNote`) and no longer says "no s'envia enlloc": it says a copy
+  goes to the company's Drive where the administrator can read it.
+- "Treu de la llista" sends the removed devices' files to Drive's bin (`diagDrop`, best effort).
+- Two new facts in Diagnòstic: "Fitxers a la cua per pujar", "Informes pendents de pujar".
+- Limits, told to him: it arrives when the technician's device syncs, so a device that cannot
+  reach Drive (or does not start) sends nothing and its text still has to be copied by hand; it is
+  the company's own Drive, nothing goes to the author. `privacy.html` (three languages) and the
+  manual say so. Tests: group "L'administrador llegeix l'estat i els errors de cada aparell" (6);
+  tried with a made-up Drive in headless Chrome, not with Google's.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

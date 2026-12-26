@@ -229,9 +229,9 @@ window.__SHOT=(function(){
       try{var c0=JSON.parse(localStorage.getItem(LSP+"cfg")||"null");
         if(c0&&c0.tags){delete c0.tags;localStorage.setItem(LSP+"cfg",JSON.stringify(c0))}}catch(e0){}
       localStorage.setItem(LSP+"usr",JSON.stringify({v:1,dev:{
-        dshot:{name:"Marc Soler",role:"adm",at:new Date().toISOString(),ver:APP_VERSION,plat:"Windows"},
-        d2:{name:"Laia Puig",role:"tec",at:new Date().toISOString(),ver:APP_VERSION,plat:"Android"},
-        d3:{name:"Pau Ferrer",role:"tec",at:new Date(Date.now()-2*86400000).toISOString(),ver:APP_VERSION,plat:"Android"}
+        dshot:{name:"Marc Soler",role:"adm",at:new Date().toISOString(),ver:APP_VERSION,plat:"Windows",err:0,q:0},
+        d2:{name:"Laia Puig",role:"tec",at:new Date().toISOString(),ver:APP_VERSION,plat:"Android",err:1,errAt:new Date(Date.now()-3600000).toISOString(),q:2},
+        d3:{name:"Pau Ferrer",role:"tec",at:new Date(Date.now()-2*86400000).toISOString(),ver:APP_VERSION,plat:"Android",err:0,q:0}
       },man:{},gone:{}}))}catch(e){}
     sessions=demo();aid=null;
     try{licApply()}catch(e){}

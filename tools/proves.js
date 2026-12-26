@@ -938,6 +938,81 @@
       });
     })();
 
+    grup("L'administrador llegeix l'estat i els errors de cada aparell");
+    (function(){
+      var KE="fsl_errlog",KU=app("LSP")+"diagup",hadE=null,hadU=null;
+      try{hadE=localStorage.getItem(KE);hadU=localStorage.getItem(KU)}catch(e){}
+      function put(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+      function back(){put(KE,hadE);put(KU,hadU);try{app("diagClose")()}catch(e){}}
+      prova("la fila que l'aparell escriu de si mateix porta els errors i la cua",function(){
+        put(KE,null);
+        var m=app("usrMe")();
+        igual([m.err,m.errAt,typeof m.q],[0,undefined,"number"],"sense errors: zero, i cap data");
+        window.fslErr.log("prova",new Error("una cosa ha fallat"));
+        m=app("usrMe")();
+        igual(m.err,1,"un error apuntat, un a la fila");
+        cert(/^\d{4}-\d\d-\d\dT/.test(m.errAt||""),"amb el moment de l'últim: "+m.errAt);
+        back();
+      });
+      prova("a Usuaris, cada aparell diu el seu estat; el d'una versió anterior no diu res",function(){
+        var H=app("usrStateHtml");
+        igual(H({id:"d9",role:"tec"}),"","una fila sense aquestes dades no ensenya res");
+        var h=H({id:"d9",err:0,q:0});
+        cert(h.indexOf("Cap error registrat")>=0&&h.indexOf("data-g=\"d9\"")>0&&h.indexOf("usr-s on")<0,"sense errors, en gris i amb el botó: "+h);
+        h=H({id:"d9",err:3,errAt:new Date(2026,11,25,13,11).toISOString(),q:2});
+        cert(h.indexOf("3 errors registrats")>=0&&h.indexOf("25/12/2026 13:11")>0&&h.indexOf("2 fitxers per pujar")>0&&h.indexOf("usr-s on")>0,"amb errors i cua, ho diu: "+h);
+      });
+      prova("fusionar la llista i agrupar-la per persones no perd aquestes dades",function(){
+        var a={v:1,dev:{d1:{name:"Laia",role:"tec",at:"2026-12-26T10:00:00.000Z",ver:"x",plat:"Android",err:2,errAt:"2026-12-26T09:00:00.000Z",q:4}},man:{},gone:{}};
+        var b={v:1,dev:{d1:{name:"Laia",role:"tec",at:"2026-12-25T10:00:00.000Z",ver:"x",plat:"Android"}},man:{},gone:{}};
+        var u=app("usrMerge")(a,b);
+        igual([u.dev.d1.err,u.dev.d1.q],[2,4],"guanya la fila més nova, sencera");
+        var d=app("usrPeople")(u).filter(function(p){return p.name==="Laia"})[0].devs[0];
+        igual([d.err,d.errAt,d.q],[2,"2026-12-26T09:00:00.000Z",4],"i arriba a la pantalla");
+      });
+      prova("el que es puja: els fets com a dades, sense «connexió ara» ni «sessió»",function(){
+        put(KE,null);window.fslErr.log("prova",new Error("una cosa ha fallat"));
+        var p=app("diagPack")(),k=p.facts.map(function(f){return f[0]});
+        cert(k.indexOf("Connexió ara")<0&&k.indexOf("Sessió de Google")<0,"no hi són: "+k.join(", "));
+        cert(k.indexOf("Fitxers a la cua per pujar")>=0&&k.indexOf("Informes pendents de pujar")>=0&&k.indexOf("Versió")>=0,"la cua i la versió, sí");
+        var inst=p.facts.filter(function(f){return f[0]==="Instal·lada com a app"})[0][1];
+        igual(typeof inst,"boolean","sí/no viatja com a cert/fals");
+        igual(app("diagFactsShow")([["A",true],["B",false],["C","x"],["D",null],"mal"]),[["A","sí"],["B","no"],["C","x"],["D","—"]],"i es diu en l'idioma de qui ho llegeix");
+        igual([p.errs.length,p.errs[0].m,p.dev,typeof p.at],[1,"una cosa ha fallat",app("usrDev")(),"string"],"amb el registre i de quin aparell és");
+        back();
+      });
+      prova("es torna a pujar quan canvia alguna cosa, o quan ha passat un dia",function(){
+        put(KE,null);put(KU,null);
+        cert(app("diagDue")(),"mai pujat: toca");
+        put(KU,JSON.stringify({s:app("diagSig")(),t:new Date().toISOString()}));
+        cert(!app("diagDue")(),"acabat de pujar i res de nou: no toca");
+        window.fslErr.log("prova",new Error("una altra"));
+        cert(app("diagDue")(),"un error nou: toca");
+        put(KU,JSON.stringify({s:app("diagSig")(),t:new Date(Date.now()-2*86400000).toISOString()}));
+        cert(app("diagDue")(),"res de nou, però fa dos dies: toca");
+        back();
+      });
+      prova("el d'un altre aparell es llegeix a la mateixa finestra, i no s'hi pot buidar res",function(){
+        var C=app("diagClean");
+        igual([C(null),C({}),C({facts:[],errs:"x"})],[null,null,null],"un fitxer que no és un diagnòstic no s'obre");
+        var o=C({name:"Laia Puig",plat:"Android",at:new Date(2026,11,26,9,30).toISOString(),facts:[["Versió","2026-12-26 · 3"],["Instal·lada com a app",true]],
+          errs:[{t:new Date(2026,11,25,13,11).toISOString(),v:"2026-12-26 · 3",w:"llegir Drive",m:"<img src=x> Failed to fetch",n:2,t2:new Date(2026,11,25,13,12).toISOString()},"mal",null]});
+        igual(o.errs.length,1,"només les línies ben fetes");
+        app("diagOpen")(o);
+        var note=document.getElementById("diagNote").textContent,list=document.getElementById("diagList").innerHTML;
+        cert(note.indexOf("Laia Puig · Android")===0&&note.indexOf("26/12/2026 09:30")>0,"la nota diu de qui és i de quan: "+note);
+        cert(list.indexOf("<img")<0&&list.indexOf("&lt;img")>0,"el que ha escrit l'altre aparell surt com a text");
+        igual(document.getElementById("diagClear").style.display,"none","el registre d'un altre no es buida des d'aquí");
+        var t=app("diagText")();
+        cert(t.indexOf("Laia Puig · Android")>0&&t.indexOf("Pujat per l'aparell:")>0&&t.indexOf("Instal·lada com a app: sí")>0&&t.indexOf("×2")>0,"i el text per copiar és el seu: "+t.slice(0,200));
+        app("diagClose")();
+        igual(app("diagOther"),null,"en tancar, la finestra torna a ser la d'aquest aparell");
+        app("diagOpen")();
+        cert(document.getElementById("diagNote").textContent.indexOf("l'administrador la pot llegir")>0,"i la d'aquest aparell diu que l'administrador la pot llegir");
+        back();
+      });
+    })();
+
     grup("Temps dedicat: les hores de feina, o el que s'escriu a mà");
     (function(){
       // local instants, so the test does not depend on the machine's time zone

@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-i2/6r5oQVIvsPKrSfGVtANCefQy7Fv7XzanpSjYs9gQ=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-ZmZ0EBC6rGkFzGzlJceXnqxbK7zX7X9E3fB1ycUKj+k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1554,6 +1554,31 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
 .fol-dur{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:#0B1626;border-radius:4px;padding:0 5px}
 .fol-spin{position:absolute;right:6px;top:6px}
 .fol-tname{display:block;font-family:monospace;font-size:11px;line-height:13px;max-height:26px;overflow:hidden;word-break:break-all}
+/* what the report shows, with its picture too: a row that opens large (2026-12-27 · 1) */
+.fol-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;min-height:64px;box-sizing:border-box;border:0;border-bottom:1px solid var(--br);border-radius:0;background:var(--bg2);text-align:left;white-space:normal;font-weight:400;color:var(--tx1)}
+.fol-sub{border-bottom:1px solid var(--br)}
+.fol-sub .fol-item{background:none;min-height:56px;border-bottom:0}
+.fol-ipic{flex-shrink:0;width:64px;border-radius:6px}
+.fol-sub .fol-ipic,.fv-kid .fol-ipic{width:52px}
+.fol-ipic .fol-gl{font-size:18px}
+.fol-ipic .fol-play{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:9px}
+.fol-ipic .fol-dur{display:none}
+.fol-ipic .fol-spin{right:3px;top:3px}
+.fol-itx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fol-i1{display:flex;align-items:center;gap:6px;min-width:0}
+.fol-i1 .fol-name{flex:0 1 auto;font-size:13px}
+.fol-i2{font-size:12px;line-height:16px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fol-chev{flex-shrink:0;font-size:22px;color:var(--tx3)}
+#fvCtx{align-items:center;gap:8px;margin-bottom:12px;font-size:13px;line-height:18px;min-width:0}
+.fv-ctx-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}
+.fv-ctx-tx b{color:var(--tx1)}
+#fvNote{margin-top:8px;font-size:12px}
+#fvKids{margin-top:14px}
+#fvKids .fv-lab{margin-bottom:0}
+.fv-kid{display:flex;align-items:center;gap:8px;border:1px solid var(--br);border-radius:10px;padding:6px 8px;margin-top:6px}
+.fv-kgo{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;text-align:left;font-weight:400;color:var(--tx1)}
+.fv-kgo .fol-name{font-size:13px}
+.fv-kun{flex-shrink:0;width:44px;height:44px;padding:0}
 .fol-done{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--greenbg);color:var(--tx1);font-size:13px;line-height:18px}
 .fol-done-ok{color:var(--green);font-weight:700}
 .fol-done-tx{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -2840,14 +2865,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     </div>
     <div class="fv-panel">
       <div id="fvView">
+        <div id="fvCtx" data-noui style="display:none"></div>
         <label class="fv-lab" for="fvName">Nom del fitxer</label>
         <div class="fv-namerow">
           <div class="fv-namebox"><input type="text" id="fvName" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="fvExt" data-noui></span></div>
           <button type="button" id="fvSave">Desa</button>
         </div>
         <div id="fvMsg" class="fv-msg" data-noui></div>
+        <div id="fvNote" class="ts-note" data-noui style="display:none"></div>
         <div id="fvMeta" class="ts-note" data-noui></div>
+        <div id="fvKids" data-noui style="display:none"></div>
         <button type="button" class="btn-gold fv-main" id="fvLink"><span aria-hidden="true">&#128279;</span><span>Vincula a una foto de l'informe</span></button>
+        <button type="button" class="fv-main" id="fvUnlink" style="display:none" title="Desfés el vincle (el nom del fitxer no es toca)"><span aria-hidden="true">&#128279;&#10005;</span><span>Desfés el vincle</span></button>
         <div class="fv-row2">
           <button type="button" id="fvDrive"><span aria-hidden="true">&#8599;</span> <span>Obre a Drive</span></button>
           <button type="button" id="fvDel" title="Envia'l a la paperera de Drive"><span aria-hidden="true">&#128465;</span> <span>Paperera</span></button>
@@ -11069,7 +11098,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-26 · 5";
+var APP_VERSION="2026-12-27 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -19078,7 +19107,8 @@ function reportAttachments(s){
   var out=[];
   (s.entries||[]).forEach(function(e){
     (e.images||[]).forEach(function(im){
-      if(im.driveId)out.push({driveId:im.driveId,name:im.name||"",entryId:e.id,ts:e.ts,type:im.type||"photo"});
+      if(im.driveId)out.push({driveId:im.driveId,name:im.name||"",entryId:e.id,ts:e.ts,type:im.type||"photo",
+        text:e.text||"",pic:(im.type==="video"?im.poster:im.type==="audio"?"":im.data)||""});     // what a row of the folder shows of it
     });
   });
   return out;
@@ -19293,11 +19323,11 @@ function openDriveFile(id,name){
     }
   })();
 }
-function folRow(f,kind,extra){
-  return "<div class=\"fol-row"+(kind==="rep"?" fol-rep":"")+"\" data-id=\""+esc(f.id)+"\">"
+// A file that is not media ("Altres fitxers"): its name and its three buttons.
+function folRow(f){
+  return "<div class=\"fol-row\" data-id=\""+esc(f.id)+"\">"
     +"<span class=\"fol-name\" title=\""+esc(f.path)+"\">"+esc(f.name||f.path)+"</span>"
-    +(kind==="rep"?"<span class=\"fol-badge\">a l'informe</span>":"")
-    +"<span class=\"fol-acts\">"+extra
+    +"<span class=\"fol-acts\">"
     +"<button class=\"btn-xs\" data-fol=\"ren\">&#9998; Nom</button>"
     +"<button class=\"btn-xs\" data-fol=\"open\">&#8599;</button>"
     +"<button class=\"btn-xs\" data-fol=\"del\" title=\"Envia'l a la paperera de Drive\">&#128465;</button>"
@@ -19322,11 +19352,12 @@ function renderFolder(){
   var box=$$("folList");if(!box)return;
   var P=folParts(s),inReport=P.inReport,loose=P.loose,free=P.free,others=P.others;
   var h="";
+  folAtt=P.attById;
+  // WHAT THE REPORT SHOWS HAS ITS PICTURE TOO (2026-12-27 · 1): see folItem.
+  if(inReport.length)h+="<div class=\"fol-head fol-head-free\"><span>A l'informe</span><b data-noui>"+inReport.length+"</b><small>Toca una fila per obrir-la</small></div>";
   inReport.forEach(function(f){
-    h+=folRow(f,"rep","");
-    (P.byTarget[f.id]||[]).forEach(function(g){
-      h+="<div class=\"fol-sub\">"+folRow(g,"linked","<button class=\"btn-xs\" data-fol=\"unlink\" title=\"Desfés el vincle (el nom del fitxer no es toca)\">&#128279;&#10005;</button>")+"</div>";
-    });
+    h+=folItem(f,P.attById[f.id],null);
+    (P.byTarget[f.id]||[]).forEach(function(g){h+="<div class=\"fol-sub\">"+folItem(g,null,P.attById[f.id])+"</div>"});
   });
   // THE LOOSE FILES ARE SEEN (2026-12-26 · 5): a grid of small pictures in
   // place of a list of names. A tap opens the file large (fvOpen), and that
@@ -19337,7 +19368,7 @@ function renderFolder(){
   }
   if(others.length){
     h+="<div class=\"fol-head\">Altres fitxers &mdash; no van al paquet multimèdia</div>";
-    others.forEach(function(f){h+=folRow(f,"other","")});
+    others.forEach(function(f){h+=folRow(f)});
   }
   box.innerHTML=h||"<div class=\"ts-note\" style=\"padding:10px\">La carpeta és buida.</div>";
   folNote(pl(folFiles.length,"fitxer","fitxers")+" · "+inReport.length+" "+uiT("a l'informe ·")+" "
@@ -19350,7 +19381,7 @@ function renderFolder(){
 }
 // One delegated handler for the whole list.
 function folAct(ev){
-  var tile=ev.target.closest(".fol-tile");
+  var tile=ev.target.closest(".fol-tile,.fol-item");
   if(tile){fvOpen(tile.dataset.id);return}
   var b=ev.target.closest("[data-fol]");if(!b)return;
   var row=b.closest(".fol-row");if(!row)return;
@@ -19359,7 +19390,6 @@ function folAct(ev){
   if(act==="open"){openDriveFile(id,f.name||f.path);return}
   if(act==="ren")return folDoRename(f);
   if(act==="del")return folDoDelete(f);
-  if(act==="unlink")return folSetLink(id,null);
 }
 function extOf(n){var m=/\.([A-Za-z0-9]+)$/.exec(n||"");return m?m[1]:""}
 function baseOf(n){return String(n||"").replace(/\.[A-Za-z0-9]+$/,"")}
@@ -19522,7 +19552,7 @@ async function folDoDelete(f){
 // address, never one of Google's.
 var FTH_PX=360,FTH_MAX=300,FTH_BIG=12*1048576,FTH_IDX="fthIdx";
 var folTh={},folThSt={},folThQ=[],folThN=0,folThLink=null,folThTry=null,folThIO=null,folThChain=Promise.resolve(),folBig=[],folLast=null;
-var fv={id:null,idx:0,mode:"view",shown:"",pic:null,z:1,x:0,y:0,seq:0,busy:false};
+var fv={id:null,set:"free",idx:0,mode:"view",shown:"",pic:null,z:1,x:0,y:0,seq:0,busy:false};      // set: which list the arrows walk — "free" (sense vincular) or "rep" (the report's files and the ones tied to them)
 function folById(id){return folFiles.filter(function(x){return x.id===id})[0]||null}
 function folAttr(s){return esc(s).replace(/"/g,"&quot;")}
 function folKind(f){
@@ -19538,7 +19568,7 @@ function folKind(f){
 }
 function folGlyph(k){return k==="video"?"\uD83C\uDFAC":k==="audio"?"\uD83C\uDFB5":"\uD83D\uDCF7"}
 function folPicHTML(f){
-  var k=folKind(f),t=folTh[f.id];
+  var k=folKind(f),t=folThOf(f.id);
   var h=t?"<img src=\""+folAttr(t)+"\" alt=\"\">":"<i class=\"fol-gl\">"+folGlyph(k)+"</i>";
   if(k==="video")h+="<i class=\"fol-play\">&#9654;</i>"+(f.dur?"<i class=\"fol-dur\">"+fmtDur(f.dur/1000)+"</i>":"");
   if(!t&&folThSt[f.id]==="load")h+="<i class=\"spinner fol-spin\"></i>";
@@ -19655,6 +19685,14 @@ function folThAuto(f){
   return !(+f.size>FTH_BIG);
 }
 async function folThLoad(f){
+  // a file the report shows: the copy the visit holds, made small, and nothing kept on disk
+  var loc=folLocSrc(f.id);
+  if(loc){
+    var lb=null,lx=null;
+    try{lb=dataUrlToBlob(loc)}catch(e){}
+    if(lb)lx=await folShrink(lb,FTH_PX);
+    if(lx){folLoc[f.id]={src:loc,th:lx};return lx}
+  }
   var have=await folThGet(f.id);if(have)return have;
   if(!isLoggedIn||navigator.onLine===false)return null;
   var k=folKind(f),x=null;
@@ -19680,7 +19718,7 @@ async function folThLoad(f){
   return x;
 }
 function folThWant(f){
-  if(!f||folTh[f.id]||folThSt[f.id])return;
+  if(!f||folThOf(f.id)||folThSt[f.id]==="load"||folThSt[f.id]==="no")return;
   folThSt[f.id]="load";folThQ.push(f);folThShow(f.id);folThPump();
 }
 function folThPump(){
@@ -19696,14 +19734,14 @@ function folThPump(){
 function folThShow(id){
   var f=folById(id);if(!f)return;
   [].forEach.call(document.querySelectorAll(".fol-pic[data-id]"),function(p){if(p.dataset.id===id)p.innerHTML=folPicHTML(f)});
-  [].forEach.call(document.querySelectorAll(".fv-tpic[data-id]"),function(p){if(p.dataset.id===id&&folTh[id])p.innerHTML="<img src=\""+folAttr(folTh[id])+"\" alt=\"\">"});
+  [].forEach.call(document.querySelectorAll(".fv-tpic[data-id]"),function(p){if(p.dataset.id===id&&folThOf(id))p.innerHTML="<img src=\""+folAttr(folThOf(id))+"\" alt=\"\">"});
   if(fvOn()&&fv.id===id)fvPic(false);
 }
 // Only the tiles that are on screen ask for their picture.
 function folThWatch(){
   var box=$$("folList");if(!box)return;
   if(folThIO){try{folThIO.disconnect()}catch(e){}folThIO=null}
-  var tiles=box.querySelectorAll(".fol-tile");
+  var tiles=box.querySelectorAll(".fol-tile,.fol-item");
   function want(el){folThWant(folById(el.dataset.id))}
   if(!tiles.length)return;
   if(!window.IntersectionObserver){[].forEach.call(tiles,want);return}
@@ -19761,13 +19799,72 @@ async function folUndo(){
       f.name=L.old;f.path=f.path.replace(/[^/]+$/,L.old);
     }
     folLast=null;
-    if(fvOn()){fv.id=L.id;fv.mode="view"}
+    if(fvOn()){fv.set="free";fv.id=L.id;fv.mode="view"}
     folSetLink(L.id,null);
   }finally{folUndo.busy=false}
 }
-// ── a loose file, large ──────────────────────────────────────────────────────
+// ── WHAT THE REPORT SHOWS, SEEN TOO (2026-12-27 · 1) ─────────────────────────
+// The user, the day after the grid: "vull també veure com queda les fotos ja
+// incloses amb miniatura també". Two ways on the board; he chose B: a row is
+// the picture, the name and — new — the time and the start of the text of the
+// entry it belongs to; the WHOLE ROW opens the file large, and that is where
+// its name, "Obre a Drive", "Paperera" and its tied files are. The buttons the
+// rows had are gone, for these and for the files tied under them; "Altres
+// fitxers" (reports, PDFs: nothing to see large) keep theirs.
+// The picture of a file the report shows costs nothing: the visit already
+// holds a copy (`data`, 1600 px, the marks drawn on it included — what the
+// report prints; a video's `poster`). It is made small here, in memory only
+// (folLoc), and made again if the copy changes; and it IS the large view, so
+// such a photo is never downloaded to look at it. Only a file this device has
+// no copy of goes the way of the loose ones (folThLoad).
+var folLoc={},folAtt={};
+function folLocSrc(id){var a=folAtt[id];return (a&&a.pic)||""}
+function folThOf(id){var L=folLoc[id];if(L&&L.src===folLocSrc(id))return L.th;return folTh[id]||""}
+function folItem(f,a,par){
+  var w=a?fts(a.ts):"";                              // the day and the hour: the year would only push the text out of the row
+  var line=a?esc(w.slice(0,5)+" "+w.slice(9,14))+(folSnip(a.text)?" \u00b7 "+esc(folSnip(a.text)):"")
+    :esc(uiT("lligada a {x}")).replace("{x}",function(){return esc(par.name||"\u2014")});
+  return "<button type=\"button\" class=\"fol-item\" data-noui data-id=\""+folAttr(f.id)+"\" title=\""+folAttr(f.path||f.name||"")+"\">"
+    +"<span class=\"fol-pic fol-ipic\" data-id=\""+folAttr(f.id)+"\">"+folPicHTML(f)+"</span>"
+    +"<span class=\"fol-itx\"><span class=\"fol-i1\"><span class=\"fol-name\">"+esc(f.name||f.path||"")+"</span>"
+    +(a?"<span class=\"fol-badge\">"+esc(uiT("a l'informe"))+"</span>":"")+"</span>"
+    +"<span class=\"fol-i2\">"+line+"</span></span>"
+    +"<span class=\"fol-chev\" aria-hidden=\"true\">&#8250;</span></button>";
+}
+// The rows as the list shows them: each file of the report, and under it the ones tied to it.
+function fvRows(P){
+  var out=[];
+  P.inReport.forEach(function(f){out.push(f);(P.byTarget[f.id]||[]).forEach(function(g){out.push(g)})});
+  return out;
+}
+// What the panel says besides the name, by what the file is: of the report
+// (its entry, that the name changes there too, the files tied to it), tied to
+// one (the same entry, and "Desfés el vincle"), or loose ("Vincula…").
+function fvSide(f,att,par,P){
+  var c=$$("fvCtx"),e=att||par,h="";
+  if(e)h=(att?"<span class=\"fol-badge\">"+esc(uiT("a l'informe"))+"</span>":"")
+    +"<span class=\"fv-ctx-tx\"><b>"+esc(fts(e.ts).slice(0,14))+"</b>"+(folSnip(e.text)?" \u00b7 "+esc(folSnip(e.text)):"")+"</span>";
+  c.innerHTML=h;c.style.display=h?"flex":"none";
+  var kids=att?(P.byTarget[f.id]||[]):[],n=$$("fvNote"),k=$$("fvKids");
+  n.textContent=att?uiT(kids.length?"El nom també canvia a l'informe i als fitxers que hi té lligats.":"El nom també canvia a l'informe."):"";
+  n.style.display=att?"":"none";
+  k.innerHTML=kids.length?"<div class=\"fv-lab\">"+esc(uiT("Fitxers lligats"))+" ("+kids.length+")</div>"+kids.map(function(g){
+    return "<div class=\"fv-kid\"><button type=\"button\" class=\"fv-kgo\" data-kid=\""+folAttr(g.id)+"\">"
+      +"<span class=\"fol-pic fol-ipic\" data-id=\""+folAttr(g.id)+"\">"+folPicHTML(g)+"</span>"
+      +"<span class=\"fol-name\">"+esc(g.name||g.path||"")+"</span></button>"
+      +"<button type=\"button\" class=\"fv-kun\" data-unkid=\""+folAttr(g.id)+"\" title=\""+folAttr(uiT("Desfés el vincle (el nom del fitxer no es toca)"))+"\">&#128279;&#10005;</button></div>";
+  }).join(""):"";
+  k.style.display=kids.length?"":"none";
+  kids.forEach(folThWant);
+  $$("fvLink").style.display=att||par?"none":"";
+  $$("fvUnlink").style.display=par?"":"none";
+}
+// ── a file of the folder, large ──────────────────────────────────────────────
 function fvOn(){return navShown($$("fvBack"))}
-function fvList(){var s=sessions.find(function(x){return x.id===aid});return s?folParts(s).free:[]}
+function fvList(){
+  var s=sessions.find(function(x){return x.id===aid});if(!s)return [];
+  var P=folParts(s);return fv.set==="rep"?fvRows(P):P.free;
+}
 function fvSt(x){var e=$$("fvSt");if(e)e.textContent=x||""}
 function fvMsg(x,ok){var e=$$("fvMsg");if(!e)return;e.textContent=x||"";e.classList.toggle("ok",!!ok)}
 function fvDirty(){
@@ -19782,9 +19879,12 @@ function fvZoomSet(z,x,y){
   im.style.transform=z===1?"":"translate("+fv.x+"px,"+fv.y+"px)"+" "+"scale("+z+")";
 }
 function fvOpen(id){
-  var l=fvList(),i=l.map(function(f){return f.id}).indexOf(id);if(i<0)return;
+  var s=sessions.find(function(x){return x.id===aid});if(!s)return;
+  var P=folParts(s);
+  function has(l){return l.some(function(f){return f.id===id})}
+  var set=has(P.free)?"free":has(fvRows(P))?"rep":"";if(!set)return;
   fvWire();
-  fv.id=id;fv.idx=i;fv.mode="view";fv.shown="";fv.pic=null;fv.busy=false;
+  fv.set=set;fv.id=id;fv.idx=0;fv.mode="view";fv.shown="";fv.pic=null;fv.busy=false;
   $$("fvPick").classList.remove("busy");
   $$("fvBack").style.display="flex";
   fvPaint();
@@ -19801,17 +19901,23 @@ function fvGo(d){
   fv.id=l[i].id;fvPaint();
 }
 // Called by the list every time it is drawn again, so the large view never
-// shows a file that has stopped being loose: it moves to the one that took its
-// place, or closes when none is left.
+// shows a file that has left the list it was opened from (tied, untied, in the
+// bin): it moves to the one that took its place, or closes when none is left.
 function fvPaint(){
   if(!fvOn())return;
-  var l=fvList();
+  var s=sessions.find(function(x){return x.id===aid}),P=s?folParts(s):null;
+  var l=!P?[]:fv.set==="rep"?fvRows(P):P.free;
   if(!l.length){fvClose();return}
-  var i=l.map(function(f){return f.id}).indexOf(fv.id);
+  function ix(a,id){return a.map(function(f){return f.id}).indexOf(id)}
+  var i=ix(l,fv.id);
   if(i<0){i=Math.min(fv.idx,l.length-1);fv.id=l[i].id;fv.mode="view"}
   fv.idx=i;
-  var f=l[i];
-  $$("fvTitle").textContent=uiT("{a} de {b} · sense vincular").replace("{a}",i+1).replace("{b}",l.length);
+  var f=l[i],att=P.attById[f.id]||null,K=(s.driveLinks||{})[f.id],par=(!att&&K&&P.attById[K.to])||null;
+  if(att||par)fv.mode="view";                        // only a loose file is tied to something
+  $$("fvTitle").textContent=att?uiT("{a} de {b} · a l'informe").replace("{a}",ix(P.inReport,f.id)+1).replace("{b}",P.inReport.length)
+    :par?uiT("Lligada a {x}").replace("{x}",function(){return par.name||"\u2014"})
+    :uiT("{a} de {b} · sense vincular").replace("{a}",i+1).replace("{b}",l.length);
+  fvSide(f,att,par,P);
   $$("fvPrev").style.visibility=i>0?"visible":"hidden";
   $$("fvNext").style.visibility=i<l.length-1?"visible":"hidden";
   folDonePaint();
@@ -19832,13 +19938,14 @@ function fvPaint(){
 // The stage: the whole photo if it is here, the small one meanwhile.
 function fvPic(fresh){
   var f=folById(fv.id);if(!f)return;
-  var k=folKind(f),im=$$("fvImg"),big=k==="photo"?folBigHave(f.id):null,src=big||folTh[f.id]||"";
+  // a photo of the report: the copy the visit holds is what is seen, at once and with no connection
+  var k=folKind(f),im=$$("fvImg"),loc=folLocSrc(f.id),big=k==="photo"?(loc||folBigHave(f.id)):null,src=big||folThOf(f.id)||loc||"";
   $$("fvPlay").style.display=k==="video"?"":"none";
   $$("fvGl").textContent=folGlyph(k);$$("fvGl").style.display=src?"none":"";
   if(src){if(im.getAttribute("src")!==src)im.src=src;im.style.display="block"}
   else{im.removeAttribute("src");im.style.display="none"}
   if(k==="audio"){fvSt(uiT("És un àudio: obre'l a Drive per escoltar-lo."));return}
-  if(k==="video"){fvSt("");if(!folTh[f.id])folThWant(f);return}
+  if(k==="video"){fvSt("");if(!folThOf(f.id))folThWant(f);return}
   if(big){fvSt(uiT("Pessiga o toca dues vegades per ampliar"));return}
   if(!fresh)return;                                  // on its way already, or it failed and says so
   var seq=++fv.seq;
@@ -19853,7 +19960,7 @@ function fvTargets(){
   var s=sessions.find(function(x){return x.id===aid}),box=$$("fvTargets");if(!s||!box)return;
   var l=folTargets(s);
   box.innerHTML=l.map(function(a){
-    var pic=a.pic||folTh[a.driveId]||"";
+    var pic=a.pic||folThOf(a.driveId)||"";
     return "<button type=\"button\" class=\"fv-t\" data-to=\""+folAttr(a.driveId)+"\">"
       +"<span class=\"fv-tpic\" data-id=\""+folAttr(a.driveId)+"\">"+(pic?"<img src=\""+folAttr(pic)+"\" alt=\"\">":"<i>"+folGlyph(a.type)+"</i>")+"</span>"
       +"<span class=\"fv-ttx\"><span class=\"fv-t1\"><b>"+esc(fts(a.ts).slice(0,14))+"</b> \u00b7 <code>"+esc(a.name||"\u2014")+"</code></span>"
@@ -19862,7 +19969,7 @@ function fvTargets(){
       +"</span><span class=\"fv-chev\" aria-hidden=\"true\">&#8250;</span></button>";
   }).join("");
   // a photo of the report this device holds no copy of: its small picture is asked of Drive like any other
-  l.forEach(function(a){if(!a.pic&&!folTh[a.driveId]&&a.type!=="audio")folThWant(folById(a.driveId))});
+  l.forEach(function(a){if(!a.pic&&!folThOf(a.driveId)&&a.type!=="audio")folThWant(folById(a.driveId))});
 }
 function fvLinkOn(){
   var s=sessions.find(function(x){return x.id===aid});if(!s||fv.busy)return;
@@ -19952,6 +20059,13 @@ function fvWire(){
   $$("fvDrive").addEventListener("click",function(){var f=folById(fv.id);if(f)openDriveFile(f.id,f.name||f.path)});
   $$("fvDel").addEventListener("click",function(){var f=folById(fv.id);if(f&&!fv.busy)folDoDelete(f)});
   $$("fvDone").addEventListener("click",function(e){if(e.target.closest("[data-undo]"))folUndo()});
+  // untied here, a file is a loose one: it stays on screen, now among those
+  $$("fvUnlink").addEventListener("click",function(){if(fv.busy||!fv.id)return;fv.set="free";folSetLink(fv.id,null)});
+  $$("fvKids").addEventListener("click",function(e){
+    if(fv.busy)return;
+    var u=e.target.closest("[data-unkid]");if(u){folSetLink(u.dataset.unkid,null);return}
+    var g=e.target.closest("[data-kid]");if(g){fv.id=g.dataset.kid;fvPaint()}
+  });
   document.addEventListener("keydown",function(e){
     if(!fvOn()||fv.mode!=="view"||navShown($$("mediaModal")))return;
     if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.nodeName)||""))return;
@@ -29177,6 +29291,21 @@ $$("askShare").addEventListener("click",function(){
     "Contactes d'ajuda":"Help contacts",
     "El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000.":"The help WhatsApp must be a phone number with the country code, for example 34 600 000 000.",
     "L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com.":"The Teams address and the help email must be full addresses, like name@company.com."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// the folder: what the report shows, with its picture and opened large (2026-12-27 · 1)
+(function(){
+  var es={"A l'informe":"En el informe","Toca una fila per obrir-la":"Toca una fila para abrirla",
+    "lligada a {x}":"ligada a {x}","Lligada a {x}":"Ligada a {x}","{a} de {b} · a l'informe":"{a} de {b} · en el informe",
+    "El nom també canvia a l'informe.":"El nombre también cambia en el informe.",
+    "El nom també canvia a l'informe i als fitxers que hi té lligats.":"El nombre también cambia en el informe y en los archivos que tiene ligados.",
+    "Fitxers lligats":"Archivos ligados","Desfés el vincle":"Deshaz el vínculo"};
+  var en={"A l'informe":"In the report","Toca una fila per obrir-la":"Tap a row to open it",
+    "lligada a {x}":"linked to {x}","Lligada a {x}":"Linked to {x}","{a} de {b} · a l'informe":"{a} of {b} · in the report",
+    "El nom també canvia a l'informe.":"The name changes in the report too.",
+    "El nom també canvia a l'informe i als fitxers que hi té lligats.":"The name changes in the report too, and in the files linked to it.",
+    "Fitxers lligats":"Linked files","Desfés el vincle":"Undo the link"};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

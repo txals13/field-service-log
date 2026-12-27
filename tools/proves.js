@@ -1298,7 +1298,7 @@
         window.__nop=function(){saves++};app("scheduleSave=window.__nop");window.__nop2=function(){};app("renderContent=window.__nop2");
         setS([v]);window.__a=v.id;app("aid=window.__a");app("folFor=window.__a");
         window.__f=files();app("folFiles=window.__f");app("folLast=null");
-        window.__t={};app("folTh=window.__t");window.__q={};app("folThSt=window.__q");
+        window.__t={};app("folTh=window.__t");window.__q={};app("folThSt=window.__q");window.__lo={};app("folLoc=window.__lo");
       }
       function back(){
         try{if(app("fvOn")())app("fvClose")()}catch(e){}
@@ -1318,9 +1318,9 @@
       prova("la llista: files per al que surt a l'informe i una graella de miniatures per als solts",function(){
         put(made());app("folTh").F1=PX;app("renderFolder")();
         var box=el("folList"),t=box.querySelectorAll(".fol-tile");
-        igual(box.querySelectorAll(".fol-row").length,4,"les dues de l'informe, la lligada i l'altre fitxer segueixen sent files");
+        igual([box.querySelectorAll(".fol-item").length,box.querySelectorAll(".fol-row").length],[3,1],"les dues de l'informe i la lligada són files que s'obren; l'altre fitxer, una fila amb els seus botons");
         igual([].map.call(t,function(x){return x.dataset.id}),["F1","F2","V1"],"els solts són rajoles");
-        igual(box.querySelector(".fol-head-free b").textContent,"3","i es diu quants n'hi ha");
+        igual(box.querySelectorAll(".fol-head-free b")[1].textContent,"3","i es diu quants n'hi ha");
         cert(t[0].querySelector("img")&&t[0].querySelector("img").getAttribute("src")===PX,"la que ja té miniatura l'ensenya");
         cert(!t[1].querySelector("img")&&!!t[1].querySelector(".fol-gl"),"la que encara no, un signe");
         igual([!!t[2].querySelector(".fol-play"),t[2].querySelector(".fol-dur").textContent],[true,"0:42"],"el vídeo, amb la marca de reproduir i la durada");
@@ -1370,8 +1370,8 @@
         igual([el("fvTitle").textContent,el("fvMeta").textContent,el("fvPlay").style.display,el("fvPrev").style.visibility],["1 de 3 \u00b7 sense vincular","Feta el 14/12/26 10:18 \u00b7 2,4 MB","none","hidden"],"la primera");
         el("fvName").value="armari";el("fvName").dispatchEvent(new Event("input"));
         igual(el("fvSave").disabled,false,"un nom diferent es pot desar");
-        app("fvClose")();app("fvOpen")("R1");
-        igual(el("fvBack").style.display,"none","una que surt a l'informe no s'obre aquí");
+        app("fvClose")();app("fvOpen")("NO HI ES");
+        igual(el("fvBack").style.display,"none","un fitxer que no és a la carpeta no obre res");
         back();
       });
       prova("vincular des de la foto: enrere torna a la foto, i en vincular passa a la següent i ho diu",function(){
@@ -1415,6 +1415,70 @@
         app("openFolder")();
         igual([app("folFiles").length,el("folList").querySelectorAll(".fol-tile").length,app("folFor")],[0,0,"v1"],"en obrir la d'aquesta, es buida abans de llegir-la");
         app("folShut")();
+        back();
+      });
+
+      grup("La carpeta: el que surt a l'informe, amb miniatura i en gran");
+      var GIF="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+      function quan(m){return app("fts")(at(m)).slice(0,14)}
+      prova("les files de l'informe: la miniatura, el nom, i l'hora i el text de la seva entrada; la lligada, a sota, diu de qui penja",function(){
+        put(made());app("renderFolder")();
+        var box=el("folList"),it=box.querySelectorAll(".fol-item");
+        igual([].map.call(it,function(x){return x.dataset.id}),["R1","L0","R2"],"en l'ordre de la llista");
+        igual([box.querySelector(".fol-head-free span").textContent,box.querySelector(".fol-head-free b").textContent],["A l'informe","2"],"la capçalera diu quantes n'hi ha");
+        igual([it[0].querySelector(".fol-name").textContent,!!it[0].querySelector(".fol-badge"),it[0].querySelector(".fol-i2").textContent,!!it[0].querySelector(".fol-pic")],
+          ["IMG_0847.jpg",true,quan(0).slice(0,5)+" "+quan(0).slice(9)+" \u00b7 pantalla sense comunicació",true],"la de l'informe: el dia i l'hora, sense l'any");
+        igual([it[1].parentNode.className,!!it[1].querySelector(".fol-badge"),it[1].querySelector(".fol-i2").textContent],["fol-sub",false,"lligada a IMG_0847.jpg"],"la lligada");
+        igual([box.querySelectorAll(".fol-item [data-fol]").length,box.querySelectorAll("[data-fol=unlink]").length,box.querySelectorAll(".fol-row [data-fol]").length],[0,0,3],
+          "aquestes files ja no porten botons; l'altre fitxer conserva els seus tres");
+        back();
+      });
+      prova("la miniatura d'una foto de l'informe surt de la còpia que la visita ja té, i es refà si la còpia canvia",function(){
+        put(made());app("renderFolder")();
+        igual([app("folLocSrc")("R1")===PX,app("folLocSrc")("R2"),app("folLocSrc")("RV")===PX,app("folLocSrc")("RA"),app("folLocSrc")("F1")],[true,"",true,"",""],
+          "la foto, la que no té còpia a l'aparell, el vídeo amb el seu fotograma, l'àudio, una de solta");
+        window.__lo={R1:{src:PX,th:GIF}};app("folLoc=window.__lo");
+        igual(app("folThOf")("R1"),GIF,"la petita feta de la còpia");
+        var v=made();v.entries[0].images[0].data=GIF;setS([v]);app("renderFolder")();
+        igual(app("folThOf")("R1"),"","la còpia és una altra (unes marques dibuixades): la petita d'abans ja no val");
+        app("folTh").R2=GIF;
+        igual(app("folThOf")("R2"),GIF,"la que no té còpia fa servir la que ha vingut de Drive");
+        back();
+      });
+      prova("tota la fila obre el fitxer en gran: de quina entrada és, que el nom també canvia a l'informe, i els fitxers que hi té lligats",function(){
+        put(made());app("renderFolder")();
+        app("folAct")({target:el("folList").querySelector(".fol-item .fol-name")});
+        igual([el("fvBack").style.display,app("fv").set,el("fvTitle").textContent,el("fvName").value+el("fvExt").textContent],["flex","rep","1 de 2 \u00b7 a l'informe","IMG_0847.jpg"],"la primera de l'informe");
+        igual([el("fvCtx").style.display,!!el("fvCtx").querySelector(".fol-badge"),el("fvCtx").querySelector(".fv-ctx-tx").textContent],["flex",true,quan(0)+" \u00b7 pantalla sense comunicació"],"la seva entrada");
+        igual([el("fvNote").style.display,el("fvNote").textContent],["","El nom també canvia a l'informe i als fitxers que hi té lligats."],"l'avís del nom");
+        igual([el("fvLink").style.display,el("fvUnlink").style.display,el("fvKids").style.display,el("fvKids").querySelectorAll(".fv-kid").length,el("fvKids").querySelector(".fv-lab").textContent],
+          ["none","none","",1,"Fitxers lligats (1)"],"no es vincula a res: és ella la que té fitxers lligats");
+        igual([el("fvImg").getAttribute("src")===PX,el("fvImg").style.display,el("fvSt").textContent],[true,"block","Pessiga o toca dues vegades per ampliar"],"la foto és la còpia de la visita: no es baixa res");
+        app("fvGo")(1);
+        igual([el("fvTitle").textContent,el("fvUnlink").style.display,el("fvLink").style.display,el("fvNote").style.display,!!el("fvCtx").querySelector(".fol-badge"),el("fvKids").style.display],
+          ["Lligada a IMG_0847.jpg","","none","none",false,"none"],"la fletxa porta a la lligada, que es pot deslligar");
+        app("fvGo")(1);
+        igual([el("fvTitle").textContent,el("fvNote").textContent,el("fvKids").style.display,el("fvNext").style.visibility,el("fvCtx").querySelector(".fv-ctx-tx").textContent],
+          ["2 de 2 \u00b7 a l'informe","El nom també canvia a l'informe.","none","hidden",quan(10)+" \u00b7 connector afluixat"],"i després a la segona de l'informe, l'última");
+        app("fvClose")();app("fvOpen")("D1");
+        igual(el("fvBack").style.display,"none","un fitxer que no és multimèdia no s'obre en gran");
+        back();
+      });
+      prova("deslligar: des de la foto lligada passa a ser una de solta; des de la de l'informe, s'hi queda",function(){
+        put(made());app("renderFolder")();saves=0;
+        app("fvOpen")("L0");
+        igual([app("fv").set,el("fvTitle").textContent],["rep","Lligada a IMG_0847.jpg"],"oberta des de la seva fila");
+        el("fvUnlink").click();
+        igual([app("fv").set,app("fv").id,el("fvTitle").textContent,el("fvLink").style.display,el("fvUnlink").style.display,app("sessions")[0].driveLinks,saves>0],
+          ["free","L0","1 de 4 \u00b7 sense vincular","","none",{},true],"deslligada: és la mateixa, ara entre les soltes, i es pot tornar a vincular");
+        app("fvClose")();app("folSetLink")("L0","R1");
+        app("fvOpen")("R1");
+        el("fvKids").querySelector("[data-kid]").click();
+        igual([app("fv").id,el("fvTitle").textContent],["L0","Lligada a IMG_0847.jpg"],"tocar un fitxer lligat hi porta");
+        app("fvGo")(-1);
+        el("fvKids").querySelector("[data-unkid]").click();
+        igual([app("fv").id,el("fvTitle").textContent,el("fvKids").style.display,el("fvNote").textContent,app("sessions")[0].driveLinks,ids(app("folParts")(app("sessions")[0]).free)],
+          ["R1","1 de 2 \u00b7 a l'informe","none","El nom també canvia a l'informe.",{},["L0","F1","F2","V1"]],"deslligat des de la foto de l'informe: s'hi queda, i el fitxer torna a estar solt");
         back();
       });
     })();

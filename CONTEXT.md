@@ -1492,7 +1492,8 @@ Field Service Log/
 - **🗂 Carpeta — the session's Drive folder, from inside the app** (`openFolder`).
   Lists everything `isSessionMedia` matches, with what the report shows first and
   the rest under "Sense vincular" (since `2026-12-26 · 5` as pictures that open
-  large — see that version's paragraph further down). Any file can be renamed (the extension is kept
+  large, and since `2026-12-27 · 1` the report's files too — see those versions'
+  paragraphs further down; the rows described here are now only "Altres fitxers"). Any file can be renamed (the extension is kept
   if you don't type one; renaming an attachment updates the report's copy of the
   name) or sent to the trash.
   - **Tying a loose photo to one in the report renames it after that photo** —
@@ -6112,6 +6113,38 @@ first (four artboards), then "Sí, fes-ho".
   foto" (11), and a screen run against a made-up Drive (refused and given `thumbnailLink`, a 400
   on the fields). **Not tried with a real Google account** (whether the thumbnail link is given,
   the new fields, how long the downloads take) nor on a phone or the Surface (pinch, swipe).
+
+**"Fitxers de la carpeta": what the report shows has its picture too, and opens large (version
+`2026-12-27 · 1`).** He, the day after the grid: "Vull també veure com queda les fotos ja
+incloses amb miniatura també." Two ways on the board (second row of the same canvas): A, the
+picture in the row with the row's buttons as they were; B, the picture, the name and the entry's
+text, the whole row opening the file large, where the buttons are. "La B".
+- **The rows** (`folItem`): a heading "A l'informe" with the count; each file of the report is a
+  button with its small picture, the name, the badge and — new — the day, the hour and the start
+  of the text of the entry it belongs to; a tied file, under its photo, says "lligada a …". The
+  rows carry no buttons any more (`folRow` is only "Altres fitxers" now, and its `unlink` is
+  gone from `folAct`).
+- **Their picture costs nothing**: `reportAttachments` now also gives `pic` (the visit's own
+  `data`, marks included — what the report prints —, or a video's `poster`) and `text`.
+  `folThLoad` makes that copy small first, in memory only (`folLoc[id]={src,th}`; `folThOf(id)`
+  is what everything reads now instead of `folTh[id]`), and makes it again when the copy is a
+  different one (marks drawn since). A file this device holds no copy of goes the way of the
+  loose ones. `folAtt` is the report's attachments by Drive id, set by every `renderFolder`.
+- **The large view serves three kinds of file** (`fv.set`: "free" as before, or "rep" — the
+  rows as listed, `fvRows`: each file of the report and the ones tied to it). `fvSide` paints
+  what differs: of the report — "1 de 5 · a l'informe", its entry (`#fvCtx`), "El nom també
+  canvia a l'informe…" (`#fvNote`), "Fitxers lligats (n)" with a small picture each, a tap to
+  go to it and a button to untie it (`#fvKids`), no "Vincula"; tied — "Lligada a X", the same
+  entry, "Desfés el vincle" (`#fvUnlink`); loose — as it was. A photo of the report is shown
+  from the visit's copy (1600 px): at once, with no connection, never downloaded.
+- **Untying**: from the tied file's own view it becomes a loose one and stays on screen
+  (`fv.set="free"`); from its photo's list of tied files the view stays on the photo. "Desfés"
+  after a tie also lands among the loose ones.
+- `driveLinks` unchanged, `DATA_FMT` not raised, the CSP untouched. Tests: group "La carpeta: el
+  que surt a l'informe, amb miniatura i en gran" (4), two older tests rewritten for the new
+  rows, and a screen run against a made-up Drive (photo, video, audio, a photo with no copy on
+  the device, rename with tied files, untie, bin). Not tried with a real Google account nor on a
+  phone or the Surface.
 
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,

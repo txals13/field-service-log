@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-ZmZ0EBC6rGkFzGzlJceXnqxbK7zX7X9E3fB1ycUKj+k=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-pYHgmMQnZBpoBs4gRpbqAC1r74FDxA5T502PduFpHKs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -989,6 +989,25 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .nv-list .sitem:first-child{border-top:1px solid var(--br)}
 .nv-none{font-size:13px;color:var(--tx3);padding:10px 0 14px}
 /* the company's people (Menú, Usuaris) and a visit's assignment */
+/* the owner's figures: what the app itself takes of his time (2026-12-29 · 1) */
+.use-tot,.use-v{border:1px solid var(--br);border-radius:12px;padding:12px;margin:8px 0 12px;background:var(--bg1)}
+.use-v.on{border-color:var(--gold)}
+.use-big{font-size:26px;font-weight:700;color:var(--tx1);line-height:1.15}
+.use-sub{font-size:12.5px;color:var(--tx3);margin-top:2px;line-height:1.45}
+.use-vh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px;color:var(--tx1)}
+.use-vh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.use-vh span{flex:none;font-weight:700}
+.use-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg2);margin:10px 0 7px}
+.use-bar i{display:block;height:100%;min-width:2px}
+.use-k{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12.5px;color:var(--tx2)}
+.use-k span{display:inline-flex;align-items:center;gap:6px}
+.use-k i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.use-reg{background:var(--gold)}.use-inf{background:var(--green)}.use-hor{background:var(--orange)}.use-des{background:#B58CF2}.use-alt{background:var(--tx3)}
+.use-f{font-size:12.5px;color:var(--tx2);line-height:1.5;margin-top:8px}
+.use-f + .use-f{margin-top:2px}
+.use-h{font-size:13px;font-weight:600;color:var(--tx2);margin:14px 0 0}
+.use-empty{font-size:14px;color:var(--tx3);padding:18px 4px;text-align:center;line-height:1.5}
+.use-said{font-size:12.5px;color:var(--tx3);margin-right:auto;align-self:center}
 .usr-p{border:1px solid var(--br);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--bg1)}
 .usr-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--tx1)}
 .usr-d{font-size:12.5px;color:var(--tx3);margin-top:3px}
@@ -1988,6 +2007,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="btnCfgMove" class="nm-row" title="Passa l'empresa a un altre compte de Google: cada aparell rep l'avís, i les visites amb les fotos i els vídeos es copien al compte nou"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/></svg></span><span class="nm-tx"><b>Canvia el compte de Google</b><small>Passa l'empresa a un altre compte</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small id="nmGemVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnViewAs" class="nm-row" style="display:none" title="Canvia entre propietari, administrador i tècnic per veure l'app com la veu cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="nm-tx"><b>Veure com a</b><small>Per provar què veu cada rol</small></span><span class="nm-go"><span id="nmViewVal"></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnUse" class="nm-row" style="display:none" title="El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nm-tx"><b>Ús de l'app</b><small>El temps que t'hi passes, per visita</small></span><span class="nm-go"><span id="nmUseVal" data-noui></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnHelp" class="nm-row" title="Com fer servir l'aplicació"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></span><span class="nm-tx"><b>Manual d'&uacute;s</b><small>Com fer servir l'aplicació</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnAsk" class="nm-row" title="Un missatge a punt per enviar a qui et dona suport, per WhatsApp, Teams o correu"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span><span class="nm-tx"><b>Demana ajuda</b><small>Per WhatsApp, Teams o correu</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnDiag" class="nm-row" title="L'estat de l'app en aquest aparell i els errors que hi ha hagut, per si cal demanar ajuda"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="nm-tx"><b>Diagnòstic</b><small id="nmDiagVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -2022,6 +2042,16 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
       <div id="tmpNote" class="cfg-note" data-noui></div>
       <div id="tmpBody" data-noui></div>
       <div class="modal-actions"><button id="tmpClose">Tanca</button></div>
+    </div>
+  </div>
+
+  <!-- The owner's figures: what the app itself takes of his time (2026-12-29 · 1) -->
+  <div class="modal-back" id="useBack" style="display:none">
+    <div class="modal" style="max-width:min(96vw,560px)">
+      <div class="modal-title">Ús de l'app</div>
+      <div class="cfg-note">Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.</div>
+      <div id="useBody" data-noui></div>
+      <div class="modal-actions"><span id="useSaid" class="use-said" data-noui></span><button id="useCopy" title="Copia les xifres com a text, sense el nom de cap client ni de cap màquina">Copia les xifres</button><button id="useClose">Tanca</button></div>
     </div>
   </div>
 
@@ -4276,7 +4306,7 @@ function saveLocalLS(){
 // field, the later change. What arrives from Drive is marked as seen, entry
 // by entry, so a sync is not taken for a change of ours.
 var seenObj=new Map(),seenEnt=new WeakSet();
-var FLD_SKIP={id:1,entries:1,entGone:1,expenses:1,exGone:1,exSeq:1,fAt:1,modAt:1,updatedAt:1,fmt:1};
+var FLD_SKIP={id:1,entries:1,entGone:1,expenses:1,exGone:1,exSeq:1,fAt:1,modAt:1,updatedAt:1,fmt:1,use:1};   // `use`: see useMergeVisit
 function markSeen(){
   sessions.forEach(function(x){
     if(!x||!x.id)return;
@@ -5042,6 +5072,7 @@ async function mqAdd(sessId,img,file,kind,extra){
   if(extra)Object.assign(it,extra);
   l.push(it);
   await mqSave(l);
+  if(navigator.onLine===false)useHit("qo",sessId);     // taken with no connection: it goes up by itself later
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}   // ask the browser not to clear it
   return true;
 }
@@ -8117,6 +8148,7 @@ function visitMerge(w,o){
   var r=visitMerge0(w,o);
   // what comes out holds content of both: it is of the later format of the two
   if(o&&r&&fmtOf(o)>fmtOf(r))r=Object.assign({},r,{fmt:fmtOf(o)});
+  try{r=useMergeVisit(r,o)}catch(e){}     // each device's own count of the time at the app
   return r;
 }
 function visitMerge0(w,o){
@@ -8290,6 +8322,7 @@ async function saveToDrive(){
           else{sessions=orderSessions(mergedNow);markSeen()}
         }catch(e){errOnline("llegir Drive abans de desar",e,driveWhy(e))}   // could not read it: write what we have, as before
       }
+      try{useFold();usePend=false}catch(e){}     // what goes up carries this device's count as it stands
       var body=JSON.stringify(sessions),r;
       if(driveFileId){
         r=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+driveFileId+"?uploadType=media",{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body});
@@ -10787,7 +10820,7 @@ var NAV_BTN={nvSumBack:"nvSumClose",arxBack:"arxCancel",bulkBack:"bulkCancel",ct
   exBack:"exClose",folBack:"folClose",fsaBack:"fsaCancel",gemBack:"gemCancel",lblBack:"lblCancel",linkBack:"linkClose",
   m2MoreBack:"m2MoreClose",manualsBack:"manualsClose",mhBack:"mhClose",newBack:"nCancel",pdBack:"pdClose",ptBack:"ptDone",
   pvBack:"pvCancel",pvPickBack:"pvPickCancel",revBack:"revCancel",tsBack:"tsCancel",tsDayBack:"tdCancel",zipPickBack:"zipPickCancel",
-  mediaModal:"mediaClose",fvBack:"fvClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose",tmpBack:"tmpClose"};
+  mediaModal:"mediaClose",fvBack:"fvClose",editBack:"eCancel",xeBack:"xeCancel",fotoBack:"fotoClose",shareBack:"shareClose",cfgBack:"cfgCancel",legalBack:"legalClose",tmpBack:"tmpClose",useBack:"useClose"};
 var NAV_ASK={editBack:1,newBack:1,xeBack:1,tsBack:1,pvBack:1,ctrBack:1,lblBack:1,cfgBack:1};
 var navStack=[],navDirty={},navSideRoot=false,navArmed=0,navGoing=false,navQueued=false,navTok=String(Date.now());
 function navShown(el){return !!el&&!!el.style.display&&el.style.display!=="none"}
@@ -11098,7 +11131,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-27 · 1";
+var APP_VERSION="2026-12-29 · 1";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -15757,6 +15790,7 @@ function roleApply(){
   ["btnImport","m2Imp"].forEach(function(k){var x=$$(k);if(x)x.style.display=tec?"none":""});
   b=$$("btnViewAs");if(b)b.style.display=licRoleReal()==="own"?"":"none";
   b=$$("nmViewVal");if(b)b.textContent=uiT(LIC_ROLES[licRole()]);
+  try{useLabel()}catch(e){}
   b=$$("nmMeVal");if(b)b.textContent=meName()||uiT(tec?"Sense nom: es veuen totes les visites":"Sense nom");
   // what the company has set is not a technician's to change (see cfgPull)
   b=$$("nmCfgVal");if(b)b.textContent=cfgWords();
@@ -16038,6 +16072,7 @@ async function gemDaySummary(s){
   var days=daySummaryInput(s);
   if(!days.length)return null;
   var raw=await gemAsk(GEM_DAYS,days.map(function(d){return d.text}).join("\n\n"),true);
+  useHit("sum",s.id);
   var got=gemDayLines(raw,days);
   // what it did answer goes in the message: without it there is no telling a
   // refusal from an answer in a shape this cannot read
@@ -17513,6 +17548,7 @@ async function gemCorrect(text){
   var src=String(text||"").trim();
   if(!src)return null;
   var out=(await gemAsk(GEM_SYS,src)).trim();
+  useHit("fix");
   // A model that decides to quote its own answer would otherwise turn the whole
   // entry into protected-from-translation text.
   if(/^"[\s\S]*"$/.test(out)&&!/^"/.test(src))out=out.slice(1,-1).trim();
@@ -17577,6 +17613,7 @@ async function gTranslate(texts,target,onBatch){   // onBatch(first, translation
     out=out.concat(got);
   }
   if(out.length!==texts.length)throw new Error(uiT("resposta incompleta del traductor"));
+  useHit("tr");
   return out;
 }
 // The copy of the session a report is built from: same data, with the entry
@@ -23960,6 +23997,7 @@ async function exRead(sessId,id,all){
     }
     if(!datas.length){exReadLater[id]=Date.now();return}   // still on the device that took them, not up yet
     var v=await exGemRead(datas);
+    useHit("tiq",sessId);
     exApplyRead(sessId,id,v,all,ids);
   }catch(e){
     var m=String((e&&e.message)||e);
@@ -25715,6 +25753,8 @@ function nvSumState(a){
   ];
   if(modOn("ts"))rows.push({k:"ts",label:nvT("Full d'hores"),st:!hasT?"none":tsSigned(a)?"ok":"warn",note:!hasT?nvT("sense full"):tsSigned(a)?nvT("signat"):nvT("sense signar")});
   if(nInt)rows.push({k:"",label:nvT("Notes internes")+" ("+nInt+")",st:"lock",note:nvT("queden fora")});
+  // the owner's own line (2026-12-29 · 1): never in a document, never for anybody else
+  if(useOn()){try{useFold()}catch(e){}rows.push({k:"use",label:uiT("Temps a l'app"),st:"lock",note:useDur(useOf(a).tot)})}
   return {rows:rows,nPh:nPh,parts:parts,tests:tests.length,hasT:hasT};
 }
 function nvSumPaint(bodyEl,actsEl){
@@ -25805,6 +25845,7 @@ function nvSumClick(ev){
     if(k==="prod"){openProdList();return}
     if(k==="ctr"){openCounters();return}
     if(k==="ts"){openTimesheet();return}
+    if(k==="use"){useOpen();return}
 }
 
 // the drawings viewer's groups and index (nou · 2026-11-15 · 21)
@@ -29343,6 +29384,375 @@ $$("askShare").addEventListener("click",function(){
     "Escriu un nom per al fitxer.":"Type a name for the file.","El nom no pot portar barres.":"The name cannot contain slashes.",
     "Ja hi ha un fitxer amb aquest nom a la carpeta.":"There is already a file with this name in the folder.","Nom desat.":"Name saved.",
     "No s'ha pogut desfer: Drive no ha deixat tornar-li el nom. Torna-ho a provar.":"It could not be undone: Drive did not let the name be put back. Try again."};
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
+// ── WHAT THE APP ITSELF TAKES OF HIS TIME (2026-12-29 · 1) ───────────────────
+// The owner, before the field trial of January: "Seria possible registrar
+// d'alguna manera (amb llicència de propietari per exemple) el temps que he
+// trigat per fer l'informe?" — and then: could it also give figures for a
+// commercial video or slides. The app kept nothing of the kind: the hour of
+// each entry, and when a report was issued and signed.
+//
+// WHO: the owner's licence only (the real one: looking at the app "as a
+// technician" does not stop it). Nothing is counted, kept or shown on any
+// other licence — measuring a client's technicians is next door to following
+// people, which he ruled out.
+//
+// WHAT: seconds with the app in front, a visit open and the hands on it — a
+// touch, a key or a scroll in the last minute (a voice note being recorded
+// counts too). Split by where he is: Registre, Informe, Full d'hores,
+// Despeses, the rest (USE_WIN says which window is which). And four things
+// that are lost unless noted when they happen: seconds worked with no
+// connection, files taken with no connection (they go up by themselves
+// later), and how often the corrector, the translations, the summary by days
+// and the reading of tickets were used. What can be counted afterwards —
+// entries, photos, reports, signatures… — is counted when asked (useFacts).
+//
+// WHERE: this device's count lives in localStorage (LS_USE, by visit) and is
+// written there at every tick; that copy is the truth for this device. It is
+// folded into the visit as `use[<device>]` (useFold), so the figures travel
+// with the visit, to Drive and into its archive, and the phone's and the
+// tablet's add up. Three things about that fold:
+//   · it is made IN PLACE, on purpose. Everything else replaces the visit's
+//     object, and a replaced object gets `modAt`, and a field of it `fAt`;
+//     looking at a visit must not make it "changed" — nor, above all, touch
+//     `updatedAt`, which is what asks for a new revision of the report;
+//   · `use` is in FLD_SKIP: two copies are merged device by device, each
+//     number the larger of the two (useMergeVisit) — a device only ever adds
+//     to its own part, so the larger is the later;
+//   · it reaches Drive with any save, and by itself every five minutes of
+//     work and on leaving the visit (useSend only marks the data as not yet
+//     up: the half-minute sync does the rest).
+// An app from before this version neither reads nor breaks `use`: it carries
+// it along with the rest of the visit. DATA_FMT is not raised.
+var LS_USE=LSP+"use",USE_TICK=5000,USE_IDLE=60000,USE_SEND=300000;
+var USE_SCR=["reg","inf","hor","des","alt"],USE_CNT=["qo","fix","tr","sum","tiq"];
+var USE_NAME={reg:"Registre",inf:"Informe",hor:"Full d'hores",des:"Despeses",alt:"La resta"};
+var USE_WIN={tsBack:"hor",tsDayBack:"hor",exBack:"des",xeBack:"des",pvBack:"inf",pvPickBack:"inf",revBack:"inf",lblBack:"inf",zipPickBack:"inf",
+  editBack:"reg",fotoBack:"reg",drawBack:"reg",mediaModal:"reg",linkBack:"reg",m2MoreBack:"reg",newBack:"reg",delBack:"reg"};
+var useLoc=null,useAct=0,useLast=0,useAid="",useDirty=false,usePend=false,useSent=0;
+function useOn(){return licRoleReal()==="own"}
+function useGet(){
+  if(useLoc)return useLoc;
+  try{useLoc=JSON.parse(localStorage.getItem(LS_USE)||"null")}catch(e){useLoc=null}
+  if(!useLoc||typeof useLoc!=="object"||Array.isArray(useLoc))useLoc={};
+  return useLoc;
+}
+function useKeep(){try{localStorage.setItem(LS_USE,JSON.stringify(useGet()))}catch(e){}}
+function useRec(id){var u=useGet();return u[id]||(u[id]={t:{},d:{},p:usrPlat()})}
+function useDayOf(ms){var d=new Date(ms);return d.getFullYear()+"-"+nvP2(d.getMonth()+1)+"-"+nvP2(d.getDate())}
+// Where he is: the timesheet, the expenses and the report before anything
+// that may be open over them; a window this table does not know is "the rest".
+function useScreen(){
+  var got={},k;
+  for(k in NAV_BTN){if(navShown($$(k)))got[USE_WIN[k]||"alt"]=1}
+  return got.hor?"hor":got.des?"des":got.inf?"inf":got.alt?"alt":"reg";
+}
+function useMark(){useAct=Date.now()}
+function useStamp(r){var t=now();if(!r.a)r.a=t;r.z=t;useDirty=true;useKeep()}
+function useAdd(id,k,s,ms){
+  if(!id||!(s>0)||!useOn())return;
+  var r=useRec(id),day=useDayOf(ms||Date.now());
+  r.t[k]=(r.t[k]||0)+s;
+  r.d[day]=(r.d[day]||0)+s;
+  if(navigator.onLine===false)r.off=(r.off||0)+s;
+  useStamp(r);
+}
+// One more of something that happened in a visit (k: one of USE_CNT).
+function useHit(k,id){
+  try{
+    id=id||aid;
+    if(!id||!useOn())return;
+    var r=useRec(id);r[k]=(r[k]||0)+1;useStamp(r);
+  }catch(e){}
+}
+function useTick(){
+  var n=Date.now(),dt=n-useLast;useLast=n;
+  if(useAid&&useAid!==aid)useSend();           // the visit has been left: what it took goes with it now
+  useAid=aid||"";
+  if(!aid||!useOn()||document.visibilityState==="hidden")return;
+  if(!(dt>0)||dt>USE_TICK*3)return;            // the device slept through it: not time at the app
+  if(n-useAct>USE_IDLE&&!mediaRec)return;
+  useAdd(aid,useScreen(),Math.round(dt/1000),n);
+  if(n-useSent>USE_SEND)useSend();
+}
+// Two counts of the same device: each number the larger. A device only adds.
+// Always a NEW object (useMax(r) is a copy of r): the visit's part and this
+// device's own record must never be the same object, or a second counted
+// after the fold would show in the visit with nobody knowing it has to go up.
+function useMaxMap(a,b){
+  var o={},k;
+  for(k in (a||{}))o[k]=+a[k]||0;
+  for(k in (b||{}))if(!(o[k]>=(+b[k]||0)))o[k]=+b[k]||0;
+  return o;
+}
+function useMax(a,b){
+  if(!a||typeof a!=="object")a=null;
+  if(!b||typeof b!=="object")b=null;
+  if(!a&&!b)return null;
+  a=a||{};b=b||{};
+  var o={t:useMaxMap(a.t,b.t),d:useMaxMap(a.d,b.d)};
+  ["off"].concat(USE_CNT).forEach(function(k){var v=Math.max(+a[k]||0,+b[k]||0);if(v)o[k]=v});
+  var f=[a.a,b.a].filter(Boolean).sort()[0],l=[a.z,b.z].filter(Boolean).sort().pop();
+  if(f)o.a=f;
+  if(l)o.z=l;
+  if(a.p||b.p)o.p=a.p||b.p;
+  return o;
+}
+function useSig(r){
+  if(!r||typeof r!=="object")return "";
+  function m(x){return Object.keys(x||{}).sort().map(function(k){return k+"="+x[k]}).join(",")}
+  return [m(r.t),m(r.d),+r.off||0].concat(USE_CNT.map(function(k){return +r[k]||0}),[r.a||"",r.z||""]).join("|");
+}
+function useMergeVisit(w,o){
+  if(!w||!o||w===o||!o.use||typeof o.use!=="object")return w;
+  var wu=w.use&&typeof w.use==="object"?w.use:{},out=null;
+  Object.keys(o.use).forEach(function(dev){
+    var m=useMax(wu[dev],o.use[dev]);
+    if(!m||useSig(m)===useSig(wu[dev]))return;
+    (out||(out=Object.assign({},wu)))[dev]=m;
+  });
+  return out?Object.assign({},w,{use:out}):w;
+}
+// This device's count into the visits (in place: see the note at the top).
+// It also goes the other way: a device whose own store was emptied takes its
+// count back from the visit. True when a visit now says more than it did.
+function useFold(){
+  if(!useOn()||!sessions||!sessions.length)return false;
+  var u=useGet(),dev=usrDev(),ch=false,kept=false,here={};
+  sessions.forEach(function(x){
+    if(!x||!x.id)return;
+    here[x.id]=1;
+    var cur=x.use&&typeof x.use==="object"?x.use[dev]:null,loc=u[x.id];
+    if(!loc&&!cur)return;
+    var m=useMax(loc,cur);
+    if(useSig(m)!==useSig(loc)){u[x.id]=m;kept=true}
+    if(useSig(m)!==useSig(cur)){var nu=Object.assign({},x.use);nu[dev]=useMax(m);x.use=nu;ch=true}
+  });
+  // a visit that is no longer here (archived, deleted): its count stays in it; this copy goes after six weeks
+  Object.keys(u).forEach(function(id){
+    if(here[id])return;
+    var z=Date.parse(u[id]&&u[id].z);
+    if(!(z>Date.now()-42*864e5)){delete u[id];kept=true}
+  });
+  if(kept)useKeep();
+  if(ch)usePend=true;
+  return ch;
+}
+function useSend(){
+  useSent=Date.now();
+  if(!useDirty&&!usePend)return;
+  useDirty=false;
+  try{useFold()}catch(e){}
+  if(!usePend)return;
+  usePend=false;
+  try{saveLocal()}catch(e){}
+  isDirty=true;                                // the next half-minute sync takes it up; nothing is redrawn
+}
+// Every device's part of a visit, added up.
+function useOf(x){
+  var o={t:{},d:{},off:0,devs:0,a:"",z:""};
+  USE_CNT.forEach(function(k){o[k]=0});
+  var u=x&&x.use&&typeof x.use==="object"?x.use:{};
+  Object.keys(u).forEach(function(dev){
+    var r=u[dev],any=false,k;
+    if(!r||typeof r!=="object")return;
+    for(k in (r.t||{})){if(USE_NAME[k]&&+r.t[k]>0){o.t[k]=(o.t[k]||0)+(+r.t[k]);any=true}}
+    for(k in (r.d||{})){if(+r.d[k]>0)o.d[k]=(o.d[k]||0)+(+r.d[k])}
+    o.off+=+r.off||0;
+    USE_CNT.forEach(function(c){if(+r[c]>0){o[c]+=+r[c];any=true}});
+    if(r.a&&(!o.a||r.a<o.a))o.a=r.a;
+    if(r.z&&r.z>o.z)o.z=r.z;
+    if(any)o.devs++;
+  });
+  o.tot=USE_SCR.reduce(function(s,k){return s+(o.t[k]||0)},0);
+  o.days=Object.keys(o.d).length;
+  o.any=o.tot>0||USE_CNT.some(function(k){return o[k]>0});
+  return o;
+}
+function useSumAll(list){
+  var o={t:{},d:{},off:0,a:"",z:"",n:list.length};
+  USE_CNT.forEach(function(k){o[k]=0});
+  list.forEach(function(r){
+    var u=r.u,k;
+    for(k in u.t)o.t[k]=(o.t[k]||0)+u.t[k];
+    for(k in u.d)o.d[k]=(o.d[k]||0)+u.d[k];
+    o.off+=u.off;
+    USE_CNT.forEach(function(c){o[c]+=u[c]});
+    if(u.a&&(!o.a||u.a<o.a))o.a=u.a;
+    if(u.z&&u.z>o.z)o.z=u.z;
+  });
+  o.tot=USE_SCR.reduce(function(s,k){return s+(o.t[k]||0)},0);
+  o.days=Object.keys(o.d).length;
+  return o;
+}
+// What a visit holds that can be counted at any time.
+function useFacts(x){
+  var f={ent:0,inc:0,ph:0,vid:0,aud:0,rev:0,sig:0,hrs:0,exp:0};
+  (x.entries||[]).forEach(function(e){
+    if(!e)return;
+    f.ent++;
+    (e.images||[]).concat((e.fix&&e.fix.images)||[]).forEach(function(im){
+      if(!im)return;
+      if(im.type==="video")f.vid++;else if(im.type==="audio")f.aud++;else f.ph++;
+    });
+  });
+  try{var c=severityCounts(x.entries||[]);f.inc=(c.issue||0)+(c.warning||0)}catch(e){}
+  revList(x).forEach(function(r){f.rev++;if(r&&r.sign&&r.sign.cliSig)f.sig++});
+  if(modOn("ts")&&x.hours&&typeof x.hours==="object")f.hrs=Object.keys(x.hours).length;
+  if(modOn("exp"))f.exp=(x.expenses||[]).length;
+  return f;
+}
+function useDur(s){
+  s=Math.round(+s||0);
+  if(s<60)return s+" s";
+  var m=Math.round(s/60);
+  if(m<60)return m+" min";
+  return Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":"");
+}
+function useDM(iso){var d=new Date(iso);return isNaN(d.getTime())?"":nvP2(d.getDate())+"/"+nvP2(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2)}
+function useSpan(u){var a=useDM(u.a),z=useDM(u.z);return !a?"":a===z?a:a+" \u2013 "+z}
+// The lines of a count, as text: the screen and the copy say the same.
+function useWhen(u){
+  var w=[useSpan(u),pl(u.days,"dia amb l'app","dies amb l'app")];
+  if(u.days>1)w.push(uiT("{t} al dia").replace("{t}",useDur(u.tot/u.days)));
+  if(u.devs>1)w.push(pl(u.devs,"aparell","aparells"));
+  return w.filter(Boolean).join(" \u00b7 ");
+}
+function useScrLine(u){return USE_SCR.filter(function(k){return u.t[k]>0}).map(function(k){return uiT(USE_NAME[k])+" "+useDur(u.t[k])}).join(" \u00b7 ")}
+function useOffLine(u){
+  var w=[];
+  if(u.off>0)w.push(uiT("Sense connexió")+": "+useDur(u.off));
+  if(u.qo>0)w.push(pl(u.qo,"fitxer fet sense connexió i pujat després","fitxers fets sense connexió i pujats després"));
+  return w.join(" \u00b7 ");
+}
+function useAiLine(u){
+  var w=[];
+  if(u.fix>0)w.push(uiT("Corrector")+": "+u.fix);
+  if(u.tr>0)w.push(uiT("Traduccions")+": "+u.tr);
+  if(u.sum>0)w.push(uiT("Resums per dies")+": "+u.sum);
+  if(u.tiq>0)w.push(uiT("Tiquets llegits")+": "+u.tiq);
+  return w.join(" \u00b7 ");
+}
+function useFactLine(f){
+  var w=[pl(f.ent,"entrada","entrades")];
+  if(f.inc)w.push(pl(f.inc,"problema","problemes"));
+  if(f.ph)w.push(pl(f.ph,"foto","fotos"));
+  if(f.vid)w.push(pl(f.vid,"vídeo","vídeos"));
+  if(f.aud)w.push(pl(f.aud,"nota de veu","notes de veu"));
+  if(f.rev)w.push(pl(f.rev,"informe emès","informes emesos")+(f.sig?" ("+pl(f.sig,"signat","signats")+")":""));
+  if(f.hrs)w.push(pl(f.hrs,"dia al full d'hores","dies al full d'hores"));
+  if(f.exp)w.push(pl(f.exp,"despesa","despeses"));
+  return w.join(" \u00b7 ");
+}
+function useRows(){
+  try{useFold()}catch(e){}
+  var rows=(sessions||[]).map(function(x){return {x:x,u:useOf(x)}}).filter(function(r){return r.u.any});
+  rows.sort(function(a,b){return a.x.id===aid?-1:b.x.id===aid?1:String(b.u.z)<String(a.u.z)?-1:1});
+  return rows;
+}
+// The figures as text, to be pasted anywhere: no client, no machine, no name.
+function useText(){
+  var rows=useRows(),T=useSumAll(rows),S=[["Field Service Log",uiT("Ús de l'app"),APP_VERSION].join(" \u00b7 ")];
+  if(!rows.length)return S[0]+"\n"+uiT("Encara no hi ha res comptat.");
+  if(rows.length>1)S.push([uiT("Total")+" \u00b7 "+pl(T.n,"visita","visites")+" \u00b7 "+uiT("{t} a l'app").replace("{t}",useDur(T.tot)),
+    useWhen(T),useScrLine(T),useOffLine(T),useAiLine(T)]);
+  rows.forEach(function(r,i){
+    S.push([uiT("Visita")+" "+(i+1)+" \u00b7 "+uiT("{t} a l'app").replace("{t}",useDur(r.u.tot)),
+      useWhen(r.u),useScrLine(r.u),useOffLine(r.u),useAiLine(r.u),useFactLine(useFacts(r.x))]);
+  });
+  return S.map(function(p){return [].concat(p).filter(Boolean).join("\n")}).join("\n\n");
+}
+function useBarHTML(u){
+  if(!(u.tot>0))return "";
+  return "<div class=\"use-bar\">"+USE_SCR.filter(function(k){return u.t[k]>0}).map(function(k){
+      return "<i class=\"use-"+k+"\" style=\"width:"+(u.t[k]/u.tot*100).toFixed(2)+"%\"></i>"}).join("")+"</div>"
+    +"<div class=\"use-k\">"+USE_SCR.filter(function(k){return u.t[k]>0}).map(function(k){
+      return "<span><i class=\"use-"+k+"\"></i>"+esc(uiT(USE_NAME[k])+" "+useDur(u.t[k]))+"</span>"}).join("")+"</div>";
+}
+function useLinesHTML(a){return a.filter(Boolean).map(function(x){return "<div class=\"use-f\">"+esc(x)+"</div>"}).join("")}
+function usePaint(){
+  var body=$$("useBody");if(!body)return;
+  var rows=useRows(),T=useSumAll(rows),h="";
+  $$("useCopy").style.display=rows.length?"":"none";
+  if(!rows.length){
+    body.innerHTML="<div class=\"use-empty\">"+esc(uiT("Encara no hi ha res comptat. Obre una visita i treballa-hi: el temps es compta sol."))+"</div>";
+    return;
+  }
+  if(rows.length>1){
+    h+="<div class=\"use-tot\"><div class=\"use-big\">"+esc(useDur(T.tot))+"</div>"
+      +"<div class=\"use-sub\">"+esc([pl(T.n,"visita","visites"),useWhen(T)].join(" \u00b7 "))+"</div>"
+      +useBarHTML(T)+useLinesHTML([useOffLine(T),useAiLine(T)])+"</div>"
+      +"<div class=\"use-h\">"+esc(uiT("Per visita"))+"</div>";
+  }
+  rows.forEach(function(r){
+    var x=r.x,u=r.u,name=[x.client,x.machine].filter(Boolean).join(" \u00b7 ")||x.project||uiT("(sense nom)");
+    h+="<div class=\"use-v"+(x.id===aid?" on":"")+"\" data-v=\""+esc(x.id)+"\"><div class=\"use-vh\"><b>"+esc(name)+"</b><span>"+esc(useDur(u.tot))+"</span></div>"
+      +"<div class=\"use-sub\">"+esc(useWhen(u))+"</div>"
+      +useBarHTML(u)+useLinesHTML([useOffLine(u),useAiLine(u),useFactLine(useFacts(x))])+"</div>";
+  });
+  body.innerHTML=h;
+}
+function useLabel(){
+  var b=$$("btnUse");if(!b)return;
+  b.style.display=useOn()?"":"none";
+  var v=$$("nmUseVal");if(!v||!useOn())return;
+  var tot=0;(sessions||[]).forEach(function(x){tot+=useOf(x).tot});
+  v.textContent=tot?useDur(tot):"";
+}
+function useOpen(){
+  if(!useOn())return;
+  $$("useSaid").textContent="";
+  uiApply($$("useBack"));
+  usePaint();
+  $$("useBack").style.display="flex";
+  var m=$$("useBack").querySelector(".modal");if(m)m.scrollTop=0;
+}
+function useClose(){$$("useBack").style.display="none";try{useLabel()}catch(e){}}
+$$("btnUse").addEventListener("click",useOpen);
+$$("useClose").addEventListener("click",useClose);
+$$("useBack").addEventListener("click",function(e){if(e.target===$$("useBack"))useClose()});
+$$("useCopy").addEventListener("click",function(){
+  var s=$$("useSaid");
+  function said(ok){s.textContent=uiT(ok?"Copiat \u2713":"No s'ha pogut copiar");setTimeout(function(){s.textContent=""},2200)}
+  try{navigator.clipboard.writeText(useText()).then(function(){said(true)},function(){said(false)})}catch(e){said(false)}
+});
+(function(){
+  useLast=useSent=Date.now();
+  ["pointerdown","keydown","wheel","touchstart","scroll"].forEach(function(ev){document.addEventListener(ev,useMark,{capture:true,passive:true})});
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")useSend();else useLast=Date.now()});
+  window.addEventListener("pagehide",useSend);
+  setInterval(useTick,USE_TICK);
+})();
+// the owner's figures (2026-12-29 · 1)
+(function(){
+  var es={"Ús de l'app":"Uso de la app","El temps que t'hi passes, per visita":"El tiempo que le dedicas, por visita",
+    "El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari":"El tiempo que pasas con la app, por visita y por pantalla: solo lo ve el propietario",
+    "Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.":"Solo lo ve el propietario. Se cuenta el tiempo con la app delante y una visita abierta; después de un minuto sin tocar nada, la cuenta se para.",
+    "Copia les xifres":"Copia las cifras","Copia les xifres com a text, sense el nom de cap client ni de cap màquina":"Copia las cifras como texto, sin el nombre de ningún cliente ni de ninguna máquina",
+    "Temps a l'app":"Tiempo en la app","La resta":"El resto","{t} al dia":"{t} al día","{t} a l'app":"{t} en la app",
+    "dia amb l'app":"día con la app","dies amb l'app":"días con la app","aparell":"aparato","aparells":"aparatos",
+    "fitxer fet sense connexió i pujat després":"archivo hecho sin conexión y subido después","fitxers fets sense connexió i pujats després":"archivos hechos sin conexión y subidos después",
+    "Resums per dies":"Resúmenes por días","Tiquets llegits":"Tiques leídos","Traduccions":"Traducciones","Sense connexió":"Sin conexión","Corrector":"Corrector",
+    "informe emès":"informe emitido","informes emesos":"informes emitidos","signats":"firmados",
+    "dia al full d'hores":"día en la hoja de horas","dies al full d'hores":"días en la hoja de horas",
+    "nota de veu":"nota de voz","notes de veu":"notas de voz","Per visita":"Por visita",
+    "Encara no hi ha res comptat.":"Todavía no hay nada contado.",
+    "Encara no hi ha res comptat. Obre una visita i treballa-hi: el temps es compta sol.":"Todavía no hay nada contado. Abre una visita y trabaja en ella: el tiempo se cuenta solo."};
+  var en={"Ús de l'app":"App usage","El temps que t'hi passes, per visita":"The time you spend in it, per visit",
+    "El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari":"The time you spend with the app, per visit and per screen: only the owner sees it",
+    "Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.":"Only the owner sees this. Time is counted with the app in front and a visit open; after a minute without touching anything, the count stops.",
+    "Copia les xifres":"Copy the figures","Copia les xifres com a text, sense el nom de cap client ni de cap màquina":"Copy the figures as text, without the name of any client or machine",
+    "Temps a l'app":"Time in the app","La resta":"The rest","{t} al dia":"{t} a day","{t} a l'app":"{t} in the app",
+    "dia amb l'app":"day with the app","dies amb l'app":"days with the app","aparell":"device","aparells":"devices",
+    "fitxer fet sense connexió i pujat després":"file taken offline and uploaded later","fitxers fets sense connexió i pujats després":"files taken offline and uploaded later",
+    "Resums per dies":"Summaries by day","Tiquets llegits":"Receipts read","Traduccions":"Translations","Sense connexió":"Offline","Corrector":"Spell check",
+    "informe emès":"report issued","informes emesos":"reports issued","signats":"signed",
+    "dia al full d'hores":"day on the timesheet","dies al full d'hores":"days on the timesheet",
+    "nota de veu":"voice note","notes de veu":"voice notes","Per visita":"Per visit",
+    "Encara no hi ha res comptat.":"Nothing has been counted yet.",
+    "Encara no hi ha res comptat. Obre una visita i treballa-hi: el temps es compta sol.":"Nothing has been counted yet. Open a visit and work in it: the time counts itself."};
   Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
   Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
 })();

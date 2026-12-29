@@ -1483,6 +1483,152 @@
       });
     })();
 
+    // ── THE OWNER'S OWN FIGURES (2026-12-29 · 1) ──
+    // The time at the app is counted for the owner's licence only, kept by
+    // device and folded into the visit IN PLACE: a visit that was only looked
+    // at must not come out "changed" (no modAt, no fAt, and above all no
+    // updatedAt, which is what asks for a new revision of the report).
+    (function(){
+      grup("El temps a l'app, només per al propietari");
+      var keep={lic:app("lic"),ready:app("licReady"),aid:app("aid"),dirty:app("isDirty"),save:app("saveLocal")},saved=0;
+      function $(id){return document.getElementById(id)}
+      function owner(r){window.__lic=r?{r:r}:null;app("lic=window.__lic");app("licReady=true")}
+      function open(id){window.__aid=id||null;app("aid=window.__aid")}
+      function clean(){
+        try{localStorage.removeItem(app("LS_USE"))}catch(e){}
+        app("useLoc=null");app("useDirty=false");app("usePend=false");app("useAid=''");app("useSent=Date.now()");
+        saved=0;app("isDirty=false");
+      }
+      // one tick, `sec` seconds after the one before, the last touch `idle` seconds ago
+      function tick(sec,idle){
+        window.__t=Date.now();
+        app("useLast=window.__t-"+(sec*1000));app("useAct=window.__t-"+((idle||0)*1000));
+        app("useTick")();
+      }
+      function show(id,on){$(id).style.display=on?"flex":"none"}
+      function back(){
+        ["pvBack","mediaModal","tsBack","exBack","folBack","useBack"].forEach(function(k){show(k,false)});
+        window.__lic=keep.lic;app("lic=window.__lic");window.__rd=keep.ready;app("licReady=window.__rd");
+        window.__aid=keep.aid;app("aid=window.__aid");
+        window.__sl=keep.save;app("saveLocal=window.__sl");
+        clean();window.__d=keep.dirty;app("isDirty=window.__d");
+        setS([]);
+      }
+      function start(role,list){
+        window.__sl=function(){saved++;return Promise.resolve(true)};app("saveLocal=window.__sl");
+        owner(role);clean();setS(list);F.markSeen();
+      }
+      prova("sense la llicència de propietari no es compta, no es desa i no s'ensenya res",function(){
+        ["","adm","tec"].forEach(function(role){
+          start(role,[visit()]);open("v1");
+          tick(5);app("useHit")("fix");app("useHit")("qo","v1");app("useAdd")("v1","reg",30);
+          app("useLabel")();app("useOpen")();
+          igual([app("useGet")(),app("useFold")(),"use" in getS()[0],$("btnUse").style.display,$("useBack").style.display,localStorage.getItem(app("LS_USE"))],
+            [{},false,false,"none","none",null],"amb la llicència «"+role+"»");
+        });
+        back();
+      });
+      prova("es compta amb una visita oberta i les mans a sobre, i es reparteix per pantalla",function(){
+        start("own",[visit()]);open("v1");
+        tick(5);
+        show("pvBack",true);tick(5);
+        show("mediaModal",true);tick(5);                       // a photo opened over the report is still the report
+        show("pvBack",false);show("mediaModal",false);
+        show("tsBack",true);tick(4);show("tsBack",false);
+        show("exBack",true);tick(3);show("exBack",false);
+        show("folBack",true);tick(2);show("folBack",false);
+        var r=app("useGet")().v1,day=app("useDayOf")(Date.now());
+        igual([r.t,Object.keys(r.d),r.d[day],!!r.a,!!r.z,"off" in r],[{reg:5,inf:10,hor:4,des:3,alt:2},[day],24,true,true,false],"cada pantalla el seu temps, i el dia");
+        tick(5,61);igual(app("useGet")().v1.d[day],24,"un minut sense tocar res: el compte s'atura");
+        tick(5,59);igual(app("useGet")().v1.d[day],29,"i torna en tocar");
+        tick(20);igual(app("useGet")().v1.d[day],29,"l'aparell ha dormit entremig: aquell tros no és temps a l'app");
+        open("");tick(5);igual(app("useGet")().v1.d[day],29,"sense cap visita oberta no es compta");
+        igual(JSON.parse(localStorage.getItem(app("LS_USE"))).v1.t.reg,10,"queda escrit a l'aparell a cada pas");
+        back();
+      });
+      prova("el compte entra a la visita sense fer-la «canviada»: ni revisió nova, ni data, ni un altre objecte",function(){
+        var v=visit({modAt:at(0),revisions:[{n:1,date:at(10),issuedAt:at(10)}]});
+        start("own",[v]);open("v1");
+        var dev=app("usrDev")();
+        minute=50;tick(5);app("useHit")("fix");app("useHit")("qo","v1");app("useHit")("tr");app("useHit")("sum","v1");app("useHit")("tiq","v1");
+        var ch=app("useFold")();F.stampChanged();
+        var x=getS()[0],u=x.use[dev];
+        igual([ch,x===v,x.updatedAt,x.modAt,"fAt" in x,app("changedSinceRev")(x),u.t,[u.fix,u.qo,u.tr,u.sum,u.tiq]],
+          [true,true,at(0),at(0),false,false,{reg:5},[1,1,1,1,1]],"és el mateix objecte, amb les mateixes dates, i l'informe no demana revisió");
+        igual(app("useFold")(),false,"un segon cop no hi ha res de nou");
+        igual([saved,app("isDirty")],[0,false],"plegar-ho no desa res per si sol");
+        app("useSend")();
+        igual([saved,app("isDirty")],[1,true],"en enviar-ho queda desat a l'aparell i pendent de pujar");
+        app("useSend")();
+        igual(saved,1,"sense res de nou no es torna a desar");
+        tick(5);open("");tick(5);
+        igual([saved,getS()[0].use[dev].t.reg],[2,10],"en sortir de la visita, el que s'hi ha comptat hi entra");
+        minute=0;back();
+      });
+      prova("dos aparells: cada un porta el seu compte i, quan les còpies es troben, no se'n perd cap",function(){
+        start("own",[]);
+        var A=visit({use:{dA:{t:{reg:100,inf:20},d:{"2027-01-12":120},fix:2,a:at(1),z:at(5)}}});
+        var B=visit({use:{dB:{t:{reg:30,des:40},d:{"2027-01-12":50,"2027-01-13":20},off:15,qo:3,a:at(2),z:at(9)},
+                          dA:{t:{reg:60},d:{"2027-01-12":60},fix:1,a:at(1),z:at(3)}}});
+        var want={dA:{t:{reg:100,inf:20},d:{"2027-01-12":120},fix:2,a:at(1),z:at(5)},dB:B.use.dB};
+        var m=F.visitMerge(A,clone(B)),m2=F.visitMerge(B,clone(A));
+        igual([m.use,m2.use],[want,want],"de cada aparell, el compte més gran; tant se val quina còpia guanya");
+        igual([m.updatedAt,"fAt" in m,"modAt" in m],[at(0),false,false],"i la visita no surt «canviada»");
+        cert(F.visitMerge(m,clone(B))===m,"sense res de nou torna el mateix objecte");
+        igual(F.mergeSessionLists([A],[clone(B)])[0].use,want,"també quan es fusionen les llistes senceres");
+        var u=app("useOf")(m);
+        igual([u.tot,u.t,u.d,u.days,u.devs,u.off,u.qo,u.fix,u.a,u.z],[190,{reg:130,inf:20,des:40},{"2027-01-12":170,"2027-01-13":20},2,2,15,3,2,at(1),at(9)],"la suma dels dos");
+        igual(F.visitMerge(visit(),clone(B)).use,B.use,"una còpia que no en tenia cap agafa el de l'altra");
+        igual("use" in F.visitMerge(visit(),visit()),false,"i sense cap compte no se n'inventa cap");
+        back();
+      });
+      prova("un aparell que perd el seu compte el recupera de la visita, i el d'una visita que ja no hi és s'esborra al cap de sis setmanes",function(){
+        start("own",[]);
+        var dev=app("usrDev")(),u={};
+        u[dev]={t:{reg:300},d:{"2027-01-12":300},a:at(1),z:at(5)};
+        window.__u={fora1:{t:{reg:9},d:{},z:at(0)},fora2:{t:{reg:7},d:{},z:new Date().toISOString()}};app("useLoc=window.__u");
+        setS([visit({use:u})]);F.markSeen();
+        igual([app("useFold")(),app("useGet")().v1.t,Object.keys(app("useGet")()).sort()],[false,{reg:300},["fora2","v1"]],"recuperat; el vell d'una visita que ja no hi és, fora");
+        open("v1");tick(5);app("useFold")();
+        igual(getS()[0].use[dev].t,{reg:305},"i continua sumant sobre el que hi havia");
+        back();
+      });
+      prova("les xifres: la finestra les ensenya amb el nom de la visita, i el text per copiar no en porta cap",function(){
+        start("own",[]);
+        var v=visit({project:"Projecte X",
+          use:{d1:{t:{reg:3600,inf:720},d:{"2027-01-12":4320},fix:4,off:600,qo:2,a:"2027-01-12T08:00:00.000Z",z:"2027-01-12T17:00:00.000Z"}},
+          entries:[ent("e1",0,"primera",{images:[{id:"i1",type:"photo"},{id:"i2",type:"video"},{id:"i3",type:"audio"}]}),ent("e2",5,"segona",{severity:"issue"})],
+          revisions:[{n:1,date:at(10),issuedAt:at(10),sign:{cliSig:"x"}}]});
+        setS([v]);F.markSeen();
+        var f=app("useFacts")(v);
+        igual([f.ent,f.inc,f.ph,f.vid,f.aud,f.rev,f.sig],[2,1,1,1,1,1,1],"el que la visita té i es pot comptar sempre");
+        igual([59,600,3600,4320,90000].map(app("useDur")),["59 s","10 min","1 h","1 h 12 min","25 h"],"les durades");
+        var tx=app("useText")();
+        cert(tx.indexOf("Client de prova")<0&&tx.indexOf("Màquina de prova")<0&&tx.indexOf("Projecte X")<0,"cap nom al text per copiar: "+tx);
+        cert(tx.indexOf("Visita 1")>=0&&tx.indexOf("1 h 12 min")>=0&&tx.indexOf("Registre 1 h")>=0&&tx.indexOf("Informe 12 min")>=0
+          &&tx.indexOf("Sense connexió: 10 min")>=0&&tx.indexOf("Corrector: 4")>=0&&tx.indexOf("2 entrades")>=0&&tx.indexOf("1 informe emès (1 signat)")>=0,"hi són les xifres: "+tx);
+        app("useLabel")();app("useOpen")();
+        var b=$("useBody");
+        igual([$("btnUse").style.display,$("nmUseVal").textContent,$("useBack").style.display,b.querySelectorAll(".use-v").length,b.querySelectorAll(".use-tot").length,
+          b.querySelector(".use-vh b").textContent,b.querySelector(".use-vh span").textContent,b.querySelectorAll(".use-bar i").length],
+          ["","1 h 12 min","flex",1,0,"Client de prova \u00b7 Màquina de prova","1 h 12 min",2],"la finestra: una visita, amb el seu nom i el seu temps");
+        setS([v,visit({id:"v2",use:{d1:{t:{des:60},d:{"2027-01-13":60},a:"2027-01-13T08:00:00.000Z",z:"2027-01-13T08:01:00.000Z"}}})]);
+        app("usePaint")();
+        igual([b.querySelectorAll(".use-v").length,b.querySelector(".use-big").textContent],[2,"1 h 13 min"],"amb dues visites, el total a dalt");
+        $("useClose").click();
+        igual($("useBack").style.display,"none","es tanca");
+        back();
+      });
+      prova("a «Resum de la visita» el propietari hi té la seva línia, i ningú més",function(){
+        start("own",[visit({use:{d1:{t:{reg:900},d:{"2027-01-12":900}}}})]);open("v1");
+        var rows=app("nvSumState")(getS()[0]).rows,r=rows[rows.length-1];
+        igual([r.k,r.st,r.note],["use","lock","15 min"],"la seva línia, marcada com a interna");
+        owner("adm");
+        igual(app("nvSumState")(getS()[0]).rows.filter(function(x){return x.k==="use"}).length,0,"l'administrador no la té");
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

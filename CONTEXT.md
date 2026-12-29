@@ -6146,6 +6146,61 @@ text, the whole row opening the file large, where the buttons are. "La B".
   the device, rename with tied files, untie, bin). Not tried with a real Google account nor on a
   phone or the Surface.
 
+**The owner's own figures: the time the app itself takes, per visit and per screen (version
+`2026-12-29 · 1`).** He, with the field trial of January ahead: "Seria possible registrar d'alguna
+manera (amb llicència de propietari per exemple) el temps que he trigat per fer l'informe?" — and
+then whether the app could also give figures for a commercial video or slides. The app kept
+nothing of the kind (the hour of each entry, when a report was issued and signed). Agreed in the
+chat: the FIGURES come from the app; the PICTURES for any video or slides are made another way,
+with the made-up demonstration visits — never captures of a client's visit.
+- **Who**: the owner's licence only (`useOn()` = `licRoleReal()==="own"`, so "Veure com a" does
+  not stop it). On any other licence nothing is counted, kept or shown. It is NOT a setting of the
+  company and must not become one without him asking: measuring a client's technicians is next
+  door to following people, which he ruled out.
+- **What is counted** (`useTick`, every 5 s): seconds with the page visible, a visit open (`aid`)
+  and a touch, key, wheel or scroll in the last minute (`USE_IDLE`; a voice note being recorded
+  counts too). A gap of more than 15 s between two ticks is the device asleep and is not counted.
+  Split by where he is (`useScreen`, from the windows that are up — `USE_WIN`): `reg` Registre
+  (the timeline, the entry, the camera, drawing, the viewer), `inf` Informe ("Revisa i signa",
+  revisions, labels, the ZIP question), `hor` Full d'hores, `des` Despeses, `alt` the rest. The
+  timesheet, the expenses and the report win over whatever is open on top of them. Also kept:
+  seconds by day (`d`), seconds with no connection (`off`), and the counts that are lost unless
+  noted when they happen (`useHit`): `qo` files taken with no connection (in `mqAdd`), `fix`
+  corrector (`gemCorrect`), `tr` translation runs (`gTranslate`), `sum` summaries by days
+  (`gemDaySummary`), `tiq` tickets read (after `exGemRead`). What can be counted at any time —
+  entries, problems, photos, videos, voice notes, reports issued and signed, days on the
+  timesheet, expenses — is counted when asked (`useFacts`), not stored.
+- **Where it lives**: this device's count in localStorage (`LS_USE`, by visit id; written at every
+  tick — that copy is the truth for this device) and, folded from there, in the visit:
+  `session.use[<usrDev()>]={t:{reg,inf,hor,des,alt},d:{"YYYY-MM-DD":s},off,qo,fix,tr,sum,tiq,a,z,p}`.
+  So the figures go with the visit to Drive, into its `session.json` and its archive, and the
+  phone's and the tablet's add up (`useOf`).
+- **The fold is made IN PLACE** (`useFold`), the one exception to "a visit is replaced, never
+  edited": a replaced object gets `modAt` and `fAt`, and looking at a visit must not make it
+  "changed" — above all it must not touch `updatedAt`, which is what asks for a new revision of
+  the report. `use` is in `FLD_SKIP`; two copies are merged device by device, each number the
+  larger of the two (`useMergeVisit`, called from `visitMerge`) — a device only ever adds to its
+  own part. `useMax` always returns a NEW object: the visit's part and the device's record must
+  never be the same object (the tests caught exactly that: seconds counted after the fold showed
+  in the visit and nothing knew they had to go up).
+- **Reaching Drive**: with any save (`saveToDrive` folds before it writes), and by itself every
+  five minutes of work, on leaving the visit and when the page is hidden — `useSend` saves on the
+  device and sets `isDirty`; the half-minute sync does the rest. Nothing is redrawn.
+- **Seen in two places, by the owner alone**: Menú › "Ús de l'app" (`#useBack`; the total, then
+  each visit with its bar by screen and its lines; "Copia les xifres" gives the same as text with
+  "Visita 1, 2…" instead of any client or machine — `useText`), and a line "Temps a l'app" in
+  "Resum de la visita" (marked as internal, opens the same window).
+- An app from before this version carries `use` along untouched: **`DATA_FMT` not raised**. The
+  CSP is untouched. Nothing of this goes into any document, the manual or the product page (it is
+  his tool, not a feature sold); `privacy.html` unchanged because no customer's licence counts or
+  keeps anything.
+- Tests: group "El temps a l'app, només per al propietari" (7), and a screen run with made-up
+  visits and the real clock (ten seconds at the timeline, then the report with no connection, the
+  corrector and a translation with a stand-in for Gemini). Not tried: the count of files taken
+  offline inside `mqAdd` (the test page has no IndexedDB; the line is one `useHit`), a real phone
+  and the Surface (whether the browser keeps ticking as expected, the screen going off), and two
+  real devices meeting on Drive.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

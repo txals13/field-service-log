@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-pYHgmMQnZBpoBs4gRpbqAC1r74FDxA5T502PduFpHKs=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-rGy2rXFM9NQYtspjd+XYc6flXvMx1tWQBpThnTnkSYc=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1005,7 +1005,13 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .use-reg{background:var(--gold)}.use-inf{background:var(--green)}.use-hor{background:var(--orange)}.use-des{background:#B58CF2}.use-alt{background:var(--tx3)}
 .use-f{font-size:12.5px;color:var(--tx2);line-height:1.5;margin-top:8px}
 .use-f + .use-f{margin-top:2px}
-.use-h{font-size:13px;font-weight:600;color:var(--tx2);margin:14px 0 0}
+.use-seg{display:flex;gap:8px;margin:10px 0 2px}
+.use-seg button{flex:1;padding:8px 10px;font-size:14px;border:1px solid var(--br);border-radius:10px;background:var(--bg1);color:var(--tx2)}
+.use-seg button.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+.use-vl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--tx2);padding:6px 0 0;margin-top:6px;border-top:1px solid var(--br)}
+.use-vl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.use-vl b{flex:none;font-weight:600;color:var(--tx1)}
+.use-f + .use-vl{margin-top:10px}
 .use-empty{font-size:14px;color:var(--tx3);padding:18px 4px;text-align:center;line-height:1.5}
 .use-said{font-size:12.5px;color:var(--tx3);margin-right:auto;align-self:center}
 .usr-p{border:1px solid var(--br);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--bg1)}
@@ -2007,7 +2013,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
         <button id="btnCfgMove" class="nm-row" title="Passa l'empresa a un altre compte de Google: cada aparell rep l'avís, i les visites amb les fotos i els vídeos es copien al compte nou"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/></svg></span><span class="nm-tx"><b>Canvia el compte de Google</b><small>Passa l'empresa a un altre compte</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnGemKey" class="nm-row" title="La clau de Gemini que fa servir el corrector i la traducció dels informes; es desa només en aquest navegador"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><span class="nm-tx"><b>Clau de Gemini</b><small id="nmGemVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnViewAs" class="nm-row" style="display:none" title="Canvia entre propietari, administrador i tècnic per veure l'app com la veu cadascú"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="nm-tx"><b>Veure com a</b><small>Per provar què veu cada rol</small></span><span class="nm-go"><span id="nmViewVal"></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-        <button id="btnUse" class="nm-row" style="display:none" title="El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nm-tx"><b>Ús de l'app</b><small>El temps que t'hi passes, per visita</small></span><span class="nm-go"><span id="nmUseVal" data-noui></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button id="btnUse" class="nm-row" style="display:none" title="El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nm-tx"><b>Ús de l'app</b><small>El temps que t'hi passes, per visita i per projecte</small></span><span class="nm-go"><span id="nmUseVal" data-noui></span><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnHelp" class="nm-row" title="Com fer servir l'aplicació"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></span><span class="nm-tx"><b>Manual d'&uacute;s</b><small>Com fer servir l'aplicació</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnAsk" class="nm-row" title="Un missatge a punt per enviar a qui et dona suport, per WhatsApp, Teams o correu"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span><span class="nm-tx"><b>Demana ajuda</b><small>Per WhatsApp, Teams o correu</small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <button id="btnDiag" class="nm-row" title="L'estat de l'app en aquest aparell i els errors que hi ha hagut, per si cal demanar ajuda"><span class="nm-ic"><svg class="nv-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="nm-tx"><b>Diagnòstic</b><small id="nmDiagVal" data-noui></small></span><span class="nm-go"><svg class="nv-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
@@ -2050,6 +2056,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
     <div class="modal" style="max-width:min(96vw,560px)">
       <div class="modal-title">Ús de l'app</div>
       <div class="cfg-note">Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.</div>
+      <div id="useSeg" class="use-seg" data-noui style="display:none"></div>
       <div id="useBody" data-noui></div>
       <div class="modal-actions"><span id="useSaid" class="use-said" data-noui></span><button id="useCopy" title="Copia les xifres com a text, sense el nom de cap client ni de cap màquina">Copia les xifres</button><button id="useClose">Tanca</button></div>
     </div>
@@ -11131,7 +11138,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-29 · 1";
+var APP_VERSION="2026-12-29 · 2";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -29652,15 +29659,52 @@ function useRows(){
   rows.sort(function(a,b){return a.x.id===aid?-1:b.x.id===aid?1:String(b.u.z)<String(a.u.z)?-1:1});
   return rows;
 }
-// The figures as text, to be pasted anywhere: no client, no machine, no name.
+// BY PROJECT TOO (2026-12-29 · 2; he, on seeing the window: "podria comptar
+// per projecte?"). Nothing new is counted or kept: the count stays in each
+// visit, and the visits whose "Projecte" reads the same (keyNorm: case,
+// accents and spacing aside) are added up when the window is drawn. A visit
+// with no project is not thrown in with the other ones that have none: it
+// stands by itself. Which of the two views is up is remembered on the device.
+var LS_USEBY=LSP+"useby";
+function useBy(){try{return localStorage.getItem(LS_USEBY)==="prj"?"prj":"vis"}catch(e){return "vis"}}
+function useBySet(k){try{if(k==="prj")localStorage.setItem(LS_USEBY,"prj");else localStorage.removeItem(LS_USEBY)}catch(e){}}
+function useVisName(x){return [x.client,x.machine].filter(Boolean).join(" \u00b7 ")||x.project||uiT("(sense nom)")}
+function useFactsSum(rows){
+  var f=null;
+  rows.forEach(function(r){var g=useFacts(r.x),k;if(!f){f=g;return}for(k in g)f[k]+=g[k]});
+  return f;
+}
+function useGroups(rows){
+  var by={},list=[];
+  rows.forEach(function(r){
+    var p=String(r.x.project||"").trim(),n=keyNorm(p),k=n?"p:"+n:"v:"+r.x.id,g=by[k];
+    if(!g){g=by[k]={key:k,name:n?p:"",rows:[]};list.push(g)}
+    g.rows.push(r);
+  });
+  list.forEach(function(g){
+    var devs={};
+    g.rows.forEach(function(r){var u=r.x.use||{};Object.keys(u).forEach(function(d){if(u[d]&&typeof u[d]==="object")devs[d]=1})});
+    g.u=useSumAll(g.rows);g.u.devs=Object.keys(devs).length;
+    // written in more than one way: as the visit that began first has it
+    if(g.name)g.rows.forEach(function(r){if(r.u.a&&r.u.a===g.u.a)g.name=String(r.x.project).trim()});
+    g.on=g.rows.some(function(r){return r.x.id===aid});
+  });
+  return list;
+}
+// The figures as text, to be pasted anywhere: no client, no machine, no name
+// — and no project's name either: "Projecte 1", "Visita 1".
 function useText(){
   var rows=useRows(),T=useSumAll(rows),S=[["Field Service Log",uiT("Ús de l'app"),APP_VERSION].join(" \u00b7 ")];
   if(!rows.length)return S[0]+"\n"+uiT("Encara no hi ha res comptat.");
-  if(rows.length>1)S.push([uiT("Total")+" \u00b7 "+pl(T.n,"visita","visites")+" \u00b7 "+uiT("{t} a l'app").replace("{t}",useDur(T.tot)),
-    useWhen(T),useScrLine(T),useOffLine(T),useAiLine(T)]);
-  rows.forEach(function(r,i){
-    S.push([uiT("Visita")+" "+(i+1)+" \u00b7 "+uiT("{t} a l'app").replace("{t}",useDur(r.u.tot)),
-      useWhen(r.u),useScrLine(r.u),useOffLine(r.u),useAiLine(r.u),useFactLine(useFacts(r.x))]);
+  function took(u){return uiT("{t} a l'app").replace("{t}",useDur(u.tot))}
+  if(rows.length>1)S.push([[uiT("Total"),pl(T.n,"visita","visites"),took(T)].join(" \u00b7 "),useWhen(T),useScrLine(T),useOffLine(T),useAiLine(T)]);
+  var np=0;
+  if(useBy()==="prj")useGroups(rows).forEach(function(g){
+    S.push([(g.name?[uiT("Projecte")+" "+(++np),pl(g.rows.length,"visita","visites"),took(g.u)]:[uiT("Visita")+" "+uiT("sense projecte"),took(g.u)]).join(" \u00b7 "),
+      useWhen(g.u),useScrLine(g.u),useOffLine(g.u),useAiLine(g.u),useFactLine(useFactsSum(g.rows))]);
+  });
+  else rows.forEach(function(r,i){
+    S.push([uiT("Visita")+" "+(i+1)+" \u00b7 "+took(r.u),useWhen(r.u),useScrLine(r.u),useOffLine(r.u),useAiLine(r.u),useFactLine(useFacts(r.x))]);
   });
   return S.map(function(p){return [].concat(p).filter(Boolean).join("\n")}).join("\n\n");
 }
@@ -29673,22 +29717,32 @@ function useBarHTML(u){
 }
 function useLinesHTML(a){return a.filter(Boolean).map(function(x){return "<div class=\"use-f\">"+esc(x)+"</div>"}).join("")}
 function usePaint(){
-  var body=$$("useBody");if(!body)return;
-  var rows=useRows(),T=useSumAll(rows),h="";
+  var body=$$("useBody"),seg=$$("useSeg");if(!body)return;
+  var rows=useRows(),T=useSumAll(rows),by=useBy(),h="";
   $$("useCopy").style.display=rows.length?"":"none";
+  seg.style.display=rows.length?"":"none";
   if(!rows.length){
     body.innerHTML="<div class=\"use-empty\">"+esc(uiT("Encara no hi ha res comptat. Obre una visita i treballa-hi: el temps es compta sol."))+"</div>";
     return;
   }
+  seg.innerHTML=[["vis","Per visita"],["prj","Per projecte"]].map(function(o){
+    return "<button type=\"button\" data-by=\""+o[0]+"\""+(by===o[0]?" class=\"on\"":"")+">"+esc(uiT(o[1]))+"</button>"}).join("");
   if(rows.length>1){
     h+="<div class=\"use-tot\"><div class=\"use-big\">"+esc(useDur(T.tot))+"</div>"
       +"<div class=\"use-sub\">"+esc([pl(T.n,"visita","visites"),useWhen(T)].join(" \u00b7 "))+"</div>"
-      +useBarHTML(T)+useLinesHTML([useOffLine(T),useAiLine(T)])+"</div>"
-      +"<div class=\"use-h\">"+esc(uiT("Per visita"))+"</div>";
+      +useBarHTML(T)+useLinesHTML([useOffLine(T),useAiLine(T)])+"</div>";
   }
-  rows.forEach(function(r){
-    var x=r.x,u=r.u,name=[x.client,x.machine].filter(Boolean).join(" \u00b7 ")||x.project||uiT("(sense nom)");
-    h+="<div class=\"use-v"+(x.id===aid?" on":"")+"\" data-v=\""+esc(x.id)+"\"><div class=\"use-vh\"><b>"+esc(name)+"</b><span>"+esc(useDur(u.tot))+"</span></div>"
+  if(by==="prj")useGroups(rows).forEach(function(g){
+    var u=g.u;
+    h+="<div class=\"use-v"+(g.on?" on":"")+"\" data-p=\""+esc(g.key)+"\"><div class=\"use-vh\"><b>"+esc(g.name||useVisName(g.rows[0].x))+"</b><span>"+esc(useDur(u.tot))+"</span></div>"
+      +"<div class=\"use-sub\">"+esc([g.name?pl(g.rows.length,"visita","visites"):uiT("sense projecte"),useWhen(u)].join(" \u00b7 "))+"</div>"
+      +useBarHTML(u)+useLinesHTML([useOffLine(u),useAiLine(u),useFactLine(useFactsSum(g.rows))])
+      +(g.name?g.rows.map(function(r){return "<div class=\"use-vl\"><span>"+esc(useVisName(r.x))+"</span><b>"+esc(useDur(r.u.tot))+"</b></div>"}).join(""):"")
+      +"</div>";
+  });
+  else rows.forEach(function(r){
+    var x=r.x,u=r.u;
+    h+="<div class=\"use-v"+(x.id===aid?" on":"")+"\" data-v=\""+esc(x.id)+"\"><div class=\"use-vh\"><b>"+esc(useVisName(x))+"</b><span>"+esc(useDur(u.tot))+"</span></div>"
       +"<div class=\"use-sub\">"+esc(useWhen(u))+"</div>"
       +useBarHTML(u)+useLinesHTML([useOffLine(u),useAiLine(u),useFactLine(useFacts(x))])+"</div>";
   });
@@ -29713,6 +29767,10 @@ function useClose(){$$("useBack").style.display="none";try{useLabel()}catch(e){}
 $$("btnUse").addEventListener("click",useOpen);
 $$("useClose").addEventListener("click",useClose);
 $$("useBack").addEventListener("click",function(e){if(e.target===$$("useBack"))useClose()});
+$$("useSeg").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-by]"):null;if(!b)return;
+  useBySet(b.dataset.by);usePaint();
+});
 $$("useCopy").addEventListener("click",function(){
   var s=$$("useSaid");
   function said(ok){s.textContent=uiT(ok?"Copiat \u2713":"No s'ha pogut copiar");setTimeout(function(){s.textContent=""},2200)}
@@ -29727,7 +29785,7 @@ $$("useCopy").addEventListener("click",function(){
 })();
 // the owner's figures (2026-12-29 · 1)
 (function(){
-  var es={"Ús de l'app":"Uso de la app","El temps que t'hi passes, per visita":"El tiempo que le dedicas, por visita",
+  var es={"Ús de l'app":"Uso de la app","El temps que t'hi passes, per visita i per projecte":"El tiempo que le dedicas, por visita y por proyecto","Per projecte":"Por proyecto","sense projecte":"sin proyecto",
     "El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari":"El tiempo que pasas con la app, por visita y por pantalla: solo lo ve el propietario",
     "Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.":"Solo lo ve el propietario. Se cuenta el tiempo con la app delante y una visita abierta; después de un minuto sin tocar nada, la cuenta se para.",
     "Copia les xifres":"Copia las cifras","Copia les xifres com a text, sense el nom de cap client ni de cap màquina":"Copia las cifras como texto, sin el nombre de ningún cliente ni de ninguna máquina",
@@ -29740,7 +29798,7 @@ $$("useCopy").addEventListener("click",function(){
     "nota de veu":"nota de voz","notes de veu":"notas de voz","Per visita":"Por visita",
     "Encara no hi ha res comptat.":"Todavía no hay nada contado.",
     "Encara no hi ha res comptat. Obre una visita i treballa-hi: el temps es compta sol.":"Todavía no hay nada contado. Abre una visita y trabaja en ella: el tiempo se cuenta solo."};
-  var en={"Ús de l'app":"App usage","El temps que t'hi passes, per visita":"The time you spend in it, per visit",
+  var en={"Ús de l'app":"App usage","El temps que t'hi passes, per visita i per projecte":"The time you spend in it, per visit and per project","Per projecte":"Per project","sense projecte":"no project",
     "El temps que et passes amb l'app, per visita i per pantalla: només ho veu el propietari":"The time you spend with the app, per visit and per screen: only the owner sees it",
     "Només ho veu el propietari. Es compta el temps amb l'app al davant i una visita oberta; després d'un minut sense tocar res, el compte s'atura.":"Only the owner sees this. Time is counted with the app in front and a visit open; after a minute without touching anything, the count stops.",
     "Copia les xifres":"Copy the figures","Copia les xifres com a text, sense el nom de cap client ni de cap màquina":"Copy the figures as text, without the name of any client or machine",

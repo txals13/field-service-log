@@ -1495,7 +1495,7 @@
       function owner(r){window.__lic=r?{r:r}:null;app("lic=window.__lic");app("licReady=true")}
       function open(id){window.__aid=id||null;app("aid=window.__aid")}
       function clean(){
-        try{localStorage.removeItem(app("LS_USE"))}catch(e){}
+        try{localStorage.removeItem(app("LS_USE"));localStorage.removeItem(app("LS_USEBY"))}catch(e){}
         app("useLoc=null");app("useDirty=false");app("usePend=false");app("useAid=''");app("useSent=Date.now()");
         saved=0;app("isDirty=false");
       }
@@ -1617,6 +1617,41 @@
         igual([b.querySelectorAll(".use-v").length,b.querySelector(".use-big").textContent],[2,"1 h 13 min"],"amb dues visites, el total a dalt");
         $("useClose").click();
         igual($("useBack").style.display,"none","es tanca");
+        back();
+      });
+      prova("per projecte: les visites del mateix projecte se sumen, la que no en té va sola, i el text no en diu el nom",function(){
+        start("own",[]);
+        function u(dev,s,day,extra){var d={};d[day]=s;var o={};o[dev]=Object.assign({t:{reg:s},d:d,a:day+"T08:00:00.000Z",z:day+"T09:00:00.000Z"},extra||{});return o}
+        var list=[visit({id:"v1",project:"P-2701",use:u("d1",3600,"2027-01-12",{fix:2})}),
+          visit({id:"v2",project:" p 2701 ",client:"Client de prova",machine:"Una altra màquina",use:Object.assign(u("d1",1800,"2027-01-13"),u("d2",600,"2027-01-14",{fix:1}))}),
+          visit({id:"v3",project:"P-2688",client:"Un altre client",use:u("d1",900,"2027-01-14")}),
+          visit({id:"v4",project:"",client:"Sense projecte SA",machine:"",use:u("d2",300,"2027-01-15")}),
+          visit({id:"v5",project:"",client:"Tampoc SL",machine:"",use:u("d2",120,"2027-01-15")})];
+        setS(list);F.markSeen();
+        var g=app("useGroups")(app("useRows")()),by={};
+        g.forEach(function(x){by[x.name||x.rows[0].x.id]=x});
+        igual([g.length,by["P-2701"].rows.length,by["P-2701"].u.tot,by["P-2701"].u.days,by["P-2701"].u.devs,by["P-2701"].u.fix,by["P-2688"].u.tot,by.v4.u.tot,by.v5.u.tot],
+          [4,2,6000,3,2,3,900,300,120],"dues visites del mateix projecte, encara que estigui escrit diferent (val com l'escriu la primera); les que no en tenen, cada una pel seu compte");
+        igual(app("useBy")(),"vis","de partida, per visita");
+        app("useOpen")();
+        var seg=$("useSeg"),b=$("useBody");
+        igual([seg.style.display,[].map.call(seg.querySelectorAll("button"),function(x){return x.textContent+(x.className?"*":"")}),b.querySelectorAll(".use-v").length],
+          ["",["Per visita*","Per projecte"],5],"les dues vistes, i cinc visites");
+        seg.querySelector("[data-by=prj]").click();
+        var c=b.querySelectorAll(".use-v"),first=b.querySelector("[data-p='p:p2701']");
+        igual([app("useBy")(),c.length,first.querySelector(".use-vh").textContent,first.querySelector(".use-sub").textContent.indexOf("2 visites \u00b7 ")===0,
+          [].map.call(first.querySelectorAll(".use-vl"),function(x){return x.textContent}),
+          b.querySelector("[data-p='v:v4']").querySelector(".use-vh b").textContent,b.querySelector("[data-p='v:v4']").querySelector(".use-sub").textContent.indexOf("sense projecte")===0,
+          b.querySelector("[data-p='v:v4']").querySelectorAll(".use-vl").length,b.querySelector(".use-big").textContent],
+          ["prj",4,"P-27011 h 40 min",true,["Client de prova \u00b7 Una altra màquina40 min","Client de prova \u00b7 Màquina de prova1 h"],"Sense projecte SA",true,0,"2 h 2 min"],
+          "per projecte: el nom i la suma, les seves visites a sota (la més recent primer), i la que no té projecte amb el seu nom");
+        var tx=app("useText")();
+        cert(tx.indexOf("P-2701")<0&&tx.indexOf("P-2688")<0&&tx.indexOf("Client")<0&&tx.indexOf("Sense projecte SA")<0,"cap nom al text: "+tx);
+        cert(/Projecte \d \u00b7 2 visites \u00b7 1 h 40 min a l'app/.test(tx)&&tx.indexOf("Projecte 2 \u00b7 1 visita")>=0&&tx.indexOf("Projecte 3")<0&&tx.split("Visita sense projecte \u00b7 ").length===3&&tx.indexOf("Visita 1")<0,"el text va per projectes, numerats, i les visites sense projecte ho diuen: "+tx);
+        app("useClose")();app("useOpen")();
+        igual($("useSeg").querySelector(".on").dataset.by,"prj","la vista triada es recorda");
+        $("useSeg").querySelector("[data-by=vis]").click();
+        igual([app("useBy")(),b.querySelectorAll(".use-v").length,app("useText")().indexOf("Visita 1")>=0],["vis",5,true],"i es torna a la de visites");
         back();
       });
       prova("a «Resum de la visita» el propietari hi té la seva línia, i ningú més",function(){

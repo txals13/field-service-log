@@ -6201,6 +6201,17 @@ with the made-up demonstration visits — never captures of a client's visit.
   and the Surface (whether the browser keeps ticking as expected, the screen going off), and two
   real devices meeting on Drive.
 
+**"Ús de l'app" by project too (version `2026-12-29 · 2`).** He, on seeing the window: "podria
+comptar per projecte?" Nothing new is counted or stored — the count stays in each visit. The
+window has two views, "Per visita" / "Per projecte" (`#useSeg`; the choice is remembered on the
+device, `LS_USEBY`). `useGroups` puts together the visits whose "Projecte" reads the same
+(`keyNorm`: case, accents and spacing aside; shown as the visit that began first writes it) and
+adds them up (`useSumAll`, days and devices counted once); under the card, each of its visits
+with its own time. A visit with no project is NOT thrown in with the others that have none: it
+stands by itself, under its own name, marked "sense projecte". "Copia les xifres" follows the
+view and gives "Projecte 1, 2…" / "Visita sense projecte" — never the project's name. The line
+in "Resum de la visita" stays the visit's own time. Test added to the same group.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

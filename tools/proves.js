@@ -1795,6 +1795,91 @@
         cert(!document.querySelector("[data-fmt=tpldocx]"),"i el botó desapareix");
         back();
       });
+      // ── the template read as it is (2026-12-29 · 4)
+      function emp(){return "<w:p w14:paraId=\"0A0B0C0D\"><w:pPr><w:jc w:val=\"left\"/><w:rPr><w:sz w:val=\"24\"/></w:rPr></w:pPr></w:p>"}
+      function tbl(){return "<w:tbl><w:tblPr/>"+[].join.call(arguments,"")+"</w:tbl>"+par()}
+      function form(){
+        return par(run("INFORME",true))
+          +tbl(row(cell(par(run("Cliente/Cus"),run("tomer",true))),cell(emp())),row(cell(par(run("Codi intern",true))),cell(emp())),row(cell(par(run("Técnico/Technician",true))),cell(emp())))
+          +tbl(row(cell(par(run("Dia"))),cell(par(run("Tipo de trabajo"))),cell(par(run("Desde"))),cell(par(run("Trabajo")))),
+               row("<w:sdt><w:sdtPr><w:id w:val=\"-77\"/><w:showingPlcHdr/><w:date/></w:sdtPr><w:sdtContent>"+cell(par("<w:r><w:rPr><w:rStyle w:val=\"Gris\"/></w:rPr><w:t>Feu clic per escriure una data.</w:t></w:r>"))+"</w:sdtContent></w:sdt>",cell(emp()),cell(emp()),cell(emp())),
+               row(cell(emp()),cell(emp()),cell(emp()),cell(emp())),row(cell(emp()),cell(emp()),cell(emp()),cell(emp())))
+          +tbl(row(cell(par(run("Descripción de la intervención",true)))),row(cell(emp()+par(run("Escriba aquí un resumen de la intervención."))+emp())))
+          +tbl(row(cell(par(run("Estado final/Final situation",true)))),row(cell(emp())))
+          +tbl(row(cell(par(run("Condicions generals",true)))),row(cell(par(run("El client accepta les condicions del servei.")))))
+          +par(run("Firma técnico",true))+par(run("Data:",true))+par(run("Un paràgraf qualsevol que parla del client i de la màquina."));
+      }
+      prova("l'etiqueta d'una casella diu què hi va, en català, castellà o anglès",function(){
+        var G=app("rtGuessV");
+        igual(["Cliente/Customer","Contacto de cliente/Customer contact","Tipo de máquina/Machine type","Número máquina/Machine number","Nº de serie","Número de parte de trabajo","Ordre de treball","Técnico/Technician","Ubicació","Fecha"].map(G),
+          ["client","contacte","maquina","num_maquina","num_maquina","projecte","projecte","tecnic","ubicacio","data"],"les dades de la visita; la més concreta guanya (el contacte del client és el contacte)");
+        igual(["Descripción de la intervención/Description of intervention","Estado inicial /Initial situation","Trabajos realizados/Performed work","Feina feta","Piezas utilizadas/Spare parts used","Trabajos futuros o recomendaciones","Recanvis recomanats"].map(G),
+          ["notes","incidencies","feina","feina","recanvis","pendent","recanvis_recomanats"],"els apartats de text");
+        igual(["Firma técnico","Signatura del client","Customer signature","Firma","Conforme"].map(G),["signatura_tecnic","signatura_client","signatura_client","",""],"una signatura que no diu de qui és queda per triar");
+        igual(["Estado final/Final situation","Codi intern","",null].map(G),["","","",""],"el que l'app no té, en blanc");
+        back();
+      });
+      prova("les columnes d'una fila es llegeixen juntes: dies, recanvis o entrades",function(){
+        var C=app("rtColKeys");
+        igual(C(["Dia","Tipo de trabajo","Desde","Hasta","Trabajo"]),["dia","tipus","de","a","feina_dia"],"una fila per dia; el tipus de feina és de la visita");
+        igual(C(["Data","De","A","Hores","Hores de viatge","Descripció"]),["dia","de","a","hores","h_viatge","feina_dia"]);
+        igual(C(["Qt.","Referència","Descripció","Pos."]),["quantitat","referencia","recanvi","posicio"],"la mateixa «Descripció», aquí, és el nom del recanvi");
+        igual(C(["Hora","Descripción","Resultado"]),["hora","text","resultat"],"i aquí, el text de l'entrada");
+        igual(C(["Descripción de la tarea","Fecha","Horas"]),["feina_dia","dia","hores"],"«de» dins d'una frase no és la columna «De»");
+        igual(C(["Cliente","Máquina","Color"]),["client","maquina",""],"columnes que no són cap llista: cada una pel seu compte");
+        igual(C(["Firma técnico","Firma cliente"]),["signatura_tecnic","signatura_client"]);
+        back();
+      });
+      prova("l'app troba les caselles d'un formulari sense que ningú hi hagi escrit res",function(){
+        var S=app("rtSlots")(form());
+        igual(S.map(function(s){return s.kind+":"+s.label+">"+s.k+(s.sample?"*":"")}),
+          ["side:Cliente/Customer>client","side:Codi intern>","side:Técnico/Technician>tecnic",
+           "col:Dia>dia","col:Tipo de trabajo>tipus","col:Desde>de","col:Trabajo>feina_dia",
+           "under:Descripción de la intervención>notes*","under:Estado final/Final situation>",
+           "line:Firma técnico>signatura_tecnic","line:Data:>data"],
+          "al costat, per columnes, a sota del títol i en una línia; l'etiqueta partida en trossos es llegeix sencera");
+        cert(!S.some(function(s){return s.label==="Condicions generals"}),"un títol que l'app no entén amb un text a sota no és cap casella: aquell text es queda");
+        igual(app("rtSlots")(par(run("Text lliure, sense cap casella."))+par(run("{client}"))),[],"un Word de text lliure no en té cap");
+        igual(app("rtSlots")(tbl(row(cell(par(run("Client"))),cell(par(run("{client}")))))),[],"una casella amb una marca escrita a mà ja no és buida");
+        back();
+      });
+      prova("el Word s'omple segons la llista, i el que no hi surt es queda com estava",function(){
+        var A=app("rtApplyMap"),F=app("rtFillXml"),x=form(),L=app("rtSlotList")(x),M=app("rtMapOf");
+        igual(A(x,[]),x,"sense llista, el document no es toca");
+        L[8].k="registre";L[1].k="";
+        var rows={d:[{dia:"11/01/2027",de:"08:00",feina_dia:"Corretges"},{dia:"12/01/2027",de:"08:30",feina_dia:"Format"}]};
+        var d=D({client:"Ribera",tecnic:"Pau",tipus:"Manteniment",notes:"El resum",registre:"Tot el dia",data:"14/01/2027"},rows);d.img={signatura_tecnic:{rid:"rIdFsl1",cx:1620000,cy:500000,id:9001}};
+        var out=F(A(x,M(L)),d,true);
+        igual(text(out),"INFORME|Cliente/Customer|Ribera|Codi intern||Técnico/Technician|Pau||"
+          +"Dia|Tipo de trabajo|Desde|Trabajo|11/01/2027|Manteniment|08:00|Corretges|12/01/2027|Manteniment|08:30|Format||"
+          +"Descripción de la intervención||El resum|||Estado final/Final situation|Tot el dia||"
+          +"Condicions generals|El client accepta les condicions del servei.||Firma técnico\n[img]|Data: 14/01/2027|Un paràgraf qualsevol que parla del client i de la màquina.|",
+          "cada dada a la seva casella; una fila per dia i les files buides de més, fora; la frase d'exemple, substituïda; la casella en blanc, en blanc");
+        igual([count(out,"<w:showingPlcHdr/>"),count(out,"Gris"),count(out,"<w:sz w:val=\"24\"/>")>3],[0,0,true],"la data ja no es veu com un text d'ajuda, i el que s'hi escriu porta la lletra de la casella");
+        var bad=M(L);bad[0]={l:"una altra etiqueta",k:"tecnic"};
+        cert(text(F(A(x,bad),d,true)).indexOf("Cliente/Customer||Codi intern")===0||text(F(A(x,bad),d,true)).indexOf("INFORME|Cliente/Customer||")===0,"una línia de la llista que no és d'aquesta casella no s'aplica");
+        var one=tbl(row(cell(par(run("Qt."))),cell(par(run("Recanvi")))),row(cell(emp()),cell(emp())),row(cell(emp()),cell(emp())));
+        igual(text(F(A(one,[{l:"qt",k:""},{l:"recanvi",k:"client"}]),D({client:"Ribera"}),true)),"Qt.|Recanvi||Ribera||||","una columna amb una dada de la visita no repeteix res ni treu files");
+        back();
+      });
+      prova("la llista es desa amb la plantilla, i en tornar-la a obrir mana el que es va triar",function(){
+        var x=form(),L=app("rtSlotList"),M=app("rtMapOf"),U=app("rtAnyUse");
+        var first=L(x);
+        igual(M(first).slice(0,3),[{l:"cliente customer",k:"client"},{l:"codi intern",k:""},{l:"tecnico technician",k:"tecnic"}],"de cada casella, l'etiqueta i la dada");
+        var saved=M(first);saved[0].k="";saved[1].k="projecte";saved[2].k="una_que_ja_no_existeix";
+        igual(L(x,saved).slice(0,3).map(function(s){return s.k}),["","projecte",""],"el que es va deixar en blanc continua en blanc, encara que l'app ho proposaria");
+        igual(L(x,[{l:"una altra",k:"tecnic"}])[0].k,"client","una llista d'un altre document no val: es torna a proposar");
+        igual([U({slots:first,info:{marks:[]}}),U({slots:first.map(function(s){return {k:""}}),info:{marks:[]}}),U({slots:[],info:{marks:["client"]}}),U(null)],[true,false,true,false],
+          "una plantilla amb totes les caselles en blanc i sense marques no ompliria res");
+        app("rpTplSet")({name:"Informe EXEMPLE.docx",buf:new ArrayBuffer(16),map:saved});
+        igual(app("rpTplMem").map.length,saved.length,"la llista viu amb la plantilla");
+        app("cfgRtApply")({at:"2027-01-12",rtpl:{name:"Informe EXEMPLE.docx",b64:"AAAAAAAA",map:[{l:"client",k:"client"}]}});
+        igual(app("rpTplMem").map,[{l:"client",k:"client"}],"i arriba als altres aparells amb el fitxer de l'empresa");
+        app("cfgRtApply")({at:"2027-01-12",rtpl:{name:"Informe EXEMPLE.docx",b64:"AAAAAAAA"}});
+        igual(app("rpTplMem").map,[],"una plantilla d'abans, amb marques i sense llista, continua valent");
+        app("rpTplSet")(null);
+        back();
+      });
     })();
 
   }catch(e){

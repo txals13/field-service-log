@@ -81,7 +81,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            900),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
-    ("configuracio",   "cfg",        "#cfgBack .modal",     2220),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     3400),
 ]
 
 
@@ -128,6 +128,8 @@ window.__SHOT=(function(){
     "Drive connectat":"Drive conectado",
     "Field Service Log \u203a Arxiu":"Field Service Log \u203a Archivo",
     "Full de despeses.xlsx":"Hoja de gastos.xlsx","Informe de servei.docx":"Informe de servicio.docx",
+    "Client":"Cliente","M\u00e0quina":"M\u00e1quina","T\u00e8cnic":"T\u00e9cnico","Dia":"D\u00eda","Des de":"Desde","Feina":"Trabajo",
+    "Descripci\u00f3 de la intervenci\u00f3":"Descripci\u00f3n de la intervenci\u00f3n","Estat final":"Estado final","Signatura del client":"Firma del cliente",
     "Omplidora":"Llenadora","Etiquetadora":"Etiquetadora","Fi de l\u00ednia":"Fin de l\u00ednea","Climatitzaci\u00f3":"Climatizaci\u00f3n",
     "EXEMPLE":"EJEMPLO","logo-exemple.png":"logo-ejemplo.png"
   },en:{
@@ -155,6 +157,8 @@ window.__SHOT=(function(){
     "Drive connectat":"Drive connected",
     "Field Service Log \u203a Arxiu":"Field Service Log \u203a Archive",
     "Full de despeses.xlsx":"Expense sheet.xlsx","Informe de servei.docx":"Service report.docx",
+    "Client":"Customer","M\u00e0quina":"Machine","T\u00e8cnic":"Technician","Dia":"Day","Des de":"From","Feina":"Work",
+    "Descripci\u00f3 de la intervenci\u00f3":"Description of intervention","Estat final":"Final situation","Signatura del client":"Customer signature",
     "Omplidora":"Filler","Etiquetadora":"Labeller","Fi de l\u00ednia":"End of line","Climatitzaci\u00f3":"Air conditioning",
     "EXEMPLE":"EXAMPLE","logo-exemple.png":"logo-example.png"
   }};
@@ -281,7 +285,7 @@ window.__SHOT=(function(){
           arx:tx("Field Service Log \u203a Arxiu"),ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true}));      /* sense etiquetes propies: s'hi veuen les sis de l'app */
       }catch(e){}
       exTplMem={name:tx("Full de despeses.xlsx"),at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
-      /* la plantilla dels informes: nomes el nom i les marques que hi hauria trobat */
+      /* la plantilla dels informes: nomes el nom i les caselles que hi hauria trobat */
       rpTplMem={name:tx("Informe de servei.docx"),at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
       /* el logo dels documents: un d'inventat, dibuixat aqui mateix */
       try{
@@ -295,7 +299,10 @@ window.__SHOT=(function(){
       nvGo("menu");
       cfgWinOpen().then(function(){
         if(!cfgW||!cfgW.rt)return;
-        cfgW.rt.info={marks:["client","contacte","maquina","num_maquina","projecte","tecnic","dia","de","a","feina_dia","notes","registre","recanvis","pendent","signatura_tecnic","signatura_client"],unknown:[]};
+        cfgW.rt.info={marks:[],unknown:[]};
+        cfgW.rt.slots=[["Client","side","client"],["M\u00e0quina","side","maquina"],["T\u00e8cnic","side","tecnic"],["Dia","col","dia"],["Des de","col","de"],["Feina","col","feina_dia"],
+          ["Descripci\u00f3 de la intervenci\u00f3","under","notes"],["Estat final","under",""],["Signatura del client","line","signatura_client"]]
+          .map(function(x){return {label:tx(x[0]),l:x[0],kind:x[1],k:x[2],sample:false}});
         cfgWinPaint();
       });
     }

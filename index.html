@@ -35,7 +35,7 @@
      A meta policy cannot say frame-ancestors.
      What the policy refuses is written down in the error log (Menu >
      Diagnòstic), so a host that was forgotten here shows up by name. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-pkoClaBUJrjuvdnaQK1kjvNplnENdQy/gdwqousqTVk=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBgmg2MaoMWYORwRsQn/zqujPH2X/kygg9DIL/mUvYY=' 'sha256-DBl3LffGc+OZy4cB87WBz6a1roIHXpNWXOV8xuzPU58=' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://www.googleapis.com https://generativelanguage.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://*.googleusercontent.com; frame-src 'self' blob: data: https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1071,6 +1071,12 @@ body.m2 #sideTools{order:4;border:0;background:none;box-shadow:none;padding:0;di
 .cfg-rt .r{display:flex;gap:10px;padding:2px 0;line-height:1.35}
 .cfg-rt code{flex:0 0 152px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--tx1);overflow-wrap:anywhere}
 .cfg-rt-i{white-space:pre-line;overflow-wrap:anywhere}
+.cfg-rts{margin-top:9px;display:grid;gap:9px}
+.rt-l{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere;color:var(--tx1);margin-bottom:3px}
+.rt-l b{font-weight:600}
+.rt-l small{margin-left:7px;font-size:11px;color:var(--tx3)}
+.rt-s select{width:100%;min-width:0;font-size:13px;padding:7px 8px;height:auto}
+.rt-s select.no{color:var(--tx3)}
 .cfg-logo{height:30px;max-width:110px;background:#fff;border:1px solid var(--br);border-radius:4px;padding:2px;flex:none;object-fit:contain}
 .lg-prev{background:#fff;border:1px solid var(--br);border-radius:8px;min-height:96px;padding:14px;margin:10px 0 8px;display:flex;align-items:center;justify-content:center;color:#5A6576;font-size:13px;text-align:center}
 .lg-prev img{display:block;max-width:100%;max-height:110px}
@@ -2192,10 +2198,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accs)}
           <button type="button" class="btn-sm" id="cfgRtPick">Tria-la&hellip;</button>
           <button type="button" class="btn-sm" id="cfgRtDrop">Treu-la</button></div>
         <input type="file" id="cfgRtIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">
-        <div class="ts-note cfg-rt-i" id="cfgRtInfo" data-noui style="margin-top:5px;display:none"></div>
-        <div class="ts-note" style="margin-top:5px">El Word de l'empresa, amb una marca entre claus allà on ha d'anar cada dada: per exemple, {client}. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.</div>
-        <details class="cfg-rt"><summary>Quines marques hi ha</summary>
-          <div class="ts-note" style="margin-top:6px">Les marques d'una fila de taula repeteixen la fila: una per dia, per recanvi o per entrada. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.</div>
+        <div class="ts-note" style="margin-top:5px">El Word d'informes de l'empresa, tal com és. L'app hi busca les caselles buides i, per l'etiqueta que tenen al costat o a sobre, proposa què hi va: repassa-ho a la llista. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.</div>
+        <div class="ts-note cfg-rt-i" id="cfgRtInfo" data-noui style="margin-top:7px;display:none"></div>
+        <div class="cfg-rts" id="cfgRtSlots" data-noui style="display:none"></div>
+        <details class="cfg-rt"><summary>Si falta alguna casella: marques a mà</summary>
+          <div class="ts-note" style="margin-top:6px">Si l'app no troba una casella, obre el Word i escriu-hi una marca entre claus allà on ha d'anar la dada: per exemple, {client}. Una fila de taula amb marques d'una llista es repeteix. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.</div>
           <div id="cfgRtHelp" data-noui></div></details></div>
       <div class="nv-sec">Full d'hores</div>
       <div class="field"><label>Columnes de partida</label><div id="cfgCols" class="cfg-chips" data-noui></div></div>
@@ -11156,7 +11163,7 @@ function openM2More(){
 // Which version this device is running — shown in the sidebar, so a phone
 // still on an old copy from its cache can be told apart from one that has the
 // fix. Bump it with every change that goes out.
-var APP_VERSION="2026-12-29 · 3";
+var APP_VERSION="2026-12-29 · 4";
 try{window.fslErr.ver=APP_VERSION}catch(e){}   // the error log stamps what it records with it
 function verLine(){
   var v=$$("appVer");if(!v)return;
@@ -26242,7 +26249,7 @@ function cfgList(d){
 async function cfgBuild(){
   var t=await exTplGet(),d={v:DATA_FMT,at:now(),by:meName(),gem:gemKey(),tsCols:tsColDef()};
   if(t&&t.buf)d.tpl={name:t.name||"",b64:cfgB64(t.buf)};
-  var rt=await rpTplGet();if(rt&&rt.buf)d.rtpl={name:rt.name||"",b64:cfgB64(rt.buf)};   // the company's own report, to be filled in
+  var rt=await rpTplGet();if(rt&&rt.buf)d.rtpl={name:rt.name||"",b64:cfgB64(rt.buf),map:rt.map||[]};   // the company's own report, to be filled in
   var lg=logoGet();if(lg)d.logo={name:lg.name||"",data:lg.data,w:lg.w,h:lg.h};
   var lt=licTecGet();if(lt)d.licTec=lt;
   var ax=arxDriveGet();if(ax&&ax.id)d.arx={id:ax.id,name:ax.name||""};
@@ -26569,8 +26576,12 @@ function cfgWinPaint(){
   $$("cfgTplDrop").style.display=cfgW.tpl?"":"none";
   $$("cfgRtName").textContent=cfgW.rt?(cfgW.rt.name||"docx"):uiT("no n'hi ha");
   $$("cfgRtDrop").style.display=cfgW.rt?"":"none";
-  $$("cfgRtInfo").textContent=cfgW.rt?rtInfoWords(cfgW.rt.info):"";
+  $$("cfgRtInfo").textContent=rtInfoWords(cfgW.rt);
   $$("cfgRtInfo").style.display=cfgW.rt&&cfgW.rt.info?"":"none";
+  // the list is drawn when the template changes, not at every repaint:
+  // whoever is choosing in it would lose the place
+  var rk=cfgW.rt?cfgW.rt.slots||null:null;
+  if(cfgW.rtShown!==rk||!rk){cfgW.rtShown=rk;cfgRtSlotsPaint()}
   var lg=cfgW.logo,li=$$("cfgLogoImg");
   $$("cfgLogoName").textContent=lg?(lg.name||"logo"):uiT("no n'hi ha");
   $$("cfgLogoDrop").style.display=lg?"":"none";
@@ -26587,8 +26598,14 @@ async function cfgWinOpen(){
   try{
     var r0=await rpTplGet();
     if(r0&&r0.buf){
-      cfgW.rt={name:r0.name||"",buf:r0.buf,info:null};
-      rtScan(r0.buf).then(function(i){if(cfgW&&cfgW.rt&&!cfgW.rtCh&&i&&!i.lib){cfgW.rt.info=i;cfgWinPaint()}});
+      cfgW.rt={name:r0.name||"",buf:r0.buf,info:null,slots:null,map:r0.map||[]};
+      rtScan(r0.buf).then(function(i){
+        if(!cfgW||!cfgW.rt||cfgW.rtCh||!i||i.lib)return;
+        // the boxes as they were saved: what the administrator chose, not what would be proposed today
+        var mp=cfgW.rt.map||[];
+        i.slots.forEach(function(s,n){var w=mp[n];if(w&&w.l===s.l)s.k=rtIx()[w.k]?w.k:""});
+        cfgW.rt.info=i;cfgW.rt.slots=i.slots;cfgWinPaint();
+      });
     }
   }catch(e){}
   $$("cfgRtHelp").innerHTML=rtHelp();
@@ -26655,6 +26672,7 @@ async function cfgWinSave(){
   var hw=$$("cfgHWa").value.trim(),ht=$$("cfgHTm").value.trim(),hm=$$("cfgHMl").value.trim();
   if(hw&&!helpTel(hw)){cfgWinMsg(uiT("El WhatsApp d'ajuda ha de ser un telèfon amb el prefix del país, per exemple 34 600 000 000."));return}
   if((ht&&!helpMail(ht))||(hm&&!helpMail(hm))){cfgWinMsg(uiT("L'adreça de Teams i el correu d'ajuda han de ser adreces senceres, com nom@empresa.com."));return}
+  if(cfgW.rtCh&&cfgW.rt&&!rtAnyUse(cfgW.rt)){cfgWinMsg(uiT("La plantilla no té cap casella amb una dada triada. Tria què va en alguna casella, o treu la plantilla."));return}
   var lt=$$("cfgLic").value.trim();
   cfgBusy=true;$$("cfgSave").disabled=true;$$("cfgCancel").disabled=true;
   var ok=false;
@@ -26683,7 +26701,7 @@ async function cfgWinSave(){
       try{exTplLabel()}catch(e){}
     }
     if(cfgW.logoCh)await logoSet(cfgW.logo);
-    if(cfgW.rtCh)await rpTplSet(cfgW.rt?{name:cfgW.rt.name,at:now(),buf:cfgW.rt.buf}:null);
+    if(cfgW.rtCh)await rpTplSet(cfgW.rt?{name:cfgW.rt.name,at:now(),buf:cfgW.rt.buf,map:rtMapOf(cfgW.rt.slots)}:null);
     arxDriveSet(cfgW.arx&&cfgW.arx.id?cfgW.arx:null);
     if(cfgW.licTec){try{localStorage.setItem(LS_LICTEC,cfgW.licTec)}catch(e){}}
     // 2. and the file is built from the device, as it always was
@@ -29856,11 +29874,12 @@ $$("useCopy").addEventListener("click",function(){
 // The user: "Vull també que a configuració d'empresa, l'opció de pujar la
 // plantilla d'informes de l'empresa i que l'informe s'ompli allà."
 // A company's report is a Word document with its own header, its own tables
-// and its own order. The app cannot guess where each thing goes in it, so the
-// template says so itself: a MARK in braces, typed in Word wherever the datum
-// belongs — {client}, {tecnic}, {notes}. Marks are read without accents or
-// capitals, and in Catalan, Spanish or English (RT_M), because whoever
-// prepares the template is not whoever wrote this.
+// and its own order. What goes where is said by MARKS in braces — {client},
+// {tecnic}, {notes} — read without accents or capitals, and in Catalan,
+// Spanish or English (RT_M). In · 3 the marks had to be typed in Word, and the
+// user found that too much work; since · 4 the app reads the form's boxes and
+// writes the marks itself (see THE TEMPLATE READ AS IT IS, further down).
+// Typing them by hand stays, for the document that reading does not manage.
 //   · a mark of the visit is replaced by its value, in the type it was typed
 //     in;
 //   · a text of several lines (the log, the notes, what is left open) keeps
@@ -30126,31 +30145,34 @@ function rtFiles(zip){
   return ["word/document.xml"].concat(zip.file(/^word\/(?:header|footer)\d*\.xml$/).map(function(f){return f.name}));
 }
 // What a file is worth as a template: null when it is no Word document,
-// {lib:true} when the ZIP library could not be had, else the marks the app
-// knows (by key, once each, in the order they come) and the ones it does not.
+// {lib:true} when the ZIP library could not be had, else the boxes found in
+// the body with what is proposed for each, the marks typed by hand that the
+// app knows (by key, once each, in the order they come) and the ones it
+// does not.
 async function rtScan(buf){
   var Z=await loadJSZip();
   if(!Z)return {lib:true};
-  var zip,i,x,names=[];
+  var zip,i,x,names=[],body="";
   try{zip=await Z.loadAsync(buf)}catch(e){return null}
   if(!zip.file("word/document.xml"))return null;
   var fs=rtFiles(zip);
-  for(i=0;i<fs.length;i++){x=await zip.file(fs[i]).async("string");names=names.concat(rtMarksIn(x))}
+  for(i=0;i<fs.length;i++){x=await zip.file(fs[i]).async("string");if(!i)body=x;names=names.concat(rtMarksIn(x))}
   var marks=[],unknown=[];
   names.forEach(function(n){
     var m=rtMark(n);
     if(m){if(marks.indexOf(m[0])<0)marks.push(m[0])}
     else if(unknown.indexOf(n)<0)unknown.push(n);
   });
-  return {marks:marks,unknown:unknown};
+  return {marks:marks,unknown:unknown,slots:rtSlotList(body)};
 }
-// The template filled with `D`, as a .docx. null without the ZIP library.
-async function rtBuild(buf,D){
+// The template filled with `D`, as a .docx; `map` is the list of its boxes.
+// null without the ZIP library.
+async function rtBuild(buf,D,map){
   var Z=await loadJSZip();
   if(!Z)return null;
   var zip=await Z.loadAsync(buf),doc=zip.file("word/document.xml");
   if(!doc)throw new Error("docx");
-  var xml=await doc.async("string"),i,x;
+  var xml=rtApplyMap(await doc.async("string"),map),i,x;
   var asked=rtMarksIn(xml).map(function(n){var m=rtMark(n);return m?m[0]:""});
   var rf=zip.file(RT_REL),cf=zip.file(RT_CT);
   D.img={};
@@ -30176,6 +30198,292 @@ async function rtBuild(buf,D){
   for(i=1;i<fs.length;i++){x=await zip.file(fs[i]).async("string");if(x.indexOf("{")>=0)zip.file(fs[i],rtFillXml(x,D,false))}
   return await zip.generateAsync({type:"blob",mimeType:DOCX_MIME,compression:"DEFLATE"});
 }
+// ── THE TEMPLATE READ AS IT IS (2026-12-29 · 4) ─────────────────────────────
+// The user, on the marks: "no m'agrada la manera d'importar la plantilla...
+// massa feina". Nobody should have to open Word to prepare anything. A
+// company's report is a FORM: an empty box with a label beside it, or above
+// it. So the app finds the boxes itself and reads the label to propose what
+// goes in each; the administrator sees the list and corrects it there.
+//   · "side":  an empty cell with a labelled cell on its left;
+//   · "col":   a row of labels with a row of empty cells under it — a row of
+//              days, of parts or of entries when the labels say so, and then
+//              it is repeated (the engine above does that, by the marks);
+//   · "under": a one-cell title with a one-cell row under it, which may hold a
+//              sample sentence — replaced only if the title is understood;
+//   · "line":  outside the tables, a line that is a signature's label, or a
+//              known label ending in a colon.
+// The list is kept WITH the template (`map`, one {l,k} per box, in the order
+// of the document; `l` is the label, to be sure the list is of this document)
+// and the template itself stays as the company made it. At the moment of
+// filling, rtApplyMap writes the marks into the boxes and the engine above
+// takes it from there — one way of filling, two ways of saying where.
+// Marks typed by hand still work, for the document this does not understand.
+function rtLab(t){
+  return " "+String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+}
+// [key, words]: the first whose words are in the label wins, so the more
+// particular goes first. Words as rtLab leaves them, with _ for the space.
+var RT_SYN_V=[
+  ["num_maquina","numero_maquina|numero_de_maquina|num_maquina|n_maquina|no_maquina|machine_number|machine_no|numero_de_serie|numero_serie|n_de_serie|num_de_serie|serial_number|serial_no|serial"],
+  ["any","ano_de_fabricacion|any_de_fabricacio|year_of_manufacture|ano|year"],
+  ["maquina","tipo_de_maquina|tipus_de_maquina|machine_type|maquina|machine|equipo|equip|equipment|modelo|model"],
+  ["telefon","telefono|telefon|phone|tel"],
+  ["correu","correo_electronico|correo|correu|e_mail|email|mail"],
+  ["contacte","persona_de_contacto|persona_de_contacte|contacto|contacte|contact|atencion_de|attn"],
+  ["client","cliente|client|customer"],
+  ["ubicacio","ubicacion|ubicacio|location|lugar|lloc|planta|plant|site|direccion|adreca|address|poblacion|poblacio"],
+  ["projecte","parte_de_trabajo|numero_de_parte|n_de_parte|orden_de_trabajo|ordre_de_treball|work_order|numero_de_proyecto|numero_de_projecte|project_number|proyecto|projecte|project|pedido|comanda|ot"],
+  ["tipus","tipo_de_trabajo|tipus_de_feina|type_of_work|tipo_de_visita|tipus_de_visita|type_of_visit|tipo_de_intervencion|tipus_d_intervencio|tipo_de_servicio|type_of_service|tipo_de_asistencia"],
+  ["tecnic","tecnico|tecnic|technician|engineer|realizado_por|realitzat_per"],
+  ["revisio","revision|revisio|rev"],
+  ["inici","fecha_de_inicio|fecha_inicio|data_d_inici|start_date|inicio|inici|start"],
+  ["fi","fecha_de_fin|fecha_fin|fecha_final|data_de_fi|data_final|end_date|finalizacion"],
+  ["data","fecha|data|date"],
+  ["hores_total","total_horas|total_de_horas|horas_totales|total_hores|hores_totals|total_hours|horas|hores|hours"],
+  ["recanvis_recomanats","repuestos_recomendados|recambios_recomendados|recanvis_recomanats|recommended_parts|recommended_spare_parts"],
+  ["recanvis","piezas_utilizadas|piezas_sustituidas|piezas_cambiadas|spare_parts|parts_used|repuestos|recambios|recanvis|materiales|material|materials|piezas|peces"],
+  ["pendent","trabajos_futuros|trabajos_pendientes|feina_pendent|future_work|pending_work|recomendaciones|recomanacions|recommendations|pendiente|pendent|pending"],
+  ["feina","trabajos_realizados|trabajo_realizado|treballs_realitzats|feina_feta|feines_fetes|performed_work|work_performed|work_done|work_carried_out|tareas_realizadas|actuaciones|actuacions"],
+  ["registre","registro|registre|log|diario|diari|cronologia"],
+  ["incidencies","estado_inicial|estat_inicial|situacion_inicial|initial_situation|initial_state|incidencias|incidencies|issues|averia|avaria|fault|motivo|motiu"],
+  ["notes","descripcion_de_la_intervencion|descripcio_de_la_intervencio|description_of_intervention|descripcion|descripcio|description|observaciones|observacions|comentarios|comentaris|comments|remarks|notas|notes|resumen|resum|summary"]
+];
+// what a COLUMN can be, by the kind of list its row would be
+var RT_SYN_C=[["tipus","tipo_de_trabajo|tipus_de_feina|type_of_work|tipo_de_visita|tipus_de_visita"],["tecnic","tecnico|tecnic|technician"]];
+var RT_SYN_D=[
+  ["sortida","hora_de_salida|salida|sortida|departure"],
+  ["tornada","hora_de_vuelta|vuelta|regreso|tornada|return"],
+  ["h_viatge","horas_de_viaje|horas_viaje|hores_de_viatge|hores_viatge|travel_hours|viaje|viatge|travel|desplazamiento|desplacament"],
+  ["h_feina","horas_de_trabajo|horas_trabajo|hores_de_feina|hores_feina|work_hours|working_hours"],
+  ["hores","total_horas|horas|hores|hours|total"],
+  ["de","desde|from|=de|hora_inicio|hora_de_inicio|hora_d_inici|inicio|inici|entrada|start|llegada|arribada|arrival"],
+  ["a","hasta|=to|fins|=a|hora_fin|hora_de_fin|hora_final|=fin|=fi|=final|end"],
+  ["dia","dia|day|fecha|data|date|jornada"],
+  ["feina_dia","trabajo|trabajos|feina|work|descripcion|descripcio|description|tarea|tareas|tasca|actividad|activitat|activity|concepto|concepte"]
+];
+var RT_SYN_P=[
+  ["quantitat","cantidad|cant|quantitat|qt|qty|quantity|uds|unidades|unitats|units"],
+  ["referencia","referencia|ref|reference|codigo|codi|code|part_number|part_no"],
+  ["posicio","posicion|posicio|pos|position"],
+  ["recanvi","descripcion|descripcio|description|denominacion|denominacio|nombre|nom|name|pieza|peca|part|repuesto|recambio|recanvi|material|concepto|concepte"]
+];
+var RT_SYN_E=[
+  ["hora","hora|time"],
+  ["data_entrada","fecha|data|date|dia|day"],
+  ["gravetat","gravedad|gravetat|severity"],
+  ["etiqueta","etiqueta|tag"],
+  ["resultat","resultado|resultat|outcome|solucion|solucio|solution"],
+  ["text","descripcion|descripcio|description|texto|text|incidencia|observacion|observacio|comentario|comentari"]
+];
+function rtGuess(lab,syn){
+  for(var i=0;i<syn.length;i++){
+    var w=syn[i][1].replace(/_/g," ").split("|");
+    for(var j=0;j<w.length;j++){
+      // "=de": the label is that word and nothing else ("De" is a column; "Descripción de la tarea" is not)
+      if(w[j].charAt(0)==="="?lab===" "+w[j].slice(1)+" ":lab.indexOf(" "+w[j]+" ")>=0)return syn[i][0];
+    }
+  }
+  return "";
+}
+// A label by itself. A signature is told by its own word, and whose it is by
+// the other: one that names nobody is left for the administrator.
+function rtGuessV(label){
+  var l=rtLab(label);
+  if(/ (firma|firmado|signatura|signat|signature|signed|conforme) /.test(l)){
+    if(/ (cliente|client|customer|receptor) /.test(l))return "signatura_client";
+    if(/ (tecnico|tecnic|technician|engineer|servicio|servei|service) /.test(l))return "signatura_tecnic";
+    return "";
+  }
+  return rtGuess(l,RT_SYN_V);
+}
+// The labels of a row of columns, together: they are days, parts or entries
+// by what most of them say, and one that says nothing of that list is blank.
+function rtColKeys(labels){
+  // a signature first: "Firma técnico" is not the technician's name
+  var L=labels.map(rtLab),pre=L.map(function(l,i){var v=rtGuessV(labels[i]);return v.indexOf("signatura")===0?v:rtGuess(l,RT_SYN_C)});
+  function sc(syn,anchors){
+    var keys=L.map(function(l,i){return pre[i]?"":rtGuess(l,syn)});
+    return {keys:keys,a:keys.filter(function(k){return anchors.indexOf(k)>=0}).length,n:keys.filter(Boolean).length};
+  }
+  var c=[sc(RT_SYN_D,["dia","de","a","hores","h_feina","h_viatge","sortida","tornada"]),sc(RT_SYN_P,["quantitat","referencia","posicio"]),sc(RT_SYN_E,["hora"])]
+    .filter(function(x){return x.a>0}),g=null;
+  c.forEach(function(x){if(!g||x.n>g.n)g=x});
+  return labels.map(function(l,i){return pre[i]||(g?g.keys[i]:rtGuessV(l))});
+}
+function rtReCell(){return /<w:tc(?:\s[^>]*)?>(?:(?!<w:tc[\s>])[\s\S])*?<\/w:tc>/g}
+function rtReAnyP(){return /<w:p(?:\s[^>]*?)?\/>|<w:p(?:\s[^>]*)?>(?:(?!<w:p[\s>])[\s\S])*?<\/w:p>/g}
+function rtTextOf(x){var t="",m,rt=rtReT();while((m=rt.exec(x)))t+=rtDec(m[1]);return t.replace(/\s+/g," ").trim()}
+function rtListKind(k){var m=rtIx()[k];return !!m&&"dpqe".indexOf(m[5]||"-")>=0}
+// The boxes of a document, in its order. Each: label, kind, the proposal `k`,
+// `sample` (it holds a text that would be replaced), and where it is in the
+// XML — which is why this is run again, on the same bytes, when filling.
+function rtSlots(xml){
+  xml=String(xml);
+  var rows=[],m,rr=rtReRow(),out=[];
+  while((m=rr.exec(xml))){
+    var row={a:m.index,b:m.index+m[0].length,c:[]},rc=rtReCell(),c,s=m[0];
+    while((c=rc.exec(s))){
+      // a cell wrapped in a content control that still shows its prompt
+      // ("click here to enter a date") is an empty cell
+      var pre=s.slice(0,c.index),o=pre.lastIndexOf("<w:sdt>"),sd=o>pre.lastIndexOf("</w:sdt>")?o:-1;
+      var ph=c[0].indexOf("<w:showingPlcHdr/>")>=0||(sd>=0&&pre.slice(sd).indexOf("<w:showingPlcHdr/>")>=0),t=rtTextOf(c[0]);
+      row.c.push({a:row.a+c.index,b:row.a+c.index+c[0].length,t:t,e:!t||ph,ph:ph,sd:sd>=0?row.a+sd:-1});
+    }
+    rows.push(row);
+  }
+  function isLab(c){return !c.e&&c.t.length<=80&&c.t.indexOf("{")<0}
+  function adj(i){return i+1<rows.length&&/^\s*$/.test(xml.slice(rows[i].b,rows[i+1].a))}
+  var used={},labs=[],i,j;
+  for(i=0;i<rows.length;i++){
+    if(used[i])continue;
+    var r=rows[i],n=r.c.length,nx=adj(i)?rows[i+1]:null;
+    if(n&&nx&&nx.c.length===n&&r.c.every(isLab)&&(nx.c.every(function(x){return x.e})||n===1)){
+      var keys=n===1?[rtGuessV(r.c[0].t)]:rtColKeys(r.c.map(function(x){return x.t})),extra=[],k=i+2;
+      // the form drew more empty rows of the same: they go when the row repeats
+      while(n>1&&k<rows.length&&adj(k-1)&&rows[k].c.length===n&&rows[k].c.every(function(x){return x.e})){extra.push({a:rows[k].a,b:rows[k].b});used[k]=1;k++}
+      var got=0;
+      for(j=0;j<n;j++){
+        var cc=nx.c[j],sample=!cc.e;
+        // a text under a title is a box only if the title is understood, and
+        // not when that text is itself the label of something (short, and no
+        // sentence)
+        if(sample&&(!keys[j]||(cc.t.length<=40&&!/[.!?\u2026]$/.test(cc.t)&&rtGuessV(cc.t))))continue;
+        got++;labs.push(r.c[j]);
+        out.push({kind:n===1?"under":"col",label:r.c[j].t,k:keys[j],sample:sample,cell:cc,extra:extra,at:cc.a});
+      }
+      if(got){used[i+1]=1;continue}
+      extra.forEach(function(x,q){delete used[i+2+q]});
+    }
+    for(j=1;j<n;j++)if(r.c[j].e&&isLab(r.c[j-1])){labs.push(r.c[j-1]);out.push({kind:"side",label:r.c[j-1].t,k:rtGuessV(r.c[j-1].t),sample:false,cell:r.c[j],at:r.c[j].a})}
+  }
+  // a line that is a label by itself, in a table or out of it — unless its
+  // cell already is the label of a box
+  var rp=rtReAnyP();
+  while((m=rp.exec(xml))){
+    var at=m.index;
+    if(labs.some(function(x){return at>x.a&&at<x.b}))continue;
+    var t2=rtTextOf(m[0]);
+    if(!t2||t2.length>60||t2.indexOf("{")>=0)continue;
+    var g=rtGuessV(t2),sig=g.indexOf("signatura")===0;
+    if(sig||(g&&/:$/.test(t2)))out.push({kind:"line",label:t2,k:g,sample:false,p:{a:at,b:at+m[0].length},br:sig,at:at});
+  }
+  out.sort(function(x,y){return x.at-y.at});
+  out.forEach(function(s){s.l=rtLab(s.label).trim()});
+  return out;
+}
+// (a line whose mark is written after it leaves the label where it is)
+// A paragraph that holds just one mark, in the type the box was drawn with
+// (`plain`: not the type of what was there — a content control's prompt is
+// grey on purpose).
+function rtParaMark(p,mark,plain){
+  var self=p.indexOf("</w:p>")<0,head=self?p.replace(/\/>$/,">"):p.slice(0,p.indexOf(">")+1),ppr="",rpr="",m;
+  m=/<w:pPr>[\s\S]*?<\/w:pPr>/.exec(p);if(m)ppr=m[0];
+  m=/<w:r(?:\s[^>]*)?>\s*(<w:rPr>[\s\S]*?<\/w:rPr>)/.exec(p.replace(ppr,""));
+  if(m&&!plain)rpr=m[1];
+  else{m=/<w:rPr>[\s\S]*?<\/w:rPr>/.exec(ppr);if(m)rpr=m[0]}
+  return head+ppr+(mark?"<w:r>"+rpr+"<w:t xml:space=\"preserve\">"+mark+"</w:t></w:r>":"")+"</w:p>";
+}
+// The document with the marks the list asks for written into its boxes.
+// `map` is [{l,k}] in the order rtSlots gives; a line that is not of this
+// document's box is skipped rather than trusted.
+function rtApplyMap(xml,map){
+  if(!map||!map.length)return xml;
+  xml=String(xml);
+  var S=rtSlots(xml),ed=[],gone={};
+  S.forEach(function(s,i){
+    var w=map[i],k=w&&w.l===s.l?w.k:"";
+    if(!k||!rtIx()[k])return;
+    var mark="{"+k+"}";
+    if(s.kind==="line"){
+      var p=xml.slice(s.p.a,s.p.b),rp=/<w:rPr>[\s\S]*?<\/w:rPr>(?![\s\S]*<w:rPr>)/.exec(p.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/,""));
+      var rpr=rp?rp[0].replace(/<w:b(?:Cs)?(?:\s[^>]*)?\/>/g,""):"";
+      if(p.indexOf("</w:p>")<0)return;
+      ed.push({a:s.p.b-6,b:s.p.b-6,t:"<w:r>"+(s.br?"":rpr)+(s.br?"<w:br/><w:t>"+mark+"</w:t>":"<w:t xml:space=\"preserve\"> "+mark+"</w:t>")+"</w:r>"});
+      return;
+    }
+    var cell=xml.slice(s.cell.a,s.cell.b),ps=[],m,re=rtReAnyP(),full=s.sample||s.cell.ph;
+    while((m=re.exec(cell)))ps.push({a:s.cell.a+m.index,b:s.cell.a+m.index+m[0].length,x:m[0],t:rtTextOf(m[0])});
+    if(!ps.length)return;
+    var tg=full?ps.filter(function(x){return x.t})[0]||ps[0]:ps[0];
+    ps.forEach(function(x){
+      if(x===tg)ed.push({a:x.a,b:x.b,t:rtParaMark(x.x,mark,s.cell.ph)});
+      else if(full&&x.t)ed.push({a:x.a,b:x.b,t:rtParaMark(x.x,"")});       // the rest of the sample goes too
+    });
+    if(s.cell.ph){
+      // filled, the control no longer shows its prompt
+      var from=s.cell.sd>=0?s.cell.sd:s.cell.a,seg=xml.slice(from,s.cell.b),q=-1;
+      while((q=seg.indexOf("<w:showingPlcHdr/>",q+1))>=0)if(!ps.some(function(x){return from+q>=x.a&&from+q<x.b}))ed.push({a:from+q,b:from+q+18,t:""});
+    }
+    if(s.extra&&rtListKind(k))s.extra.forEach(function(x){if(!gone[x.a]){gone[x.a]=1;ed.push({a:x.a,b:x.b,t:""})}});
+  });
+  ed.sort(function(x,y){return y.a-x.a||y.b-x.b});
+  ed.forEach(function(e){xml=xml.slice(0,e.a)+e.t+xml.slice(e.b)});
+  return xml;
+}
+// What the window and the file keep of the boxes: no positions
+function rtSlotList(xml,map){
+  return rtSlots(xml).map(function(s,i){
+    var w=map&&map[i];
+    return {l:s.l,label:s.label,kind:s.kind,sample:s.sample,k:w&&w.l===s.l?(rtIx()[w.k]?w.k:""):s.k};
+  });
+}
+function rtMapOf(slots){return (slots||[]).map(function(s){return {l:s.l,k:s.k||""}})}
+// A column can be anything; a box by itself, nothing that is one row of a list
+function rtOptions(sel,kind){
+  var h="<option value=\"\">"+esc(uiT("(en blanc)"))+"</option>";
+  RT_SEC.forEach(function(sc){
+    if(kind!=="col"&&"dpqe".indexOf(sc[0]||"-")>=0)return;
+    h+="<optgroup label=\""+esc(uiT(sc[1]))+"\">"+RT_M.filter(function(m){return m[5]===sc[0]}).map(function(m){
+      return "<option value=\""+m[0]+"\""+(m[0]===sel?" selected":"")+">"+esc(uiT(m[4]))+"</option>";
+    }).join("")+"</optgroup>";
+  });
+  return h;
+}
+function cfgRtSlotsPaint(){
+  var el=$$("cfgRtSlots"),sl=cfgW&&cfgW.rt&&cfgW.rt.slots;
+  if(!el)return;
+  if(!sl||!sl.length){el.innerHTML="";el.style.display="none";return}
+  el.style.display="";
+  el.innerHTML=sl.map(function(s,i){
+    var note=s.sample?uiT("porta un text, que se substituirà"):(s.kind==="col"?uiT("columna"):"");
+    return "<div class=\"rt-s\"><div class=\"rt-l\"><b>"+esc(s.label)+"</b>"+(note?"<small>"+esc(note)+"</small>":"")+"</div>"
+      +"<select data-rt=\""+i+"\""+(s.k?"":" class=\"no\"")+">"+rtOptions(s.k,s.kind)+"</select></div>";
+  }).join("");
+}
+$$("cfgRtSlots").addEventListener("change",function(e){
+  var s=e.target&&e.target.closest?e.target.closest("select[data-rt]"):null;
+  if(!s||!cfgW||!cfgW.rt||!cfgW.rt.slots)return;
+  var o=cfgW.rt.slots[+s.dataset.rt];
+  if(!o)return;
+  o.k=s.value;cfgW.rtCh=true;s.classList.toggle("no",!o.k);
+  $$("cfgRtInfo").textContent=rtInfoWords(cfgW.rt);
+});
+// a template that would fill nothing is not worth handing out
+function rtAnyUse(rt){
+  return !!rt&&((rt.slots||[]).some(function(s){return s.k})||!!(rt.info&&rt.info.marks&&rt.info.marks.length));
+}
+(function(){
+  var es={
+    "(en blanc)":"(en blanco)","casella trobada":"casilla encontrada","caselles trobades":"casillas encontradas","{m} amb dada":"{m} con dato",
+    "porta un text, que se substituirà":"lleva un texto, que se sustituirá","columna":"columna",
+    "El Word d'informes de l'empresa, tal com és. L'app hi busca les caselles buides i, per l'etiqueta que tenen al costat o a sobre, proposa què hi va: repassa-ho a la llista. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.":"El Word de informes de la empresa, tal como es. La app busca las casillas vacías y, por la etiqueta que tienen al lado o encima, propone qué va en cada una: repásalo en la lista. En la pantalla Informe aparece «Word en la plantilla de la empresa», que lo rellena con la visita. El PDF sigue siendo el de la app.",
+    "Si falta alguna casella: marques a mà":"Si falta alguna casilla: marcas a mano",
+    "Si l'app no troba una casella, obre el Word i escriu-hi una marca entre claus allà on ha d'anar la dada: per exemple, {client}. Una fila de taula amb marques d'una llista es repeteix. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.":"Si la app no encuentra una casilla, abre el Word y escribe una marca entre llaves allí donde va el dato: por ejemplo, {cliente}. Una fila de tabla con marcas de una lista se repite. Se pueden escribir en mayúsculas o con acentos, y en catalán, castellano o inglés.",
+    "L'app no ha trobat en aquest Word cap casella buida amb una etiqueta al costat o a sobre, ni cap marca. A sota tens com posar-hi marques a mà.":"La app no ha encontrado en este Word ninguna casilla vacía con una etiqueta al lado o encima, ni ninguna marca. Debajo tienes cómo poner marcas a mano.",
+    "La plantilla no té cap casella amb una dada triada. Tria què va en alguna casella, o treu la plantilla.":"La plantilla no tiene ninguna casilla con un dato elegido. Elige qué va en alguna casilla, o quita la plantilla."
+  };
+  var en={
+    "(en blanc)":"(blank)","casella trobada":"box found","caselles trobades":"boxes found","{m} amb dada":"{m} with data",
+    "porta un text, que se substituirà":"holds a text, which will be replaced","columna":"column",
+    "El Word d'informes de l'empresa, tal com és. L'app hi busca les caselles buides i, per l'etiqueta que tenen al costat o a sobre, proposa què hi va: repassa-ho a la llista. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.":"The company's Word report, as it is. The app looks for its empty boxes and, from the label beside or above each, proposes what goes in it: check it in the list. The Report screen then offers “Word in the company's template”, which fills it in with the visit. The PDF is still the app's own.",
+    "Si falta alguna casella: marques a mà":"If a box is missing: marks by hand",
+    "Si l'app no troba una casella, obre el Word i escriu-hi una marca entre claus allà on ha d'anar la dada: per exemple, {client}. Una fila de taula amb marques d'una llista es repeteix. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.":"If the app does not find a box, open the Word document and type a mark in braces where the data goes: for example, {customer}. A table row holding marks of a list is repeated. They can be typed in capitals or with accents, and in Catalan, Spanish or English.",
+    "L'app no ha trobat en aquest Word cap casella buida amb una etiqueta al costat o a sobre, ni cap marca. A sota tens com posar-hi marques a mà.":"The app has found in this Word document no empty box with a label beside or above it, and no mark. Below is how to put marks in by hand.",
+    "La plantilla no té cap casella amb una dada triada. Tria què va en alguna casella, o treu la plantilla.":"The template has no box with data chosen. Choose what goes in some box, or remove the template."
+  };
+  Object.keys(es).forEach(function(k){NV_T.es[k]=es[k]});
+  Object.keys(en).forEach(function(k){NV_T.en[k]=en[k]});UIC={};
+})();
 // ── where the template is kept
 function rpTplName(){try{return localStorage.getItem(LS_RT)||""}catch(e){return ""}}
 function rpTplHas(){return !!rpTplName()}
@@ -30185,14 +30493,14 @@ async function rpTplGet(){
   return rpTplMem;
 }
 async function rpTplSet(t){
-  rpTplMem=t&&t.buf?{name:t.name||"",at:t.at||now(),buf:t.buf}:null;
+  rpTplMem=t&&t.buf?{name:t.name||"",at:t.at||now(),buf:t.buf,map:Array.isArray(t.map)?t.map:[]}:null;
   try{if(rpTplMem)localStorage.setItem(LS_RT,rpTplMem.name||"docx");else localStorage.removeItem(LS_RT)}catch(e){}
   try{if(idb){if(rpTplMem)await idbSet(idb,RT_KEY,rpTplMem);else await idbDel(idb,RT_KEY)}}catch(e){}
 }
 // What the company's file says of it, on a device applying that file. Before
 // cfgRemember, so that cfgHas still speaks of the file applied last.
 async function cfgRtApply(d){
-  if(d&&d.rtpl&&d.rtpl.b64)await rpTplSet({name:d.rtpl.name||"",at:d.at||now(),buf:cfgUnB64(d.rtpl.b64)});
+  if(d&&d.rtpl&&d.rtpl.b64)await rpTplSet({name:d.rtpl.name||"",at:d.at||now(),buf:cfgUnB64(d.rtpl.b64),map:d.rtpl.map});
   else if(cfgHas("rtpl"))await rpTplSet(null);
 }
 // at start: the name the screen goes by says what the device really holds
@@ -30211,18 +30519,21 @@ async function exportTplDOCX(s,R,base){
   }
   expBusy("Informe a la plantilla…");
   try{
-    var blob=await rtBuild(t.buf,rtData(R.s,R.lang,R.rev));
+    var blob=await rtBuild(t.buf,rtData(R.s,R.lang,R.rev),t.map);
     if(!blob){libFail("No s'ha pogut carregar la llibreria ZIP. Comprova la connexió.");return}
     await saveReport(s,blob,RPT[R.lang].pre.report+"_"+base+"_"+(RT_FILE[R.lang]||RT_FILE.en)+".docx",DOCX_MIME);
   }catch(err){alert(uiT("Error en generar el Word: ")+((err&&err.message)||err))}
   finally{expBusy("")}
 }
 // ── in the company's settings
-function rtInfoWords(i){
-  if(!i)return "";
+function rtInfoWords(rt){
+  if(!rt||!rt.info)return "";
+  var i=rt.info,sl=rt.slots||[],out=[];
+  if(sl.length)out.push(pl(sl.length,"casella trobada","caselles trobades")+" \u00b7 "+uiT("{m} amb dada").replace("{m}",sl.filter(function(s){return s.k}).length));
   var names=i.marks.map(function(k){var m=RT_M.filter(function(x){return x[0]===k})[0];return "{"+(m?rtName(m):k)+"}"});
-  return pl(names.length,"marca","marques")+": "+names.join(", ")
-    +(i.unknown.length?"\n"+uiT("L'app no coneix")+": "+i.unknown.map(function(u){return "{"+u+"}"}).join(", "):"");
+  if(names.length)out.push(pl(names.length,"marca","marques")+": "+names.join(", "));
+  if(i.unknown.length)out.push(uiT("L'app no coneix")+": "+i.unknown.map(function(u){return "{"+u+"}"}).join(", "));
+  return out.join("\n");
 }
 function rtHelp(){
   return RT_SEC.map(function(sc){
@@ -30239,8 +30550,8 @@ async function cfgRtTake(name,buf){
   if(!cfgW)return "";
   if(i&&i.lib)return uiT("No s'ha pogut carregar la llibreria ZIP. Comprova la connexió.");
   if(!i)return uiT("Aquest fitxer no és un document de Word (.docx). Si és un .doc antic, obre'l amb el Word i desa'l com a .docx.");
-  if(!i.marks.length)return uiT("Aquesta plantilla no té cap marca que l'app conegui, i l'informe sortiria en blanc. Obre-la amb el Word, escriu una marca allà on ha d'anar cada dada i torna-la a triar. A sota tens la llista.");
-  cfgW.rt={name:name,buf:buf,info:i};cfgW.rtCh=true;
+  if(!i.marks.length&&!i.slots.length)return uiT("L'app no ha trobat en aquest Word cap casella buida amb una etiqueta al costat o a sobre, ni cap marca. A sota tens com posar-hi marques a mà.");
+  cfgW.rt={name:name,buf:buf,info:i,slots:i.slots};cfgW.rtCh=true;
   return "";
 }
 $$("cfgRtPick").addEventListener("click",function(){$$("cfgRtIn").click()});
@@ -30282,12 +30593,9 @@ $$("cfgRtDrop").addEventListener("click",function(){if(!cfgW)return;cfgW.rt=null
     "L'hora de l'entrada":"La hora de la entrada","Informació, correcte, avís o problema":"Información, correcto, aviso o problema",
     "L'etiqueta de l'entrada":"La etiqueta de la entrada","El text de l'entrada":"El texto de la entrada","Com ha quedat":"Cómo ha quedado",
     "Plantilla dels informes (.docx)":"Plantilla de los informes (.docx)","Plantilla dels informes":"Plantilla de los informes",
-    "Tria-la…":"Elígela…","Treu-la":"Quítala","Quines marques hi ha":"Qué marcas hay","marca":"marca","marques":"marcas","L'app no coneix":"La app no conoce",
-    "El Word de l'empresa, amb una marca entre claus allà on ha d'anar cada dada: per exemple, {client}. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.":"El Word de la empresa, con una marca entre llaves allí donde va cada dato: por ejemplo, {cliente}. En la pantalla Informe aparece «Word en la plantilla de la empresa», que lo rellena con la visita. El PDF sigue siendo el de la app.",
-    "Les marques d'una fila de taula repeteixen la fila: una per dia, per recanvi o per entrada. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.":"Las marcas de una fila de tabla repiten la fila: una por día, por recambio o por entrada. Se pueden escribir en mayúsculas o con acentos, y en catalán, castellano o inglés.",
+    "Tria-la…":"Elígela…","Treu-la":"Quítala","marca":"marca","marques":"marcas","L'app no coneix":"La app no conoce",
     "Aquesta plantilla pesa més de 3 MB, massa per repartir-la a tots els aparells. Fes més petites les imatges que porta.":"Esta plantilla pesa más de 3 MB, demasiado para repartirla a todos los dispositivos. Haz más pequeñas las imágenes que lleva.",
     "Aquest fitxer no és un document de Word (.docx). Si és un .doc antic, obre'l amb el Word i desa'l com a .docx.":"Este archivo no es un documento de Word (.docx). Si es un .doc antiguo, ábrelo con Word y guárdalo como .docx.",
-    "Aquesta plantilla no té cap marca que l'app conegui, i l'informe sortiria en blanc. Obre-la amb el Word, escriu una marca allà on ha d'anar cada dada i torna-la a triar. A sota tens la llista.":"Esta plantilla no tiene ninguna marca que la app conozca, y el informe saldría en blanco. Ábrela con Word, escribe una marca allí donde va cada dato y vuelve a elegirla. Debajo tienes la lista.",
     "Word a la plantilla de l'empresa":"Word en la plantilla de la empresa","Informe a la plantilla…":"Informe en la plantilla…",
     "La plantilla de l'empresa no és en aquest aparell. Sincronitza amb Drive i torna-ho a provar.":"La plantilla de la empresa no está en este dispositivo. Sincroniza con Drive y vuelve a intentarlo."
   };
@@ -30320,12 +30628,9 @@ $$("cfgRtDrop").addEventListener("click",function(){if(!cfgW)return;cfgW.rt=null
     "L'hora de l'entrada":"The time of the entry","Informació, correcte, avís o problema":"Information, OK, warning or issue",
     "L'etiqueta de l'entrada":"The entry's tag","El text de l'entrada":"The entry's text","Com ha quedat":"How it was left",
     "Plantilla dels informes (.docx)":"Report template (.docx)","Plantilla dels informes":"Report template",
-    "Tria-la…":"Choose it…","Treu-la":"Remove it","Quines marques hi ha":"Which marks there are","marca":"mark","marques":"marks","L'app no coneix":"Unknown to the app",
-    "El Word de l'empresa, amb una marca entre claus allà on ha d'anar cada dada: per exemple, {client}. A la pantalla Informe hi surt «Word a la plantilla de l'empresa», que l'omple amb la visita. El PDF continua sent el de l'app.":"The company's Word document, with a mark in braces wherever each piece of data goes: for example, {customer}. The Report screen then offers “Word in the company's template”, which fills it in with the visit. The PDF is still the app's own.",
-    "Les marques d'una fila de taula repeteixen la fila: una per dia, per recanvi o per entrada. Es poden escriure en majúscules o amb accents, i en català, castellà o anglès.":"The marks in a table row repeat the row: one per day, per part or per entry. They can be typed in capitals or with accents, and in Catalan, Spanish or English.",
+    "Tria-la…":"Choose it…","Treu-la":"Remove it","marca":"mark","marques":"marks","L'app no coneix":"Unknown to the app",
     "Aquesta plantilla pesa més de 3 MB, massa per repartir-la a tots els aparells. Fes més petites les imatges que porta.":"This template is over 3 MB, too much to hand out to every device. Make the images in it smaller.",
     "Aquest fitxer no és un document de Word (.docx). Si és un .doc antic, obre'l amb el Word i desa'l com a .docx.":"This file is not a Word document (.docx). If it is an old .doc, open it in Word and save it as .docx.",
-    "Aquesta plantilla no té cap marca que l'app conegui, i l'informe sortiria en blanc. Obre-la amb el Word, escriu una marca allà on ha d'anar cada dada i torna-la a triar. A sota tens la llista.":"This template has no mark the app knows, and the report would come out blank. Open it in Word, type a mark wherever each piece of data goes and choose it again. The list is below.",
     "Word a la plantilla de l'empresa":"Word in the company's template","Informe a la plantilla…":"Report in the template…",
     "La plantilla de l'empresa no és en aquest aparell. Sincronitza amb Drive i torna-ho a provar.":"The company's template is not on this device. Sync with Drive and try again."
   };

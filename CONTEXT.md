@@ -6279,6 +6279,54 @@ in real Word (pages looked at). Not tried: on a phone or the Surface, with Googl
 (the template travelling in the company file between two devices), LibreOffice or Google Docs
 opening the result, a template with text boxes or nested tables.
 
+**The template read as it is (version `2026-12-29 · 4`).** The marks of `· 3` had to be typed
+in Word, and he rejected that the same day: "no, no m'agrada la manera d'importar la plantilla...
+massa feina. Si no hi ha una opció millor, eliminem els canvis". Asked to choose, he said
+"Refés-ho així": the app reads the company's Word AS IT IS. Nobody opens Word to prepare anything.
+
+- **The boxes** (`rtSlots(xml)`, body of the document only): an empty cell with a labelled cell
+  on its left (`side`); a row of labels with a row of empty cells under it (`col`); a one-cell
+  title with a one-cell row under it (`under`), which may hold a sample sentence — replaced, but
+  only when the title is understood; and a line that is a label by itself — a signature's, or a
+  known label ending in a colon (`line`). A cell whose content control still shows its prompt
+  ("click here to enter a date", `<w:showingPlcHdr/>`) counts as empty.
+- **What goes in each** is proposed from the label: `rtGuessV` for a box by itself, `rtColKeys`
+  for the columns of a row, which are read TOGETHER — the same "Descripción" is the day's work
+  in a row of days, the part's name in a row of parts, the entry's text in a row of entries.
+  Word tables `RT_SYN_V/_C/_D/_P/_E`, in Catalan, Spanish and English as `rtLab` leaves them
+  (no accents, no capitals), with `_` for the space (so that the translation checker does not
+  take them for interface text) and `=word` for a label that must be that word alone ("De",
+  "A"). The most particular goes first. A signature that names nobody, and anything the app
+  has no datum for (his company's "Estado final"), is left blank for the administrator.
+- **The list** is shown in Configuració de l'empresa under the template's name (`#cfgRtSlots`,
+  `cfgRtSlotsPaint`): one line per box with a drop-down (`rtOptions`; a box by itself is not
+  offered the rows of a list). It is drawn when the template changes, not at every repaint.
+  Saved WITH the template as `map` — `[{l,k}]`, one per box in the order of the document, `l`
+  the label as `rtLab` leaves it — on the device (`rpTplMem.map`) and in the company file
+  (`rtpl.map`). Opening the window again shows what was saved, not what would be proposed
+  today (`rtSlotList(xml,map)`). `rtAnyUse`: a template in which nothing would be filled in
+  cannot be saved.
+- **Filling**: the template is kept as the company made it. At the moment of filling,
+  `rtApplyMap(xml,map)` runs `rtSlots` on the same bytes and writes the marks into the boxes
+  (`rtParaMark`), and the engine of `· 3` takes it from there (`rtBuild(buf,D,map)`). A line of
+  the list whose label is not that box's is skipped rather than trusted. The extra empty rows a
+  form draws under a row of a list are removed when that row is going to repeat. One way of
+  filling, two ways of saying where: marks typed by hand still work, and are now the fallback
+  for a free-text document ("Si falta alguna casella: marques a mà" in the window).
+- **Decided by me, to be confirmed by him in the list:** "Trabajos realizados / Feina feta" →
+  `feina` (what was done, without problems and warnings) rather than the whole log, since
+  "Estado inicial" → `incidencies` and "Trabajos futuros" → `pendent` already carry those.
+
+His company's template, untouched: 19 boxes, 18 understood by the app ("Estado final" is the
+one it has nothing for); filled and opened in real Word, 3 pages looked at. A made-up form
+(EXEMPLE): 23 boxes, 21 understood. Five more tests (153 in all) — they found a real mistake
+(two signatures side by side in a table: the technician's was taken for the technician's name).
+The manual's section rewritten in the three languages, the settings capture redone (780×6800).
+`DATA_FMT` not raised: an older app ignores `map` and still reads hand-typed marks. Not tried:
+the same as in `· 3` (phone, Surface, Google's real Drive between two devices, LibreOffice,
+Google Docs), merged cells, nested tables, text boxes, and a label and its blank in the SAME
+cell ("Cliente: ____"), which is found only when the label ends in a colon.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

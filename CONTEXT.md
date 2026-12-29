@@ -6212,6 +6212,73 @@ stands by itself, under its own name, marked "sense projecte". "Copia les xifres
 view and gives "Projecte 1, 2…" / "Visita sense projecte" — never the project's name. The line
 in "Resum de la visita" stays the visit's own time. Test added to the same group.
 
+**The company's own report, filled in (version `2026-12-29 · 3`).** He: "Vull també que a
+configuració d'empresa, l'opció de pujar la plantilla d'informes de l'empresa i que l'informe
+s'ompli allà." — and he pointed at the Word report of the company he works for "a mode informatiu
+o per proves" (read on this computer only; nothing of it is in the repo, and its header carries
+that company's name, address and logo, so it never goes into a test, a capture or a doc). That
+document is a plain form: tables with an empty cell beside each label, no fields, no content
+controls worth the name. Nothing in it says where a datum goes, so the template has to say it
+itself:
+
+- **Marks in braces, typed in Word** where each datum belongs: `{client}`, `{tecnic}`, `{notes}`.
+  `RT_M` is the whole vocabulary (52 marks): `[key, Catalan, Spanish, English, what it is, kind]`,
+  several names with `|`. A name is read through `rtNorm` (no accents, no capitals, spaces and
+  hyphens as `_`), so `{Tècnic}`, `{tecnico}` and `{technician}` are one mark. **No two marks may
+  share a name in any language** (a test checks it). Positions are NOT hard-coded per company, as
+  `EX_TPL` does for the one expense sheet: this has to work for a customer's document nobody here
+  has seen.
+- **Kinds.** `""` a datum of the visit; `"b"` a text of several lines (notes, log, work done,
+  issues, what is left open, parts) — its lines become `<w:br/>` inside the same paragraph; `"i"`
+  the two signatures of the revision, as pictures; `"d"`, `"p"`, `"q"`, `"e"` the lists (days,
+  parts replaced, parts recommended, entries): **a table row that holds one of these is repeated**,
+  one row per item, and stays once and blank when the visit has none. The first list mark in a row
+  decides which list; another list's mark in that row comes out blank. Outside a table a list mark
+  gives one line per item.
+- **The engine edits the XML, it does not rebuild the document.** `rtFillXml(xml,D,canImg)` works
+  on the innermost paragraphs (`rtReP`) and the innermost rows (`rtReRow`); `rtPara` joins the text
+  of the paragraph's `<w:t>` nodes, finds the marks there — Word splits what is typed over several
+  runs, the real template has labels in up to ten — and writes each value into the run the mark
+  BEGINS in. Nothing outside `<w:t>` is touched: that is what keeps the company's layout. A mark
+  the app does not know is left as typed. A `{` that comes with the DATA is kept as `\uE000`
+  until the end, so that an entry saying "{client}" is not read as a mark by the second pass.
+  `rtClone` strips from a repeated row what Word wants once (`w14:paraId`, `w14:textId`,
+  bookmarks, a content control's `w:id` — the real template has a date control in the day row).
+- **Pictures** (`rtBuild`): the PNG goes to `word/media/fsl_sigN.png`, a relationship `rIdFslN` is
+  added to `word/_rels/document.xml.rels`, `png` to `[Content_Types].xml` if missing, and the
+  drawing declares its own namespaces. 45 mm across, never over 25 mm high. Only in the body:
+  in a header or footer the mark comes out blank (they have their own relationships).
+- **`rtData(s,lang,rev)`** is what a template can ask for, as text, from the same visit the
+  other builders get (`R.s`: translated, and `clientCopy` drops the internal entries again).
+  Days are the days with entries plus the days with hours (`tsHoursOf`/`tsDayRow`); "what was done
+  that day" is the dated line "✨ Resum per dies" leaves in the notes when there is one, else that
+  day's entries. `inici` is `sessionStartTs`, as in the PDF. Labels come from `RPT[lang]`.
+- **Where it lives.** On the device: IndexedDB `rptpl` (`{name,at,buf}`), its name in
+  `localStorage` `LSP+"rptpl"` (`LS_RT`) so that the report screen knows without waiting;
+  `rpTplBoot` at start makes the name agree with what the device really holds. In the company
+  file: `rtpl:{name,b64}` (`cfgBuild`), at most 3 MB. `cfgRtApply(d)` on a device applying the
+  file: the company's takes the place of the device's, and one it no longer publishes is taken
+  back — the logo's rule, not the expense sheet's.
+- **The window.** "Plantilla dels informes (.docx)" under "Disseny dels informes": pick, remove,
+  what was found ("16 marques: …", "L'app no coneix: …") and the list of marks in a `<details>`,
+  named in the language of the app. `cfgRtTake(name,buf)` refuses a file that is no .docx and
+  **a template with no known mark** (the report would come out blank — his company's document as
+  it stands is refused for that reason, and rightly).
+- **The report screen** gets one more button when the device has a template: "Word a la plantilla
+  de l'empresa" (`fmt` `tpldocx` → `exportTplDOCX`), through the same road as the others (revision,
+  translation, filter). The file is `informe_<base>_plantilla.docx` (`RT_FILE`), so that it never
+  replaces the app's own Word report in the folder.
+
+**What it does not do, and he was told:** the PDF (the app draws its own; turning a Word file
+into a PDF takes Word — a conversion through Google Drive is possible and is HIS decision, not
+built), the photos, and "Revisa i signa", which shows the app's layout. `DATA_FMT` not raised: an
+older app ignores `rtpl`. Seven tests in `tools/proves.js` ("La plantilla d'informes de
+l'empresa"); 148 in all. Tried on the screen with a made-up Word and with a MARKED COPY of his
+company's template kept outside the repo (`Downloads\FSL plantilla de proves\`), and both opened
+in real Word (pages looked at). Not tried: on a phone or the Surface, with Google's real Drive
+(the template travelling in the company file between two devices), LibreOffice or Google Docs
+opening the result, a template with text boxes or nested tables.
+
 **The day of the switch (as it was planned):** set `SEPARAT` to false, move `nou/index.html` and
 `nou/sw.js` to the root — **and the manifest and the three icons with them**,
 over the root's own (drop "· nou" from the manifest's names; the app's icon

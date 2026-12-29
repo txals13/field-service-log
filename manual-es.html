@@ -416,6 +416,7 @@
   <tr><th>Opción</th><th>Qué hace</th></tr>
   <tr><td>PDF</td><td>El informe completo. En la columna Adjuntos de cada entrada hay un código corto por archivo (<code>F1</code>, <code>V1</code>, <code>A1</code>); las fotos salen en grande en un anexo al final, cada una con su código.</td></tr>
   <tr><td>Word (DOCX)</td><td>El mismo informe, editable. Tiene la misma forma que el PDF.</td></tr>
+  <tr><td>Word en la plantilla de la empresa</td><td>El Word de la empresa, rellenado con la visita (véase <a href="#plantilla">la plantilla de la empresa</a>). Solo aparece en el menú si la empresa ha puesto una.</td></tr>
   <tr><td>HTML</td><td>Se puede abrir en cualquier navegador. Como el PDF: un código por archivo en cada entrada y las fotos en grande al final.</td></tr>
   <tr><td>Recambios (Excel)</td><td>Los recambios de la visita: una hoja de recomendados para cotizar, una de cambiados, el detalle y los datos de la sesión.</td></tr>
   <tr><td>Hoja de horas…</td><td>Abre la hoja de horas para firmar (véase <a href="#hores">hoja de horas</a>). Solo con el módulo en la licencia.</td></tr>
@@ -461,6 +462,83 @@
 </ul>
 <p>Vale un PNG, un JPG o un SVG. La app guarda una copia preparada para el papel: sobre fondo blanco, sin los márgenes vacíos de alrededor (un logo guardado con mucho aire saldría pequeño) y a un tamaño que no hace pesar los documentos. En los documentos ocupa como mucho 5 cm de ancho y 1,6 cm de alto, con sus proporciones. Si la imagen es <strong>blanca del todo</strong> —la versión de un logo hecha para fondos oscuros— la app no la acepta, porque sobre el papel no se vería: elige la versión para fondo blanco. La ventana muestra el logo tal como saldrá, y <span class="btn">Quítala</span> lo quita: los documentos vuelven a salir sin él.</p>
 <p>El logo se guarda en ese aparato. <strong>En una empresa</strong>, el administrador lo pone en la <a href="#cfg-empresa">Configuración de la empresa</a> y lo guarda: llega a todos los aparatos cuando sincronizan, y en un aparato de técnico ya no se puede cambiar. Los documentos que ya se habían hecho no cambian; los que se hagan a partir de entonces lo llevan. No sale en los Excel: el del informe son datos, y la hoja de gastos de la empresa ya lleva el suyo.</p>
+
+<h3 id="plantilla">El informe en la plantilla de la empresa</h3>
+<p>Si la empresa ya tiene su informe en Word, con su cabecera y sus tablas, la app lo puede rellenar. El administrador prepara la plantilla una vez y la pone en la <a href="#cfg-empresa">Configuración de la empresa</a>; desde ese momento, en el menú Informe de todos los aparatos aparece <span class="btn">Word en la plantilla de la empresa</span>.</p>
+<p><strong>Preparar la plantilla.</strong> Abre el Word de la empresa y, allí donde va cada dato, escribe una <strong>marca entre llaves</strong>: <code>{cliente}</code> en la casilla del cliente, <code>{tecnico}</code> en la del técnico, <code>{notas}</code> donde va la descripción. Lo que la app pone sale con la letra y el tamaño que tiene la marca en la plantilla. Guárdala como <code>.docx</code>.</p>
+<ul>
+  <li>Las marcas se pueden escribir en mayúsculas o con acentos, y en catalán, castellano o inglés: <code>{tècnic}</code>, <code>{técnico}</code> y <code>{technician}</code> son la misma.</li>
+  <li>Un <strong>texto de varias líneas</strong> (las notas, el registro, lo que queda pendiente) conserva las líneas dentro de la casilla.</li>
+  <li>Una <strong>fila de tabla</strong> con marcas de una lista se repite: una fila por día, por recambio o por entrada. Si la visita no tiene ninguno, la fila queda una vez, en blanco.</li>
+  <li>Las <strong>firmas</strong> van como imagen: las de la revisión que se exporta. Si el informe aún no está firmado, la marca queda en blanco.</li>
+  <li>Lo que la plantilla tiene y la app no rellena (un apartado que se escribe a mano, por ejemplo) se queda tal como está.</li>
+</ul>
+<p><strong>Ponerla en la app.</strong> En la Configuración de la empresa, en <strong>Plantilla de los informes</strong>, <span class="btn">Elígela…</span>. La app dice qué marcas ha encontrado y cuáles no conoce (estas se quedan escritas tal como están). Una plantilla sin ninguna marca no se acepta, porque el informe saldría en blanco. Con <span class="btn">Guarda para todos los aparatos</span> llega a todos, y <span class="btn">Quítala</span> la retira de todos los aparatos.</p>
+<p><strong>Hacer el informe.</strong> <span class="btn">Word en la plantilla de la empresa</span> pide la revisión como los demás formatos, traduce el informe si la visita lo pide y guarda el Word en la carpeta de la visita, con el nombre del informe y <code>_plantilla</code> al final. Las entradas internas no salen nunca.</p>
+<div class="warn"><p><strong>El PDF sigue siendo el de la app.</strong> La plantilla solo se rellena en Word: para tener un PDF, abre el Word y guárdalo como PDF. Las fotos no van en ella: están en el informe de la app y en la carpeta de la visita.</p></div>
+<p>Las marcas que la app conoce (la misma lista está en la ventana, en <strong>Qué marcas hay</strong>):</p>
+<div class="scroll"><table>
+  <tr><th>Marca</th><th>Qué pone</th></tr>
+  <tr><td colspan="2"><strong>De la visita</strong></td></tr>
+  <tr><td><code>{cliente}</code></td><td>El cliente</td></tr>
+  <tr><td><code>{contacto}</code></td><td>La persona de contacto, con el cargo</td></tr>
+  <tr><td><code>{telefono}</code></td><td>El teléfono del contacto</td></tr>
+  <tr><td><code>{correo}</code></td><td>El correo del contacto</td></tr>
+  <tr><td><code>{ubicacion}</code></td><td>Dónde está la máquina</td></tr>
+  <tr><td><code>{maquina}</code></td><td>La máquina o el equipo</td></tr>
+  <tr><td><code>{num_maquina}</code></td><td>El número de máquina</td></tr>
+  <tr><td><code>{ano}</code></td><td>El año de fabricación</td></tr>
+  <tr><td><code>{proyecto}</code></td><td>El número de proyecto</td></tr>
+  <tr><td><code>{tecnico}</code></td><td>El técnico</td></tr>
+  <tr><td><code>{tipo}</code></td><td>El tipo de visita</td></tr>
+  <tr><td><code>{inicio}</code></td><td>El primer día de la visita</td></tr>
+  <tr><td><code>{fin}</code></td><td>El último día de la visita</td></tr>
+  <tr><td><code>{fecha}</code></td><td>La fecha de la revisión del informe</td></tr>
+  <tr><td><code>{revision}</code></td><td>El número de revisión</td></tr>
+  <tr><td><code>{horas_trabajo}</code></td><td>Las horas de trabajo de toda la visita</td></tr>
+  <tr><td><code>{horas_viaje}</code></td><td>Las horas de viaje de toda la visita</td></tr>
+  <tr><td><code>{horas_total}</code></td><td>Todas las horas de la visita</td></tr>
+  <tr><td><code>{firmante_tecnico}</code></td><td>El nombre de quien firma por la empresa</td></tr>
+  <tr><td><code>{firmante_cliente}</code></td><td>El nombre de quien firma por el cliente</td></tr>
+  <tr><td colspan="2"><strong>Textos de varias líneas</strong></td></tr>
+  <tr><td><code>{notas}</code></td><td>Las notas generales, con el resumen por días si lo has hecho</td></tr>
+  <tr><td><code>{registro}</code></td><td>Todas las entradas, día por día</td></tr>
+  <tr><td><code>{trabajo}</code></td><td>Lo que se ha hecho: las entradas que no son problemas ni avisos</td></tr>
+  <tr><td><code>{incidencias}</code></td><td>Los problemas y los avisos, con cómo han quedado</td></tr>
+  <tr><td><code>{pendiente}</code></td><td>Los problemas y los avisos que quedan abiertos</td></tr>
+  <tr><td><code>{recambios}</code></td><td>Los recambios cambiados, uno por línea</td></tr>
+  <tr><td><code>{recambios_recomendados}</code></td><td>Los recambios recomendados, uno por línea</td></tr>
+  <tr><td colspan="2"><strong>Firmas</strong></td></tr>
+  <tr><td><code>{firma_tecnico}</code></td><td>La firma del técnico</td></tr>
+  <tr><td><code>{firma_cliente}</code></td><td>La firma del cliente</td></tr>
+  <tr><td colspan="2"><strong>Una fila de la tabla por día</strong></td></tr>
+  <tr><td><code>{dia}</code></td><td>El día</td></tr>
+  <tr><td><code>{de}</code></td><td>La hora en que empieza el trabajo</td></tr>
+  <tr><td><code>{a}</code></td><td>La hora en que acaba el trabajo</td></tr>
+  <tr><td><code>{salida}</code></td><td>La hora en que sales hacia el trabajo</td></tr>
+  <tr><td><code>{vuelta}</code></td><td>La hora en que llegas de vuelta</td></tr>
+  <tr><td><code>{horas}</code></td><td>Las horas del día</td></tr>
+  <tr><td><code>{h_trabajo}</code></td><td>Las horas de trabajo del día</td></tr>
+  <tr><td><code>{h_viaje}</code></td><td>Las horas de viaje del día</td></tr>
+  <tr><td><code>{trabajo_dia}</code></td><td>Lo que se ha hecho ese día</td></tr>
+  <tr><td colspan="2"><strong>Una fila de la tabla por recambio cambiado</strong></td></tr>
+  <tr><td><code>{recambio}</code></td><td>El nombre del recambio cambiado</td></tr>
+  <tr><td><code>{referencia}</code></td><td>La referencia del recambio</td></tr>
+  <tr><td><code>{cantidad}</code></td><td>La cantidad</td></tr>
+  <tr><td><code>{posicion}</code></td><td>La posición en el plano</td></tr>
+  <tr><td colspan="2"><strong>Una fila de la tabla por recambio recomendado</strong></td></tr>
+  <tr><td><code>{recomendado}</code></td><td>El nombre del recambio recomendado</td></tr>
+  <tr><td><code>{ref_recomendado}</code></td><td>La referencia del recambio recomendado</td></tr>
+  <tr><td><code>{cant_recomendado}</code></td><td>La cantidad recomendada</td></tr>
+  <tr><td><code>{prioridad}</code></td><td>Urgente o preventivo</td></tr>
+  <tr><td colspan="2"><strong>Una fila de la tabla por entrada</strong></td></tr>
+  <tr><td><code>{fecha_entrada}</code></td><td>El día de la entrada</td></tr>
+  <tr><td><code>{hora}</code></td><td>La hora de la entrada</td></tr>
+  <tr><td><code>{gravedad}</code></td><td>Información, correcto, aviso o problema</td></tr>
+  <tr><td><code>{etiqueta}</code></td><td>La etiqueta de la entrada</td></tr>
+  <tr><td><code>{texto}</code></td><td>El texto de la entrada</td></tr>
+  <tr><td><code>{resultado}</code></td><td>Cómo ha quedado</td></tr>
+</table></div>
 
 <h3>El informe interno</h3>
 <p>Informe › <span class="btn">Informe interno (PDF)</span> es un solo PDF con <strong>todas las entradas marcadas como internas y las notas internas</strong>, para pasárselo a alguien: al compañero que irá la próxima vez, al jefe. Lo hace el mismo constructor que el informe del cliente, con las entradas internas dentro y las notas internas haciendo de notas generales. No van las pruebas de producción, que son cosa del cliente, ni las firmas, porque no es un documento que nadie firme. Solo sale en el menú cuando la visita tiene alguna entrada interna o alguna nota interna.</p>
@@ -815,6 +893,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
   <li><strong>Logo de los documentos</strong>: la imagen que sale en la cabecera de los informes, de la hoja de horas y del historial de la máquina. <span class="btn">Elígela…</span> para ponerla o cambiarla, <span class="btn">Quítala</span> para quitarla de todos los aparatos. <a href="#logo">Cómo se usa</a>.</li>
   <li><strong>Tiempo de resolución en los informes</strong>: sin marcar, que es como viene, los informes dicen que una incidencia se ha resuelto, pero no a qué hora ni cuánto se ha tardado. Marcado, lo dicen, en todos los aparatos. En la app se ve siempre, en <a href="#temps-feina">Tiempo por trabajo</a>.</li>
   <li><strong>Diseño de los informes</strong>: «Compacto» o «Con fotos», el diseño con el que empiezan las visitas en todos los aparatos (véanse <a href="#dissenys">los dos diseños</a>). Cada visita lo puede cambiar, en el menú Informe.</li>
+  <li><strong>Plantilla de los informes</strong>: el Word de la empresa, con marcas, para que la app lo rellene. <span class="btn">Elígela…</span> para ponerla o cambiarla, <span class="btn">Quítala</span> para quitarla de todos los aparatos. <a href="#plantilla">Cómo se prepara</a>.</li>
   <li><strong>Columnas de la hoja de horas</strong>: las que salen marcadas son las de partida de cada hoja nueva. La fecha no se puede quitar. Cuando las cambias, también las toman las hojas ya guardadas que todavía no ha firmado nadie; las firmadas se quedan como se firmaron.</li>
   <li><strong>Gastos en todos los aparatos</strong>: marcado, el módulo de Gastos queda activado en todos los aparatos que lo tienen en la licencia, sin que cada técnico tenga que encender el interruptor de su Menú. En un aparato de técnico, ese interruptor desaparece. Sin marcar, cada aparato decide.</li>
   <li><strong>Hoja vacía de la empresa</strong>, para los gastos: <span class="btn">Elígela…</span> para ponerla o cambiarla, <span class="btn">Quítala</span> para quitarla.</li>
@@ -827,7 +906,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <figure>
   <picture>
     <source srcset="manual-img/es/configuracio-fosc.webp" media="(prefers-color-scheme:dark)">
-    <img src="manual-img/es/configuracio-clar.webp" width="780" height="3800" loading="lazy" alt="La ventana de Configuración de la empresa: la clave de Gemini, el logo de los documentos, el tiempo de resolución en los informes, las columnas de la hoja de horas, los gastos, la carpeta de archivo, los criterios de las pruebas, las etiquetas y la licencia de los técnicos">
+    <img src="manual-img/es/configuracio-clar.webp" width="780" height="4440" loading="lazy" alt="La ventana de Configuración de la empresa: la clave de Gemini, el logo de los documentos, el tiempo de resolución en los informes, la plantilla de los informes, las columnas de la hoja de horas, los gastos, la carpeta de archivo, los criterios de las pruebas, las etiquetas y la licencia de los técnicos">
   </picture>
   <figcaption>La <strong>Configuración de la empresa</strong>. Nada cambia hasta que se pulsa <strong>Guarda para todos los aparatos</strong>.</figcaption>
 </figure>

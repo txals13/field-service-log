@@ -1664,6 +1664,139 @@
       });
     })();
 
+    // ── THE COMPANY'S OWN REPORT, FILLED IN (2026-12-29 · 3) ─────────────────
+    // A Word template with marks in braces. What is tested here is the part
+    // that can go wrong without anybody noticing: a mark Word has split, a row
+    // that repeats, data that looks like a mark, and what the visit gives.
+    (function(){
+      grup("La plantilla d'informes de l'empresa");
+      var keep={lic:app("lic"),ready:app("licReady"),aid:app("aid"),mem:app("rpTplMem"),ls:null,cfg:null};
+      try{keep.ls=localStorage.getItem(app("LS_RT"));keep.cfg=localStorage.getItem(app("LS_CFG"))}catch(e){}
+      function run(t,b){return "<w:r>"+(b?"<w:rPr><w:b/></w:rPr>":"")+"<w:t>"+t+"</w:t></w:r>"}
+      function par(){return "<w:p w14:paraId=\"0A0B0C0D\"><w:pPr><w:jc w:val=\"left\"/></w:pPr>"+[].join.call(arguments,"")+"</w:p>"}
+      function cell(x){return "<w:tc><w:tcPr><w:tcW w:w=\"2000\" w:type=\"dxa\"/></w:tcPr>"+x+"</w:tc>"}
+      function row(){return "<w:tr><w:trPr><w:cantSplit/></w:trPr>"+[].join.call(arguments,"")+"</w:tr>"}
+      function text(x){return x.replace(/<w:br\/>/g,"\n").replace(/<w:drawing>[\s\S]*?<\/w:drawing>/g,"[img]").replace(/<\/w:p>/g,"|").replace(/<[^>]+>/g,"")}
+      function count(x,what){return x.split(what).length-1}
+      function D(v,rows){return {v:v||{},rows:rows||{},img:{},sig:{}}}
+      function iso(d,h,m){return new Date(2027,0,d,h,m||0).toISOString()}
+      function back(){
+        window.__lic=keep.lic;app("lic=window.__lic");window.__rd=keep.ready;app("licReady=window.__rd");
+        window.__aid=keep.aid;app("aid=window.__aid");window.__mem=keep.mem;app("rpTplMem=window.__mem");
+        try{
+          if(keep.ls)localStorage.setItem(app("LS_RT"),keep.ls);else localStorage.removeItem(app("LS_RT"));
+          if(keep.cfg)localStorage.setItem(app("LS_CFG"),keep.cfg);else localStorage.removeItem(app("LS_CFG"));
+        }catch(e){}
+        setS([]);
+      }
+      prova("cada marca té un sol nom, i es llegeix sense accents ni majúscules i en tres idiomes",function(){
+        var ix={},dup=[],M=app("RT_M"),N=app("rtNorm"),K=app("rtMark");
+        M.forEach(function(m){[1,2,3].forEach(function(i){m[i].split("|").forEach(function(a){var k=N(a);if(ix[k]&&ix[k]!==m[0])dup.push(a);ix[k]=m[0]})})});
+        igual(dup,[],"cap nom fa servir dues marques");
+        igual(M.filter(function(m){return m.length!==6||!m[4]||["","b","i","d","p","q","e"].indexOf(m[5])<0}).length,0,"totes amb la seva explicació i el seu tipus");
+        igual([K("Tècnic")[0],K("TECNICO")[0],K("technician")[0],K("AÑO")[0],K("Núm màquina")[0],K("machine-no")[0],K("repuestos")[0],K("desde")[0],K("qty")[0]],
+          ["tecnic","tecnic","tecnic","any","num_maquina","num_maquina","recanvis","de","quantitat"]);
+        igual([K("altres"),K(""),K("client 2")],[null,null,null],"el que no és cap marca");
+        back();
+      });
+      prova("una marca que el Word ha partit en trossos s'omple igualment, i res més no es toca",function(){
+        var F=app("rtFillXml");
+        var p=par(run("Client: {cli"),run("en",true),run("t} / {Tècnic} / {altres} / {"),run("notes}"));
+        var out=F(p,D({client:"Ribera & Fills <SL>",tecnic:"Pau",notes:"una\ndues\ntres"}),true);
+        igual(text(out),"Client: Ribera &amp; Fills &lt;SL&gt; / Pau / {altres} / una\ndues\ntres|","el valor, escapat, i el que no és cap marca tal com estava");
+        igual([count(out,"<w:r>"),count(out,"<w:rPr><w:b/></w:rPr>"),count(out,"<w:pPr><w:jc w:val=\"left\"/></w:pPr>"),count(out,"w14:paraId=\"0A0B0C0D\""),count(out,"<w:br/>")],
+          [4,1,1,1,2],"els mateixos trossos, amb el seu format, i les línies com a salts dins del paràgraf");
+        igual(F(par(run("sense marques")),D({})),par(run("sense marques")),"un paràgraf sense marques surt idèntic");
+        igual(text(F(par(run("{client}{client} {buit}{fi}")),D({client:"A",fi:""}))),"AA {buit}|","dues de seguides, i una marca coneguda sense valor queda en blanc");
+        back();
+      });
+      prova("una fila amb marques de llista es repeteix, una per element; sense cap, en queda una en blanc",function(){
+        var F=app("rtFillXml");
+        var tbl="<w:tbl>"+row(cell(par(run("Dia",true))),cell(par(run("De",true))),cell(par(run("Tipus",true))))
+          +row(cell(par(run("{d"),run("ia}"))),cell(par(run("{desde}–{hasta}"))),cell(par(run("{tipus}{recanvi}"))))+"</w:tbl>"+par(run("Dies: {dia}"));
+        var rows={d:[{dia:"11/01/2027",de:"08:00",a:"17:00"},{dia:"12/01/2027",de:"08:00",a:"16:30"},{dia:"13/01/2027",de:"",a:""}],p:[{recanvi:"Corretja"}]};
+        var out=F(tbl,D({tipus:"Manteniment"},rows),true);
+        igual([count(out,"<w:tr>"),count(out,"<w:trPr><w:cantSplit/></w:trPr>"),count(out,"w14:paraId")],[4,4,7],"la capçalera i tres files; el número de cada paràgraf, una sola vegada (les files repetides no el repeteixen)");
+        igual(text(out),"Dia|De|Tipus|11/01/2027|08:00–17:00|Manteniment|12/01/2027|08:00–16:30|Manteniment|13/01/2027|–|Manteniment|Dies: 11/01/2027\n12/01/2027\n13/01/2027|",
+          "cada fila amb el seu dia; la marca de la visita, a totes; la d'una altra llista, en blanc; i fora de la taula, una línia per element");
+        var none=F(tbl,D({tipus:"Manteniment"},{d:[]}),true);
+        igual([count(none,"<w:tr>"),text(none)],[2,"Dia|De|Tipus||–|Manteniment|Dies: |"],"sense dies, la fila queda una vegada, en blanc");
+        var sdt="<w:tbl>"+row("<w:sdt><w:sdtPr><w:id w:val=\"-12345\"/><w:date/></w:sdtPr><w:sdtContent>"+cell(par(run("{dia}")))+"</w:sdtContent></w:sdt>")+"</w:tbl>";
+        igual(count(F(sdt,D({},rows),true),"<w:id w:val"),1,"un control de contingut repetit no repeteix el seu número");
+        back();
+      });
+      prova("el que ve de les dades no es torna a llegir com a marca",function(){
+        var F=app("rtFillXml");
+        var x="<w:tbl>"+row(cell(par(run("{text}"))))+"</w:tbl>"+par(run("{notes} · {client}"));
+        var out=F(x,D({client:"Ribera",notes:"posa {client} a la plantilla"},{e:[{text:"{tecnic} i {client}"}]}),true);
+        igual(text(out),"{tecnic} i {client}|posa {client} a la plantilla · Ribera|");
+        back();
+      });
+      prova("les signatures hi van com a imatge, i només on n'hi cap una",function(){
+        var F=app("rtFillXml"),d=D({});d.img={signatura_client:{rid:"rIdFsl1",cx:1620000,cy:500000,id:9001}};
+        var p=par(run("Signat: {firma_cliente} {firma_tecnico}."));
+        var out=F(p,d,true);
+        igual([text(out),count(out,"r:embed=\"rIdFsl1\""),count(out,"<w:t xml:space=\"preserve\">"),count(out,"</w:t>")],["Signat: [img] .|",1,2,2],"la del client, dibuixada; la que no hi és, en blanc");
+        igual(text(F(p,d,false)),"Signat:  .|","a la capçalera i al peu no hi va cap imatge");
+        back();
+      });
+      prova("el que dona una visita: dies i hores, recanvis, pendents, i mai les entrades internes",function(){
+        var s={id:"v1",client:"Client de prova",contact:"Marta",contactRole:"Manteniment",machine:"Màquina",machineNo:"M-1",project:"P-1",tech:"Pau",type:"maintenance",
+          status:"closed",createdAt:iso(11,8),updatedAt:iso(12,17),notes:"11/01/2027: Resum del primer dia.\nUna nota.",
+          hours:{"2027-01-11":{vi:"07:00",i:"08:00",f:"17:00",vf:"18:00",p:1},"2027-01-13":{i:"08:00",f:"12:00",p:0}},
+          entries:[
+            {id:"e1",ts:iso(11,10,40),text:"Corretja esquerdada",severity:"issue",images:[],fix:{ts:iso(11,12),severity:"ok",text:"Canviada"},
+              parts:[{ref:"CR-1",denominacio:"Corretja",cant:"2",pos:"14",st:"fit"},{ref:"RD-7",denominacio:"Rodament",cant:"4",st:"urg"}]},
+            {id:"e2",ts:iso(12,9,5),text:"Sensor que falla",severity:"warning",images:[]},
+            {id:"e3",ts:iso(12,11),text:"Només per a nosaltres",severity:"issue",intern:true,images:[]},
+            {id:"e4",ts:iso(12,12),text:"Proves bé",severity:"ok",images:[]}],
+          revisions:[{n:2,date:"2027-01-14",issuedAt:iso(14,9),sign:{techName:"Pau Vidal",cliName:"Marta Soler",techSig:"data:image/png;base64,AAAA",cliSig:""}}]};
+        setS([s]);
+        var d=app("rtData")(s,"ca",s.revisions[0]);
+        igual([d.v.client,d.v.contacte,d.v.num_maquina,d.v.tipus,d.v.inici,d.v.fi,d.v.data,d.v.revisio,d.v.signa_tecnic,d.v.signa_client],
+          ["Client de prova","Marta \u00b7 Manteniment","M-1","Manteniment","11/01/2027","13/01/2027","14/01/2027","02","Pau Vidal","Marta Soler"]);
+        igual([d.v.hores_feina,d.v.hores_viatge,d.v.hores_total],["12","2","14"],"les hores, sumades");
+        igual(d.rows.d,[
+          {dia:"11/01/2027",de:"08:00",a:"17:00",sortida:"07:00",tornada:"18:00",hores:"10",h_feina:"8",h_viatge:"2",feina_dia:"Resum del primer dia."},
+          {dia:"12/01/2027",de:"",a:"",sortida:"",tornada:"",hores:"",h_feina:"",h_viatge:"",feina_dia:"09:05 Sensor que falla\n12:00 Proves bé"},
+          {dia:"13/01/2027",de:"08:00",a:"12:00",sortida:"",tornada:"",hores:"4",h_feina:"4",h_viatge:"",feina_dia:""}],
+          "un dia per fila: els que tenen entrades i els que tenen hores; el resum del dia, si les notes en porten");
+        igual([d.rows.p,d.rows.q],[[{recanvi:"Corretja",referencia:"CR-1",quantitat:"2",posicio:"14"}],[{recomanat:"Rodament",ref_recomanat:"RD-7",qt_recomanat:"4",prioritat:"Recomanat \u00b7 urgent"}]]);
+        igual(d.rows.e.map(function(e){return e.hora+" "+e.gravetat+" "+e.text+" / "+e.resultat}),
+          ["10:40 PROBLEMA Corretja esquerdada / Com ha quedat: Canviada","09:05 AVÍS Sensor que falla / ","12:00 OK Proves bé / "],"les entrades per ordre, sense la interna");
+        igual(d.v.pendent,"12/01/2027 09:05 [AVÍS] Sensor que falla","queda obert el que no s'ha resolt");
+        igual(d.v.recanvis,"2 \u00d7 Corretja \u00b7 CR-1");
+        cert(JSON.stringify(d).indexOf("nosaltres")<0,"l'entrada interna no surt enlloc");
+        igual([d.sig.signatura_tecnic.length>10,d.sig.signatura_client],[true,""],"les signatures, de la revisió que s'emet");
+        igual(app("rtData")(s,"en",s.revisions[0]).v.tipus,"Maintenance","les etiquetes, en l'idioma de l'informe");
+        back();
+      });
+      prova("amb plantilla, la pantalla Informe l'ofereix; es reparteix amb la configuració i l'empresa la pot retirar",function(){
+        window.__lic={r:"adm"};app("lic=window.__lic");app("licReady=true");
+        setS([{id:"v1",client:"Client de prova",machine:"Màquina",status:"open",createdAt:iso(11,8),updatedAt:iso(11,9),entries:[]}]);
+        try{localStorage.removeItem(app("LS_RT"))}catch(e){}
+        app("rpTplMem=null");
+        app("nvOpen")("v1","fitxa");
+        igual([app("rpTplHas")(),!!document.querySelector("[data-fmt=tpldocx]"),!!document.querySelector("[data-fmt=docx]")],[false,false,true],"sense plantilla, només el Word de l'app");
+        app("rpTplSet")({name:"Informe EXEMPLE.docx",buf:new ArrayBuffer(16)});
+        app("nvOpen")("v1","fitxa");
+        var b=document.querySelector("[data-fmt=tpldocx]");
+        igual([app("rpTplHas")(),app("rpTplName")(),!!b&&b.querySelector("small").textContent],[true,"Informe EXEMPLE.docx","Informe EXEMPLE.docx"],"amb plantilla, un botó més, amb el seu nom");
+        cert(app("cfgList")({rtpl:{name:"Informe EXEMPLE.docx"}}).indexOf("Plantilla dels informes: Informe EXEMPLE.docx")>0,"surt a la llista del que es publica");
+        cert(app("cfgList")({}).indexOf("Plantilla dels informes: no n'hi ha")>0,"i quan no n'hi ha, també es diu");
+        app("cfgRemember")({at:"2027-01-11",rtpl:{name:"Informe EXEMPLE.docx",b64:"AAAA"}});
+        igual([app("cfgHas")("rtpl"),app("cfgLocal")().rtpl],[true,"Informe EXEMPLE.docx"],"l'aparell recorda que li ve de l'empresa, sense desar-ne el contingut aquí");
+        app("rpTplSet")(null);
+        app("cfgRtApply")({at:"2027-01-12",rtpl:{name:"Informe EXEMPLE.docx",b64:"AAAAAAAA"}});
+        igual([app("rpTplHas")(),app("rpTplMem").buf.byteLength],[true,6],"un aparell que rep el fitxer de l'empresa es queda la plantilla");
+        app("cfgRtApply")({at:"2027-01-13"});
+        igual([app("rpTplHas")(),app("rpTplMem")],[false,null],"l'empresa ja no la publica: l'aparell la deixa");
+        app("nvOpen")("v1","fitxa");
+        cert(!document.querySelector("[data-fmt=tpldocx]"),"i el botó desapareix");
+        back();
+      });
+    })();
+
   }catch(e){
     R.push({g:"(banc de proves)",n:"les proves no han pogut acabar",ok:false,m:String((e&&e.stack)||e)});
   }

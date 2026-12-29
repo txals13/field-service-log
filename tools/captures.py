@@ -81,7 +81,7 @@ SHOTS = [
     ("menu-informe",   "informe",    "#expMenu",            900),
     ("full-hores",     "hores",      "#tsBack .modal|#tsRows", 1700),
     ("usuaris",        "usuaris",    "#usrBack .modal",     640),
-    ("configuracio",   "cfg",        "#cfgBack .modal",     1900),
+    ("configuracio",   "cfg",        "#cfgBack .modal",     2220),
 ]
 
 
@@ -127,7 +127,7 @@ window.__SHOT=(function(){
     "Indústries d'Exemple, S.L.":"Industrias de Ejemplo, S.L.",
     "Drive connectat":"Drive conectado",
     "Field Service Log \u203a Arxiu":"Field Service Log \u203a Archivo",
-    "Full de despeses.xlsx":"Hoja de gastos.xlsx",
+    "Full de despeses.xlsx":"Hoja de gastos.xlsx","Informe de servei.docx":"Informe de servicio.docx",
     "Omplidora":"Llenadora","Etiquetadora":"Etiquetadora","Fi de l\u00ednia":"Fin de l\u00ednea","Climatitzaci\u00f3":"Climatizaci\u00f3n",
     "EXEMPLE":"EJEMPLO","logo-exemple.png":"logo-ejemplo.png"
   },en:{
@@ -154,7 +154,7 @@ window.__SHOT=(function(){
     "Indústries d'Exemple, S.L.":"Example Industries Ltd",
     "Drive connectat":"Drive connected",
     "Field Service Log \u203a Arxiu":"Field Service Log \u203a Archive",
-    "Full de despeses.xlsx":"Expense sheet.xlsx",
+    "Full de despeses.xlsx":"Expense sheet.xlsx","Informe de servei.docx":"Service report.docx",
     "Omplidora":"Filler","Etiquetadora":"Labeller","Fi de l\u00ednia":"End of line","Climatitzaci\u00f3":"Air conditioning",
     "EXEMPLE":"EXAMPLE","logo-exemple.png":"logo-example.png"
   }};
@@ -281,6 +281,8 @@ window.__SHOT=(function(){
           arx:tx("Field Service Log \u203a Arxiu"),ptCrit:{oee:"85",avail:"90",perf:"",rej:"1"},exOn:true}));      /* sense etiquetes propies: s'hi veuen les sis de l'app */
       }catch(e){}
       exTplMem={name:tx("Full de despeses.xlsx"),at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
+      /* la plantilla dels informes: nomes el nom i les marques que hi hauria trobat */
+      rpTplMem={name:tx("Informe de servei.docx"),at:"2026-11-30T09:15:00.000Z",buf:new ArrayBuffer(8)};
       /* el logo dels documents: un d'inventat, dibuixat aqui mateix */
       try{
         var lc=document.createElement("canvas");lc.width=330;lc.height=90;
@@ -290,7 +292,12 @@ window.__SHOT=(function(){
         lx.fillStyle="#12324A";lx.font="bold 46px Arial";lx.fillText(tx("EXEMPLE"),104,62);
         coLogoMem={name:tx("logo-exemple.png"),data:lc.toDataURL("image/png"),w:330,h:90};
       }catch(e){}
-      nvGo("menu");cfgWinOpen();
+      nvGo("menu");
+      cfgWinOpen().then(function(){
+        if(!cfgW||!cfgW.rt)return;
+        cfgW.rt.info={marks:["client","contacte","maquina","num_maquina","projecte","tecnic","dia","de","a","feina_dia","notes","registre","recanvis","pendent","signatura_tecnic","signatura_client"],unknown:[]};
+        cfgWinPaint();
+      });
     }
   };
 

@@ -416,6 +416,7 @@
   <tr><th>Option</th><th>What it does</th></tr>
   <tr><td>PDF</td><td>The full report. In the Attachments column of each entry there is a short code per file (<code>F1</code>, <code>V1</code>, <code>A1</code>); the photos appear large in an annex at the end, each with its code.</td></tr>
   <tr><td>Word (DOCX)</td><td>The same report, editable. It has the same layout as the PDF.</td></tr>
+  <tr><td>Word in the company's template</td><td>The company's Word document, filled in with the visit (see <a href="#plantilla">the company's template</a>). It is in the menu only if the company has set one.</td></tr>
   <tr><td>HTML</td><td>It can be opened in any browser. Like the PDF: one code per file in each entry and the photos large at the end.</td></tr>
   <tr><td>Spare parts (Excel)</td><td>The visit's spare parts: a sheet of recommended ones for a quotation, one of replaced ones, the detail and the session data.</td></tr>
   <tr><td>Timesheet…</td><td>Opens the timesheet for signing (see <a href="#hores">timesheet</a>). Only with the module in the licence.</td></tr>
@@ -461,6 +462,83 @@
 </ul>
 <p>A PNG, a JPG or an SVG will do. The app keeps a copy of it prepared for paper: on a white background, without the empty margins around it (a logo saved with a lot of space around it would come out small) and at a size that does not make the documents heavy. On the documents it takes up at most 5 cm in width and 1.6 cm in height, keeping its proportions. If the image is <strong>completely white</strong> —the version of a logo made for dark backgrounds— the app does not accept it, because it would not be visible on paper: choose the version for a white background. The window shows the logo as it will appear, and <span class="btn">Remove it</span> removes it: the documents come out without one again.</p>
 <p>The logo is saved on that device. <strong>In a company</strong>, the administrator sets it in the <a href="#cfg-empresa">Company settings</a> and saves it: it reaches every device when they sync, and on a technician's device it can no longer be changed. The documents already made do not change; those made from then on carry it. It does not appear in the Excel files: the report's one is data, and the company's expense sheet already has its own.</p>
+
+<h3 id="plantilla">The report in the company's template</h3>
+<p>If the company already has its report in Word, with its own header and tables, the app can fill it in. The administrator prepares the template once and sets it in the <a href="#cfg-empresa">Company settings</a>; from then on, the Report menu of every device offers <span class="btn">Word in the company's template</span>.</p>
+<p><strong>Preparing the template.</strong> Open the company's Word document and, wherever each piece of data goes, type a <strong>mark in braces</strong>: <code>{customer}</code> in the customer's box, <code>{technician}</code> in the technician's, <code>{notes}</code> where the description goes. What the app puts there takes the font and the size the mark has in the template. Save it as <code>.docx</code>.</p>
+<ul>
+  <li>Marks can be typed in capitals or with accents, and in Catalan, Spanish or English: <code>{tècnic}</code>, <code>{tecnico}</code> and <code>{technician}</code> are the same one.</li>
+  <li>A <strong>text of several lines</strong> (the notes, the log, what is left pending) keeps its lines inside the box.</li>
+  <li>A <strong>table row</strong> holding marks of a list is repeated: one row per day, per part or per entry. If the visit has none, the row stays once, blank.</li>
+  <li>The <strong>signatures</strong> go in as pictures: those of the revision being exported. If the report is not signed yet, the mark is left blank.</li>
+  <li>What the template has and the app does not fill in (a section written by hand, for example) stays as it is.</li>
+</ul>
+<p><strong>Setting it in the app.</strong> In the Company settings, under <strong>Report template</strong>, <span class="btn">Choose it…</span>. The app says which marks it has found and which it does not know (those stay written as they are). A template with no mark at all is not accepted, because the report would come out blank. <span class="btn">Save for every device</span> sends it to everybody, and <span class="btn">Remove it</span> takes it off every device.</p>
+<p><strong>Making the report.</strong> <span class="btn">Word in the company's template</span> asks for the revision like the other formats, translates the report if the visit asks for it and saves the Word document to the visit's folder, under the report's name ending in <code>_template</code>. Internal entries never appear in it.</p>
+<div class="warn"><p><strong>The PDF is still the app's own.</strong> The template is filled in as Word only: to have a PDF, open the Word document and save it as PDF. Photos do not go in it: they are in the app's report and in the visit's folder.</p></div>
+<p>The marks the app knows (the same list is in the window, under <strong>Which marks there are</strong>):</p>
+<div class="scroll"><table>
+  <tr><th>Mark</th><th>What it puts there</th></tr>
+  <tr><td colspan="2"><strong>About the visit</strong></td></tr>
+  <tr><td><code>{customer}</code></td><td>The customer</td></tr>
+  <tr><td><code>{contact}</code></td><td>The contact person, with their position</td></tr>
+  <tr><td><code>{phone}</code></td><td>The contact's phone</td></tr>
+  <tr><td><code>{email}</code></td><td>The contact's e-mail</td></tr>
+  <tr><td><code>{location}</code></td><td>Where the machine is</td></tr>
+  <tr><td><code>{machine}</code></td><td>The machine or equipment</td></tr>
+  <tr><td><code>{machine_no}</code></td><td>The machine number</td></tr>
+  <tr><td><code>{year}</code></td><td>The year of manufacture</td></tr>
+  <tr><td><code>{project}</code></td><td>The project number</td></tr>
+  <tr><td><code>{technician}</code></td><td>The technician</td></tr>
+  <tr><td><code>{type}</code></td><td>The type of visit</td></tr>
+  <tr><td><code>{start}</code></td><td>The first day of the visit</td></tr>
+  <tr><td><code>{end}</code></td><td>The last day of the visit</td></tr>
+  <tr><td><code>{date}</code></td><td>The date of the report's revision</td></tr>
+  <tr><td><code>{revision}</code></td><td>The revision number</td></tr>
+  <tr><td><code>{work_hours}</code></td><td>The work hours of the whole visit</td></tr>
+  <tr><td><code>{travel_hours}</code></td><td>The travel hours of the whole visit</td></tr>
+  <tr><td><code>{total_hours}</code></td><td>All the hours of the visit</td></tr>
+  <tr><td><code>{technician_name}</code></td><td>The name of who signs for the company</td></tr>
+  <tr><td><code>{customer_name}</code></td><td>The name of who signs for the customer</td></tr>
+  <tr><td colspan="2"><strong>Texts of several lines</strong></td></tr>
+  <tr><td><code>{notes}</code></td><td>The general notes, with the summary by days if you made it</td></tr>
+  <tr><td><code>{log}</code></td><td>Every entry, day by day</td></tr>
+  <tr><td><code>{work}</code></td><td>What was done: the entries that are neither issues nor warnings</td></tr>
+  <tr><td><code>{issues}</code></td><td>The issues and warnings, with how they were left</td></tr>
+  <tr><td><code>{pending}</code></td><td>The issues and warnings still open</td></tr>
+  <tr><td><code>{parts}</code></td><td>The parts replaced, one per line</td></tr>
+  <tr><td><code>{recommended_parts}</code></td><td>The parts recommended, one per line</td></tr>
+  <tr><td colspan="2"><strong>Signatures</strong></td></tr>
+  <tr><td><code>{technician_signature}</code></td><td>The technician's signature</td></tr>
+  <tr><td><code>{customer_signature}</code></td><td>The customer's signature</td></tr>
+  <tr><td colspan="2"><strong>One table row per day</strong></td></tr>
+  <tr><td><code>{day}</code></td><td>The day</td></tr>
+  <tr><td><code>{from}</code></td><td>The time work starts</td></tr>
+  <tr><td><code>{to}</code></td><td>The time work ends</td></tr>
+  <tr><td><code>{leave}</code></td><td>The time you leave for work</td></tr>
+  <tr><td><code>{back}</code></td><td>The time you get back</td></tr>
+  <tr><td><code>{hours}</code></td><td>The day's hours</td></tr>
+  <tr><td><code>{h_work}</code></td><td>The day's work hours</td></tr>
+  <tr><td><code>{h_travel}</code></td><td>The day's travel hours</td></tr>
+  <tr><td><code>{day_work}</code></td><td>What was done that day</td></tr>
+  <tr><td colspan="2"><strong>One table row per part replaced</strong></td></tr>
+  <tr><td><code>{part}</code></td><td>The name of the part replaced</td></tr>
+  <tr><td><code>{reference}</code></td><td>The part's reference</td></tr>
+  <tr><td><code>{quantity}</code></td><td>The quantity</td></tr>
+  <tr><td><code>{position}</code></td><td>The position on the drawing</td></tr>
+  <tr><td colspan="2"><strong>One table row per part recommended</strong></td></tr>
+  <tr><td><code>{recommended}</code></td><td>The name of the part recommended</td></tr>
+  <tr><td><code>{recommended_ref}</code></td><td>The reference of the part recommended</td></tr>
+  <tr><td><code>{recommended_qty}</code></td><td>The quantity recommended</td></tr>
+  <tr><td><code>{priority}</code></td><td>Urgent or preventive</td></tr>
+  <tr><td colspan="2"><strong>One table row per entry</strong></td></tr>
+  <tr><td><code>{entry_date}</code></td><td>The day of the entry</td></tr>
+  <tr><td><code>{time}</code></td><td>The time of the entry</td></tr>
+  <tr><td><code>{severity}</code></td><td>Information, OK, warning or issue</td></tr>
+  <tr><td><code>{tag}</code></td><td>The entry's tag</td></tr>
+  <tr><td><code>{text}</code></td><td>The entry's text</td></tr>
+  <tr><td><code>{outcome}</code></td><td>How it was left</td></tr>
+</table></div>
 
 <h3>The internal report</h3>
 <p>Report › <span class="btn">Internal report (PDF)</span> is a single PDF with <strong>all the entries marked as internal and the internal notes</strong>, to pass on to someone: the colleague who will go next time, the boss. It is made by the same builder as the client's report, with the internal entries inside and the internal notes acting as general notes. It leaves out the production tests, which are the client's business, and the signatures, because it is not a document that anyone signs. It only appears in the menu when the visit has an internal entry or an internal note.</p>
@@ -815,6 +893,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
   <li><strong>Logo on the documents</strong>: the image that appears in the header of the reports, the timesheet and the machine history. <span class="btn">Pick it…</span> to set or change it, <span class="btn">Remove it</span> to remove it from every device. <a href="#logo">How it is used</a>.</li>
   <li><strong>Time to resolve in the reports</strong>: unticked, which is how it comes, the reports say that an issue was resolved, but not at what time nor how long it took. Ticked, they say it, on every device. In the app it is always shown, under <a href="#temps-feina">Time per job</a>.</li>
   <li><strong>Design of the reports</strong>: “Compact” or “With photos”, the design the visits start with on every device (see <a href="#dissenys">the two designs</a>). Each visit can change it, in the Report menu.</li>
+  <li><strong>Report template</strong>: the company's Word document, with marks, for the app to fill in. <span class="btn">Choose it…</span> to set or change it, <span class="btn">Remove it</span> to take it off every device. <a href="#plantilla">How it is prepared</a>.</li>
   <li><strong>Timesheet columns</strong>: the ticked ones are the starting ones of each new timesheet. The date cannot be removed. When you change them, the timesheets already saved that nobody has signed yet take them too; the signed ones stay as they were signed.</li>
   <li><strong>Expenses on every device</strong>: ticked, the Expenses module is switched on on every device that has it in its licence, without each technician having to turn on the switch in their own Menu. On a technician's device, that switch disappears. Unticked, each device decides.</li>
   <li><strong>The company's empty sheet</strong>, for the expenses: <span class="btn">Pick it…</span> to set or change it, <span class="btn">Remove it</span> to remove it.</li>
@@ -827,7 +906,7 @@ P-2026-171 Taxi - VTC (2) comprovant.jpg</pre>
 <figure>
   <picture>
     <source srcset="manual-img/en/configuracio-fosc.webp" media="(prefers-color-scheme:dark)">
-    <img src="manual-img/en/configuracio-clar.webp" width="780" height="3800" loading="lazy" alt="The Company settings window: the Gemini key, the logo on the documents, the time to resolve in the reports, the timesheet columns, the expenses, the archive folder, the test criteria, the tags and the technicians' licence">
+    <img src="manual-img/en/configuracio-clar.webp" width="780" height="4440" loading="lazy" alt="The Company settings window: the Gemini key, the logo on the documents, the time to resolve in the reports, the report template, the timesheet columns, the expenses, the archive folder, the test criteria, the tags and the technicians' licence">
   </picture>
   <figcaption>The <strong>Company settings</strong>. Nothing changes until <strong>Save for every device</strong> is pressed.</figcaption>
 </figure>
